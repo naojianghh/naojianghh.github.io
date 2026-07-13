@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Activity状态保存——缓存方式详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Activity状态保存——缓存方式详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/6/30
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #03a9f4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>旋转一下屏幕、切到后台再回来，页面数据就全丢了？这不是 Bug，是你没搞清楚 Android 的状态保存机制。本文将 Android 中保存和恢复 Activity 状态的所有方式从上到下捋一遍，并讲清楚每种方式适用于什么场景。</p>
+<span id="more"></span>
+
+<h2 id="为什么需要保存-Activity-状态？"><a href="#为什么需要保存-Activity-状态？" class="headerlink" title="为什么需要保存 Activity 状态？"></a>为什么需要保存 Activity 状态？</h2><p>Android 是一个资源受限的系统，Activity 随时可能被系统销毁：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>配置变更</strong></td>
+<td>旋转屏幕、切换语言、外接键盘等，Activity 会被重建</td>
+</tr>
+<tr>
+<td><strong>内存不足</strong></td>
+<td>后台 Activity 被系统杀掉，返回时需要恢复</td>
+</tr>
+<tr>
+<td><strong>进程被回收</strong></td>
+<td>用户从后台切回时进程已被系统回收</td>
+</tr>
+<tr>
+<td><strong>用户操作</strong></td>
+<td>按返回键后重新进入（默认不恢复）</td>
+</tr>
+</tbody></table>
+<p>这些场景下，如果不对临时状态做持久化处理，用户填的表单、滚动的列表位置、编辑的文本都会丢失，体验极差。</p>
+<h2 id="状态分类：临时状态-vs-持久状态"><a href="#状态分类：临时状态-vs-持久状态" class="headerlink" title="状态分类：临时状态 vs 持久状态"></a>状态分类：临时状态 vs 持久状态</h2><p>在讨论具体方案之前，先区分两类状态：</p>
+<pre><code>┌─────────────────────────────────────────────┐
+│              Activity 状态                   │
+│                                             │
+│  ┌──────────────────┐  ┌──────────────────┐ │
+│  │   UI 临时状态     │  │   持久状态         │ │
+│  │                  │  │                  │ │
+│  │  编辑框里的文本    │  │  用户登录信息      │ │
+│  │  列表滚动位置      │  │  从网络获取的数据   │ │
+│  │  选中的Tab        │  │  本地缓存数据      │ │
+│  │  ……              │  │  ……              │ │
+│  │                  │  │                  │ │
+│  │  存活范围:        │  │  存活范围:         │ │
+│  │  配置变更期间      │  │  进程存活期间      │ │
+│  └──────────────────┘  └──────────────────┘ │
+│                                             │
+└─────────────────────────────────────────────┘
+</code></pre>
+<ul>
+<li><strong>UI 临时状态</strong>：用 <code>onSaveInstanceState</code> 或 <code>SavedStateHandle</code> 保存</li>
+<li><strong>持久状态</strong>：用 <code>ViewModel</code> 缓存，或 <code>SharedPreferences</code> &#x2F; <code>Room</code> 持久化</li>
+</ul>
+<h2 id="方式一：onSaveInstanceState-onRestoreInstanceState"><a href="#方式一：onSaveInstanceState-onRestoreInstanceState" class="headerlink" title="方式一：onSaveInstanceState &#x2F; onRestoreInstanceState"></a>方式一：onSaveInstanceState &#x2F; onRestoreInstanceState</h2><p>这是 Android 最经典的保存机制，系统在 Activity 可能被销毁前自动调用。</p>
+<h3 id="基本用法"><a href="#基本用法" class="headerlink" title="基本用法"></a>基本用法</h3><pre><code class="kotlin">class MainActivity : AppCompatActivity() &#123;
+    private var counter = 0
+
+    override fun onSaveInstanceState(outState: Bundle) &#123;
+        super.onSaveInstanceState(outState)
+        // 保存临时数据
+        outState.putInt(&quot;counter&quot;, counter)
+        outState.putString(&quot;input_text&quot;, editText.text.toString())
+    &#125;
+
+    override fun onCreate(savedInstanceState: Bundle?) &#123;
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        
+        // 恢复数据
+        if (savedInstanceState != null) &#123;
+            counter = savedInstanceState.getInt(&quot;counter&quot;, 0)
+            val text = savedInstanceState.getString(&quot;input_text&quot;, &quot;&quot;)
+            editText.setText(text)
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<h3 id="调用时机"><a href="#调用时机" class="headerlink" title="调用时机"></a>调用时机</h3><pre><code>Activity.onStop() 之前必定调用 onSaveInstanceState
+    │
+    ▼
+┌───────────────────────────┐
+│  Activity 正常进入后台      │
+│  onPause → onSaveInstanceState → onStop  │
+└───────────────────────────┘
+
+Activity 被杀死后重建
+    │
+    ▼
+┌───────────────────────────┐
+│  onCreate(savedInstanceState) ← 这里拿到数据 │
+│  onRestoreInstanceState(savedInstanceState) │
+└───────────────────────────┘
+</code></pre>
+<p><strong>关键点</strong>：</p>
+<ul>
+<li><code>onSaveInstanceState</code> 在 <code>onStop</code> 之前必定调用</li>
+<li>配置变更时（如旋转屏幕）一定会调用</li>
+<li>用户主动按返回键 <strong>不会</strong> 调用（因为 Activity 被正常销毁）</li>
+<li><code>savedInstanceState</code> 在 <code>onCreate</code> 和 <code>onRestoreInstanceState</code> 中都能拿到</li>
+</ul>
+<h3 id="局限性"><a href="#局限性" class="headerlink" title="局限性"></a>局限性</h3><table>
+<thead>
+<tr>
+<th>限制</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>数据量限制</strong></td>
+<td>Bundle 通过 Binder 传输，有 1MB 大小限制，实际建议不超过 50KB</td>
+</tr>
+<tr>
+<td><strong>数据类型限制</strong></td>
+<td>只能存基本类型、String、Serializable、Parcelable、Bundle</td>
+</tr>
+<tr>
+<td><strong>不能存大对象</strong></td>
+<td>Bitmap、文件、网络数据等大对象不适合</td>
+</tr>
+<tr>
+<td><strong>进程销毁后无效</strong></td>
+<td>进程被杀死后，Bundle 由 AMS 临时保存，AMS 挂了就没了</td>
+</tr>
+<tr>
+<td><strong>清后台&#x2F;划掉任务不调用</strong></td>
+<td>用户从最近任务中划掉 APP 时，不会调用 <code>onSaveInstanceState</code>，已有的 Bundle 数据也会被丢弃</td>
+</tr>
+</tbody></table>
+<pre><code class="kotlin">// 错误：存大对象
+outState.putParcelable(&quot;big_bitmap&quot;, bitmap)  // 可能导致 TransactionTooLargeException
+
+// 正确：转存到本地文件，savedInstanceState 只存文件路径
+val filePath = saveBitmapToFile(bitmap)
+outState.putString(&quot;bitmap_path&quot;, filePath)
+</code></pre>
+<h3 id="View-的自动保存"><a href="#View-的自动保存" class="headerlink" title="View 的自动保存"></a>View 的自动保存</h3><p>Android 的 View 默认实现了 <code>onSaveInstanceState</code>，会自动保存和恢复交互状态：</p>
+<pre><code class="kotlin">// 不需要手写代码，EditText 的文本在旋转屏幕后自动恢复
+&lt;EditText
+    android:id=&quot;@+id/editText&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot; /&gt;
+</code></pre>
+<p>前提条件：View 必须有 <code>android:id</code>。系统通过 id 来匹配 View 和它保存的状态。</p>
+<pre><code class="kotlin">// 没有 id 的 View 不会自动保存状态
+&lt;EditText
+    android:layout_width=&quot;match_parent&quot;   // ← 无 id！
+    android:layout_height=&quot;wrap_content&quot; /&gt;
+// 旋转屏幕后文本会丢失
+</code></pre>
+<h3 id="关闭自动恢复"><a href="#关闭自动恢复" class="headerlink" title="关闭自动恢复"></a>关闭自动恢复</h3><p>如果你的 <code>onCreate</code> 已经手动恢复了状态，不想重复恢复，可以在 Manifest 中关闭 View 的自动保存：</p>
+<pre><code class="xml">&lt;activity android:name=&quot;.MainActivity&quot;
+    android:configChanges=&quot;orientation|screenSize&quot;
+    &lt;!-- 或者重写 onSaveInstanceState 不调 super（不推荐） --&gt;
+</code></pre>
+<h2 id="方式二：ViewModel-SavedStateHandle"><a href="#方式二：ViewModel-SavedStateHandle" class="headerlink" title="方式二：ViewModel + SavedStateHandle"></a>方式二：ViewModel + SavedStateHandle</h2><p>ViewModel 的生命周期比 Activity 长，配置变更时不会被销毁。配合 SavedStateHandle，既能抗配置变更，也能抗进程回收。</p>
+<h3 id="基础-ViewModel-缓存"><a href="#基础-ViewModel-缓存" class="headerlink" title="基础 ViewModel 缓存"></a>基础 ViewModel 缓存</h3><pre><code class="kotlin">class MyViewModel : ViewModel() &#123;
+    var counter = 0
+    private val _data = MutableLiveData&lt;String&gt;()
+    val data: LiveData&lt;String&gt; = _data
+
+    fun loadData() &#123;
+        viewModelScope.launch &#123;
+            val result = api.fetchData()
+            _data.value = result
+        &#125;
+    &#125;
+&#125;
+
+class MainActivity : AppCompatActivity() &#123;
+    private val viewModel: MyViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) &#123;
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        // ViewModel 在旋转屏幕后仍存活，数据不丢失
+        viewModel.data.observe(this) &#123; text -&gt;
+            textView.text = text
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<p><strong>ViewModel 与 <code>onSaveInstanceState</code> 的区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>onSaveInstanceState</th>
+<th>ViewModel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>抗配置变更</td>
+<td>能恢复，但需要序列化</td>
+<td>自动存活，无需序列化</td>
+</tr>
+<tr>
+<td>抗进程回收</td>
+<td>支持，数据由 AMS 暂存</td>
+<td>不支持（进程被杀后 ViewModel 也消失）</td>
+</tr>
+<tr>
+<td>数据大小</td>
+<td>受 Binder 限制，不能太大</td>
+<td>可存大对象，但进程死就没了</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>UI 临时状态（配置变更 + 进程回收）</td>
+<td>页面业务数据（配置变更期间）</td>
+</tr>
+</tbody></table>
+<h3 id="SavedStateHandle：ViewModel-Bundle-的组合方案"><a href="#SavedStateHandle：ViewModel-Bundle-的组合方案" class="headerlink" title="SavedStateHandle：ViewModel + Bundle 的组合方案"></a>SavedStateHandle：ViewModel + Bundle 的组合方案</h3><p>SavedStateHandle 是 ViewModel 的扩展，弥补了 ViewModel 无法抗进程回收的缺陷：</p>
+<pre><code class="kotlin">class MyViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() &#123;
+    var counter: Int
+        get() = savedStateHandle.get&lt;Int&gt;(&quot;counter&quot;) ?: 0
+        set(value) = savedStateHandle.set(&quot;counter&quot;, value)
+
+    fun increment() &#123;
+        counter++
+    &#125;
+&#125;
+</code></pre>
+<p>Activity 中使用：</p>
+<pre><code class="kotlin">class MainActivity : AppCompatActivity() &#123;
+    private val viewModel: MyViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) &#123;
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        
+        textView.text = &quot;计数：$&#123;viewModel.counter&#125;&quot;
+        button.setOnClickListener &#123;
+            viewModel.increment()
+            textView.text = &quot;计数：$&#123;viewModel.counter&#125;&quot;
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<p><strong>SavedStateHandle 的本质</strong>：</p>
+<ul>
+<li>内部仍然使用 Bundle 存储数据</li>
+<li>配置变更时，SavedStateHandle 在 ViewModel 内，不会丢失</li>
+<li>进程被回收再恢复时，系统会通过 <code>savedInstanceState</code> 恢复 Bundle 给 ViewModel</li>
+<li>相当于 <strong>ViewModel + onSaveInstanceState 的自动化封装</strong></li>
+</ul>
+<pre><code class="kotlin">// 支持的存储类型
+savedStateHandle.set(&quot;name&quot;, &quot;张三&quot;)              // String
+savedStateHandle.set(&quot;age&quot;, 18)                  // Int
+savedStateHandle.set(&quot;isVip&quot;, true)              // Boolean
+savedStateHandle.set(&quot;config&quot;, configObj)        // Parcelable
+savedStateHandle.set(&quot;list&quot;, arrayListOf(1,2,3)) // ArrayList
+
+// 获取
+val name: String = savedStateHandle.get&lt;String&gt;(&quot;name&quot;) ?: &quot;默认值&quot;
+val age: Int = savedStateHandle.get&lt;Int&gt;(&quot;age&quot;) ?: 0
+</code></pre>
+<h2 id="方式三：onRetainNonConfigurationInstance（已废弃）"><a href="#方式三：onRetainNonConfigurationInstance（已废弃）" class="headerlink" title="方式三：onRetainNonConfigurationInstance（已废弃）"></a>方式三：onRetainNonConfigurationInstance（已废弃）</h2><p>这个 API 在 API 11 被 <code>Fragment.setRetainInstance</code> 代替，后来又全部被 ViewModel 代替。了解即可：</p>
+<pre><code class="kotlin">// 已废弃，仅了解
+class MainActivity : AppCompatActivity() &#123;
+    override fun onRetainNonConfigurationInstance(): Any &#123;
+        // 返回要在配置变更时保留的数据
+        return heavyData
+    &#125;
+
+    override fun onCreate(savedInstanceState: Bundle?) &#123;
+        super.onCreate(savedInstanceState)
+        val data = lastNonConfigurationInstance
+    &#125;
+&#125;
+</code></pre>
+<p>现在统一用 ViewModel。</p>
+<h2 id="方式四：SharedPreferences-DataStore"><a href="#方式四：SharedPreferences-DataStore" class="headerlink" title="方式四：SharedPreferences &#x2F; DataStore"></a>方式四：SharedPreferences &#x2F; DataStore</h2><p>用于永久保存的小量键值对数据，进程被杀后仍然有效。</p>
+<h3 id="SharedPreferences"><a href="#SharedPreferences" class="headerlink" title="SharedPreferences"></a>SharedPreferences</h3><pre><code class="kotlin">// 保存
+val prefs = getSharedPreferences(&quot;my_prefs&quot;, Context.MODE_PRIVATE)
+prefs.edit()
+    .putString(&quot;username&quot;, &quot;张三&quot;)
+    .putInt(&quot;level&quot;, 5)
+    .apply()
+
+// 读取
+val username = prefs.getString(&quot;username&quot;, &quot;&quot;)
+val level = prefs.getInt(&quot;level&quot;, 0)
+
+// 在 onPause 中保存
+override fun onPause() &#123;
+    super.onPause()
+    getSharedPreferences(&quot;activity_state&quot;, Context.MODE_PRIVATE)
+        .edit()
+        .putInt(&quot;current_tab&quot;, selectedTab)
+        .putInt(&quot;scroll_y&quot;, scrollView.scrollY)
+        .apply()
+&#125;
+</code></pre>
+<h3 id="DataStore（推荐替代-SP）"><a href="#DataStore（推荐替代-SP）" class="headerlink" title="DataStore（推荐替代 SP）"></a>DataStore（推荐替代 SP）</h3><p>Jetpack DataStore 是 SharedPreferences 的升级版，基于 Flow：</p>
+<pre><code class="kotlin">// 定义 DataStore
+val Context.dataStore: DataStore&lt;Preferences&gt; by preferencesDataStore(name = &quot;settings&quot;)
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val dataStore: DataStore&lt;Preferences&gt;
+) : ViewModel() &#123;
+    val username: Flow&lt;String&gt; = dataStore.data.map &#123; prefs -&gt;
+        prefs[USERNAME_KEY] ?: &quot;&quot;
+    &#125;
+
+    suspend fun saveUsername(name: String) &#123;
+        dataStore.edit &#123; prefs -&gt;
+            prefs[USERNAME_KEY] = name
+        &#125;
+    &#125;
+
+    companion object &#123;
+        val USERNAME_KEY = stringPreferencesKey(&quot;username&quot;)
+    &#125;
+&#125;
+</code></pre>
+<p><strong>SP 与 DataStore 区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SharedPreferences</th>
+<th>DataStore</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API</td>
+<td>同步&#x2F;异步</td>
+<td>异步（Flow）</td>
+</tr>
+<tr>
+<td>线程安全</td>
+<td>需自己保证</td>
+<td>天生线程安全</td>
+</tr>
+<tr>
+<td>错误处理</td>
+<td>无异常机制</td>
+<td>可捕获异常</td>
+</tr>
+<tr>
+<td>主线程读取</td>
+<td>可能阻塞</td>
+<td>绝不阻塞</td>
+</tr>
+<tr>
+<td>类型安全</td>
+<td>弱类型</td>
+<td>强类型（Preferences Key）</td>
+</tr>
+</tbody></table>
+<h2 id="方式五：Room-数据库"><a href="#方式五：Room-数据库" class="headerlink" title="方式五：Room 数据库"></a>方式五：Room 数据库</h2><p>适合结构化的大批量数据，进程被杀后依然存在。</p>
+<pre><code class="kotlin">@Entity(tableName = &quot;user&quot;)
+data class User(
+    @PrimaryKey val id: Int,
+    val name: String,
+    val age: Int
+)
+
+@Dao
+interface UserDao &#123;
+    @Query(&quot;SELECT * FROM user LIMIT 1&quot;)
+    suspend fun getUser(): User?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveUser(user: User)
+&#125;
+
+@Database(entities = [User::class], version = 1)
+abstract class AppDatabase : RoomDatabase() &#123;
+    abstract fun userDao(): UserDao
+&#125;
+
+// 在 ViewModel 中使用
+class UserViewModel(private val userDao: UserDao) : ViewModel() &#123;
+    fun saveUserState(user: User) &#123;
+        viewModelScope.launch &#123;
+            userDao.saveUser(user)
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<h2 id="各方案全景对比"><a href="#各方案全景对比" class="headerlink" title="各方案全景对比"></a>各方案全景对比</h2><table>
+<thead>
+<tr>
+<th>方案</th>
+<th align="center">配置变更<br/>(旋转屏幕)</th>
+<th align="center">进程回收<br/>(后台被杀)</th>
+<th align="center">进程死亡<br/>(关闭APP)</th>
+<th>数据容量</th>
+<th>复杂度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>onSaveInstanceState</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+<td>~50KB</td>
+<td>★☆</td>
+</tr>
+<tr>
+<td><code>ViewModel</code></td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+<td align="center">❌</td>
+<td>无限制</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>ViewModel</code> + <code>SavedStateHandle</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+<td>~50KB</td>
+<td>★★☆</td>
+</tr>
+<tr>
+<td><code>SharedPreferences</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td>适量</td>
+<td>★★☆</td>
+</tr>
+<tr>
+<td><code>DataStore</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td>适量</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td><code>Room</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td>大量</td>
+<td>★★★☆</td>
+</tr>
+<tr>
+<td>自定义文件缓存</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td>无限制</td>
+<td>★★★★</td>
+</tr>
+</tbody></table>
+<h2 id="场景选择决策树"><a href="#场景选择决策树" class="headerlink" title="场景选择决策树"></a>场景选择决策树</h2><pre><code>你需要保存数据吗？
+  ├─ 只是旋转屏幕等配置变更 → ViewModel 就够了
+  ├─ 配置变更 + 进程被回收恢复 → ViewModel + SavedStateHandle
+  ├─ 需要 APP 重启后依然存在 → SharedPreferences / DataStore / Room
+  │    ├─ 键值对、小数据 → DataStore
+  │    └─ 结构化、大量数据 → Room
+  └─ 大文件（图片、音频）→ 自定义文件缓存 + 路径存入 SavedStateHandle
+</code></pre>
+<h2 id="最佳实践"><a href="#最佳实践" class="headerlink" title="最佳实践"></a>最佳实践</h2><h3 id="1-默认使用-ViewModel-SavedStateHandle"><a href="#1-默认使用-ViewModel-SavedStateHandle" class="headerlink" title="1. 默认使用 ViewModel + SavedStateHandle"></a>1. 默认使用 ViewModel + SavedStateHandle</h3><pre><code class="kotlin">class MainViewModel(savedStateHandle: SavedStateHandle) : ViewModel() &#123;
+    var inputText by savedStateHandle.saveable &#123; mutableStateOf(&quot;&quot;) &#125;
+    var isChecked by savedStateHandle.saveable &#123; mutableStateOf(false) &#125;
+&#125;
+
+class MainActivity : ComponentActivity() &#123;
+    private val viewModel: MainViewModel by viewModels()
+    // 配置变更和进程回收都能正确恢复
+&#125;
+</code></pre>
+<h3 id="2-View-必须设置-id"><a href="#2-View-必须设置-id" class="headerlink" title="2. View 必须设置 id"></a>2. View 必须设置 id</h3><pre><code class="xml">&lt;!-- 好 --&gt;
+&lt;EditText android:id=&quot;@+id/input&quot; ... /&gt;
+
+&lt;!-- 差 — 旋转后文本丢失 --&gt;
+&lt;EditText ... /&gt;
+</code></pre>
+<h3 id="3-大数据不要塞-Bundle"><a href="#3-大数据不要塞-Bundle" class="headerlink" title="3. 大数据不要塞 Bundle"></a>3. 大数据不要塞 Bundle</h3><pre><code class="kotlin">// 错
+savedInstanceState.putByteArray(&quot;image&quot;, largeByteArray)
+
+// 对
+val path = saveImageToFile(bitmap)
+savedInstanceState.putString(&quot;image_path&quot;, path)
+</code></pre>
+<h3 id="4-Activity-重建时避免重复初始化"><a href="#4-Activity-重建时避免重复初始化" class="headerlink" title="4. Activity 重建时避免重复初始化"></a>4. Activity 重建时避免重复初始化</h3><pre><code class="kotlin">override fun onCreate(savedInstanceState: Bundle?) &#123;
+    super.onCreate(savedInstanceState)
+    
+    // savedInstanceState != null 说明是重建，别重复加载
+    if (savedInstanceState == null) &#123;
+        viewModel.loadDataFromNetwork()
+    &#125;
+&#125;
+</code></pre>
+<h3 id="5-及时释放资源"><a href="#5-及时释放资源" class="headerlink" title="5. 及时释放资源"></a>5. 及时释放资源</h3><pre><code class="kotlin">override fun onDestroy() &#123;
+    super.onDestroy()
+    if (isFinishing) &#123;
+        // Activity 是真的要销毁了，清理持久缓存
+    &#125; else &#123;
+        // 只是配置变更，ViewModel 会保留，不需要清理
+    &#125;
+&#125;
+</code></pre>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>onSaveInstanceState</code></td>
+<td>系统自动调，适合少量关键 UI 状态，View 有 id 自动保存</td>
+</tr>
+<tr>
+<td><code>ViewModel</code></td>
+<td>配置变更时数据不丢，适合页面业务数据</td>
+</tr>
+<tr>
+<td><code>ViewModel + SavedStateHandle</code></td>
+<td>兼具两者优点，日常开发首选</td>
+</tr>
+<tr>
+<td><code>SharedPreferences</code> &#x2F; <code>DataStore</code></td>
+<td>永久存储小量配置，关闭 APP 也能恢复</td>
+</tr>
+<tr>
+<td><code>Room</code></td>
+<td>存储结构化的用户数据，最稳妥但成本最高</td>
+</tr>
+</tbody></table>
+<p>核心原则：<strong>用 SavedStateHandle 处理配置变更和进程恢复，用 DataStore&#x2F;Room 处理需要长期持久化的数据，千万别把大对象塞进 Bundle。</strong></p>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

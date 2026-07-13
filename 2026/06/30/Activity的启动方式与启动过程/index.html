@@ -1,0 +1,904 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Activity的启动方式与启动过程 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Activity的启动方式与启动过程</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/6/30
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #00a596">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>每次调 <code>startActivity()</code>，背后都经历了一条漫长的跨进程链路。本文将 Activity 的启动分为两层——你写的代码（启动方式）和系统做的事（启动过程），从上到下完整梳理。</p>
+<span id="more"></span>
+
+<h2 id="一、启动方式"><a href="#一、启动方式" class="headerlink" title="一、启动方式"></a>一、启动方式</h2><h3 id="1-显式启动"><a href="#1-显式启动" class="headerlink" title="1. 显式启动"></a>1. 显式启动</h3><p>直接指定目标 Activity 的类名或包名，精准启动：</p>
+<pre><code class="kotlin">// 方式一：传入 Class 对象
+startActivity(Intent(this, SecondActivity::class.java))
+
+// 方式二：通过 ComponentName
+val intent = Intent().apply &#123;
+    component = ComponentName(&quot;com.example&quot;, &quot;com.example.SecondActivity&quot;)
+&#125;
+startActivity(intent)
+
+// 方式三：setClassName
+val intent = Intent().setClassName(&quot;com.example&quot;, &quot;com.example.SecondActivity&quot;)
+startActivity(intent)
+</code></pre>
+<p>显式启动最常用，适合应用内跳转。系统不需要去匹配 IntentFilter，直接通过类名找到目标。</p>
+<h3 id="2-隐式启动"><a href="#2-隐式启动" class="headerlink" title="2. 隐式启动"></a>2. 隐式启动</h3><p>不指定具体 Activity，而是描述”我要做什么”，由系统匹配能处理的 Activity：</p>
+<pre><code class="kotlin">// 打开网页
+startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://www.baidu.com&quot;)))
+
+// 拨号
+startActivity(Intent(Intent.ACTION_DIAL, Uri.parse(&quot;tel:10086&quot;)))
+
+// 发短信
+val intent = Intent(Intent.ACTION_SENDTO, Uri.parse(&quot;smsto:10086&quot;))
+intent.putExtra(&quot;sms_body&quot;, &quot;你好&quot;)
+startActivity(intent)
+
+// 拍照
+startActivity(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
+
+// 选择图片
+startActivity(Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
+</code></pre>
+<p>隐式启动的核心是 <strong>IntentFilter 匹配</strong>——系统去 <code>PackageManagerService</code>（PMS）里查找所有声明了对应 Action、Category、Data 的 Activity，再根据 Priority 选出最优。如果匹配到多个，弹出选择框；如果一个都没匹配到，抛 <code>ActivityNotFoundException</code>。</p>
+<h3 id="2-1-IntentFilter-匹配规则详解"><a href="#2-1-IntentFilter-匹配规则详解" class="headerlink" title="2.1 IntentFilter 匹配规则详解"></a>2.1 IntentFilter 匹配规则详解</h3><p>隐式启动能否成功，取决于 Intent 中的信息能否匹配到目标 Activity 在 <code>AndroidManifest.xml</code> 中声明的 <code>&lt;intent-filter&gt;</code>。匹配分为三个维度：<strong>Action、Category、Data</strong>。</p>
+<h4 id="匹配规则总览"><a href="#匹配规则总览" class="headerlink" title="匹配规则总览"></a>匹配规则总览</h4><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>匹配规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Action</td>
+<td>Intent 中只要<strong>有一个</strong> Action 与 Filter 中某个 Action 一致即通过</td>
+</tr>
+<tr>
+<td>Category</td>
+<td>Intent 中<strong>所有</strong> Category 都必须在 Filter 中存在才算通过</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>scheme → host → port → path → mimeType 层层递进，前一级不匹配直接失败</td>
+</tr>
+</tbody></table>
+<p><strong>三条都必须通过，才算匹配成功。</strong></p>
+<h4 id="Action-匹配"><a href="#Action-匹配" class="headerlink" title="Action 匹配"></a>Action 匹配</h4><pre><code class="xml">&lt;!-- AndroidManifest.xml 中声明 --&gt;
+&lt;activity android:name=&quot;.ShareActivity&quot;&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name=&quot;android.intent.action.SEND&quot; /&gt;
+        &lt;action android:name=&quot;android.intent.action.SEND_MULTIPLE&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<pre><code class="kotlin">// Intent 中设置一个 Action，命中 SEND → 匹配成功
+val intent = Intent(Intent.ACTION_SEND)
+intent.type = &quot;text/plain&quot;
+startActivity(intent)
+</code></pre>
+<p>规则：Filter 可以声明多个 Action，Intent 只需要匹配其中<strong>任意一个</strong>即可。</p>
+<p>**必须加 <code>CATEGORY_DEFAULT</code>**：隐式启动时系统会自动给 Intent 加上 <code>android.intent.category.DEFAULT</code>。如果你的 <code>&lt;intent-filter&gt;</code> 里没声明这个 Category，匹配直接失败。这是最常见的隐式启动崩溃原因。</p>
+<h4 id="Category-匹配"><a href="#Category-匹配" class="headerlink" title="Category 匹配"></a>Category 匹配</h4><pre><code class="xml">&lt;activity android:name=&quot;.MainActivity&quot;&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name=&quot;android.intent.action.MAIN&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<p>规则：</p>
+<ul>
+<li>Intent 中通过 <code>addCategory()</code> 添加的<strong>每一个</strong> Category，都必须在 Filter 中存在</li>
+<li>Intent 中<strong>没有</strong>声明的 Category，不会影响匹配（系统自动加的 DEFAULT 除外）</li>
+<li><code>Intent.ACTION_MAIN</code> + <code>CATEGORY_LAUNCHER</code> 是桌面图标的标准组合</li>
+</ul>
+<p><strong>点击图标到底是怎么找到 App 的？</strong></p>
+<p>首先，Launcher 在启动时或应用安装&#x2F;卸载时，会通过 PMS 扫描所有声明了 <code>ACTION_MAIN + CATEGORY_LAUNCHER</code> 的 Activity，把它们的<strong>包名、类名、图标、应用名</strong>缓存到本地：</p>
+<pre><code class="kotlin">// Launcher 初始化时
+val intent = Intent(Intent.ACTION_MAIN).apply &#123;
+    addCategory(Intent.CATEGORY_LAUNCHER)
+&#125;
+val resolveInfos = packageManager.queryIntentActivities(intent, 0)
+// 拿到所有带桌面图标的 App 信息：
+// resolveInfos[0].activityInfo.packageName  → &quot;com.example.app1&quot;
+// resolveInfos[0].loadIcon(pm)              → 图标 Drawable
+// resolveInfos[0].loadLabel(pm)             → &quot;我的应用&quot;
+// ...
+</code></pre>
+<p>Launcher 根据这个列表绘制桌面图标。每个图标背后已经绑定了所在的<strong>包名</strong>。</p>
+<p>当你点击某个图标时：</p>
+<pre><code class="kotlin">// 点击图标，Launcher 带上包名精准启动
+val intent = Intent(Intent.ACTION_MAIN).apply &#123;
+    addCategory(Intent.CATEGORY_LAUNCHER)
+    setPackage(&quot;com.example.app1&quot;)  // ← 关键！指定了包名
+&#125;
+startActivity(intent)
+</code></pre>
+<p><code>setPackage()</code> 限定了<strong>只在该包范围内匹配</strong>，所以虽然所有 App 都声明了 <code>MAIN + LAUNCHER</code>，但 <code>setPackage(&quot;com.example.app1&quot;)</code> 只会在 <code>app1</code> 里搜，不会串到别的 App。</p>
+<pre><code class="xml">&lt;!-- 所有 App 都声明了这个，但 Launcher 用 setPackage 区分 --&gt;
+&lt;activity android:name=&quot;.MainActivity&quot;&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name=&quot;android.intent.action.MAIN&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<p>一个 App 可以有多个 Activity 声明 <code>MAIN + LAUNCHER</code>——桌面上就会出现多个图标。如果没有 Activity 声明这对组合，App 仍然可以正常安装运行，只是桌面没有入口图标（常见于纯后台 Service 的 App）。</p>
+<p>所以完整流程：<strong>Launcher 提前扫描并缓存所有入口 → 每个图标绑定包名 → 点击时用 <code>setPackage()</code> 精准命中。</strong></p>
+<pre><code class="kotlin">// 这样写是匹配不到桌面图标的——缺少 CATEGORY_LAUNCHER
+val intent = Intent(Intent.ACTION_MAIN)
+// 系统尝试匹配，但找不到对应 Activity，启动失败
+</code></pre>
+<h4 id="Data-匹配"><a href="#Data-匹配" class="headerlink" title="Data 匹配"></a>Data 匹配</h4><p>Data 由 URI 和 MIME 类型两部分组成，匹配是<strong>逐级递进</strong>的：</p>
+<pre><code>URI:  scheme://host:port/path
+      └─┬──┘  └─┬─┘ └┬─┘ └─┬┘
+        │       │    │     └── path
+        │       │    └── port（可选）
+        │       └── host
+        └── scheme
+</code></pre>
+<pre><code class="xml">&lt;!-- 精确匹配某个域名的文章页 --&gt;
+&lt;intent-filter&gt;
+    &lt;action android:name=&quot;android.intent.action.VIEW&quot; /&gt;
+    &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;data
+        android:scheme=&quot;https&quot;
+        android:host=&quot;www.example.com&quot;
+        android:pathPrefix=&quot;/article&quot; /&gt;
+&lt;/intent-filter&gt;
+
+&lt;!-- 匹配所有 https 链接 --&gt;
+&lt;intent-filter&gt;
+    &lt;action android:name=&quot;android.intent.action.VIEW&quot; /&gt;
+    &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;data android:scheme=&quot;https&quot; /&gt;
+&lt;/intent-filter&gt;
+</code></pre>
+<p>匹配优先级是<strong>层级制</strong>的：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>scheme</code> 不匹配</td>
+<td>直接失败，不再往下看 host、path</td>
+</tr>
+<tr>
+<td><code>scheme</code> 匹配，<code>host</code> 不匹配</td>
+<td>失败</td>
+</tr>
+<tr>
+<td><code>scheme</code> + <code>host</code> 匹配，<code>path</code> 不匹配</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>全部匹配</td>
+<td>成功</td>
+</tr>
+</tbody></table>
+<p>Filter 中没声明的属性（如没写 <code>host</code>）表示不限制该层级，Intent 中任意值都算匹配通过。</p>
+<p><strong>MIME 类型匹配</strong>：</p>
+<pre><code class="xml">&lt;!-- 匹配图片 --&gt;
+&lt;intent-filter&gt;
+    &lt;action android:name=&quot;android.intent.action.SEND&quot; /&gt;
+    &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;data android:mimeType=&quot;image/*&quot; /&gt;
+&lt;/intent-filter&gt;
+
+&lt;!-- 匹配文本 --&gt;
+&lt;intent-filter&gt;
+    &lt;action android:name=&quot;android.intent.action.SEND&quot; /&gt;
+    &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;data android:mimeType=&quot;text/plain&quot; /&gt;
+&lt;/intent-filter&gt;
+</code></pre>
+<pre><code class="kotlin">// 分享文本
+val intent = Intent(Intent.ACTION_SEND).apply &#123;
+    type = &quot;text/plain&quot;
+    putExtra(Intent.EXTRA_TEXT, &quot;分享一段文字&quot;)
+&#125;
+startActivity(intent)
+// 会弹出选择框：微信、短信、邮件……所有注册了 ACTION_SEND + text/plain 的 App
+</code></pre>
+<h4 id="Priority-优先级"><a href="#Priority-优先级" class="headerlink" title="Priority 优先级"></a>Priority 优先级</h4><p>当多个 Activity 同时满足匹配条件时，通过 <code>priority</code> 决定谁优先：</p>
+<pre><code class="xml">&lt;intent-filter android:priority=&quot;100&quot;&gt;
+    &lt;action android:name=&quot;android.intent.action.VIEW&quot; /&gt;
+    &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+    &lt;data android:scheme=&quot;https&quot; /&gt;
+&lt;/intent-filter&gt;
+</code></pre>
+<ul>
+<li>取值范围：-1000 到 1000，默认 0</li>
+<li>值越大优先级越高</li>
+<li>只有当 Intent 没有指定具体组件名（纯隐式）时才生效</li>
+<li><strong>同 App 内部</strong>高优先级的 Activity 直接启动，不弹选择框</li>
+<li><strong>不同 App</strong> 之间 priority 一般被忽略（防止恶意 App 抢优先级）</li>
+</ul>
+<h4 id="匹配验证：PackageManager-resolveActivity"><a href="#匹配验证：PackageManager-resolveActivity" class="headerlink" title="匹配验证：PackageManager.resolveActivity"></a>匹配验证：PackageManager.resolveActivity</h4><p>在启动前可以检查是否有 Activity 能处理该 Intent，防止崩溃：</p>
+<pre><code class="kotlin">val intent = Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://example.com&quot;))
+
+if (intent.resolveActivity(packageManager) != null) &#123;
+    startActivity(intent)
+&#125; else &#123;
+    Toast.makeText(this, &quot;没有能处理该链接的应用&quot;, Toast.LENGTH_SHORT).show()
+&#125;
+
+// 也可以用 queryIntentActivities 获取所有匹配项
+val activities = packageManager.queryIntentActivities(intent, 0)
+if (activities.size &gt; 1) &#123;
+    // 多个选择，可以自定义选择器
+    val chooser = Intent.createChooser(intent, &quot;请选择打开方式&quot;)
+    startActivity(chooser)
+&#125;
+</code></pre>
+<h3 id="3-携带数据"><a href="#3-携带数据" class="headerlink" title="3. 携带数据"></a>3. 携带数据</h3><pre><code class="kotlin">val intent = Intent(this, DetailActivity::class.java).apply &#123;
+    putExtra(&quot;id&quot;, 123)
+    putExtra(&quot;title&quot;, &quot;文章标题&quot;)
+    putExtra(&quot;user&quot;, UserParcelable(&quot;张三&quot;, 18))
+&#125;
+
+// 目标 Activity 中读取
+val id = intent.getIntExtra(&quot;id&quot;, 0)
+val title = intent.getStringExtra(&quot;title&quot;) ?: &quot;&quot;
+</code></pre>
+<p>Binder 传输有 1MB 限制（实际可用约 500KB），大对象别塞进 Intent。</p>
+<h3 id="4-获取返回结果"><a href="#4-获取返回结果" class="headerlink" title="4. 获取返回结果"></a>4. 获取返回结果</h3><p><code>startActivityForResult</code> 已废弃，推荐 <code>ActivityResult API</code>，使用前需要先<strong>注册 launcher</strong>，再调用 <code>launch()</code> 启动：</p>
+<pre><code class="kotlin">// ========== 例1：启动 Activity 获取通用结果 ==========
+private val startForResult = registerForActivityResult(
+    ActivityResultContracts.StartActivityForResult()
+) &#123; result -&gt;
+    if (result.resultCode == Activity.RESULT_OK) &#123;
+        val name = result.data?.getStringExtra(&quot;name&quot;) ?: &quot;&quot;
+        val age = result.data?.getIntExtra(&quot;age&quot;, 0) ?: 0
+        textView.text = &quot;收到：$name, $age 岁&quot;
+    &#125;
+&#125;
+// 启动
+startForResult.launch(Intent(this, EditActivity::class.java))
+
+// ========== 例2：选择图片 ==========
+private val pickImage = registerForActivityResult(
+    ActivityResultContracts.GetContent()
+) &#123; uri: Uri? -&gt;
+    uri?.let &#123; imageView.setImageURI(it) &#125;
+&#125;
+// 启动：一行代码，不需要手动构造 Intent
+pickImage.launch(&quot;image/*&quot;)
+
+// ========== 例3：拍照 ==========
+private val takePhoto = registerForActivityResult(
+    ActivityResultContracts.TakePicture()
+) &#123; success: Boolean -&gt;
+    if (success) &#123;
+        imageView.setImageURI(photoUri)  // photoUri 是启动时传入的
+    &#125;
+&#125;
+// 启动时传入保存照片的 URI
+takePhoto.launch(photoUri)
+
+// ========== 例4：请求权限 ==========
+private val requestPermission = registerForActivityResult(
+    ActivityResultContracts.RequestPermission()
+) &#123; granted: Boolean -&gt;
+    if (granted) &#123;
+        openCamera()
+    &#125; else &#123;
+        showPermissionDeniedDialog()
+    &#125;
+&#125;
+// 启动
+requestPermission.launch(Manifest.permission.CAMERA)
+
+// ========== 例5：请求多个权限 ==========
+private val requestMultiplePermissions = registerForActivityResult(
+    ActivityResultContracts.RequestMultiplePermissions()
+) &#123; permissions: Map&lt;String, Boolean&gt; -&gt;
+    val allGranted = permissions.all &#123; it.value &#125;
+    if (allGranted) &#123;
+        openCamera()
+    &#125;
+&#125;
+// 启动
+requestMultiplePermissions.launch(
+    arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+)
+
+// ========== 例6：打开文档 ==========
+private val openDocument = registerForActivityResult(
+    ActivityResultContracts.OpenDocument()
+) &#123; uri: Uri? -&gt;
+    uri?.let &#123; readFileContent(it) &#125;
+&#125;
+// 启动
+openDocument.launch(arrayOf(&quot;application/pdf&quot;, &quot;text/plain&quot;))
+
+// ========== 例7：创建文档 ==========
+private val createDocument = registerForActivityResult(
+    ActivityResultContracts.CreateDocument(&quot;text/plain&quot;)
+) &#123; uri: Uri? -&gt;
+    uri?.let &#123; writeToFile(it) &#125;
+&#125;
+// 启动
+createDocument.launch(&quot;my_note.txt&quot;)
+</code></pre>
+<p><strong>ActivityResult API 与旧 API 的对比</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>startActivityForResult</code></th>
+<th><code>ActivityResult API</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>声明方式</td>
+<td>覆写 <code>onActivityResult</code></td>
+<td><code>registerForActivityResult</code></td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>Activity 销毁后回调崩溃</td>
+<td>自动感知生命周期，安全</td>
+</tr>
+<tr>
+<td>Fragment 中使用</td>
+<td>需手动处理 <code>requestCode</code></td>
+<td>Fragment 中直接声明即可</td>
+</tr>
+<tr>
+<td>权限请求</td>
+<td>需配合 <code>onRequestPermissionsResult</code></td>
+<td>内置 <code>RequestPermission</code> 合约</td>
+</tr>
+<tr>
+<td>内置合约</td>
+<td>无，全手写 Intent</td>
+<td><code>TakePicture</code>、<code>GetContent</code>、<code>OpenDocument</code> 等</td>
+</tr>
+</tbody></table>
+<p>核心优势：<strong>生命周期感知 + 类型安全</strong>。launcher 在 <code>onCreate</code> 或 <code>onStart</code> 前注册，在 <code>onDestroy</code> 后自动解绑，不会出现”页面已销毁但回调还触发”导致的内存泄漏或崩溃。</p>
+<h3 id="5-Intent-Flag"><a href="#5-Intent-Flag" class="headerlink" title="5. Intent Flag"></a>5. Intent Flag</h3><p>Flag 可以改变 Activity 的任务栈行为：</p>
+<pre><code class="kotlin">// FLAG_ACTIVITY_NEW_TASK：在新 Task 中启动
+intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+// FLAG_ACTIVITY_CLEAR_TOP：清掉目标上方的所有 Activity
+intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+
+// FLAG_ACTIVITY_SINGLE_TOP：等同于 singleTop
+intent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+// FLAG_ACTIVITY_CLEAR_TASK：先清空整个 Task
+intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+// FLAG_ACTIVITY_NO_HISTORY：不保留在返回栈中
+intent.flags = Intent.FLAG_ACTIVITY_NO_HISTORY
+
+// FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS：不出现在最近任务列表
+intent.flags = Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+</code></pre>
+<p>与 manifest 中的 <code>launchMode</code> 的关系：<strong>Intent flag 优先级高于 manifest 中声明</strong>。</p>
+<h3 id="6-启动模式"><a href="#6-启动模式" class="headerlink" title="6. 启动模式"></a>6. 启动模式</h3><p>启动模式决定了 Activity 在任务栈中的存在方式，详见：<a href="/2026/03/15/Activity%E7%9A%84%E5%9B%9B%E7%A7%8D%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F/">Activity的四种启动模式</a>。</p>
+<hr>
+<h2 id="二、启动过程"><a href="#二、启动过程" class="headerlink" title="二、启动过程"></a>二、启动过程</h2><p><code>startActivity</code> 一行代码，系统背后经历了以下完整链路：</p>
+<h3 id="整体流程图"><a href="#整体流程图" class="headerlink" title="整体流程图"></a>整体流程图</h3><pre><code>┌─────────────┐
+│   Launcher   │  App 进程 A（点击桌面图标）
+│   点击图标    │
+└──────┬──────┘
+       │ startActivity(intent)
+       │ ──── Binder IPC ────→
+       ▼
+┌──────────────────────────────────────────────────┐
+│              AMS（SystemServer 进程）              │
+│                                                   │
+│  ① 解析 Intent，找到目标 Activity                   │
+│  ② 权限检查（permission check）                    │
+│  ③ 任务栈管理（是否需要新建 Task、清除栈顶等）        │
+│  ④ 判断目标进程是否存在                            │
+│     ├─ 存在 → 直接发启动指令                       │
+│     └─ 不存在 → 通知 Zygote 创建新进程              │
+└──────────┬───────────────────────────────────────┘
+           │
+           │ 进程不存在，通过 Socket 通知 Zygote
+           ▼
+┌─────────────┐
+│   Zygote    │  独立进程（Android 所有 App 进程之祖）
+│   fork()    │  复制自身，生成新 App 进程
+└──────┬──────┘
+       │ Zygote 预加载了常用类库，fork 后子进程直接继承
+       ▼
+┌─────────────────────┐
+│   新 App 进程         │
+│                      │
+│  ActivityThread      │
+│      .main()         │
+│        │             │
+│        ├── Looper.prepareMainLooper()
+│        │   创建主线程 Looper，此后所有生命周期回调
+│        │   都在这个主线程的消息队列中排队执行
+│        │             │
+│        ├── ActivityThread thread = new ActivityThread()
+│        │             │
+│        └── thread.attach(false)
+│             │         │
+│             │   通过 Binder 告诉 AMS：&quot;我启动好了&quot;
+│             ▼         │
+│            ┌──────────┘
+│            │ AMS 收到 attach()
+│            │ ───────── Binder ─────────→
+│            │ 通知 ActivityThread 创建 Application
+│            ▼
+│     bindApplication()
+│       ├── 创建 Application 对象
+│       └── Application.onCreate()
+│            │
+│            │ AMS 发 scheduleTransaction
+│            │ ───────── Binder ─────────→
+│            ▼
+│     启动 Activity
+│       ├── Activity 对象创建
+│       ├── Activity.attach()
+│       ├── Activity.onCreate()
+│       ├── Activity.onStart()
+│       ├── Activity.onResume()
+│       └── DecorView 添加到 Window → 显示
+│
+└─────────────────────┘
+</code></pre>
+<h3 id="逐步详解"><a href="#逐步详解" class="headerlink" title="逐步详解"></a>逐步详解</h3><h4 id="第-1-步：Launcher-发起-startActivity"><a href="#第-1-步：Launcher-发起-startActivity" class="headerlink" title="第 1 步：Launcher 发起 startActivity"></a>第 1 步：Launcher 发起 startActivity</h4><p>Launcher 本身也是一个 App，调用 <code>startActivity</code> 后，通过 Binder 调用 AMS 的 <code>startActivity</code> 方法。这一步<strong>不是直接调 AMS</strong>，而是经过以下代理链：</p>
+<pre><code>Activity.startActivity()
+  → Instrumentation.execStartActivity()
+    → ActivityTaskManager.getService().startActivity()
+      → IActivityTaskManager.Stub.Proxy.startActivity()  ← Binder Proxy
+        → AMS.startActivity()  ← SystemServer 进程
+</code></pre>
+<h4 id="第-2-步：AMS-分析处理"><a href="#第-2-步：AMS-分析处理" class="headerlink" title="第 2 步：AMS 分析处理"></a>第 2 步：AMS 分析处理</h4><p>AMS（ActivityManagerService）做的事：</p>
+<ul>
+<li>通过 <code>PackageManagerService</code> 解析 Intent，找到目标 Activity 的信息</li>
+<li>检查调用者是否有对应权限</li>
+<li>确定目标 Activity 的 Task（用 <code>launchMode</code> 和 <code>taskAffinity</code> 计算）</li>
+<li>处理 Intent flag（<code>FLAG_ACTIVITY_NEW_TASK</code> 等）</li>
+</ul>
+<pre><code class="java">// 简化的 AMS 内部逻辑
+ActivityRecord target = resolveActivity(intent);        // 解析目标
+checkPermission(caller, target);                         // 权限检查
+Task task = findOrCreateTask(target, launchMode);       // 任务栈管理
+</code></pre>
+<h4 id="第-3-步：Zygote-创建新进程"><a href="#第-3-步：Zygote-创建新进程" class="headerlink" title="第 3 步：Zygote 创建新进程"></a>第 3 步：Zygote 创建新进程</h4><p>如果目标 Activity 所在进程不存在：</p>
+<pre><code>AMS —— Socket(非 Binder!) ——→ Zygote 进程
+                               ZygoteInit.main()
+                                 → ZygoteServer.runSelectLoop()
+                                   → ZygoteConnection.processOneCommand()
+                                     → Zygote.forkAndSpecialize()
+</code></pre>
+<p><strong>为什么用 Socket 而不是 Binder？</strong></p>
+<p>Zygote 用的是 <code>AF_UNIX</code> Socket，不是 Binder。原因：</p>
+<ul>
+<li>Zygote 是单线程事件循环，fork 前不能有多线程操作（否则 fork 后子进程可能死锁）</li>
+<li>Socket 是同步的，AMS 发指令后等 Zygote 完成 fork 和返回 PID</li>
+<li>Binder 依赖多线程线程池，fork 时不安全</li>
+</ul>
+<p><strong>fork 后子进程继承了什什么？</strong></p>
+<p>Zygote 启动时预加载了系统和 Android 的常用类、资源，fork 时子进程的只读内存直接<strong>共享父进程</strong>（写时复制），不用重新加载。这就是为什么冷启动时间比完全重新起一个进程快得多。</p>
+<h4 id="第-4-步：ActivityThread-main"><a href="#第-4-步：ActivityThread-main" class="headerlink" title="第 4 步：ActivityThread.main()"></a>第 4 步：ActivityThread.main()</h4><p>新进程的入口是 <code>ActivityThread.main()</code>：</p>
+<pre><code class="java">public static void main(String[] args) &#123;
+    Looper.prepareMainLooper();          // ① 初始化主线程 Looper
+    ActivityThread thread = new ActivityThread();
+    thread.attach(false);                 // ② 告诉 AMS：&quot;我已经就绪&quot;
+    Looper.loop();                        // ③ 进入消息循环，永不返回
+&#125;
+</code></pre>
+<p>此后，<strong>所有生命周期回调都通过主线程的 Handler 分发</strong>。AMS 发过来的消息：</p>
+<pre><code class="java">// 主线程 Handler 内部
+case BIND_APPLICATION:
+    handleBindApplication(data);   // → Application.onCreate()
+case LAUNCH_ACTIVITY:
+    handleLaunchActivity(data);    // → Activity.onCreate()
+case RESUME_ACTIVITY:
+    handleResumeActivity(data);    // → Activity.onResume()
+</code></pre>
+<h4 id="第-5-步：Application-初始化"><a href="#第-5-步：Application-初始化" class="headerlink" title="第 5 步：Application 初始化"></a>第 5 步：Application 初始化</h4><pre><code class="java">// ActivityThread.handleBindApplication()
+Application app = makeApplication();
+app.onCreate();  // 你的 Application.onCreate()
+</code></pre>
+<p>Application 的 <code>onCreate</code> 在所有 Activity 之前执行。在这里初始化三方 SDK、加载全局配置等操作会<strong>直接增加冷启动时间</strong>。</p>
+<h4 id="第-6-步：Activity-启动"><a href="#第-6-步：Activity-启动" class="headerlink" title="第 6 步：Activity 启动"></a>第 6 步：Activity 启动</h4><pre><code class="java">// ActivityThread.handleLaunchActivity()
+Activity activity = performLaunchActivity(r);  // 创建 Activity 对象
+activity.onCreate(savedInstanceState);        // 你重写的 onCreate
+activity.onStart();
+
+// 接着
+handleResumeActivity(r);
+activity.onResume();
+
+// 关键一步：把 DecorView 挂到 WindowManager
+wm.addView(decor, l);  // 触发真正的 View 绘制
+</code></pre>
+<hr>
+<h2 id="三、冷启动、热启动、温启动"><a href="#三、冷启动、热启动、温启动" class="headerlink" title="三、冷启动、热启动、温启动"></a>三、冷启动、热启动、温启动</h2><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>进程状态</th>
+<th>Activity 状态</th>
+<th>耗时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷启动</td>
+<td>进程未创建</td>
+<td>Activity 未创建</td>
+<td>最长</td>
+</tr>
+<tr>
+<td>热启动</td>
+<td>进程在跑</td>
+<td>Activity 在栈中（后台）</td>
+<td>最短</td>
+</tr>
+<tr>
+<td>温启动</td>
+<td>进程在跑</td>
+<td>Activity 已销毁</td>
+<td>中等</td>
+</tr>
+</tbody></table>
+<p><strong>冷启动</strong>经历的步骤最多：创建进程 → Application 初始化 → Activity 创建 → 布局绘制。其中进程创建和 Application 初始化占了启动时间的 60% 以上。</p>
+<p><strong>热启动</strong>只是把后台的 Activity 提到前台，从 <code>onRestart</code> → <code>onStart</code> → <code>onResume</code>，几乎瞬间完成。</p>
+<p><strong>温启动</strong>进程还在，但 Activity 被回收了（如因内存不足被杀），需要重新走 <code>onCreate</code> 但不需要创建进程和 Application。</p>
+<hr>
+<h2 id="四、卡顿原因"><a href="#四、卡顿原因" class="headerlink" title="四、卡顿原因"></a>四、卡顿原因</h2><h3 id="1-Application-onCreate-太重"><a href="#1-Application-onCreate-太重" class="headerlink" title="1. Application.onCreate 太重"></a>1. Application.onCreate 太重</h3><pre><code class="kotlin">class MyApplication : Application() &#123;
+    override fun onCreate() &#123;
+        super.onCreate()
+        initBugly()           // 初始化崩溃上报 SDK
+        initMMKV()            // 初始化存储
+        initImageLoader()     // 初始化图片加载
+        initRouter()          // 初始化路由
+        initFont()            // 加载字体
+        // 冷启动时间 + 300ms
+    &#125;
+&#125;
+</code></pre>
+<p>每个初始化操作都在主线程执行，逐个累加。<strong>最优实践</strong>：只初始化崩溃上报和存储，其余挪到 IdleHandler 或异步线程。</p>
+<h3 id="2-布局嵌套过深"><a href="#2-布局嵌套过深" class="headerlink" title="2. 布局嵌套过深"></a>2. 布局嵌套过深</h3><p><code>setContentView</code> 需要解析 XML、递归构建 View 树。用 <code>ConstraintLayout</code> 代替多层嵌套的 <code>LinearLayout</code>&#x2F;<code>RelativeLayout</code>。</p>
+<h3 id="3-主线程读-SP-文件"><a href="#3-主线程读-SP-文件" class="headerlink" title="3. 主线程读 SP 文件"></a>3. 主线程读 SP 文件</h3><p><code>getSharedPreferences().getString()</code> 会同步读磁盘：第一次调用要从 XML 文件解析，且可能在主线程。高版本 Android 已优化，但首次调用仍然有开销。推荐迁移到 Jetpack <code>DataStore</code>。</p>
+<h3 id="4-启动过程中多余的-startActivity"><a href="#4-启动过程中多余的-startActivity" class="headerlink" title="4. 启动过程中多余的 startActivity"></a>4. 启动过程中多余的 startActivity</h3><pre><code class="kotlin">override fun onCreate(savedInstanceState: Bundle?) &#123;
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_splash)
+
+    // 错误：在 Splash Activity 的 onCreate 中立即启动 MainActivity
+    startActivity(Intent(this, MainActivity::class.java))
+    finish()
+&#125;
+</code></pre>
+<p>这样生命周期链路变为：Splash <code>onCreate → onResume → onPause</code> → Main <code>onCreate → onResume</code> → Splash <code>onStop → onDestroy</code>。两次 Activity 生命周期交叉执行，白屏时间变长。</p>
+<p>应该用 <code>windowBackground</code> 做 Splash 或推迟到 <code>onResume</code> 之后。</p>
+<h3 id="5-Service-拖慢进程创建"><a href="#5-Service-拖慢进程创建" class="headerlink" title="5. Service 拖慢进程创建"></a>5. Service 拖慢进程创建</h3><p>如果在 <code>AndroidManifest.xml</code> 中声明了 <code>android:process</code> 的 Service 要随进程一起启动，Service 的初始化会阻塞 Activity 的启动序列。</p>
+<hr>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>核心要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显式启动</td>
+<td>指定 Class 或 ComponentName，应用内跳转</td>
+</tr>
+<tr>
+<td>隐式启动</td>
+<td>Action + Category + Data 描述意图，系统匹配</td>
+</tr>
+<tr>
+<td>Intent Flag</td>
+<td>改变任务栈行为，优先级高于 manifest 声明</td>
+</tr>
+<tr>
+<td>ActivityResult</td>
+<td>替代 onActivityResult，生命周期感知</td>
+</tr>
+<tr>
+<td>启动链路</td>
+<td>startActivity → Binder → AMS → Socket → Zygote fork → ActivityThread.main → 生命周期回调</td>
+</tr>
+<tr>
+<td>核心角色</td>
+<td>AMS 总调度、Zygote fork 进程、ActivityThread 主线程入口</td>
+</tr>
+<tr>
+<td>AMS ↔ Zygote</td>
+<td>Socket 通信，不是 Binder（避免 fork 时线程死锁）</td>
+</tr>
+<tr>
+<td>冷启动瓶颈</td>
+<td>进程创建 + Application 初始化 + 布局解析</td>
+</tr>
+<tr>
+<td>优化思路</td>
+<td>Application 懒初始化、减少布局层级、异步 IO、避免连环 startActivity</td>
+</tr>
+</tbody></table>
+<p>理解启动过程的真正价值，不是记住每一步的代码在哪，而是你能回答：<strong>为什么冷启动慢？从哪一步开始优化？AMS 到底管什么？</strong> 有了完整的链路图，这些问题自然有答案。</p>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

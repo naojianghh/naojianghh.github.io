@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Android Binder详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Android Binder详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/6/26
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #03a9f4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>Binder 是 Android 从底层向上层贯穿始终的核心机制，四大组件的交互、系统服务的调用、多进程通信全部依赖它。理解 Binder 是理解 Android 系统运作方式的关键一步。</p>
+<span id="more"></span>
+
+<h2 id="为什么需要-Binder？"><a href="#为什么需要-Binder？" class="headerlink" title="为什么需要 Binder？"></a>为什么需要 Binder？</h2><p>Android 每个 App 默认运行在独立进程中，进程之间内存隔离。但实际开发中大量场景需要跨进程交互：</p>
+<ul>
+<li><code>startActivity()</code> —— App 进程要通知 AMS（SystemServer 进程）</li>
+<li><code>bindService()</code> —— App 进程要和 Service 进程通信</li>
+<li>ContentProvider —— 数据在不同进程间共享</li>
+<li><code>getSystemService()</code> —— 获取各种系统服务</li>
+</ul>
+<p>跨进程就要走 IPC。要理解 IPC，先要了解 Linux 的进程空间划分：</p>
+<p><img src="/images/binder/process-space.png" alt="进程空间划分"></p>
+<ul>
+<li><strong>用户空间</strong>：每个进程独享，数据不可共享</li>
+<li><strong>内核空间</strong>：所有进程共用，数据可共享</li>
+<li>进程间要通信，必须通过内核空间中转——这就是 IPC 的本质</li>
+</ul>
+<p><img src="/images/binder/ipc-basic.png" alt="IPC基本原理"></p>
+<p>Linux 本身提供了管道、共享内存、Socket 等 IPC 机制，但 Android 选择了自研的 Binder。为什么？</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>管道</td>
+<td>单向通信，不适合频繁的双向交互</td>
+</tr>
+<tr>
+<td>共享内存</td>
+<td>同步复杂，没有统一的安全校验</td>
+</tr>
+<tr>
+<td>Socket</td>
+<td>连接数有限，不适合大量系统服务与 App 的频繁调用</td>
+</tr>
+<tr>
+<td><strong>Binder</strong></td>
+<td>Android 定制，实现一次性数据拷贝、实名服务、引用计数管理、UID&#x2F;PID 身份校验</td>
+</tr>
+</tbody></table>
+<h2 id="Binder-的核心架构"><a href="#Binder-的核心架构" class="headerlink" title="Binder 的核心架构"></a>Binder 的核心架构</h2><p>Binder 通信模型基于 Client-Server 架构，加上 Binder 驱动和 ServiceManager 总共四个角色：</p>
+<p><img src="/images/binder/binder-model.png" alt="Binder通信模型"></p>
+<p><strong>模型角色说明</strong>：</p>
+<p><img src="/images/binder/roles.png" alt="角色说明"></p>
+<ul>
+<li><strong>Client</strong>：调用方，持有远端服务的 Proxy 对象</li>
+<li><strong>Service</strong>：服务提供方，持有处理请求的 Stub</li>
+<li><strong>ServiceManager</strong>：服务注册中心，统一管理所有 Binder 服务（引用句柄固定为 0）</li>
+<li><strong>Binder 驱动</strong>（内核层）：负责数据传输、线程调度、引用计数、内存映射</li>
+</ul>
+<p>需要注意的是，Client、Service、ServiceManager 都处于用户空间，<strong>三者之间不能直接交互</strong>，必须全部通过内核空间的 Binder 驱动来中转：</p>
+<p><img src="/images/binder/indirect.png" alt="非直接交互"></p>
+<p>你调用的每一步都走这个流程：Proxy 打包参数 → 驱动传数据 → Stub 解包执行 → 结果原路返回。</p>
+<h2 id="从一段代码看-Binder-怎么用"><a href="#从一段代码看-Binder-怎么用" class="headerlink" title="从一段代码看 Binder 怎么用"></a>从一段代码看 Binder 怎么用</h2><h3 id="1-定义接口（AIDL）"><a href="#1-定义接口（AIDL）" class="headerlink" title="1. 定义接口（AIDL）"></a>1. 定义接口（AIDL）</h3><pre><code class="java">// IMyService.aidl
+package com.example;
+
+interface IMyService &#123;
+    String greet(String name);
+    int add(int a, int b);
+&#125;
+</code></pre>
+<p>编译后 AIDL 自动生成 <code>IMyService.java</code>，包含 <code>Stub</code>（服务端骨架）和 <code>Proxy</code>（客户端代理）。</p>
+<h3 id="2-Service-端实现"><a href="#2-Service-端实现" class="headerlink" title="2. Service 端实现"></a>2. Service 端实现</h3><pre><code class="kotlin">class MyRemoteService : Service() &#123;
+
+    private val binder = object : IMyService.Stub() &#123;
+        override fun greet(name: String?): String &#123;
+            return &quot;你好，$name！这是来自远端进程的问候&quot;
+        &#125;
+
+        override fun add(a: Int, b: Int): Int &#123;
+            return a + b
+        &#125;
+    &#125;
+
+    override fun onBind(intent: Intent?): IBinder = binder
+&#125;
+</code></pre>
+<p>在 <code>AndroidManifest.xml</code> 中声明独立进程：</p>
+<pre><code class="xml">&lt;service
+    android:name=&quot;.MyRemoteService&quot;
+    android:process=&quot;:remote&quot; /&gt;
+</code></pre>
+<h3 id="3-Client-端调用"><a href="#3-Client-端调用" class="headerlink" title="3. Client 端调用"></a>3. Client 端调用</h3><pre><code class="kotlin">class MainActivity : AppCompatActivity() &#123;
+
+    private var remoteService: IMyService? = null
+
+    private val connection = object : ServiceConnection &#123;
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) &#123;
+            // 拿到远端 Binder，转成本地可调用的接口
+            remoteService = IMyService.Stub.asInterface(service)
+            
+            // 像调本地方法一样调远端
+            val result = remoteService?.add(3, 5)
+            textView.text = &quot;3 + 5 = $result&quot;
+        &#125;
+
+        override fun onServiceDisconnected(name: ComponentName?) &#123;
+            remoteService = null
+        &#125;
+    &#125;
+
+    override fun onStart() &#123;
+        super.onStart()
+        val intent = Intent(this, MyRemoteService::class.java)
+        bindService(intent, connection, Context.BIND_AUTO_CREATE)
+    &#125;
+
+    override fun onStop() &#123;
+        super.onStop()
+        unbindService(connection)
+    &#125;
+&#125;
+</code></pre>
+<p>调用 <code>remoteService.add(3, 5)</code> 时，你写的是本地方法调用，实际上参数被 Proxy 打包成 Parcel，通过 Binder 驱动发给 Service 进程，Stub 解包后真正执行 <code>3 + 5</code>，结果再原路包装返回。整个过程你看不到跨进程的痕迹——这就是 Binder 的设计理念。</p>
+<h2 id="Binder-通信的数据流"><a href="#Binder-通信的数据流" class="headerlink" title="Binder 通信的数据流"></a>Binder 通信的数据流</h2><p>一次完整的跨进程调用经历了什么：</p>
+<pre><code>Client 进程                     内核 Binder 驱动              Service 进程
+    │                               │                           │
+    │  Proxy.add(3, 5)              │                           │
+    │────── transact(数据包) ──────→ │                           │
+    │                               │── onTransact(数据包) ──→   │
+    │                               │                           │
+    │                               │                           │  Stub.add(3, 5)                       │                           │ 
+    │                               │                           │  return 8
+    │                               │                           │
+    │                               │─←── reply(结果包) ─────────│
+    │←────── 结果返回 ───────────────│                           │
+    │                               │                           │
+  result = 8                                                    │
+</code></pre>
+<p>关键：<strong>数据只拷贝一次</strong>。传统 IPC（如 Socket）要拷贝两次：发送方用户空间 → 内核 → 接收方用户空间。</p>
+<p>Binder 通过 <code>mmap</code> 内存映射实现一次性拷贝，原理如下：</p>
+<p><img src="/images/binder/mmap.png" alt="内存映射一次拷贝"></p>
+<p>发送方将数据拷贝到内核 Binder 缓冲区后，接收方通过内存映射直接读取同一块物理内存，省去了”内核 → 接收方”的第二次拷贝。这是 Binder 比传统 IPC 高效的关键原因。</p>
+<h2 id="Binder-关键机制盘点"><a href="#Binder-关键机制盘点" class="headerlink" title="Binder 关键机制盘点"></a>Binder 关键机制盘点</h2><h3 id="1-ServiceManager-——-服务大管家"><a href="#1-ServiceManager-——-服务大管家" class="headerlink" title="1. ServiceManager —— 服务大管家"></a>1. ServiceManager —— 服务大管家</h3><p>所有系统服务在 ServiceManager 注册，App 通过名字查找：</p>
+<pre><code class="java">// App 进程调用
+getSystemService(Context.WINDOW_SERVICE)
+// ↓ 底层实际是
+ServiceManager.getService(&quot;window&quot;)
+// ↓ 返回的其实是 WMS 的 Binder Proxy
+</code></pre>
+<p>ServiceManager 本身也是一个 Binder 服务，引用句柄固定为 0，所有进程都知道怎么找它。流程：</p>
+<pre><code>App → ServiceManager.getService(&quot;activity&quot;) → 拿到 AMS 的 Binder Proxy → 调 AMS 方法
+</code></pre>
+<h3 id="2-Proxy-Stub-——-AIDL-自动生成的双胞胎"><a href="#2-Proxy-Stub-——-AIDL-自动生成的双胞胎" class="headerlink" title="2. Proxy &#x2F; Stub —— AIDL 自动生成的双胞胎"></a>2. Proxy &#x2F; Stub —— AIDL 自动生成的双胞胎</h3><pre><code class="java">// Stub（服务端）：接收调用
+public abstract static class Stub extends Binder implements IMyService &#123;
+    @Override
+    protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) &#123;
+        // 解析 data，调真实方法，结果写入 reply
+    &#125;
+&#125;
+
+// Proxy（客户端）：发起调用
+private static class Proxy implements IMyService &#123;
+    @Override
+    public String greet(String name) &#123;
+        Parcel data = Parcel.obtain();   // 打包参数
+        Parcel reply = Parcel.obtain();
+        data.writeString(name);
+        mRemote.transact(code, data, reply, 0);  // 跨进程传输
+        return reply.readString();       // 解包返回值
+    &#125;
+&#125;
+</code></pre>
+<p>Proxy 做的事：把方法名变成 int code，把参数写进 Parcel → 调 <code>transact</code> 发给驱动。Stub 做的事：收到 <code>onTransact</code> 回调 → 从 Parcel 读参数 → 根据 code 调对应方法 → 结果写回 Parcel。</p>
+<p>整个调用链路如下：</p>
+<p><img src="/images/binder/proxy-stub-flow.png" alt="Proxy-Stub调用流程"></p>
+<h3 id="3-Parcel-——-跨进程的数据信件"><a href="#3-Parcel-——-跨进程的数据信件" class="headerlink" title="3. Parcel —— 跨进程的数据信件"></a>3. Parcel —— 跨进程的数据信件</h3><p>Parcel 是 Android 的序列化容器，用于在进程中打包和拆解数据：</p>
+<pre><code class="kotlin">val parcel = Parcel.obtain()
+parcel.writeInt(42)
+parcel.writeString(&quot;Hello&quot;)
+parcel.writeParcelable(myObject, 0)
+
+// 传输后，接收方按相同顺序读取
+val num = parcel.readInt()            // 42
+val str = parcel.readString()         // &quot;Hello&quot;
+</code></pre>
+<p><strong>Parcelable vs Serializable</strong>：</p>
+<table>
+<thead>
+<tr>
+<th><br /></th>
+<th>Parcelable</th>
+<th>Serializable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实现</td>
+<td>手写 <code>writeToParcel</code></td>
+<td>自动反射</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>快（无反射）</td>
+<td>慢（大量反射 + 临时对象）</td>
+</tr>
+<tr>
+<td>Binder</td>
+<td>必须用或内存映射</td>
+<td>可以但不推荐</td>
+</tr>
+</tbody></table>
+<h3 id="4-引用计数-——-防止野指针"><a href="#4-引用计数-——-防止野指针" class="headerlink" title="4. 引用计数 —— 防止野指针"></a>4. 引用计数 —— 防止野指针</h3><p>Binder 驱动为每个 Binder 对象维护引用计数。有进程持有引用则计数 +1，释放则 -1，归零后 Binder 对象被销毁。这保证了服务端不会持有已死亡的客户端引用。</p>
+<h3 id="5-身份标识-——-安全机制"><a href="#5-身份标识-——-安全机制" class="headerlink" title="5. 身份标识 —— 安全机制"></a>5. 身份标识 —— 安全机制</h3><p>Binder 驱动会为每个请求自动附上调用者的 UID 和 PID：</p>
+<pre><code class="kotlin">// 服务端可以校验调用者身份
+override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean &#123;
+    val callingUid = Binder.getCallingUid()
+    val callingPid = Binder.getCallingPid()
+    
+    if (callingUid != permittedUid) &#123;
+        throw SecurityException(&quot;权限不足&quot;)
+    &#125;
+    return super.onTransact(code, data, reply, flags)
+&#125;
+</code></pre>
+<p>这意味着你无法伪造调用者身份——Uid&#x2F;Pid 是内核驱动填的，不是客户端传的。这是 Android 权限系统的底层基石。</p>
+<h2 id="Binder-线程模型"><a href="#Binder-线程模型" class="headerlink" title="Binder 线程模型"></a>Binder 线程模型</h2><ul>
+<li><strong>调用是同步的</strong>：Client 线程调用 Proxy 方法后会被挂起，等 Service 执行完才恢复</li>
+<li><strong>Service 回调线程非主线程</strong>：<code>onTransact</code> 在 Binder 线程池中执行，需要更新 UI 时要切主线程</li>
+<li><strong>默认最多 16 个 Binder 线程</strong>：超出会阻塞</li>
+</ul>
+<pre><code class="kotlin">override fun greet(name: String?): String &#123;
+    // 这里跑在 Binder 线程，不是主线程！
+    Log.d(&quot;Thread&quot;, Thread.currentThread().name)  // Binder:xxx_N
+    
+    runOnUiThread &#123;
+        // 更新 UI
+    &#125;
+    return &quot;Hello, $name&quot;
+&#125;
+</code></pre>
+<p><strong>注意</strong>：调用远端方法时不要在 IntentService 之类的工作线程里阻塞等结果，因为 Client 线程会被挂起。也别在主线程调——同步等待会让 UI 卡顿。</p>
+<h2 id="常见使用场景"><a href="#常见使用场景" class="headerlink" title="常见使用场景"></a>常见使用场景</h2><h3 id="场景一：系统服务调用（你每天都在用）"><a href="#场景一：系统服务调用（你每天都在用）" class="headerlink" title="场景一：系统服务调用（你每天都在用）"></a>场景一：系统服务调用（你每天都在用）</h3><pre><code class="kotlin">// 启动 Activity
+startActivity(intent)
+// ↓ 内部
+ActivityTaskManager.getService().startActivity(...)
+// ↓ AMS 在 SystemServer 进程，走 Binder
+
+// 获取 WMS
+val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+// ↓ 底层拿到的是 WindowManager 的 Binder Proxy
+</code></pre>
+<h3 id="场景二：多进程-App-自定义通信"><a href="#场景二：多进程-App-自定义通信" class="headerlink" title="场景二：多进程 App 自定义通信"></a>场景二：多进程 App 自定义通信</h3><p>当 App 需要多进程（如 WebView 放独立进程避免内存泄漏），不同进程的组件用 Binder 通信：</p>
+<pre><code class="kotlin">// 进程 A：MainActivity
+bindService(Intent(this, RemoteService::class.java), connection, BIND_AUTO_CREATE)
+
+// 进程 B：RemoteService（:remote 进程）
+// 通信走 Binder，和跨 App 写法完全一样
+</code></pre>
+<h3 id="场景三：ContentProvider"><a href="#场景三：ContentProvider" class="headerlink" title="场景三：ContentProvider"></a>场景三：ContentProvider</h3><pre><code class="kotlin">contentResolver.query(uri, ...)
+// ↓ ContentProvider 在另一个进程
+// 内部走 Binder，自动处理 IPC
+</code></pre>
+<h3 id="场景四：广播"><a href="#场景四：广播" class="headerlink" title="场景四：广播"></a>场景四：广播</h3><p><code>sendBroadcast</code> → AMS → 遍历符合条件的 Receiver → 逐个发 Binder 调用。</p>
+<h2 id="Binder-和-AIDL-的关系"><a href="#Binder-和-AIDL-的关系" class="headerlink" title="Binder 和 AIDL 的关系"></a>Binder 和 AIDL 的关系</h2><p>很多人搞混这两个概念：</p>
+<ul>
+<li><strong>Binder 是机制</strong>：Android IPC 通信协议，内核驱动 + 用户态框架</li>
+<li><strong>AIDL 是工具</strong>：自动生成 Binder 通信代码的接口定义语言</li>
+</ul>
+<p>可以用 Messenger（对 AIDL 的轻封装），也可以手写 Binder 通信代码，但 AIDL 自动生成 Proxy&#x2F;Stub 是最方便的方式。Android Binder 框架本身没有要求必须用 AIDL，只是用 AIDL 省事。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><h3 id="1-跨进程传对象要小心"><a href="#1-跨进程传对象要小心" class="headerlink" title="1. 跨进程传对象要小心"></a>1. 跨进程传对象要小心</h3><p>通过 Binder 传大对象会复制数据（除非用共享内存）。大文件的传输应使用 <code>MemoryFile</code> 或 <code>ContentProvider</code> 的 <code>openFile</code>，而不是直接包在 Parcel 里。</p>
+<h3 id="2-RemoteCallbackList"><a href="#2-RemoteCallbackList" class="headerlink" title="2. RemoteCallbackList"></a>2. RemoteCallbackList</h3><p>如果服务端需要持有多个客户端的回调（如监听器），不要用普通 List，用 <code>RemoteCallbackList</code>：</p>
+<pre><code class="kotlin">val listeners = RemoteCallbackList&lt;IMyCallback&gt;()
+
+fun registerCallback(cb: IMyCallback) &#123;
+    listeners.register(cb)
+&#125;
+
+fun notifyAll(msg: String) &#123;
+    val count = listeners.beginBroadcast()
+    for (i in 0 until count) &#123;
+        listeners.getBroadcastItem(i).onMessage(msg)
+    &#125;
+    listeners.finishBroadcast()
+&#125;
+</code></pre>
+<p>它会自动处理跨进程引用的注册和垃圾回收。</p>
+<h3 id="3-oneway-关键字"><a href="#3-oneway-关键字" class="headerlink" title="3. oneway 关键字"></a>3. oneway 关键字</h3><p>AIDL 方法前加 <code>oneway</code>，调用变成异步——Client 不等待 Service 返回：</p>
+<pre><code class="java">oneway interface IMyService &#123;
+    void logEvent(String event);  // 发完就走，不等
+&#125;
+</code></pre>
+<p>适用于不需要返回值的场景（如埋点上报），避免阻塞调用方。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>Binder 是 Android 的 IPC 主干，关键概念总结：</p>
+<ul>
+<li><strong>Binder 驱动</strong>是内核层通信枢纽，负责数据传输和引用管理</li>
+<li><strong>ServiceManager</strong> 是服务注册中心，统一管理所有 Binder 服务</li>
+<li><strong>AIDL</strong> 自动生成 Proxy&#x2F;Stub 代码，省去手写 IPC 的麻烦</li>
+<li><strong>Proxy</strong> 打包调用，<strong>Stub</strong> 解包执行，对开发者透明</li>
+<li><strong>数据只拷贝一次</strong>，这是 Binder 比传统 IPC 高效的关键</li>
+<li><strong>调用是同步的</strong>，别在主线程直接调，否则卡 UI</li>
+<li><strong>UID&#x2F;PID 由驱动填入</strong>，无法伪造，是权限校验的底层保障</li>
+</ul>
+<p>理解 Binder 后，你会发现 Android 的四大组件、系统服务、权限模型，背后都是同一套机制在运转。它就像是 Android 系统的血液循环系统——平时感觉不到，但离开它系统一秒都跑不动。</p>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+
