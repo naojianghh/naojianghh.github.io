@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Retrofit原理解析及使用 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Retrofit原理解析及使用</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #00bcd4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/java/" style="color: #03a9f4">
+                    java
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00a596">
+                    网络
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>Retrofit 是 Android 开发中最常用的网络请求框架，由 Square 出品。它用接口 + 注解的方式定义 HTTP 请求，极大简化了网络层的开发。</p>
+<span id="more"></span>
+
+<h1 id="一、Retrofit-是什么"><a href="#一、Retrofit-是什么" class="headerlink" title="一、Retrofit 是什么"></a>一、Retrofit 是什么</h1><p>本质上，Retrofit 是一个 <strong>HTTP 请求的适配层</strong>。它把 Java 接口中的方法调用，转换成真正的 HTTP 请求，底层委托给 OkHttp 执行。</p>
+<p>用一句话概括：<strong>写一个接口，加几个注解，Retrofit 自动帮你生成发送 HTTP 请求的实现类。</strong></p>
+<h1 id="二、基本使用"><a href="#二、基本使用" class="headerlink" title="二、基本使用"></a>二、基本使用</h1><h2 id="2-1-定义-API-接口"><a href="#2-1-定义-API-接口" class="headerlink" title="2.1 定义 API 接口"></a>2.1 定义 API 接口</h2><pre><code class="java">public interface ApiService &#123;
+
+    @GET(&quot;users/&#123;id&#125;&quot;)
+    Call&lt;User&gt; getUser(@Path(&quot;id&quot;) int userId);
+
+    @POST(&quot;users&quot;)
+    @FormUrlEncoded
+    Call&lt;User&gt; createUser(@Field(&quot;name&quot;) String name, @Field(&quot;email&quot;) String email);
+
+    @GET(&quot;users&quot;)
+    Call&lt;List&lt;User&gt;&gt; listUsers(@Query(&quot;page&quot;) int page);
+&#125;
+</code></pre>
+<h2 id="2-2-创建-Retrofit-实例并发起请求"><a href="#2-2-创建-Retrofit-实例并发起请求" class="headerlink" title="2.2 创建 Retrofit 实例并发起请求"></a>2.2 创建 Retrofit 实例并发起请求</h2><pre><code class="java">Retrofit retrofit = new Retrofit.Builder()
+        .baseUrl(&quot;https://api.example.com/&quot;)
+        .addConverterFactory(GsonConverterFactory.create())  // JSON → 对象
+        .build();
+
+ApiService service = retrofit.create(ApiService.class);
+
+// 异步请求
+service.getUser(1).enqueue(new Callback&lt;User&gt;() &#123;
+    @Override
+    public void onResponse(Call&lt;User&gt; call, Response&lt;User&gt; response) &#123;
+        User user = response.body();
+    &#125;
+
+    @Override
+    public void onFailure(Call&lt;User&gt; call, Throwable t) &#123;
+        // 请求失败
+    &#125;
+&#125;);
+</code></pre>
+<h2 id="2-3-常用注解一览"><a href="#2-3-常用注解一览" class="headerlink" title="2.3 常用注解一览"></a>2.3 常用注解一览</h2><table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@GET</code> <code>@POST</code> <code>@PUT</code> <code>@DELETE</code></td>
+<td>HTTP 方法</td>
+<td><code>@GET(&quot;users&quot;)</code></td>
+</tr>
+<tr>
+<td><code>@Path</code></td>
+<td>替换 URL 中的占位符</td>
+<td><code>@Path(&quot;id&quot;) int id</code></td>
+</tr>
+<tr>
+<td><code>@Query</code></td>
+<td>拼接 URL 参数</td>
+<td><code>@Query(&quot;page&quot;) int page</code></td>
+</tr>
+<tr>
+<td><code>@Field</code></td>
+<td>POST 表单字段</td>
+<td><code>@Field(&quot;name&quot;) String name</code></td>
+</tr>
+<tr>
+<td><code>@Body</code></td>
+<td>请求体（JSON）</td>
+<td><code>@Body User user</code></td>
+</tr>
+<tr>
+<td><code>@Header</code></td>
+<td>添加请求头</td>
+<td><code>@Header(&quot;Authorization&quot;) String token</code></td>
+</tr>
+<tr>
+<td><code>@Url</code></td>
+<td>动态完整 URL</td>
+<td><code>@Url String url</code></td>
+</tr>
+</tbody></table>
+<h1 id="三、核心组件"><a href="#三、核心组件" class="headerlink" title="三、核心组件"></a>三、核心组件</h1><p>在讲原理之前，先搞清楚 Retrofit 的几个核心组件各自负责什么：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Retrofit</code></td>
+<td>总入口，组装各个组件</td>
+</tr>
+<tr>
+<td><code>CallAdapter.Factory</code></td>
+<td>决定返回值类型（Call &#x2F; RxJava &#x2F; LiveData 等）</td>
+</tr>
+<tr>
+<td><code>Converter.Factory</code></td>
+<td>序列化&#x2F;反序列化（JSON ↔ 对象）</td>
+</tr>
+<tr>
+<td><code>OkHttpCall</code></td>
+<td>真正执行 HTTP 请求，底层委托 OkHttp</td>
+</tr>
+</tbody></table>
+<p>关系链：</p>
+<pre><code>接口方法调用 → 动态代理拦截 → 解析注解生成 Request
+  → Converter 序列化请求体
+    → OkHttp 执行 HTTP 请求
+      → Converter 反序列化响应体
+        → CallAdapter 适配返回类型
+</code></pre>
+<h1 id="四、原理深度解析"><a href="#四、原理深度解析" class="headerlink" title="四、原理深度解析"></a>四、原理深度解析</h1><h2 id="4-1-retrofit-create-做了什么"><a href="#4-1-retrofit-create-做了什么" class="headerlink" title="4.1 retrofit.create() 做了什么"></a>4.1 <code>retrofit.create()</code> 做了什么</h2><p>当你调用 <code>retrofit.create(ApiService.class)</code> 时，看似拿到一个接口实例，实际上 Retrofit 做了三件事：</p>
+<ol>
+<li><strong>验证接口</strong>：确认传入的确实是接口（不是普通类），并且接口中的方法签名合法</li>
+<li><strong>创建动态代理</strong>：通过 <code>Proxy.newProxyInstance()</code> 生成一个代理对象</li>
+<li><strong>方法调用 → 网络请求</strong>：代理对象把所有方法调用转发到 <code>InvocationHandler.invoke()</code></li>
+</ol>
+<pre><code class="java">// Retrofit.create() 核心
+public &lt;T&gt; T create(final Class&lt;T&gt; service) &#123;
+    validateServiceInterface(service);  // ① 验证
+
+    return (T) Proxy.newProxyInstance(
+        service.getClassLoader(),
+        new Class&lt;?&gt;[] &#123; service &#125;,
+        new InvocationHandler() &#123;
+            @Override
+            public Object invoke(Object proxy, Method method, Object[] args) &#123;
+                // ② 每次方法调用都进入这里
+                return loadServiceMethod(method).invoke(args);
+            &#125;
+        &#125;
+    );
+&#125;
+</code></pre>
+<h2 id="4-2-ServiceMethod：注解解析的核心"><a href="#4-2-ServiceMethod：注解解析的核心" class="headerlink" title="4.2 ServiceMethod：注解解析的核心"></a>4.2 ServiceMethod：注解解析的核心</h2><p><code>InvocationHandler.invoke()</code> 被调用后，第一件事是 <code>loadServiceMethod(method)</code>。它把接口方法的<strong>所有元信息</strong>（注解、参数类型、返回类型）解析并缓存成一个 <code>ServiceMethod</code> 对象。</p>
+<p>ServiceMethod 内部包含以下信息，全部从注解解析而来：</p>
+<pre><code>ServiceMethod 结构:
+├── 请求 URL（baseUrl + @GET 中的路径 + @Path 参数替换）
+├── HTTP 方法（GET / POST / PUT / DELETE）
+├── 请求头（@Headers + @Header 参数）
+├── 参数处理器列表 ParameterHandler[]
+│   ├── @Path   → 替换 URL 中的 &#123;占位符&#125;
+│   ├── @Query  → 拼接 ?key=value
+│   ├── @Field  → POST 表单编码
+│   ├── @Body   → Converter 序列化请求体
+│   └── @Header → 动态添加请求头
+├── Converter（请求体序列化 + 响应体反序列化）
+└── CallAdapter（返回值类型适配）
+</code></pre>
+<p>首次调用该方法时解析并缓存到 <code>ConcurrentHashMap</code>，后续调用直接取缓存，不会重复解析。</p>
+<h2 id="4-3-解析方法注解：确定-URL-和-HTTP-方法"><a href="#4-3-解析方法注解：确定-URL-和-HTTP-方法" class="headerlink" title="4.3 解析方法注解：确定 URL 和 HTTP 方法"></a>4.3 解析方法注解：确定 URL 和 HTTP 方法</h2><p>Retrofit 首先扫描方法上的 HTTP 方法注解（<code>@GET</code>、<code>@POST</code> 等），提取出三部分信息：</p>
+<pre><code class="java">@POST(&quot;users/&#123;id&#125;/posts&quot;)       // ← 相对路径
+@Headers(&quot;Cache-Control: max-age=640000&quot;)  // ← 静态请求头
+Call&lt;List&lt;Post&gt;&gt; getUserPosts(
+    @Path(&quot;id&quot;) int userId,     // ← 替换 &#123;id&#125;
+    @Query(&quot;page&quot;) int page     // ← 拼接 ?page=xxx
+);
+</code></pre>
+<ul>
+<li>最终 URL &#x3D; <code>baseUrl</code> + 相对路径 + <code>@Path</code> 替换占位符 + <code>@Query</code> 拼接参数</li>
+<li><code>https://api.example.com/</code> + <code>users/&#123;id&#125;/posts</code> → <code>https://api.example.com/users/1/posts?page=1</code></li>
+</ul>
+<h2 id="4-4-解析参数注解：ParameterHandler-数组"><a href="#4-4-解析参数注解：ParameterHandler-数组" class="headerlink" title="4.4 解析参数注解：ParameterHandler 数组"></a>4.4 解析参数注解：ParameterHandler 数组</h2><p>每个方法参数都会被解析成一个 <code>ParameterHandler</code>，不同注解对应不同的 Handler：</p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>对应的 Handler</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@Path</code></td>
+<td>Path</td>
+<td>调用 <code>requestBuilder.addPath(name, value)</code></td>
+</tr>
+<tr>
+<td><code>@Query</code></td>
+<td>Query</td>
+<td>调用 <code>requestBuilder.addQueryParameter(name, value)</code></td>
+</tr>
+<tr>
+<td><code>@Field</code></td>
+<td>Field</td>
+<td>调用 <code>formBuilder.addField(name, value)</code></td>
+</tr>
+<tr>
+<td><code>@Body</code></td>
+<td>Body</td>
+<td>调用 <code>converter.convert(body)</code> 后设置为请求体</td>
+</tr>
+<tr>
+<td><code>@Header</code></td>
+<td>Header</td>
+<td>调用 <code>requestBuilder.addHeader(name, value)</code></td>
+</tr>
+<tr>
+<td><code>@Url</code></td>
+<td>Url</td>
+<td>直接设置完整 URL（覆盖 baseUrl）</td>
+</tr>
+<tr>
+<td>无注解</td>
+<td>—</td>
+<td>报错，Retrofit 要求每个参数必须加注解</td>
+</tr>
+</tbody></table>
+<p>这些 Handler 在执行请求时按顺序被调用，逐个填充 OkHttp 的 <code>RequestBuilder</code>。</p>
+<h2 id="4-5-动态代理-invoke-的完整三步"><a href="#4-5-动态代理-invoke-的完整三步" class="headerlink" title="4.5 动态代理 invoke() 的完整三步"></a>4.5 动态代理 invoke() 的完整三步</h2><p>当 <code>service.getUser(1)</code> 被调用时，<code>InvocationHandler.invoke()</code> 内部分三步：</p>
+<pre><code>Step 1: loadServiceMethod(method)
+  └→ 解析所有注解 → 缓存为 ServiceMethod（只做一次）
+
+Step 2: new OkHttpCall&lt;&gt;(serviceMethod, args)
+  └→ 包装请求信息 + 实际参数值
+     (此时还没发请求，只是把参数记下来)
+
+Step 3: serviceMethod.callAdapter.adapt(okHttpCall)
+  └→ 决定返回类型：
+     - DefaultCallAdapter → 直接返回 Call
+     - RxJavaCallAdapter  → 包装成 Observable
+     - 协程 CallAdapter    → 挂起，回调中 resume
+</code></pre>
+<p>关键点：<strong>第三步只是确定返回类型，并没有真正发送请求</strong>。请求是在你调用 <code>call.enqueue()</code> 或订阅 Observable 时才发出的。</p>
+<h2 id="4-6-OkHttpCall-enqueue-：发起请求的完整流程"><a href="#4-6-OkHttpCall-enqueue-：发起请求的完整流程" class="headerlink" title="4.6 OkHttpCall.enqueue()：发起请求的完整流程"></a>4.6 OkHttpCall.enqueue()：发起请求的完整流程</h2><p>当你调用 <code>call.enqueue(callback)</code> 时，最终由 <code>OkHttpCall.enqueue()</code> 执行：</p>
+<pre><code>① 构建 OkHttp Request
+  └→ 遍历 ParameterHandler[]，逐个往 RequestBuilder 填：
+      Path → addPath()
+      Query → addQueryParameter()
+      Field → formBuilder.addField()
+      Body → converter.convert(body) → 设置请求体
+
+② 通过 Converter 序列化请求体（如果有 @Body）
+  └→ GsonConverter:  User 对象 → &#123;&quot;name&quot;:&quot;张三&quot;,&quot;age&quot;:25&#125;
+
+③ 交给 OkHttp 的 Call 执行真正的网络请求
+  └→ okhttp3.Call.execute() → 拿到 raw Response
+
+④ 通过 Converter 反序列化响应体
+  └→ GsonConverter: &#123;&quot;id&quot;:1,&quot;name&quot;:&quot;张三&quot;&#125; → User 对象
+
+⑤ 通过 CallAdapter 适配返回值
+  └→ Default: response.body() 返回
+  └→ RxJava: emitter.onNext(body)
+  └→ 协程: continuation.resume(body)
+</code></pre>
+<h2 id="4-7-总结"><a href="#4-7-总结" class="headerlink" title="4.7 总结"></a>4.7 总结</h2><p>一条请求从你手上到网络 IO，经历三个阶段：</p>
+<ol>
+<li><strong>动态代理阶段</strong>：<code>loadServiceMethod</code> 解析注解并缓存 → <code>new OkHttpCall</code> 包装参数 → <code>callAdapter.adapt</code> 决定返回类型（此时请求尚未发出）</li>
+<li><strong>调用触发阶段</strong>：你调用 <code>enqueue()</code> &#x2F; <code>subscribe()</code> &#x2F; 协程恢复，真正触发请求</li>
+<li><strong>执行阶段</strong>：OkHttpCall 内部依次执行 ParameterHandler 构建 Request → Converter 序列化请求体 → OkHttp 网络 IO → Converter 反序列化响应体 → 回调</li>
+</ol>
+<h1 id="五、Converter：序列化与反序列化"><a href="#五、Converter：序列化与反序列化" class="headerlink" title="五、Converter：序列化与反序列化"></a>五、Converter：序列化与反序列化</h1><p>Converter 负责 <strong>Java 对象 ↔ 请求体&#x2F;响应体</strong> 的转换：</p>
+<ul>
+<li><strong>请求时</strong>：把 <code>@Body User</code> 中的 User 对象序列化为 JSON 字符串</li>
+<li><strong>响应时</strong>：把服务器返回的 JSON 字符串反序列化为 User 对象</li>
+</ul>
+<p>常用的 Converter：</p>
+<ul>
+<li><code>GsonConverterFactory</code>：基于 Gson</li>
+<li><code>MoshiConverterFactory</code>：基于 Moshi（Square 出品，比 Gson 更快）</li>
+<li><code>ScalarsConverterFactory</code>：支持基本类型（String、int 等）</li>
+</ul>
+<p>你也可以自定义 Converter，比如处理 Protobuf 格式。</p>
+<h1 id="六、CallAdapter：返回值适配"><a href="#六、CallAdapter：返回值适配" class="headerlink" title="六、CallAdapter：返回值适配"></a>六、CallAdapter：返回值适配</h1><p>CallAdapter 决定你调用接口方法后拿到什么类型的返回值。默认返回 <code>Call&lt;T&gt;</code>，注册对应的 Factory 后可以切换为其他类型。</p>
+<p>本质是一个<strong>转换器</strong>：输入是 OkHttpCall（已经准备好但还没发出的请求），输出任意你想要的类型。Factory 按注册顺序依次被询问，第一个能处理的负责生成对应的 CallAdapter。</p>
+<h2 id="6-1-默认：Call"><a href="#6-1-默认：Call" class="headerlink" title="6.1 默认：Call"></a>6.1 默认：Call</h2><p>不需要额外配置，直接使用：</p>
+<pre><code class="java">@GET(&quot;users/&#123;id&#125;&quot;)
+Call&lt;User&gt; getUser(@Path(&quot;id&quot;) int id);
+
+// 异步调用
+service.getUser(1).enqueue(new Callback&lt;User&gt;() &#123;
+    @Override
+    public void onResponse(Call&lt;User&gt; call, Response&lt;User&gt; response) &#123;
+        User user = response.body();
+    &#125;
+    @Override
+    public void onFailure(Call&lt;User&gt; call, Throwable t) &#123; &#125;
+&#125;);
+
+// 同步调用（必须在子线程）
+Response&lt;User&gt; response = service.getUser(1).execute();
+</code></pre>
+<h2 id="6-2-RxJava：Call-→-Observable"><a href="#6-2-RxJava：Call-→-Observable" class="headerlink" title="6.2 RxJava：Call → Observable"></a>6.2 RxJava：Call → Observable</h2><p>添加依赖和 Factory 后，接口方法直接返回 Observable：</p>
+<pre><code class="java">Retrofit retrofit = new Retrofit.Builder()
+        .baseUrl(&quot;https://api.example.com/&quot;)
+        .addCallAdapterFactory(RxJava3CallAdapterFactory.create())  // 注册
+        .addConverterFactory(GsonConverterFactory.create())
+        .build();
+
+// 接口定义
+@GET(&quot;users/&#123;id&#125;&quot;)
+Observable&lt;User&gt; getUser(@Path(&quot;id&quot;) int id);
+
+// 订阅时才真正发出请求
+apiService.getUser(1)
+        .subscribeOn(Schedulers.io())
+        .observeOn(AndroidSchedulers.mainThread())
+        .subscribe(user -&gt; &#123; /* 成功 */ &#125;,
+                   error -&gt; &#123; /* 失败 */ &#125;);
+</code></pre>
+<h2 id="6-3-Kotlin-协程：Call-→-挂起函数"><a href="#6-3-Kotlin-协程：Call-→-挂起函数" class="headerlink" title="6.3 Kotlin 协程：Call → 挂起函数"></a>6.3 Kotlin 协程：Call → 挂起函数</h2><p>Retrofit 2.6+ 内置支持，不需要额外 Factory：</p>
+<pre><code class="kotlin">// 接口定义
+@GET(&quot;users/&#123;id&#125;&quot;)
+suspend fun getUser(@Path(&quot;id&quot;) int id): User
+
+// 调用（看起来是同步写法，背后是挂起+恢复）
+viewModelScope.launch &#123;
+    try &#123;
+        val user = apiService.getUser(1)  // 直接拿到 User，不用 enqueue
+    &#125; catch (e: Exception) &#123;
+        // 处理异常
+    &#125;
+&#125;
+</code></pre>
+<h2 id="6-4-其他常见类型"><a href="#6-4-其他常见类型" class="headerlink" title="6.4 其他常见类型"></a>6.4 其他常见类型</h2><table>
+<thead>
+<tr>
+<th>返回类型</th>
+<th>Factory</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Call&lt;T&gt;</code></td>
+<td>内置 DefaultCallAdapterFactory</td>
+<td>无需额外依赖</td>
+</tr>
+<tr>
+<td><code>Observable&lt;T&gt;</code></td>
+<td><code>RxJava3CallAdapterFactory</code></td>
+<td><code>com.squareup.retrofit2:adapter-rxjava3</code></td>
+</tr>
+<tr>
+<td><code>LiveData&lt;T&gt;</code></td>
+<td><code>androidx.lifecycle:LiveDataCallAdapterFactory</code></td>
+<td>需自行实现或第三方库</td>
+</tr>
+<tr>
+<td><code>Flow&lt;T&gt;</code></td>
+<td>需自行实现</td>
+<td>-</td>
+</tr>
+<tr>
+<td>挂起函数</td>
+<td>内置支持（Retrofit 2.6+）</td>
+<td>无需额外依赖</td>
+</tr>
+</tbody></table>
+<h1 id="七、完整请求流程"><a href="#七、完整请求流程" class="headerlink" title="七、完整请求流程"></a>七、完整请求流程</h1><p>用一个完整例子串起来：</p>
+<pre><code class="java">// 1. 定义接口
+public interface ApiService &#123;
+    @POST(&quot;login&quot;)
+    Call&lt;LoginResult&gt; login(@Body LoginRequest request);
+&#125;
+
+// 2. 调用
+LoginRequest req = new LoginRequest(&quot;admin&quot;, &quot;123456&quot;);
+Call&lt;LoginResult&gt; call = apiService.login(req);
+call.enqueue(callback);
+</code></pre>
+<p>背后完整的执行链路：</p>
+<pre><code>login(req) 被调用
+    ↓
+动态代理拦截，拿到 Method 和 args
+    ↓
+解析 @POST(&quot;login&quot;) + baseUrl → URL = &quot;https://api.example.com/login&quot;
+    ↓
+解析 @Body → GsonConverter 序列化 LoginRequest → JSON 字符串
+    ↓
+构建 OkHttp Request（POST + URL + JSON Body）
+    ↓
+OkHttp 发送请求，拿到 Response
+    ↓
+GsonConverter 反序列化 Response Body → LoginResult
+    ↓
+callAdapter.adapt() → 返回 Call&lt;LoginResult&gt;
+    ↓
+你拿到 Call，调用 enqueue() → 回调中拿到 LoginResult
+</code></pre>
+<h1 id="八、与-OkHttp-的关系"><a href="#八、与-OkHttp-的关系" class="headerlink" title="八、与 OkHttp 的关系"></a>八、与 OkHttp 的关系</h1><p>Retrofit 和 OkHttp 的分工：</p>
+<ul>
+<li><strong>Retrofit</strong> 负责”翻译”：把接口方法 → HTTP 请求的配置（URL、方法、请求体、响应解析）</li>
+<li><strong>OkHttp</strong> 负责”执行”：真正的网络 IO、连接池、拦截器链</li>
+</ul>
+<p>OkHttp 实例可以共享给 Retrofit：</p>
+<pre><code class="java">OkHttpClient client = new OkHttpClient.Builder()
+        .addInterceptor(chain -&gt; &#123;
+            // 统一添加 Token 头
+            Request newRequest = chain.request().newBuilder()
+                    .addHeader(&quot;Authorization&quot;, &quot;Bearer xxx&quot;)
+                    .build();
+            return chain.proceed(newRequest);
+        &#125;)
+        .build();
+
+Retrofit retrofit = new Retrofit.Builder()
+        .baseUrl(&quot;https://api.example.com/&quot;)
+        .client(client)               // 共用 OkHttpClient
+        .addConverterFactory(GsonConverterFactory.create())
+        .build();
+</code></pre>
+<h1 id="九、最佳实践"><a href="#九、最佳实践" class="headerlink" title="九、最佳实践"></a>九、最佳实践</h1><ol>
+<li><strong>单例 Retrofit</strong>：全局共用一个 Retrofit 实例，避免重复创建</li>
+<li><strong>统一拦截器</strong>：Token、日志、缓存等放在 OkHttpClient 拦截器中</li>
+<li><strong>使用 <code>@Headers</code> 或拦截器添加公共请求头</strong>，不要在每次请求中手动添加</li>
+<li><strong>Kotlin 协程</strong>：将接口方法声明为 <code>suspend</code>，网络请求更优雅</li>
+<li><strong>异常处理</strong>：<code>onFailure</code> 只表示网络异常，<code>response.errorBody()</code> 中的业务错误需要单独解析</li>
+</ol>
+<h1 id="十、总结"><a href="#十、总结" class="headerlink" title="十、总结"></a>十、总结</h1><ul>
+<li>Retrofit 的核心是<strong>动态代理</strong>：你用接口定义请求，它在背后生成实现</li>
+<li><code>Converter</code> 处理序列化，<code>CallAdapter</code> 处理返回值适配，OkHttp 负责真正执行</li>
+<li>Retrofit 本身不做网络请求，它是 OkHttp 的”翻译官”，把方法调用翻译成 HTTP 配置</li>
+<li>理解动态代理 + 注解解析，就理解了 Retrofit 的全部原理</li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+
