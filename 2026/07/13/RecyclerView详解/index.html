@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>RecyclerView详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>RecyclerView详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #00a596">
+                    Android
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <blockquote>
+<p>如果把 ListView 比作一个连排座位，那么 RecyclerView 就是一套乐高积木——你可以自由组装出线性列表、网格、瀑布流，甚至可以自定义任何排列方式。</p>
+</blockquote>
+<span id="more"></span>
+
+<h1 id="一、从-ListView-到-RecyclerView"><a href="#一、从-ListView-到-RecyclerView" class="headerlink" title="一、从 ListView 到 RecyclerView"></a>一、从 ListView 到 RecyclerView</h1><h2 id="ListView-的三大痛点"><a href="#ListView-的三大痛点" class="headerlink" title="ListView 的三大痛点"></a>ListView 的三大痛点</h2><ol>
+<li><strong>ViewHolder 需要手动管理</strong>。你要自己写复用逻辑，写错了性能就崩</li>
+<li><strong>布局方式固定</strong>。ListView 只能是垂直列表，GridView 只能网格。想换样式？抱歉，改不了</li>
+<li><strong>没有动画</strong>。增删 Item 直接消失&#x2F;出现，没有过渡效果</li>
+</ol>
+<p>本质上，ListView 把<strong>数据适配、布局排列、动画效果、缓存复用</strong>全部耦合在一起，牵一发而动全身。</p>
+<h2 id="RecyclerView-的解法：分工"><a href="#RecyclerView-的解法：分工" class="headerlink" title="RecyclerView 的解法：分工"></a>RecyclerView 的解法：分工</h2><p>RecyclerView 把上面四个职责拆成独立的组件，各干各的：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>一句话职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adapter</td>
+<td>我负责把数据变成 View</td>
+</tr>
+<tr>
+<td>ViewHolder</td>
+<td>我负责记住 View 里的子控件引用</td>
+</tr>
+<tr>
+<td>LayoutManager</td>
+<td>我负责决定 Item 怎么排列</td>
+</tr>
+<tr>
+<td>ItemAnimator</td>
+<td>我负责增删改的动画</td>
+</tr>
+<tr>
+<td>ItemDecoration</td>
+<td>我负责分割线和间距</td>
+</tr>
+</tbody></table>
+<p>每个组件可以独立替换。换一个 LayoutManager，线性列表立刻变网格；换一个 ItemAnimator，删除动画立刻变淡入淡出。这就是”乐高”的含义。</p>
+<h2 id="RecyclerView-的五大优势"><a href="#RecyclerView-的五大优势" class="headerlink" title="RecyclerView 的五大优势"></a>RecyclerView 的五大优势</h2><p>相比 ListView，RecyclerView 在五个维度上完胜：</p>
+<ol>
+<li><strong>解耦</strong>：Adapter 只管数据，LayoutManager 只管排布，ItemAnimator 只管动画。ListView 把这些全揉在一起，改一处动全身</li>
+<li><strong>灵活的布局</strong>：线性、网格、瀑布流，换一个 LayoutManager 就行。甚至能自定义环形布局、时间轴布局，ListView 做不到</li>
+<li><strong>四级缓存</strong>：ListView 只有一级缓存（RecycleBin），RecyclerView 有四级。多级缓存意味着滚动更频繁时也能减少 <code>onCreateViewHolder</code> 和 <code>onBindViewHolder</code> 的调用</li>
+<li><strong>强制 ViewHolder</strong>：ListView 的 ViewHolder 是优化技巧，可写可不写；RecyclerView 把它作为强制架构，不用你自己操心复用逻辑</li>
+<li><strong>ItemAnimator</strong>：增删移动时有过渡动画，ListView 直接闪变。这不是花拳绣腿——动画让用户感知到变化，是体验的重要部分</li>
+</ol>
+<h1 id="二、基本使用"><a href="#二、基本使用" class="headerlink" title="二、基本使用"></a>二、基本使用</h1><h2 id="创建-Adapter"><a href="#创建-Adapter" class="headerlink" title="创建 Adapter"></a>创建 Adapter</h2><p>RecyclerView 的 Adapter 需要覆写三个核心方法：</p>
+<pre><code class="java">public class UserAdapter extends RecyclerView.Adapter&lt;UserAdapter.VH&gt; &#123;
+
+    private List&lt;User&gt; list;
+
+    // 定义 ViewHolder
+    static class VH extends RecyclerView.ViewHolder &#123;
+        TextView name;
+        VH(View itemView) &#123;
+            super(itemView);
+            name = itemView.findViewById(R.id.name);
+        &#125;
+    &#125;
+
+    // ① 创建 ViewHolder —— RecyclerView 发现缓存不够了才调
+    @Override
+    public VH onCreateViewHolder(ViewGroup parent, int viewType) &#123;
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_user, parent, false);
+        return new VH(v);
+    &#125;
+
+    // ② 绑定数据 —— 每个 Item 显示时都调
+    @Override
+    public void onBindViewHolder(VH holder, int position) &#123;
+        holder.name.setText(list.get(position).name);
+    &#125;
+
+    // ③ 告诉 RecyclerView 一共有多少条
+    @Override
+    public int getItemCount() &#123;
+        return list == null ? 0 : list.size();
+    &#125;
+&#125;
+</code></pre>
+<h2 id="组装和使用"><a href="#组装和使用" class="headerlink" title="组装和使用"></a>组装和使用</h2><pre><code class="java">RecyclerView rv = findViewById(R.id.recycler_view);
+rv.setAdapter(new UserAdapter(list));
+
+// 三种最常见的排列方式
+rv.setLayoutManager(new LinearLayoutManager(this));              // 线性
+rv.setLayoutManager(new GridLayoutManager(this, 3));             // 网格 3 列
+rv.setLayoutManager(new StaggeredGridLayoutManager(2, VERTICAL)); // 瀑布流 2 列
+</code></pre>
+<pre><code class="java">// 分割线
+rv.addItemDecoration(new DividerItemDecoration(this, VERTICAL));
+</code></pre>
+<h1 id="三、多布局列表"><a href="#三、多布局列表" class="headerlink" title="三、多布局列表"></a>三、多布局列表</h1><p>聊天列表是最典型的多布局场景——自己发的消息靠右，对方发的靠左。只需重写 <code>getItemViewType()</code>：</p>
+<pre><code class="java">static final int TYPE_SELF = 0;
+static final int TYPE_OTHER = 1;
+
+@Override
+public int getItemViewType(int position) &#123;
+    return list.get(position).isSelf ? TYPE_SELF : TYPE_OTHER;
+&#125;
+
+@Override
+public VH onCreateViewHolder(ViewGroup parent, int viewType) &#123;
+    int layout = viewType == TYPE_SELF ? R.layout.item_self : R.layout.item_other;
+    return new VH(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
+&#125;
+</code></pre>
+<p>同一列表，不同 Item 用不同布局，<code>getItemViewType()</code> 就是分拣员。</p>
+<h1 id="四、局部刷新与-DiffUtil"><a href="#四、局部刷新与-DiffUtil" class="headerlink" title="四、局部刷新与 DiffUtil"></a>四、局部刷新与 DiffUtil</h1><p><code>notifyDataSetChanged()</code> 是性能杀手——它会让整个列表全部重新绑定一遍，而且没有动画。正确的做法是告诉 RecyclerView”哪一条变了”：</p>
+<pre><code class="java">adapter.notifyItemInserted(position);   // 第 N 条插入了
+adapter.notifyItemRemoved(position);    // 第 N 条删除了
+adapter.notifyItemChanged(position);    // 第 N 条内容变了
+adapter.notifyItemMoved(from, to);      // 第 N 条从 A 移到了 B
+</code></pre>
+<p>列表数据经常整体刷新（服务端返回新数据）时，用 DiffUtil 自动算差异：</p>
+<pre><code class="java">DiffUtil.calculateDiff(new DiffUtil.Callback() &#123;
+    @Override public int getOldListSize() &#123; return oldList.size(); &#125;
+    @Override public int getNewListSize() &#123; return newList.size(); &#125;
+    @Override public boolean areItemsTheSame(int o, int n) &#123;
+        return oldList.get(o).id == newList.get(n).id;   // 是不是同一条
+    &#125;
+    @Override public boolean areContentsTheSame(int o, int n) &#123;
+        return oldList.get(o).equals(newList.get(n));     // 内容有没有变
+    &#125;
+&#125;).dispatchUpdatesTo(adapter);
+</code></pre>
+<p>DiffUtil 自动算出哪些是新增、哪些是删除、哪些是移动，然后自动调用对应的 <code>notifyItemXxx</code>，省心且带动画。</p>
+<h1 id="五、缓存"><a href="#五、缓存" class="headerlink" title="五、缓存"></a>五、缓存</h1><p>RecyclerView 的高性能来自四级缓存。理解它，就知道为什么 10 万条数据也流畅。</p>
+<h2 id="四级缓存结构"><a href="#四级缓存结构" class="headerlink" title="四级缓存结构"></a>四级缓存结构</h2><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>名称</th>
+<th>存什么</th>
+<th align="center">要不要重新绑定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一级</td>
+<td>mAttachedScrap</td>
+<td>还在屏幕上没来得及回收的</td>
+<td align="center">否</td>
+</tr>
+<tr>
+<td>二级</td>
+<td>mCachedViews</td>
+<td>刚滚出屏幕的，默认存 2 个</td>
+<td align="center">否</td>
+</tr>
+<tr>
+<td>三级</td>
+<td>ViewCacheExtension</td>
+<td>开发者自定义，一般不用</td>
+<td align="center">—</td>
+</tr>
+<tr>
+<td>四级</td>
+<td>RecycledViewPool</td>
+<td>被清空的 ViewHolder，按类型存，默认每种 5 个</td>
+<td align="center"><strong>是</strong></td>
+</tr>
+</tbody></table>
+<h2 id="一个-Item-的一生"><a href="#一个-Item-的一生" class="headerlink" title="一个 Item 的一生"></a>一个 Item 的一生</h2><p>向上滚动时，屏幕底部的 Item 经历以下历程：</p>
+<ol>
+<li>Item 移出屏幕底部</li>
+<li>RecyclerView 把它从父容器 detach 下来</li>
+<li>先塞进 mCachedViews（二级），如果满了，最老的被踢到 RecycledViewPool（四级）</li>
+<li>滚出来的新 Item 优先从 mCachedViews 按位置匹配，找不到再去 RecycledViewPool 按类型捞</li>
+<li>RecycledViewPool 里捞出来的，需要重新走 <code>onBindViewHolder</code> 绑定新数据</li>
+</ol>
+<p>关键结论：mCachedViews 里的 Item 是<strong>按位置</strong>存的，回到原位置直接复用，省一次 <code>onBindViewHolder</code>。被踢到 RecycledViewPool 的只是按类型存，拿出来必须重新绑定。所以 <code>setItemViewCacheSize(n)</code> 可以调大来减少重绑定。</p>
+<h1 id="六、LayoutManager"><a href="#六、LayoutManager" class="headerlink" title="六、LayoutManager"></a>六、LayoutManager</h1><p>LayoutManager 是 RecyclerView 的灵魂。它决定了”怎么排布”和”什么时候回收&#x2F;创建”。</p>
+<p>以 LinearLayoutManager 为例，滑动时的核心流程：</p>
+<ol>
+<li><code>scrollVerticallyBy(dy)</code> 接收滑动的像素距离</li>
+<li>调用 <code>fill()</code> 填满屏幕：<ul>
+<li>顶部移出的 Item → detach → 丢缓存</li>
+<li>底部出现空白 → 从缓存取或用 <code>onCreateViewHolder</code> 新建 → <code>onBindViewHolder</code> → 添加</li>
+</ul>
+</li>
+<li>循环直到屏幕内所有位置都被填满</li>
+</ol>
+<p>这就是为什么即使有 100 万条数据，屏幕上也始终只有十几个 ViewHolder 在轮转——不断回收和复用，像传送带一样。</p>
+<h1 id="七、点击事件"><a href="#七、点击事件" class="headerlink" title="七、点击事件"></a>七、点击事件</h1><p>RecyclerView 没有内置 <code>OnItemClickListener</code>，不是疏漏，而是有意为之——点击事件应该由 Adapter 在 ViewHolder 层级处理，而不是交给一个全局监听器：</p>
+<pre><code class="java">class VH extends RecyclerView.ViewHolder &#123;
+    VH(View itemView) &#123;
+        super(itemView);
+        itemView.setOnClickListener(v -&gt; &#123;
+            int pos = getAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION) &#123;
+                // 处理点击
+            &#125;
+        &#125;);
+    &#125;
+&#125;
+</code></pre>
+<h1 id="八、总结"><a href="#八、总结" class="headerlink" title="八、总结"></a>八、总结</h1><ul>
+<li>RecyclerView 是解耦的列表框架，Adapter &#x2F; LayoutManager &#x2F; ItemAnimator &#x2F; ItemDecoration 各自独立</li>
+<li>性能核心在四级缓存：越靠近屏幕的缓存，数据越”新鲜”，越不需要重新绑定</li>
+<li>精确刷新用 <code>notifyItemXxx</code> 或 DiffUtil，避免 <code>notifyDataSetChanged</code></li>
+<li>LayoutManager 不仅管排列，还是回收&#x2F;复用策略的执行者——换一个 LayoutManager 等于换了一套排布规则</li>
+<li>ViewHolder 在 RecyclerView 中是强制的，不是优化技巧而是架构基石</li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

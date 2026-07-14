@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Java GC机制详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Java GC机制详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/java/" style="color: #03a9f4">
+                    java
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/JVM/" style="color: #00bcd4">
+                    JVM
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <blockquote>
+<p>C++ 程序员每天操心 <code>malloc</code> 和 <code>free</code>，Java 程序员只管 <code>new</code>。不是对象不需要释放，而是有人替你干了——它就是 GC。</p>
+</blockquote>
+<span id="more"></span>
+
+<h1 id="一、为什么需要-GC"><a href="#一、为什么需要-GC" class="headerlink" title="一、为什么需要 GC"></a>一、为什么需要 GC</h1><p>手动管理内存有两个致命问题：</p>
+<ul>
+<li><strong>忘记释放</strong>：内存泄漏，程序越跑越慢，最终 OOM</li>
+<li><strong>提前释放</strong>：别的代码还在用这块内存，被你 free 了——野指针，程序崩溃</li>
+</ul>
+<p>GC 的目标就是自动识别”没人用的对象”并回收，让开发者从内存管理中解放出来。</p>
+<h1 id="二、怎么判断对象死了"><a href="#二、怎么判断对象死了" class="headerlink" title="二、怎么判断对象死了"></a>二、怎么判断对象死了</h1><h2 id="引用计数法"><a href="#引用计数法" class="headerlink" title="引用计数法"></a>引用计数法</h2><p>每个对象维护一个计数器，被引用一次 +1，引用失效 -1。计数器归零就回收。</p>
+<pre><code class="java">A a = new A();  // 引用计数 = 1
+B b = a;        // 引用计数 = 2
+a = null;       // 引用计数 = 1
+b = null;       // 引用计数 = 0 → 回收
+</code></pre>
+<p>Python 用的就是这招。但 Java 没用——因为它解决不了<strong>循环引用</strong>：</p>
+<pre><code class="java">class Node &#123; Node next; &#125;
+Node a = new Node();
+Node b = new Node();
+a.next = b;  // b 引用计数 = 2
+b.next = a;  // a 引用计数 = 2
+a = null;    // a 引用计数 = 1，不是 0，漏了
+b = null;    // b 引用计数 = 1，不是 0，漏了
+// a 和 b 互相指着，计数器永远不会归零，内存泄漏
+</code></pre>
+<h2 id="可达性分析"><a href="#可达性分析" class="headerlink" title="可达性分析"></a>可达性分析</h2><p>Java 用的方法。从一组叫 <strong>GC Roots</strong> 的起点出发，沿着引用链一路往下找。能到达的对象是活的，到不了的判定为垃圾。</p>
+<p>GC Roots 包括：</p>
+<ul>
+<li>虚拟机栈中引用的对象（正在执行的方法里的局部变量）</li>
+<li>静态变量引用的对象</li>
+<li>常量池引用的对象</li>
+<li>JNI 引用的对象</li>
+</ul>
+<pre><code>GC Roots
+  │
+  ├→ 对象A（活） → 对象B（活）
+  │
+  └→ 对象C（活）
+  
+  对象D ← 对象E（互相指着，但 GC Roots 到不了 → 死）
+</code></pre>
+<p>循环引用 A 和 B 互相指着没用——如果从 GC Roots 走不到它们，照样回收。</p>
+<h2 id="2-1-四大引用类型"><a href="#2-1-四大引用类型" class="headerlink" title="2.1 四大引用类型"></a>2.1 四大引用类型</h2><p>并非所有引用都一视同仁。Java 提供四种引用类型，给 GC 精细化控制”哪些对象可以更早被回收”的能力。强度从高到低：</p>
+<h3 id="强引用（Strong-Reference）"><a href="#强引用（Strong-Reference）" class="headerlink" title="强引用（Strong Reference）"></a>强引用（Strong Reference）</h3><p>最常见的引用。只要强引用还在，GC 永远不会回收这个对象。</p>
+<pre><code class="java">Object obj = new Object();  // 强引用
+obj = null;                 // 强引用消失，对象变为可回收
+</code></pre>
+<h3 id="软引用（Soft-Reference）"><a href="#软引用（Soft-Reference）" class="headerlink" title="软引用（Soft Reference）"></a>软引用（Soft Reference）</h3><p>软引用关联的对象，在<strong>内存溢出之前</strong>被回收。适合做缓存——正常时留着加速，内存紧张时自动让位。</p>
+<pre><code class="java">SoftReference&lt;byte[]&gt; cache = new SoftReference&lt;&gt;(new byte[10 * 1024 * 1024]);
+byte[] data = cache.get();  // 内存充足时拿到数据，紧张时返回 null
+</code></pre>
+<p>注意：软引用对象被回收的时机是”即将 OOM 之前”，不是每次 GC 都回收。所以适合存放”丢了可惜但可以重新加载”的数据，比如图片缓存、数据库查询结果缓存。</p>
+<h3 id="弱引用（Weak-Reference）"><a href="#弱引用（Weak-Reference）" class="headerlink" title="弱引用（Weak Reference）"></a>弱引用（Weak Reference）</h3><p>弱引用关联的对象，<strong>下一次 GC 时必定被回收</strong>，不管内存是否充足。</p>
+<pre><code class="java">WeakReference&lt;Object&gt; ref = new WeakReference&lt;&gt;(new Object());
+System.gc();
+Object obj = ref.get();  // null，已经没了
+</code></pre>
+<p>典型应用是 ThreadLocal 的内部结构。ThreadLocalMap 的 Entry 继承自 WeakReference，key 是弱引用，避免了线程池场景下的内存泄漏。</p>
+<h3 id="虚引用（Phantom-Reference）"><a href="#虚引用（Phantom-Reference）" class="headerlink" title="虚引用（Phantom Reference）"></a>虚引用（Phantom Reference）</h3><p>最弱的引用。<code>get()</code> 永远返回 null，它的唯一作用是在对象被 GC 回收时，收到一个<strong>通知</strong>——告诉你”这个对象没了”。</p>
+<pre><code class="java">ReferenceQueue&lt;Object&gt; queue = new ReferenceQueue&lt;&gt;();
+PhantomReference&lt;Object&gt; ref = new PhantomReference&lt;&gt;(new Object(), queue);
+// ref.get() 永远返回 null
+// 对象被回收后，ref 会被放入 queue 中
+</code></pre>
+<p>这个通知机制一般用于管理堆外内存（DirectByteBuffer），在 Java 对象被回收时顺便释放对应的堆外内存。</p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><table>
+<thead>
+<tr>
+<th>引用类型</th>
+<th>回收时机</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>强引用</td>
+<td>从不回收</td>
+<td>普通对象</td>
+</tr>
+<tr>
+<td>软引用</td>
+<td>内存不够时</td>
+<td>内存敏感的缓存</td>
+</tr>
+<tr>
+<td>弱引用</td>
+<td>下次 GC 就回收</td>
+<td>ThreadLocal、WeakHashMap</td>
+</tr>
+<tr>
+<td>虚引用</td>
+<td>回收后通知</td>
+<td>管理堆外内存</td>
+</tr>
+</tbody></table>
+<p>四种引用本质上是给 GC 提供了四个不同的”关系深浅”级别。普通对象是铁关系不回收，软引用是弹性关系内存紧张可以让位，弱引用是一次性的用完就清，虚引用是断了关系但希望被通知一声。</p>
+<h1 id="三、垃圾回收算法"><a href="#三、垃圾回收算法" class="headerlink" title="三、垃圾回收算法"></a>三、垃圾回收算法</h1><h2 id="3-1-标记-清除"><a href="#3-1-标记-清除" class="headerlink" title="3.1 标记-清除"></a>3.1 标记-清除</h2><p>分两步：先标记所有活的对象，再把没标记的都清了。</p>
+<p>优点：简单。缺点：产生大量内存碎片。你申请 4KB 连续空间时，总空闲明明够 4KB，但全是零散碎片，塞不下。</p>
+<h2 id="3-2-标记-复制"><a href="#3-2-标记-复制" class="headerlink" title="3.2 标记-复制"></a>3.2 标记-复制</h2><p>把内存分成两半，每次只用一半。GC 时把活的复制到另一半，然后整个清掉当前这一半。</p>
+<p>优点：零碎片。缺点：浪费一半内存。适合<strong>活对象少、垃圾多</strong>的场景——复制成本低。这正是新生代的选择。</p>
+<h2 id="3-3-标记-整理"><a href="#3-3-标记-整理" class="headerlink" title="3.3 标记-整理"></a>3.3 标记-整理</h2><p>标记活对象，然后全部挪到一端，清掉边界以外的内存。</p>
+<p>优点：不浪费内存、无碎片。缺点：整理时所有对象要移动，STW（Stop The World）时间长。适合<strong>活对象多</strong>的老年代。</p>
+<h1 id="四、分代收集"><a href="#四、分代收集" class="headerlink" title="四、分代收集"></a>四、分代收集</h1><p>Java 堆被分成两块，用不同算法：</p>
+<pre><code>Java 堆
+├── 新生代（Young Gen）
+│   ├── Eden 区  （8/10，新对象出生地）
+│   ├── S0 区    （1/10，幸存区0）
+│   └── S1 区    （1/10，幸存区1）
+└── 老年代（Old Gen）
+</code></pre>
+<h2 id="对象的一生"><a href="#对象的一生" class="headerlink" title="对象的一生"></a>对象的一生</h2><p>一个新对象从出生到死亡：</p>
+<ol>
+<li>在 Eden 区出生</li>
+<li>第一次 Minor GC 时，Eden 中活着的被复制到 S0，年龄 +1</li>
+<li>第二次 Minor GC 时，Eden 和 S0 中活着的被复制到 S1，年龄 +1</li>
+<li>每熬过一次 GC，年龄 +1。年龄超过阈值（默认 15），<strong>晋升到老年代</strong></li>
+<li>老年代满了触发 Major GC（Full GC），标记-整理回收</li>
+</ol>
+<p>为什么新生代用复制算法？因为大部分对象朝生夕死——一次 Minor GC 后 90% 以上的对象都死了，只剩几个活的要复制，成本极低。老年代对象存活率高，改标记-整理。</p>
+<h2 id="大对象直接进老年代"><a href="#大对象直接进老年代" class="headerlink" title="大对象直接进老年代"></a>大对象直接进老年代</h2><p>如果一个对象大到新生代装不下（比如一个巨大的 byte 数组），直接分配到老年代，避免在 Eden 和 Survivor 之间来回复制。</p>
+<h1 id="五、Stop-The-World"><a href="#五、Stop-The-World" class="headerlink" title="五、Stop The World"></a>五、Stop The World</h1><p>GC 最关键的问题是：<strong>回收内存的时候，用户线程还在跑，引用关系一直在变，怎么安全地标记？</strong></p>
+<p>答案是让用户线程先停下来——<strong>Stop The World（STW）</strong>。所有线程暂停，JVM 安心做 GC，做完再恢复。</p>
+<p>STW 的长短直接决定 GC 的性能体验。老一代 GC 一次 STW 能卡几秒甚至几十秒；现代 GC 的目标是把 STW 压到毫秒级甚至无停顿。</p>
+<h1 id="六、常见垃圾收集器"><a href="#六、常见垃圾收集器" class="headerlink" title="六、常见垃圾收集器"></a>六、常见垃圾收集器</h1><table>
+<thead>
+<tr>
+<th>收集器</th>
+<th align="center">新生代&#x2F;老年代</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Serial</td>
+<td align="center">新生代</td>
+<td>单线程，客户端程序用</td>
+</tr>
+<tr>
+<td>ParNew</td>
+<td align="center">新生代</td>
+<td>Serial 的多线程版</td>
+</tr>
+<tr>
+<td>Parallel Scavenge</td>
+<td align="center">新生代</td>
+<td>吞吐量优先，适合后台计算</td>
+</tr>
+<tr>
+<td>Serial Old</td>
+<td align="center">老年代</td>
+<td>Serial 的老年代版</td>
+</tr>
+<tr>
+<td>Parallel Old</td>
+<td align="center">老年代</td>
+<td>Parallel 的老年代版</td>
+</tr>
+<tr>
+<td>CMS</td>
+<td align="center">老年代</td>
+<td><strong>低延迟</strong>，互联网时代的主力</td>
+</tr>
+<tr>
+<td>G1</td>
+<td align="center">全部</td>
+<td><strong>可控停顿</strong>，现代主流</td>
+</tr>
+<tr>
+<td>ZGC</td>
+<td align="center">全部</td>
+<td>超低延迟，JDK 11+</td>
+</tr>
+</tbody></table>
+<h2 id="CMS：互联网时代的经典"><a href="#CMS：互联网时代的经典" class="headerlink" title="CMS：互联网时代的经典"></a>CMS：互联网时代的经典</h2><p>CMS 的目标是<strong>最短回收停顿</strong>。它把 GC 的大部分工作和用户线程并行：</p>
+<ol>
+<li>初始标记（STW，极短）：只标 GC Roots 直接关联的对象</li>
+<li>并发标记（无 STW）：从 GC Roots 往下遍历整个对象图</li>
+<li>重新标记（STW，较短）：修正并发标记期间变化的引用</li>
+<li>并发清除（无 STW）：清除垃圾</li>
+</ol>
+<p>问题：老年代碎片化，若干次 GC 后用 Serial Old 做一次标记-整理兜底，那次 STW 很长。</p>
+<h2 id="G1：Java-9-后的默认"><a href="#G1：Java-9-后的默认" class="headerlink" title="G1：Java 9 后的默认"></a>G1：Java 9 后的默认</h2><p>G1 不按新生代&#x2F;老年代分块，而是把堆切成一堆大小相等的 <strong>Region</strong>。每次 GC 只选”垃圾最多的 Region”回收，控制停顿时间。</p>
+<p>不再区分物理上的新生代和老年代——一个 Region 这次是 Eden，下次可以是 Old。这种灵活性让 G1 能精确控制每次 GC 的时间。</p>
+<h1 id="七、什么时候触发-GC"><a href="#七、什么时候触发-GC" class="headerlink" title="七、什么时候触发 GC"></a>七、什么时候触发 GC</h1><p><strong>Minor GC（新生代 GC）</strong>：Eden 区满了就触发。频繁但极快，通常几十毫秒。</p>
+<p><strong>Full GC（老年代 GC）</strong>：以下情况触发：</p>
+<ul>
+<li>老年代空间不足</li>
+<li>方法区（元空间）空间不足</li>
+<li>System.gc() 显式调用</li>
+<li>晋升老年代时，老年代剩余空间不够</li>
+</ul>
+<p>Full GC 通常比 Minor GC 慢 10 倍以上，是需要尽量避免的。</p>
+<h1 id="八、常用-GC-参数"><a href="#八、常用-GC-参数" class="headerlink" title="八、常用 GC 参数"></a>八、常用 GC 参数</h1><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-Xms</code> &#x2F; <code>-Xmx</code></td>
+<td>初始堆大小 &#x2F; 最大堆大小</td>
+</tr>
+<tr>
+<td><code>-Xmn</code></td>
+<td>新生代大小</td>
+</tr>
+<tr>
+<td><code>-XX:SurvivorRatio</code></td>
+<td>Eden 和 Survivor 比例，默认 8</td>
+</tr>
+<tr>
+<td><code>-XX:MaxTenuringThreshold</code></td>
+<td>晋升老年代的年龄阈值，默认 15</td>
+</tr>
+<tr>
+<td><code>-XX:+UseG1GC</code></td>
+<td>使用 G1 收集器</td>
+</tr>
+<tr>
+<td><code>-XX:MaxGCPauseMillis</code></td>
+<td>G1 预期最大停顿时间</td>
+</tr>
+<tr>
+<td><code>-XX:+PrintGCDetails</code></td>
+<td>打印 GC 详细日志</td>
+</tr>
+</tbody></table>
+<h1 id="九、总结"><a href="#九、总结" class="headerlink" title="九、总结"></a>九、总结</h1><ul>
+<li>Java 用可达性分析判断垃圾，从 GC Roots 出发，走不到的判死</li>
+<li>分代回收：新生代用标记-复制（对象朝生夕死），老年代用标记-整理（成活率高）</li>
+<li>新生代对象熬过 15 次 GC 或 Survivor 装不下时晋升到老年代</li>
+<li>STW 无法避免，但现代 GC 的目标是把它压到毫秒级</li>
+<li>CMS 主打低延迟（并发标记），G1 主打可控停顿（Region + 增量回收）</li>
+<li>排查 GC 问题多开 <code>-XX:+PrintGCDetails</code> 看日志，比猜有效 100 倍</li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+
