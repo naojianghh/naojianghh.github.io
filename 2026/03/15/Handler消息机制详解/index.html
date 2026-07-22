@@ -185,14 +185,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00a596">
+                <a href="/tags/Android/" style="color: #00bcd4">
                     Android
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">
                     原理
                 </a>
             </span>
@@ -415,6 +415,22 @@ boolean enqueueMessage(Message msg, long when) &#123;
     &#125;
 &#125;
 </code></pre>
+<h3 id="消息等待：为什么死循环不耗-CPU？"><a href="#消息等待：为什么死循环不耗-CPU？" class="headerlink" title="消息等待：为什么死循环不耗 CPU？"></a>消息等待：为什么死循环不耗 CPU？</h3><p><code>Looper.loop()</code> 是个 <code>for(;;)</code> 死循环，但它不会让 CPU 空转。关键在于 <code>MessageQueue.next()</code> 调的 <code>nativePollOnce</code>：</p>
+<pre><code class="java">// MessageQueue.next() 核心逻辑（简化版）
+Message next() &#123;
+    for (;;) &#123;
+        nativePollOnce(ptr, nextPollTimeoutMillis);
+        // nextPollTimeoutMillis：
+        //   -1  → 没有消息，永久休眠，直到被唤醒
+        //    0  → 立即返回（有消息在队首）
+        //   &gt;0  → 等待指定毫秒（延迟消息的剩余时间）
+        
+        // ... 取消息、处理同步屏障 ...
+    &#125;
+&#125;
+</code></pre>
+<p><code>nativePollOnce</code> 底层用的是 Linux <strong>epoll</strong> 机制：没有消息时线程在 native 层被挂起，CPU 完全释放。有消息进来时（<code>enqueueMessage</code> → <code>nativeWake</code>），管道写入一个字节唤醒 <code>epoll_wait</code>，线程立刻恢复。</p>
+<p>所以主线程的”死循环”并不是在反复检查——它<strong>绝大部分时间是在睡觉</strong>。这也是为什么屏幕触摸事件也能唤醒主线程：触摸事件和 Handler 消息注册在同一个 epoll 里，硬件中断同样通过 fd 唤醒 <code>epoll_wait</code>。</p>
 <h3 id="同步屏障与异步消息"><a href="#同步屏障与异步消息" class="headerlink" title="同步屏障与异步消息"></a>同步屏障与异步消息</h3><p>同步屏障可以拦截同步消息，只让异步消息通过，用于 UI 绘制的优先级提升。</p>
 <pre><code class="java">// 发送异步消息
 Message msg = Message.obtain();

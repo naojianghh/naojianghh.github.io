@@ -1,0 +1,716 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Binder数据结构流转：Parcel → flat_binder_object → binder_transaction_data → binder_transaction | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Binder数据结构流转：Parcel → flat_binder_object → binder_transaction_data → binder_transaction</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/21
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #ffa2c4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>Binder IPC 的本质是<strong>数据结构在用户空间和内核空间之间的流转</strong>。从 Client 的 Parcel 序列化开始，经过 flat_binder_object 的扁平化转换，封装成 binder_transaction_data 交给驱动，驱动创建 binder_transaction 完成跨进程传递。</p>
+<span id="more"></span>
+
+<h2 id="零、新手必读：3-个前置概念"><a href="#零、新手必读：3-个前置概念" class="headerlink" title="零、新手必读：3 个前置概念"></a>零、新手必读：3 个前置概念</h2><h3 id="0-1-什么是”扁平化”（Flatten）"><a href="#0-1-什么是”扁平化”（Flatten）" class="headerlink" title="0.1 什么是”扁平化”（Flatten）"></a>0.1 什么是”扁平化”（Flatten）</h3><p><strong>扁平化</strong>是将复杂的嵌套对象结构转换成<strong>连续的字节流</strong>，以便跨进程传输。因为进程间无法直接传递对象引用（地址空间不同），必须把对象”拍扁”成字节序列。</p>
+<p><strong>类比</strong>：把立体玩具拆开压平装进快递箱，对端收到后再按说明书重新组装。</p>
+<h3 id="0-2-用户空间-vs-内核空间"><a href="#0-2-用户空间-vs-内核空间" class="headerlink" title="0.2 用户空间 vs 内核空间"></a>0.2 用户空间 vs 内核空间</h3><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>包含结构</th>
+<th>访问方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>用户空间</strong></td>
+<td>Parcel、flat_binder_object、binder_transaction_data</td>
+<td>进程内部直接访问</td>
+</tr>
+<tr>
+<td><strong>内核空间</strong></td>
+<td>binder_transaction、binder_buffer、binder_node</td>
+<td>只能通过 ioctl 间接操作</td>
+</tr>
+</tbody></table>
+<p><strong>边界</strong>：<code>ioctl</code> 是跨越边界的唯一桥梁，数据通过 <code>copy_from_user</code> &#x2F; <code>copy_to_user</code> 传递。</p>
+<h3 id="0-3-数据流转方向"><a href="#0-3-数据流转方向" class="headerlink" title="0.3 数据流转方向"></a>0.3 数据流转方向</h3><pre><code>Client（用户空间）→ ioctl → 内核空间（binder_buffer）→ mmap → Server（用户空间）
+</code></pre>
+<h2 id="一、数据结构全景图"><a href="#一、数据结构全景图" class="headerlink" title="一、数据结构全景图"></a>一、数据结构全景图</h2><p>4 个核心结构的关系——<strong>层层封装</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>空间</th>
+<th>作用</th>
+<th>包含内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Parcel</strong></td>
+<td>用户空间</td>
+<td>数据容器，序列化入口</td>
+<td>mData &#x2F; mObjects</td>
+</tr>
+<tr>
+<td><strong>flat_binder_object</strong></td>
+<td>用户空间</td>
+<td>Binder 对象的扁平表示</td>
+<td>type &#x2F; handler &#x2F; binder</td>
+</tr>
+<tr>
+<td><strong>binder_transaction_data</strong></td>
+<td>用户空间</td>
+<td>ioctl 的数据包装</td>
+<td>handle &#x2F; code &#x2F; data &#x2F; offsets</td>
+</tr>
+<tr>
+<td><strong>binder_transaction</strong></td>
+<td>内核空间</td>
+<td>驱动的核心事务对象</td>
+<td>from &#x2F; to &#x2F; buffer &#x2F; work</td>
+</tr>
+</tbody></table>
+<h2 id="二、Parcel-——-数据容器的诞生"><a href="#二、Parcel-——-数据容器的诞生" class="headerlink" title="二、Parcel —— 数据容器的诞生"></a>二、Parcel —— 数据容器的诞生</h2><p>Parcel 是 Binder 通信的<strong>起点</strong>，所有需要跨进程传递的数据都先写入它。</p>
+<h3 id="2-1-Parcel-内部结构"><a href="#2-1-Parcel-内部结构" class="headerlink" title="2.1 Parcel 内部结构"></a>2.1 Parcel 内部结构</h3><p>Parcel 内存布局：</p>
+<ul>
+<li><strong>mData</strong>：普通数据区（int、String、float 等）</li>
+<li><strong>mObjects</strong>：Binder 对象区（IBinder 偏移量数组）</li>
+<li><strong>mObjectOffsets</strong>：Binder 对象在 mData 中的位置索引</li>
+</ul>
+<h3 id="2-2-写入流程"><a href="#2-2-写入流程" class="headerlink" title="2.2 写入流程"></a>2.2 写入流程</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作</th>
+<th>写入位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>①</td>
+<td><code>writeInt(42)</code></td>
+<td>mData</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>writeString(&quot;hello&quot;)</code></td>
+<td>mData</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>writeStrongBinder(binder)</code></td>
+<td>mObjects（对象偏移量写入 mObjectOffsets）</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-关键源码"><a href="#2-3-关键源码" class="headerlink" title="2.3 关键源码"></a>2.3 关键源码</h3><pre><code class="cpp">// Parcel.cpp - 写入 Binder 对象
+status_t Parcel::writeStrongBinder(const sp&lt;IBinder&gt;&amp; val) &#123;
+    return flatten_binder(ProcessState::self(), val, this);
+&#125;
+
+status_t flatten_binder(const sp&lt;ProcessState&gt;&amp; proc,
+                        const sp&lt;IBinder&gt;&amp; binder, const sp&lt;Parcel&gt;&amp; parcel) &#123;
+    flat_binder_object obj;
+    obj.type = BINDER_TYPE_BINDER;
+    obj.binder = binder-&gt;localBinder();
+    obj.cookie = binder-&gt;localBinder();
+    return parcel-&gt;writeObject(obj);                    // 写入 Parcel 的 mObjects 数组
+&#125;
+</code></pre>
+<h2 id="三、flat-binder-object-——-Binder-对象的扁平化"><a href="#三、flat-binder-object-——-Binder-对象的扁平化" class="headerlink" title="三、flat_binder_object —— Binder 对象的扁平化"></a>三、flat_binder_object —— Binder 对象的扁平化</h2><p>进程间无法直接传递指针，必须把 Binder 对象”拍扁”成一个只含类型和必要数据的结构体。</p>
+<h3 id="3-1-结构定义"><a href="#3-1-结构定义" class="headerlink" title="3.1 结构定义"></a>3.1 结构定义</h3><pre><code class="cpp">struct flat_binder_object &#123;
+    __u32   type;         // 类型：BINDER_TYPE_BINDER / HANDLE / FD
+    __u32   flags;
+    union &#123;
+        binder_uintptr_t binder;    // 本地 Binder（BBinder 地址）
+        __u32 handle;               // 远程句柄
+    &#125;;
+    binder_uintptr_t cookie;        // 附加数据（通常 = binder）
+&#125;;
+</code></pre>
+<h3 id="3-2-type-字段的-3-种类型及驱动转换"><a href="#3-2-type-字段的-3-种类型及驱动转换" class="headerlink" title="3.2 type 字段的 3 种类型及驱动转换"></a>3.2 type 字段的 3 种类型及驱动转换</h3><table>
+<thead>
+<tr>
+<th>发送方 type</th>
+<th>场景</th>
+<th>驱动转换后（接收方看到的）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BINDER_TYPE_BINDER</code></td>
+<td>发送本地 BBinder</td>
+<td><code>BINDER_TYPE_HANDLE</code>（驱动分配 handle）</td>
+</tr>
+<tr>
+<td><code>BINDER_TYPE_HANDLE</code></td>
+<td>发送远程 BpBinder</td>
+<td>保持不变或转为 <code>BINDER_TYPE_BINDER</code></td>
+</tr>
+<tr>
+<td><code>BINDER_TYPE_FD</code></td>
+<td>传递文件描述符</td>
+<td>保持不变</td>
+</tr>
+</tbody></table>
+<p><strong>关键</strong>：本地对象 → <code>BINDER_TYPE_BINDER</code> → 驱动为对端创建 handle → <code>BINDER_TYPE_HANDLE</code> → 接收方用 handle 访问远程对象。</p>
+<h2 id="四、binder-transaction-data-——-事务的”快递单”"><a href="#四、binder-transaction-data-——-事务的”快递单”" class="headerlink" title="四、binder_transaction_data —— 事务的”快递单”"></a>四、binder_transaction_data —— 事务的”快递单”</h2><p>这是用户空间和内核空间<strong>交换数据的包装结构</strong>，像快递单一样包含收件人、内容描述、实际数据。</p>
+<h3 id="4-1-结构定义"><a href="#4-1-结构定义" class="headerlink" title="4.1 结构定义"></a>4.1 结构定义</h3><pre><code class="cpp">struct binder_transaction_data &#123;
+    union &#123;
+        __u32 handle;               // 目标 Binder 句柄
+        binder_uintptr_t ptr;       // 目标 Binder 本地指针
+    &#125; target;
+    binder_uintptr_t cookie;        // 目标 cookie
+    __u32 code;                     // 方法编号
+    __u32 flags;
+    pid_t sender_pid;
+    uid_t sender_euid;
+    binder_size_t data_size;        // 数据大小
+    binder_size_t offsets_size;     // Binder 对象偏移量数组大小
+    union &#123;
+        struct &#123;
+            binder_uintptr_t buffer;    // 实际数据指针
+            binder_uintptr_t offsets;   // Binder 对象偏移量数组指针
+        &#125; ptr;
+        __u8 buf[8];
+    &#125; data;
+&#125;;
+</code></pre>
+<h3 id="4-2-data-字段的-union-设计"><a href="#4-2-data-字段的-union-设计" class="headerlink" title="4.2 data 字段的 union 设计"></a>4.2 data 字段的 union 设计</h3><p><code>data</code> 是一个 union，<code>buffer</code> 和 <code>offsets</code> <strong>指向同一块内存的不同位置</strong>：</p>
+<ul>
+<li><code>buffer</code>：普通数据 + Binder 对象混合存储</li>
+<li><code>offsets</code>：Binder 对象在 buffer 中的偏移量数组，驱动遍历它找到所有需要特殊处理的对象</li>
+</ul>
+<h2 id="五、binder-transaction-——-驱动的核心事务对象"><a href="#五、binder-transaction-——-驱动的核心事务对象" class="headerlink" title="五、binder_transaction —— 驱动的核心事务对象"></a>五、binder_transaction —— 驱动的核心事务对象</h2><p>这是<strong>内核空间</strong>结构，在 <code>binder_transaction()</code> 函数中创建，管理跨进程调用的完整生命周期。</p>
+<h3 id="5-1-结构定义（核心字段）"><a href="#5-1-结构定义（核心字段）" class="headerlink" title="5.1 结构定义（核心字段）"></a>5.1 结构定义（核心字段）</h3><pre><code class="cpp">struct binder_transaction &#123;
+    int debug_id;
+    struct binder_work work;                // 挂入接收方的 todo 队列
+    struct binder_thread *from;             // 发送线程
+    struct binder_transaction *from_parent; // 父事务
+    struct binder_proc *to_proc;            // 目标进程
+    struct binder_thread *to_thread;        // 目标线程
+    struct binder_buffer *buffer;           // 数据缓冲区（mmap 共享）
+    unsigned int code;
+    unsigned int flags;
+    long priority;
+    long saved_priority;
+    kuid_t sender_euid;
+&#125;;
+</code></pre>
+<h3 id="5-2-生命周期"><a href="#5-2-生命周期" class="headerlink" title="5.2 生命周期"></a>5.2 生命周期</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>操作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建</td>
+<td><code>binder_transaction()</code> 开始</td>
+<td><code>kzalloc</code> 分配内存，初始化字段</td>
+</tr>
+<tr>
+<td>挂载</td>
+<td><code>binder_transaction()</code> 中间</td>
+<td><code>work</code> 挂入接收方的 <code>todo</code> 队列</td>
+</tr>
+<tr>
+<td>处理</td>
+<td><code>binder_thread_read()</code></td>
+<td>从 todo 取出，组装 <code>BR_TRANSACTION</code></td>
+</tr>
+<tr>
+<td>释放</td>
+<td><code>BC_FREE_BUFFER</code></td>
+<td>Server 处理完后释放 buffer</td>
+</tr>
+</tbody></table>
+<h2 id="六、完整流转：7-步之旅"><a href="#六、完整流转：7-步之旅" class="headerlink" title="六、完整流转：7 步之旅"></a>六、完整流转：7 步之旅</h2><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>位置</th>
+<th>做什么</th>
+<th>转换函数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>①</td>
+<td>用户空间</td>
+<td>Java 对象写进 Parcel</td>
+<td><code>Parcel.writeXxx</code></td>
+</tr>
+<tr>
+<td>②</td>
+<td>用户空间</td>
+<td>IBinder → flat_binder_object（扁平化）</td>
+<td><code>flatten_binder</code></td>
+</tr>
+<tr>
+<td>③</td>
+<td>用户空间</td>
+<td>flat_binder_object 写进 Parcel.mObjects</td>
+<td><code>Parcel.writeObject</code></td>
+</tr>
+<tr>
+<td>④</td>
+<td>用户空间</td>
+<td>Parcel → binder_transaction_data（包装快递单）</td>
+<td><code>writeTransactionData</code></td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>跨边界</td>
+<td>binder_transaction_data 通过 ioctl 传入内核</td>
+<td><code>talkWithDriver</code></td>
+</tr>
+<tr>
+<td>⑥</td>
+<td>内核空间</td>
+<td>内核创建 binder_transaction，分配共享 buffer</td>
+<td><code>binder_transaction()</code></td>
+</tr>
+<tr>
+<td>⑦</td>
+<td>内核空间</td>
+<td>用户数据拷贝到 binder_buffer（mmap 让对端直达）</td>
+<td><code>copy_from_user</code></td>
+</tr>
+</tbody></table>
+<h2 id="七、源码追踪：关键转换点"><a href="#七、源码追踪：关键转换点" class="headerlink" title="七、源码追踪：关键转换点"></a>七、源码追踪：关键转换点</h2><h3 id="7-1-IBinder-→-flat-binder-object"><a href="#7-1-IBinder-→-flat-binder-object" class="headerlink" title="7.1 IBinder → flat_binder_object"></a>7.1 IBinder → flat_binder_object</h3><pre><code class="cpp">// Parcel.cpp
+status_t flatten_binder(const sp&lt;ProcessState&gt;&amp; proc,
+                        const sp&lt;IBinder&gt;&amp; binder, Parcel* out) &#123;
+    flat_binder_object obj;
+    obj.flags = 0x7f | FLAT_BINDER_FLAG_ACCEPTS_FDS;
+    if (binder != NULL) &#123;
+        obj.type = BINDER_TYPE_BINDER;
+        obj.binder = binder-&gt;localBinder();        // BBinder 地址
+        obj.cookie = binder-&gt;localBinder();
+    &#125;
+    return out-&gt;writeObject(obj);
+&#125;
+</code></pre>
+<h3 id="7-2-Parcel-→-binder-transaction-data"><a href="#7-2-Parcel-→-binder-transaction-data" class="headerlink" title="7.2 Parcel → binder_transaction_data"></a>7.2 Parcel → binder_transaction_data</h3><pre><code class="cpp">// IPCThreadState.cpp
+status_t IPCThreadState::writeTransactionData(
+    int32_t handle, uint32_t code, const Parcel&amp; data, status_t status) &#123;
+    binder_transaction_data tr;
+    tr.target.handle = handle;                                     // 目标 Binder
+    tr.code = code;                                                // 方法编号
+    tr.flags = 0;
+    tr.data_size = data.dataSize();                                // 数据大小
+    tr.data.ptr.buffer = (uintptr_t)data.data();                   // 数据指针
+    tr.offsets_size = data.objectsCount() * sizeof(size_t);        // 偏移量数组大小
+    tr.data.ptr.offsets = tr.offsets_size ? data.objects() : 0;   // 偏移量数组指针
+    return mOut-&gt;write(&amp;tr, sizeof(tr));
+&#125;
+</code></pre>
+<h3 id="7-3-binder-transaction-data-→-binder-transaction"><a href="#7-3-binder-transaction-data-→-binder-transaction" class="headerlink" title="7.3 binder_transaction_data → binder_transaction"></a>7.3 binder_transaction_data → binder_transaction</h3><pre><code class="cpp">// binder.c (内核驱动)
+static void binder_transaction(struct binder_proc *proc,
+                               struct binder_thread *thread,
+                               struct binder_transaction_data *tr,
+                               size_t reply) &#123;
+    struct binder_transaction *t;
+    t = kzalloc(sizeof(*t), GFP_KERNEL);          // 内核分配事务对象
+    t-&gt;code = tr-&gt;code;
+    t-&gt;priority = task-&gt;normal_prio;
+    t-&gt;sender_pid = proc-&gt;pid;
+    // 分配共享 buffer 并拷贝用户数据
+    t-&gt;buffer = binder_alloc_buf(target_proc, tr-&gt;data_size,
+                                 tr-&gt;offsets_size, extra_refs_size);
+    copy_from_user(t-&gt;buffer-&gt;data, tr-&gt;data.ptr.buffer, tr-&gt;data_size);
+&#125;
+</code></pre>
+<h2 id="八、高频面试题-8-道"><a href="#八、高频面试题-8-道" class="headerlink" title="八、高频面试题 8 道"></a>八、高频面试题 8 道</h2><h3 id="Q1：Parcel-的-mData-和-mObjects-有什么区别？"><a href="#Q1：Parcel-的-mData-和-mObjects-有什么区别？" class="headerlink" title="Q1：Parcel 的 mData 和 mObjects 有什么区别？"></a>Q1：Parcel 的 mData 和 mObjects 有什么区别？</h3><ul>
+<li><strong>mData</strong>：存储普通数据（int、String、float），可直接序列化成字节流</li>
+<li><strong>mObjects</strong>：存储 Binder 对象的偏移量，指向 mData 中 Binder 对象的位置。驱动单独处理这些对象进行类型转换</li>
+</ul>
+<h3 id="Q2：flat-binder-object-的-type-字段有哪些值？"><a href="#Q2：flat-binder-object-的-type-字段有哪些值？" class="headerlink" title="Q2：flat_binder_object 的 type 字段有哪些值？"></a>Q2：flat_binder_object 的 type 字段有哪些值？</h3><table>
+<thead>
+<tr>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BINDER_TYPE_BINDER</code></td>
+<td>本地 Binder 对象（BBinder）</td>
+</tr>
+<tr>
+<td><code>BINDER_TYPE_HANDLE</code></td>
+<td>远程 Binder 句柄（BpBinder）</td>
+</tr>
+<tr>
+<td><code>BINDER_TYPE_FD</code></td>
+<td>文件描述符</td>
+</tr>
+<tr>
+<td><code>BINDER_TYPE_WEAK_HANDLE</code></td>
+<td>弱引用句柄</td>
+</tr>
+</tbody></table>
+<h3 id="Q3：binder-transaction-data-和-binder-transaction-有什么区别？"><a href="#Q3：binder-transaction-data-和-binder-transaction-有什么区别？" class="headerlink" title="Q3：binder_transaction_data 和 binder_transaction 有什么区别？"></a>Q3：binder_transaction_data 和 binder_transaction 有什么区别？</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>binder_transaction_data</th>
+<th>binder_transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空间</td>
+<td>用户空间</td>
+<td>内核空间</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>快递单</td>
+<td>处理记录</td>
+</tr>
+<tr>
+<td>谁填充</td>
+<td>用户代码</td>
+<td>驱动创建和管理</td>
+</tr>
+</tbody></table>
+<h3 id="Q4：Binder-对象如何跨进程传递？"><a href="#Q4：Binder-对象如何跨进程传递？" class="headerlink" title="Q4：Binder 对象如何跨进程传递？"></a>Q4：Binder 对象如何跨进程传递？</h3><pre><code>发送方: IBinder → flatten_binder → flat_binder_object (type=BINDER_TYPE_BINDER)
+   ↓
+驱动:   检查 type → 找到 binder_node → 为接收方分配 handle → 改 type=BINDER_TYPE_HANDLE
+   ↓
+接收方: 收到 flat_binder_object (type=BINDER_TYPE_HANDLE) → 创建 BpBinder 包装 handle
+</code></pre>
+<h3 id="Q5：为什么需要-offsets-数组？"><a href="#Q5：为什么需要-offsets-数组？" class="headerlink" title="Q5：为什么需要 offsets 数组？"></a>Q5：为什么需要 offsets 数组？</h3><p>普通数据和 Binder 对象<strong>混合存储</strong>在同一 buffer。驱动遍历 <code>offsets</code> 数组定位 Binder 对象，进行类型转换和引用计数管理——不需要遍历整个 buffer 去逐个判断每个字节是不是 Binder 对象。</p>
+<h3 id="Q6：一次-Binder-调用数据拷贝几次？"><a href="#Q6：一次-Binder-调用数据拷贝几次？" class="headerlink" title="Q6：一次 Binder 调用数据拷贝几次？"></a>Q6：一次 Binder 调用数据拷贝几次？</h3><p><strong>只拷贝一次</strong>：<code>copy_from_user</code> 从用户空间到内核 <code>binder_buffer</code>。接收方通过 <strong>mmap</strong> 将 buffer 映射到用户空间直接读取，无需再次拷贝。</p>
+<h3 id="Q7：binder-transaction-何时释放？"><a href="#Q7：binder-transaction-何时释放？" class="headerlink" title="Q7：binder_transaction 何时释放？"></a>Q7：binder_transaction 何时释放？</h3><ul>
+<li><strong>正常</strong>：Server 发送 <code>BC_FREE_BUFFER</code>，驱动调用 <code>binder_alloc_free_buf</code></li>
+<li><strong>异常</strong>：进程崩溃时，驱动检测到 <code>binder_proc</code> 释放，自动回收所有未释放的事务和 buffer</li>
+</ul>
+<h3 id="Q8：如何调试-Binder-数据传输问题？"><a href="#Q8：如何调试-Binder-数据传输问题？" class="headerlink" title="Q8：如何调试 Binder 数据传输问题？"></a>Q8：如何调试 Binder 数据传输问题？</h3><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dumpsys binder</code></td>
+<td>查看 Binder 状态（进程列表、事务统计、引用计数）</td>
+</tr>
+<tr>
+<td><code>strace</code></td>
+<td>跟踪 ioctl 调用，查看 BINDER_WRITE_READ 参数和返回值</td>
+</tr>
+<tr>
+<td><code>logcat</code></td>
+<td><code>| grep binder</code> 查看驱动调试日志</td>
+</tr>
+<tr>
+<td><code>/proc/binder/stats</code></td>
+<td>详细事务统计</td>
+</tr>
+</tbody></table>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><table>
+<thead>
+<tr>
+<th>核心点</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>四层结构</td>
+<td>Parcel → flat_binder_object → binder_transaction_data → binder_transaction</td>
+</tr>
+<tr>
+<td>扁平化</td>
+<td>Binder 对象拍扁成 flat_binder_object，type 决定联合体成员</td>
+</tr>
+<tr>
+<td>混合存储</td>
+<td>普通数据和 Binder 对象混放 buffer，offsets 数组标识位置</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>binder_transaction_data（用户&#x2F;内核边界），binder_transaction（内核对象）</td>
+</tr>
+<tr>
+<td>一次拷贝</td>
+<td>copy_from_user → 共享 buffer，mmap 让接收方直达</td>
+</tr>
+<tr>
+<td>类型转换</td>
+<td>BINDER_TYPE_BINDER ↔ BINDER_TYPE_HANDLE，驱动自动转换</td>
+</tr>
+</tbody></table>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

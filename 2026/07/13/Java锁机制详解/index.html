@@ -185,14 +185,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/java/" style="color: #ff7d73">
+                <a href="/tags/java/" style="color: #ffa2c4">
                     java
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00a596">
+                <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #03a9f4">
                     并发
                 </a>
             </span>
@@ -326,7 +326,7 @@ public void blockMethod() &#123;
 <tr>
 <td>偏向锁</td>
 <td>只有一个线程反复访问</td>
-<td>Mark Word 记录线程 ID，再次进入无需任何加锁操作（连 CAS 都不需要）</td>
+<td>首次获取用 CAS 写入线程 ID，之后该线程再进入只需对比 ID，无需任何加锁操作</td>
 </tr>
 <tr>
 <td>轻量级锁</td>
@@ -339,7 +339,7 @@ public void blockMethod() &#123;
 <td>依赖操作系统互斥量，线程阻塞&#x2F;唤醒</td>
 </tr>
 </tbody></table>
-<p><strong>偏向锁</strong>：线程反复获取同一把锁时，对象头记录该线程 ID，之后该线程进入同步块无需任何加锁操作（连 CAS 都不需要）。</p>
+<p><strong>偏向锁</strong>：首次获取时用一次 CAS 把线程 ID 写入 Mark Word。之后同一线程再进入同步块，只需检查 Mark Word 里的线程 ID 是不是自己——<strong>连 CAS 都不需要</strong>。</p>
 <p><strong>轻量级锁</strong>：偏向锁被另一个线程尝试获取时，升级为轻量级锁。线程通过 CAS 自旋尝试获取。</p>
 <p><strong>重量级锁</strong>：自旋一定次数仍未获取到锁，则升级为重量级锁，线程<strong>阻塞</strong> —— 这就是悲观锁的核心特征：获取不到就等着。</p>
 <blockquote>
@@ -355,6 +355,51 @@ try &#123;
 &#125;
 </code></pre>
 <p>相比 <code>synchronized</code> 多了三个能力：<strong>可中断获取</strong>（<code>lockInterruptibly()</code>）、<strong>超时获取</strong>（<code>tryLock(time, unit)</code>）、<strong>公平锁</strong>可选。本质依旧是悲观锁 —— 抢不到就阻塞等待。</p>
+<p>两者完整对比：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>synchronized</code></th>
+<th><code>ReentrantLock</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实现</td>
+<td>JVM 关键字，底层 monitorenter&#x2F;exit</td>
+<td>JDK 类，基于 AQS</td>
+</tr>
+<tr>
+<td>释放</td>
+<td>自动（代码块结束或异常）</td>
+<td>手动 <code>unlock()</code>，必须放 <code>finally</code></td>
+</tr>
+<tr>
+<td>可中断</td>
+<td>不支持</td>
+<td><code>lockInterruptibly()</code></td>
+</tr>
+<tr>
+<td>超时</td>
+<td>不支持</td>
+<td><code>tryLock(timeout)</code></td>
+</tr>
+<tr>
+<td>公平锁</td>
+<td>非公平</td>
+<td>可选公平&#x2F;非公平</td>
+</tr>
+<tr>
+<td>条件变量</td>
+<td>单条件（<code>wait/notify</code>）</td>
+<td>多条件（<code>Condition</code>）</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>JDK 6+ 大量优化，差距很小</td>
+<td>略优，实际开发可忽略</td>
+</tr>
+</tbody></table>
 <h2 id="2-5-悲观锁的隐患：死锁"><a href="#2-5-悲观锁的隐患：死锁" class="headerlink" title="2.5 悲观锁的隐患：死锁"></a>2.5 悲观锁的隐患：死锁</h2><p>死锁是多线程编程中最经典的 bug，一旦发生，相关线程全部卡死，程序失去响应。</p>
 <h3 id="死锁是怎么产生的？"><a href="#死锁是怎么产生的？" class="headerlink" title="死锁是怎么产生的？"></a>死锁是怎么产生的？</h3><p>一个典型场景：线程 A 持有锁 L1，正在等待锁 L2；线程 B 持有锁 L2，正在等待锁 L1。两个线程互相等待对方释放，谁都动不了：</p>
 <pre><code class="java">// 线程 A
@@ -404,8 +449,40 @@ synchronized (lock2) &#123;
 <li><strong>使用 <code>jstack</code> 排查</strong>：命令行执行 <code>jstack &lt;pid&gt;</code>，会直接列出死锁线程，一目了然</li>
 </ol>
 <hr>
-<h1 id="三、乐观锁-——-CAS"><a href="#三、乐观锁-——-CAS" class="headerlink" title="三、乐观锁 —— CAS"></a>三、乐观锁 —— CAS</h1><p>CAS（Compare And Swap）是无锁算法的核心，CPU 级别的原子指令。它不加锁，先操作，提交时再检查冲突。</p>
-<h2 id="3-1-CAS-原理"><a href="#3-1-CAS-原理" class="headerlink" title="3.1 CAS 原理"></a>3.1 CAS 原理</h2><pre><code>CAS(V, E, N):
+<h1 id="三、乐观锁-——-CAS"><a href="#三、乐观锁-——-CAS" class="headerlink" title="三、乐观锁 —— CAS"></a>三、乐观锁 —— CAS</h1><h2 id="3-1-volatile-——-轻量级可见性保证"><a href="#3-1-volatile-——-轻量级可见性保证" class="headerlink" title="3.1 volatile —— 轻量级可见性保证"></a>3.1 volatile —— 轻量级可见性保证</h2><p><code>volatile</code> 不是锁，但它是 Java 并发中最轻量的同步机制。它只做两件事：</p>
+<p><strong>① 保证可见性</strong></p>
+<pre><code class="java">// 没有 volatile：线程 A 改了 flag，线程 B 可能永远看不到
+// 因为每个线程有工作内存（CPU 缓存），不一定同步到主内存
+volatile boolean flag = false;
+
+// 线程 A
+flag = true;  // 立刻写回主内存
+
+// 线程 B
+while (!flag) &#123; &#125;  // 每次读都从主内存拿，不会死循环
+</code></pre>
+<p><strong>② 禁止指令重排序</strong></p>
+<pre><code class="java">// 没有 volatile：JVM 可能先执行 ready = true，再执行 data = 42
+// 另一个线程就可能读到 ready=true 但 data=0
+volatile boolean ready = false;
+int data = 0;
+
+// 线程 A
+data = 42;
+ready = true;  // 这行之前的代码不会被重排到这行之后
+
+// 线程 B
+if (ready) &#123;
+    System.out.println(data);  // 一定 = 42
+&#125;
+</code></pre>
+<p><strong>关键限制：不保证原子性</strong></p>
+<pre><code class="java">volatile int count = 0;
+count++;  // 分三步：读 → +1 → 写，不是原子操作，多线程会出事
+</code></pre>
+<p><code>volatile</code> 只适合”一写多读”的简单场景（如开关标志位），复杂操作必须用 <code>synchronized</code> 或 <code>AtomicInteger</code>。</p>
+<h2 id="3-2-CAS-原理"><a href="#3-2-CAS-原理" class="headerlink" title="3.2 CAS 原理"></a>3.2 CAS 原理</h2><p>CAS（Compare And Swap）是无锁算法的核心，CPU 级别的原子指令。它不加锁，先操作，提交时再检查冲突。</p>
+<pre><code>CAS(V, E, N):
   if V == E:
     V = N        // 符合预期，更新成功
     return true

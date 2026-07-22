@@ -185,14 +185,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00bcd4">
+                <a href="/tags/Android/" style="color: #03a9f4">
                     Android
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">
                     原理
                 </a>
             </span>
@@ -486,7 +486,37 @@ fun notifyAll(msg: String) &#123;
     void logEvent(String event);  // 发完就走，不等
 &#125;
 </code></pre>
-<p>适用于不需要返回值的场景（如埋点上报），避免阻塞调用方。</p>
+<p>和普通调用的关键区别：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>正常调用</th>
+<th>oneway</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Client 线程</td>
+<td>阻塞等待，直到 Service 返回</td>
+<td>立刻恢复，不等待</td>
+</tr>
+<tr>
+<td>返回值</td>
+<td>可以有返回值</td>
+<td>强制 <code>void</code>，否则编译报错</td>
+</tr>
+<tr>
+<td>异常传递</td>
+<td>Service 异常可以通过 reply 传回</td>
+<td>Service 异常无法传到 Client</td>
+</tr>
+<tr>
+<td>调用顺序</td>
+<td>保证按序执行</td>
+<td>不保证，可能并发执行</td>
+</tr>
+</tbody></table>
+<p>适用的场景：埋点上报、日志写入等不需要返回值、不关心结果的操作，避免阻塞调用方。</p>
 <h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>Binder 是 Android 的 IPC 主干，关键概念总结：</p>
 <ul>
 <li><strong>Binder 驱动</strong>是内核层通信枢纽，负责数据传输和引用管理</li>
