@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Android AMS详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Android AMS详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/28
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #00bcd4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>Android 四大组件中，除了 ContentProvider 可以靠自身做数据共享之外，Activity、Service、BroadcastReceiver 都离不开同一个幕后角色，这就是 AMS（ActivityManagerService）。它不直接与你写的代码打交道，但你的每一次 <code>startActivity</code>、每一次 <code>bindService</code>、每一次 <code>sendBroadcast</code>，最终都会落到它手里。</p>
+<span id="more"></span>
+
+<h2 id="为什么需要-AMS？"><a href="#为什么需要-AMS？" class="headerlink" title="为什么需要 AMS？"></a>为什么需要 AMS？</h2><p>先想一个问题：你在 App A 里调用 <code>startActivity</code> 启动另一个 App B 的页面，这两个 App 在不同的进程里，互不相识。那谁来当这个”中间人”，负责找到目标页面、启动目标进程、把 Intent 传过去、管理返回栈？</p>
+<p>这个中间人就是 AMS。</p>
+<p>可以把 AMS 理解为**整个 Android 系统的”中央调度中心”**。就像机场的塔台——飞机之间不直接对话，所有起降指令都由塔台统一调度。同理，App 之间不直接交互，所有组件的启动、调度、销毁都由 AMS 统一管理。</p>
+<h2 id="AMS-在系统中的位置"><a href="#AMS-在系统中的位置" class="headerlink" title="AMS 在系统中的位置"></a>AMS 在系统中的位置</h2><p>AMS 运行在一个特殊的进程里——<strong>SystemServer</strong>。这个进程在手机开机时由 Zygote 孵化，承载了所有系统核心服务：</p>
+<pre><code>Zygote 进程
+  └─ SystemServer 进程
+       ├─ AMS（ActivityManagerService）   ← 组件调度
+       ├─ WMS（WindowManagerService）     ← 窗口管理
+       ├─ PMS（PackageManagerService）    ← 包管理
+       └─ ... 其他 80+ 系统服务
+</code></pre>
+<p>AMS 本身是一个 Binder 服务，App 通过 Binder 跨进程与它通信。每一步调用链路都是：<strong>App 进程 → Binder 驱动 → SystemServer 进程中的 AMS</strong>。</p>
+<p>如果你读过之前 <a href="./Android-Binder%E8%AF%A6%E8%A7%A3">Binder 详解</a> 一文，这里会非常熟悉：App 拿到的是 AMS 的 Binder Proxy，调用 Proxy 的方法，参数通过 Binder 驱动传到远端 AMS 的 Stub 中执行。</p>
+<h2 id="AMS-的核心职责"><a href="#AMS-的核心职责" class="headerlink" title="AMS 的核心职责"></a>AMS 的核心职责</h2><p>AMS 管的事情非常多，但可以归纳为六大职责：</p>
+<table>
+<thead>
+<tr>
+<th>职责</th>
+<th>说明</th>
+<th>对应你的日常操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Activity 管理</strong></td>
+<td>启动、生命周期回调、返回栈管理</td>
+<td><code>startActivity()</code>、<code>finish()</code></td>
+</tr>
+<tr>
+<td><strong>Service 管理</strong></td>
+<td>启动、绑定、调度</td>
+<td><code>startService()</code>、<code>bindService()</code></td>
+</tr>
+<tr>
+<td><strong>Broadcast 管理</strong></td>
+<td>广播分发、有序广播排队</td>
+<td><code>sendBroadcast()</code></td>
+</tr>
+<tr>
+<td><strong>ContentProvider 协调</strong></td>
+<td>Provider 进程的启动和调度</td>
+<td><code>contentResolver.query()</code></td>
+</tr>
+<tr>
+<td><strong>进程管理</strong></td>
+<td>进程创建、优先级分配、内存回收</td>
+<td>Zygote 孵化、LMK</td>
+</tr>
+<tr>
+<td><strong>ANR 检测</strong></td>
+<td>监控主线程和 Service 超时</td>
+<td>Input&#x2F;Service&#x2F;Broadcast 超时</td>
+</tr>
+</tbody></table>
+<p>下面逐一展开，先从你最熟悉的 <code>startActivity</code> 开始。</p>
+<h2 id="从-startActivity-看-AMS-的工作流"><a href="#从-startActivity-看-AMS-的工作流" class="headerlink" title="从 startActivity 看 AMS 的工作流"></a>从 startActivity 看 AMS 的工作流</h2><p>这是 AMS 最核心、最经典的流程。你写下的一行代码：</p>
+<pre><code class="kotlin">startActivity(Intent(this, SecondActivity::class.java))
+</code></pre>
+<p>背后 AMS 要干一大串事情。我们先看全貌，再逐步拆解。</p>
+<h3 id="全貌：一张图看懂"><a href="#全貌：一张图看懂" class="headerlink" title="全貌：一张图看懂"></a>全貌：一张图看懂</h3><p>整个流程可以分成两个大的阶段：</p>
+<p><strong>阶段一：App 进程 → AMS</strong></p>
+<p>你的 App 调用 <code>startActivity()</code> 后，经过层层调用，最终通过 Binder 发到 AMS。AMS 做决策：目标 Activity 存不存在？有没有权限？需不需要新开进程？返回栈怎么安排？</p>
+<p><strong>阶段二：AMS → 目标进程</strong></p>
+<p>AMS 决策完了，通过 Binder 回调目标进程的 ApplicationThread，由它把指令转发到主线程，依次执行目标 Activity 的生命周期回调。</p>
+<p>接下来我们逐步拆解。</p>
+<h3 id="第一步：调用从-App-出发"><a href="#第一步：调用从-App-出发" class="headerlink" title="第一步：调用从 App 出发"></a>第一步：调用从 App 出发</h3><p>你在 Activity 里写的 <code>startActivity()</code>，实际调的是父类 <code>ContextWrapper</code> 层层委托后的实现。调用链大致如下：</p>
+<pre><code>startActivity(intent)
+  → ContextImpl.startActivity()
+    → Instrumentation.execStartActivity()
+      → ActivityTaskManager.getService().startActivity(...)  // 走 Binder!
+</code></pre>
+<p>最后一行是关键——<code>ActivityTaskManager.getService()</code> 返回的是 AMS 在 App 进程里的 Binder Proxy。这行代码执行后，启动请求就通过 Binder 驱动发到了 SystemServer 进程。</p>
+<p>为什么先到 <code>ActivityTaskManager</code> 而不是直接叫 <code>AMS</code>？这是 Android 10 做的拆分：AMS 把 Activity 栈管理相关的职责拆给了 <code>ActivityTaskManagerService</code>（ATMS），但 ATMS 和 AMS 都在同一个 SystemServer 进程里，对外你可以把它们看作一体。</p>
+<h3 id="第二步：AMS-做决策"><a href="#第二步：AMS-做决策" class="headerlink" title="第二步：AMS 做决策"></a>第二步：AMS 做决策</h3><p>请求到达 AMS 后，它要处理这些事情：</p>
+<p><strong>1. 权限检查</strong></p>
+<p>AMS 会检查调用方是否有权限启动目标 Activity。比如目标 Activity 声明了 <code>android:exported=&quot;false&quot;</code>，非同一个 App 的调用就会被拒绝。</p>
+<p><strong>2. 进程检查</strong></p>
+<p>AMS 根据目标 Activity 的 <code>android:process</code> 属性判断它要跑在哪个进程里。如果目标进程还不存在，AMS 就要通知 Zygote 孵化一个新进程。</p>
+<p><strong>3. 栈管理</strong></p>
+<p>AMS 根据 <code>launchMode</code>、<code>Intent.FLAG_ACTIVITY_NEW_TASK</code> 等参数决定：</p>
+<ul>
+<li>是在当前 Task 栈顶新加一个 Activity？</li>
+<li>还是复用已有的 Activity 实例（调 <code>onNewIntent</code>）？</li>
+<li>要不要清掉栈上其他 Activity？</li>
+</ul>
+<h3 id="第三步：Zygote-孵化新进程（如果需要）"><a href="#第三步：Zygote-孵化新进程（如果需要）" class="headerlink" title="第三步：Zygote 孵化新进程（如果需要）"></a>第三步：Zygote 孵化新进程（如果需要）</h3><p>如果目标进程还没有启动，AMS 会通过 Socket 通知 Zygote 进程：</p>
+<pre><code>AMS → Socket → Zygote → fork() → 新进程
+</code></pre>
+<p>Zygote 是一个特殊的进程，它已经预加载了大部分 Android 框架类和系统资源。通过 <code>fork()</code> 创建新进程时，新进程会<strong>直接继承</strong> Zygote 的内存映像，不用重新加载，所以进程启动非常快。</p>
+<p>新进程启动后，第一件事是执行 <code>ActivityThread.main()</code>，进入自己的消息循环，然后通过 Binder 向 AMS 报告：”我启动了”。</p>
+<h3 id="第四步：Application-和-Activity-的生命周期"><a href="#第四步：Application-和-Activity-的生命周期" class="headerlink" title="第四步：Application 和 Activity 的生命周期"></a>第四步：Application 和 Activity 的生命周期</h3><p>AMS 拿到新进程的 Binder 引用后，通过它下发指令：</p>
+<pre><code>AMS → Binder → ApplicationThread（目标进程的 Binder Stub）
+  → 主线程 Handler → scheduleLaunchActivity()
+    → handleLaunchActivity()
+      → performLaunchActivity()
+</code></pre>
+<p><code>performLaunchActivity()</code> 按顺序做这几件事：</p>
+<ol>
+<li><strong>创建 Application</strong>：如果还没创建过，通过 <code>Instrumentation</code> 创建 <code>Application</code> 实例，依次调 <code>attach()</code> 和 <code>onCreate()</code></li>
+<li><strong>创建 Activity</strong>：用类加载器反射创建目标 Activity 实例</li>
+<li><strong>attach</strong>：<code>Activity.attach()</code> 初始化内部成员，包括创建 PhoneWindow</li>
+<li><strong>callActivityOnCreate</strong> → 执行你写的 <code>onCreate(savedInstanceState)</code></li>
+<li><strong>callActivityOnStart</strong> → 执行 <code>onStart()</code></li>
+<li><strong>callActivityOnResume</strong> → 执行 <code>onResume()</code></li>
+</ol>
+<p>走到这里，目标 Activity 就显示在屏幕上了。</p>
+<h3 id="第五步：原-Activity-进入暂停态"><a href="#第五步：原-Activity-进入暂停态" class="headerlink" title="第五步：原 Activity 进入暂停态"></a>第五步：原 Activity 进入暂停态</h3><p>在目标 Activity 的 <code>onResume()</code> 执行之前，AMS 会先确保前一个 Activity 已经 <code>onPause()</code>。这就是为什么 <code>onPause()</code> 里不能做耗时操作——新的 Activity 要等前一个 pause 完才能 resume。</p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>整个流程可以浓缩为三步：</p>
+<ol>
+<li><strong>App 请求</strong> → 通过 Binder 发给 AMS</li>
+<li><strong>AMS 决策</strong> → 权限、进程、栈管理，需要时通知 Zygote fork 进程</li>
+<li><strong>AMS 回调</strong> → 通过 Binder 回调目标进程，驱动 Application 和 Activity 生命周期</li>
+</ol>
+<p>你写的一行 <code>startActivity</code>，背后是 AMS 在三个进程之间来回调度。</p>
+<h2 id="进程优先级与-Low-Memory-Killer"><a href="#进程优先级与-Low-Memory-Killer" class="headerlink" title="进程优先级与 Low Memory Killer"></a>进程优先级与 Low Memory Killer</h2><p>Android 内存有限，当系统内存紧张时，需要杀掉一些进程来释放内存。但哪些进程该杀、哪些该留？这由 AMS 给出的<strong>进程优先级（adj 值）</strong>决定。</p>
+<h3 id="什么是-adj-值？"><a href="#什么是-adj-值？" class="headerlink" title="什么是 adj 值？"></a>什么是 adj 值？</h3><p>AMS 为每个进程分配一个 <code>oom_adj</code> 值，范围从 -1000 到 1001，<strong>值越小优先级越高，越不容易被杀死</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>进程类型</th>
+<th>adj 范围</th>
+<th>说明</th>
+<th>举例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前台进程</td>
+<td>-1000 ~ 0</td>
+<td>用户正在交互</td>
+<td>正在显示的 Activity</td>
+</tr>
+<tr>
+<td>可见进程</td>
+<td>100</td>
+<td>用户可见但不在前台</td>
+<td>弹出对话框后半透明的 Activity</td>
+</tr>
+<tr>
+<td>服务进程</td>
+<td>200</td>
+<td>正在运行 Service</td>
+<td>后台播放音乐的 Service</td>
+</tr>
+<tr>
+<td>缓存进程</td>
+<td>900 ~ 1001</td>
+<td>无组件在运行</td>
+<td>按 Home 退到后台的 Activity</td>
+</tr>
+</tbody></table>
+<h3 id="Low-Memory-Killer-如何工作"><a href="#Low-Memory-Killer-如何工作" class="headerlink" title="Low Memory Killer 如何工作"></a>Low Memory Killer 如何工作</h3><p>Linux 内核有一个模块叫 LMK（Low Memory Killer），当可用内存低于某个阈值时，它会按照进程的 <code>oom_score_adj</code> 值从大到小（从低优先到高优先）依次杀进程，直到内存回收到安全水位。</p>
+<p>AMS 负责<strong>设置</strong>每个进程的 adj 值，LMK 负责<strong>执行</strong>杀死。整个过程可以这样理解：</p>
+<blockquote>
+<p>AMS 是评委，给每个进程打分（adj 值）；LMK 是执行者，内存紧张时按分数从低到高”淘汰”进程。</p>
+</blockquote>
+<p>这就是为什么你按 Home 键退回桌面后，过一会儿再切回来，App 可能已经被系统杀掉，需要重新启动。</p>
+<h3 id="如何查看-adj-值"><a href="#如何查看-adj-值" class="headerlink" title="如何查看 adj 值"></a>如何查看 adj 值</h3><pre><code class="bash"># 查看所有进程的 adj 值
+adb shell dumpsys activity processes
+</code></pre>
+<h2 id="AMS-与-ANR"><a href="#AMS-与-ANR" class="headerlink" title="AMS 与 ANR"></a>AMS 与 ANR</h2><p>ANR（Application Not Responding）是每个 Android 开发者都见过的弹窗，它背后的检测机制也是 AMS 负责的。</p>
+<h3 id="常见的-ANR-触发条件"><a href="#常见的-ANR-触发条件" class="headerlink" title="常见的 ANR 触发条件"></a>常见的 ANR 触发条件</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>超时时间</th>
+<th>触发场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Input 事件</td>
+<td>5 秒</td>
+<td>主线程没响应触摸&#x2F;按键</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>前台 20 秒 &#x2F; 后台 200 秒</td>
+<td><code>onCreate()</code> 或 <code>onStartCommand()</code> 耗时过长</td>
+</tr>
+<tr>
+<td>Broadcast</td>
+<td>前台 10 秒 &#x2F; 后台 60 秒</td>
+<td><code>onReceive()</code> 执行超时</td>
+</tr>
+<tr>
+<td>ContentProvider</td>
+<td>10 秒</td>
+<td><code>onCreate()</code> 执行超时</td>
+</tr>
+</tbody></table>
+<h3 id="AMS-怎么检测超时？"><a href="#AMS-怎么检测超时？" class="headerlink" title="AMS 怎么检测超时？"></a>AMS 怎么检测超时？</h3><p>AMS 在派发组件任务时，会同时设置一个定时器：</p>
+<ol>
+<li>AMS 通过 Binder 发指令给目标进程启动某个组件</li>
+<li>同时向自己的 Handler 发送一个<strong>延时消息</strong>（时长就是超时阈值）</li>
+<li>如果组件在规定时间内执行完并回报 AMS，AMS 就移除那条延时消息</li>
+<li>如果组件一直没回报，延时消息到期执行，触发 ANR 弹窗</li>
+</ol>
+<p>本质上还是 Handler 的消息机制在工作：AMS 发一个定时消息，任务按时完成就取消消息，没按时完成消息就触发 ANR。</p>
+<h3 id="ANR-出现后怎么排查"><a href="#ANR-出现后怎么排查" class="headerlink" title="ANR 出现后怎么排查"></a>ANR 出现后怎么排查</h3><p>ANR 发生时，系统会在 <code>/data/anr/</code> 下生成 traces 文件：</p>
+<pre><code class="bash">adb pull /data/anr/anr_2026-07-28-16-00-00-000
+</code></pre>
+<p>打开 traces 文件，搜索你的包名，看主线程的调用栈卡在哪里。常见元凶：</p>
+<ul>
+<li>主线程做网络请求</li>
+<li>主线程读写大文件</li>
+<li>主线程等待 Binder 同步返回（比如调了一个耗时系统服务）</li>
+<li>死锁</li>
+</ul>
+<h3 id="为什么-Looper-死循环不导致-ANR"><a href="#为什么-Looper-死循环不导致-ANR" class="headerlink" title="为什么 Looper 死循环不导致 ANR"></a>为什么 Looper 死循环不导致 ANR</h3><p>这个问题经常被问到，刚好在 <a href="./Handler%E6%B6%88%E6%81%AF%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3">Handler 详解</a> 中讲过，这里再呼应一下。</p>
+<p>ANR 检测的是<strong>任务是否在规定时间内完成</strong>，不是检测”Looper 有没有在转”。Looper 一直在转意味着主线程可以随时处理消息，而 ANR 是因为某条消息处理得太久，导致 AMS 的定时任务超时，和 Looper 循环本身是否在执行没有关系。</p>
+<h2 id="AMS-与-WMS-的协作"><a href="#AMS-与-WMS-的协作" class="headerlink" title="AMS 与 WMS 的协作"></a>AMS 与 WMS 的协作</h2><p>AMS 管”什么 Activity 在前台”，WMS 管”窗口怎么显示”。它们需要密切配合：一个显示在屏幕上的 Activity，需要 AMS 说”这个 Activity 可以显示”，也需要 WMS 实际创建窗口并绘制。</p>
+<p>简单理解：</p>
+<ul>
+<li><strong>AMS</strong> 决定”谁上场”—— Activity 生命周期管理</li>
+<li><strong>WMS</strong> 负责”怎么展示”—— 窗口创建、布局、动画、输入事件分发</li>
+</ul>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>AMS 是 Android 系统里最核心的服务之一，关键概念回顾：</p>
+<ul>
+<li><strong>AMS 是中央调度中心</strong>——四大组件中除了 ContentProvider 之外，Activity、Service、BroadcastReceiver 都由它统一调度</li>
+<li><strong>AMS 运行在 SystemServer 进程中</strong>，App 通过 Binder 跨进程与它通信</li>
+<li><strong>startActivity 全流程</strong>：App 请求 → AMS 决策（权限&#x2F;进程&#x2F;栈）→ Zygote 孵化进程 → 回调生命周期</li>
+<li><strong>进程优先级</strong>由 AMS 分配 adj 值，LMK 在内存紧张时按 adj 从低到高杀进程</li>
+<li><strong>ANR 检测</strong>通过 AMS 的定时消息实现：任务超时未回报就触发弹窗</li>
+</ul>
+<p>理解了 AMS，你就理解了 Android 为什么要这样设计组件——它通过一个集中的调度中心，将分布在数十个独立进程中的组件串联成一个整体，确保了用户感知到的”流畅多任务”体验。</p>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

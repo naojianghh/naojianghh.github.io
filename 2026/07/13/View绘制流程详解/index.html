@@ -185,7 +185,7 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #ff7d73">
+                <a href="/tags/Android/" style="color: #00a596">
                     Android
                 </a>
             </span>
@@ -213,6 +213,34 @@
     └── performDraw()      → View.draw()
 </code></pre>
 <p>一个关键事实：<strong>measure 先于 layout，layout 先于 draw</strong>。前一步没做完，后一步拿不到正确结果。</p>
+<h2 id="1-1-为什么子线程不能更新-UI？"><a href="#1-1-为什么子线程不能更新-UI？" class="headerlink" title="1.1 为什么子线程不能更新 UI？"></a>1.1 为什么子线程不能更新 UI？</h2><p>先搞清楚 <code>ViewRootImpl</code> 是什么：它是 WindowManager 和 View 树之间的<strong>桥梁</strong>，管理着整个窗口的 View 层级。你在屏幕上看到的所有控件，从根 View 到叶子节点，都由它统一调度。上一节讲的绘制流程、本节要讲的线程检查，以及 Android 的触摸事件分发，全部经过 <code>ViewRootImpl</code>。</p>
+<p><code>ViewRootImpl</code> 除了触发绘制，还承担了另一个职责：<strong>线程检查</strong>。</p>
+<p><strong>根本原因</strong>：Android 的 UI 控件是线程不安全的。如果多个线程同时操作同一个 TextView，会出现竞态条件——一个线程正在改文字，另一个线程正在测宽高，内部状态混乱，轻则显示异常，重则直接崩溃。</p>
+<p>为什么不对 UI 控件加锁？因为 UI 操作太频繁了——滑动列表、动画、输入文字，每秒几十上百次。如果每次操作都抢锁、等待、释放，界面会在无止境的锁竞争中变得非常卡顿。Android 的选择是：<strong>干脆规定只有主线程能碰 UI，其他人别碰。</strong></p>
+<p><code>ViewRootImpl.checkThread()</code> 就是这道门禁：</p>
+<pre><code class="java">// ViewRootImpl 源码（简化）
+void checkThread() &#123;
+    if (mThread != Thread.currentThread()) &#123;
+        throw new ViewRootImpl.CalledFromWrongThreadException(
+            &quot;Only the original thread that created a view hierarchy can touch its views.&quot;
+        );
+    &#125;
+&#125;
+</code></pre>
+<p>每一次 <code>invalidate()</code>（触发重绘）和 <code>requestLayout()</code>（触发重新测量布局），都会先经过 <code>checkThread()</code>。子线程操作 UI 一触发这两个方法，立刻抛异常。</p>
+<p><strong>一个容易踩的坑：onCreate 中子线程操作 UI 不报错</strong></p>
+<p><code>ViewRootImpl</code> 是在 <code>onResume()</code> 之后才创建的。<code>onCreate</code> 阶段它还不存在，自然没人检查。所以你可能会在 <code>onCreate</code> 里写出不报错的代码，但换一个生命周期阶段或换一台手机，随时可能崩。</p>
+<p><strong>如何在子线程安全地更新 UI？</strong></p>
+<pre><code class="java">// 方法1
+activity.runOnUiThread(() -&gt; textView.setText(&quot;切回主线程&quot;));
+
+// 方法2
+textView.post(() -&gt; textView.setText(&quot;切回主线程&quot;));
+
+// 方法3
+new Handler(Looper.getMainLooper()).post(() -&gt; textView.setText(&quot;切回主线程&quot;));
+</code></pre>
+<p>三种本质一样：都是把 UI 操作包装好，丢给主线程的消息队列去执行。</p>
 <h1 id="二、Measure：测量大小"><a href="#二、Measure：测量大小" class="headerlink" title="二、Measure：测量大小"></a>二、Measure：测量大小</h1><h2 id="本质"><a href="#本质" class="headerlink" title="本质"></a>本质</h2><p>Measure 阶段回答一个问题：<strong>这个 View 需要多大？</strong></p>
 <p>自顶向下递归：父 View 先给自己定一个约束（MeasureSpec），然后问每个子 View”在这个约束下你需要多大”，子 View 告诉它尺寸，父 View 根据所有子 View 的尺寸算出自己的最终大小。</p>
 <h2 id="MeasureSpec：大小的”预算”"><a href="#MeasureSpec：大小的”预算”" class="headerlink" title="MeasureSpec：大小的”预算”"></a>MeasureSpec：大小的”预算”</h2><p>每个 View 的测量由 MeasureSpec 控制，它是一个 32 位 int，高 2 位表示模式，低 30 位表示数值：</p>
@@ -249,6 +277,21 @@ protected void measureChild(View child, int parentWidthMeasureSpec, int parentHe
     child.measure(childWidthSpec, childHeightSpec);
 &#125;
 </code></pre>
+<h3 id="如果不调-measureChild-会怎样？"><a href="#如果不调-measureChild-会怎样？" class="headerlink" title="如果不调 measureChild 会怎样？"></a>如果不调 measureChild 会怎样？</h3><p>自定义 ViewGroup 必须重写 <code>onMeasure()</code> 并在其中调用 <code>measureChild()</code>（或直接 <code>child.measure()</code>）。如果忘了调，子 View 的 <code>measure()</code> 永远不会执行，子 View 的 <code>mMeasuredWidth</code> 和 <code>mMeasuredHeight</code> 保持默认值 0。</p>
+<p>这会引发一连串问题：</p>
+<ul>
+<li><strong>子 View 宽高为 0</strong>：<code>getMeasuredWidth()</code> &#x2F; <code>getMeasuredHeight()</code> 返回 0，子 View 不显示</li>
+<li><strong>Layout 阶段拿到 0 的尺寸</strong>：layout 阶段依赖 measure 结果来分配坐标，尺寸为 0 意味着 <code>child.layout(l, t, 0, 0)</code>，不可见</li>
+<li><strong>onDraw 不会执行</strong>：View 宽高为 0 时，<code>draw()</code> 方法直接返回，根本不会走到 <code>onDraw()</code></li>
+</ul>
+<pre><code class="java">// 错误示范：自定义 ViewGroup 忘了调 measureChild
+@Override
+protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) &#123;
+    // 只测了自己，没测子 View → 子 View 全部消失
+    setMeasuredDimension(500, 500);
+&#125;
+</code></pre>
+<p>这也是新手自定义 ViewGroup 最常见的 bug：UI 上什么都看不见，排查半天最后发现是 <code>onMeasure</code> 里少了一行 <code>measureChild()</code>。</p>
 <h2 id="onMeasure-做了什么"><a href="#onMeasure-做了什么" class="headerlink" title="onMeasure 做了什么"></a>onMeasure 做了什么</h2><p>根 View 收到 MeasureSpec 后，调用 <code>measure()</code>，<code>measure()</code> 内部调用 <code>onMeasure()</code>：</p>
 <ul>
 <li>如果是普通 View（不是容器）：<code>onMeasure()</code> 默认就是 <code>setMeasuredDimension(getDefaultSize())</code>，存入 <code>mMeasuredWidth</code> 和 <code>mMeasuredHeight</code>——这就是后续拿到 <code>getMeasuredWidth()</code> 的来源</li>

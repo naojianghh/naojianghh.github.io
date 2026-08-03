@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Java 线程池 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>Java 线程池</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/24
+        </span>
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/java/" style="color: #00bcd4">
+                    java
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00a596">
+                    并发
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>你写过多线程，可能也会 <code>new Thread().start()</code>。但每次新建一个线程就跑一下、跑完就丢了，这真的是对的吗？等你被生产环境的 OOM 教训过之后，就会明白：<strong>线程不是一次性的，得用池来管。</strong></p>
+<span id="more"></span>
+
+<h1 id="一、没有线程池之前，问题在哪？"><a href="#一、没有线程池之前，问题在哪？" class="headerlink" title="一、没有线程池之前，问题在哪？"></a>一、没有线程池之前，问题在哪？</h1><h2 id="1-1-原始的创建方式"><a href="#1-1-原始的创建方式" class="headerlink" title="1.1 原始的创建方式"></a>1.1 原始的创建方式</h2><pre><code class="java">// 来一个任务，new 一个线程
+new Thread(() -&gt; &#123;
+    // 处理任务
+&#125;).start();
+</code></pre>
+<p>这种方式的问题非常直观：<strong>创建线程和销毁线程都很贵</strong>。</p>
+<p>一个线程从生到死，操作系统要做的事包括：分配栈内存（默认 1MB）、初始化线程本地存储、加入调度队列、销毁时回收资源。这些都是系统调用，涉及用户态和内核态的切换。</p>
+<h2 id="1-2-更严重的问题：资源不可控"><a href="#1-2-更严重的问题：资源不可控" class="headerlink" title="1.2 更严重的问题：资源不可控"></a>1.2 更严重的问题：资源不可控</h2><p>假如你网站瞬间来了 10000 个请求，每个请求 <code>new Thread()</code>：</p>
+<pre><code>10000 个线程 × 每个线程栈 1MB = 10GB 内存
+</code></pre>
+<p>服务器内存直接爆掉，OOM。</p>
+<h2 id="1-3-线程池的核心思想"><a href="#1-3-线程池的核心思想" class="headerlink" title="1.3 线程池的核心思想"></a>1.3 线程池的核心思想</h2><p>线程池的本质一句话：<strong>提前创建好一批线程，有任务来了就分配，干完活线程不销毁，回去等着领下一个任务。</strong></p>
+<pre><code>没有线程池：任务1 → new Thread → 跑完 → 销毁
+           任务2 → new Thread → 跑完 → 销毁
+           任务3 → new Thread → 跑完 → 销毁
+           （100 个任务 = 100 次创建 + 100 次销毁）
+
+有线程池：  启动时创建好 5 个线程，都等着
+           任务1 → 线程1 领走
+           任务2 → 线程2 领走
+           线程1 干完 → 回来等下一个
+           （100 个任务 = 5 个线程反复用）
+</code></pre>
+<h1 id="二、线程池的核心参数"><a href="#二、线程池的核心参数" class="headerlink" title="二、线程池的核心参数"></a>二、线程池的核心参数</h1><p>Java 中线程池都由 <code>ThreadPoolExecutor</code> 实现。要理解线程池，必须先吃透它的六个参数：</p>
+<pre><code class="java">public ThreadPoolExecutor(
+    int corePoolSize,        // 核心线程数
+    int maximumPoolSize,     // 最大线程数
+    long keepAliveTime,      // 空闲线程存活时间
+    TimeUnit unit,           // 时间单位
+    BlockingQueue&lt;Runnable&gt; workQueue,  // 任务队列
+    RejectedExecutionHandler handler    // 拒绝策略
+)
+</code></pre>
+<p>用银行的柜台来类比，这几个参数分别是：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>corePoolSize</code></td>
+<td>常驻线程数，始终存活</td>
+<td>常设窗口数，雷打不动</td>
+</tr>
+<tr>
+<td><code>maximumPoolSize</code></td>
+<td>最多能开多少线程</td>
+<td>高峰期最多能开多少临时窗口</td>
+</tr>
+<tr>
+<td><code>keepAliveTime</code></td>
+<td>非核心线程空闲多久后回收</td>
+<td>临时窗口没人就关了，等多久关</td>
+</tr>
+<tr>
+<td><code>workQueue</code></td>
+<td>核心线程忙时，新任务放哪排队</td>
+<td>等候区，坐满了才开临时窗口</td>
+</tr>
+<tr>
+<td><code>handler</code></td>
+<td>线程池满了、队列也满了怎么办</td>
+<td>等候区也满了，拒绝新客人的方式</td>
+</tr>
+</tbody></table>
+<h2 id="线程池的工作流程"><a href="#线程池的工作流程" class="headerlink" title="线程池的工作流程"></a>线程池的工作流程</h2><pre><code>新任务来了
+    ↓
+核心线程有空闲？ —Yes→ 直接执行
+    ↓No
+任务队列没满？   —Yes→ 放入队列排队
+    ↓No
+线程数 &lt; 最大值？ —Yes→ 创建新线程执行
+    ↓No
+执行拒绝策略
+</code></pre>
+<p>理解这个流程非常重要，后面四种线程池的区别，本质上就是<strong>核心线程数、最大线程数、队列类型</strong>这三项参数的不同组合。</p>
+<h1 id="三、JDK-四种线程池"><a href="#三、JDK-四种线程池" class="headerlink" title="三、JDK 四种线程池"></a>三、JDK 四种线程池</h1><p>JDK 提供了 <code>Executors</code> 工具类快速创建四种线程池。下面逐一拆解。</p>
+<h2 id="3-1-FixedThreadPool-——-固定窗口，来多少都排队"><a href="#3-1-FixedThreadPool-——-固定窗口，来多少都排队" class="headerlink" title="3.1 FixedThreadPool —— 固定窗口，来多少都排队"></a>3.1 FixedThreadPool —— 固定窗口，来多少都排队</h2><pre><code class="java">ExecutorService pool = Executors.newFixedThreadPool(5);
+</code></pre>
+<p>底层实际等价于：</p>
+<pre><code class="java">new ThreadPoolExecutor(
+    5,    // 核心线程数 = 5
+    5,    // 最大线程数 = 5  ← 核心和最大一样，永不增开新线程
+    0L,   // 不回收
+    TimeUnit.MILLISECONDS,
+    new LinkedBlockingQueue&lt;&gt;()  // 无界队列
+);
+</code></pre>
+<p><strong>行为</strong>：不管你扔多少任务，始终就那 5 个线程干活。核心线程都在忙？新任务进队列排着。</p>
+<p><strong>风险</strong>：队列容量默认 <code>Integer.MAX_VALUE</code>，任务堆积太多 → 内存撑爆 → OOM。</p>
+<h2 id="3-2-CachedThreadPool-——-弹性伸缩，来了就干"><a href="#3-2-CachedThreadPool-——-弹性伸缩，来了就干" class="headerlink" title="3.2 CachedThreadPool —— 弹性伸缩，来了就干"></a>3.2 CachedThreadPool —— 弹性伸缩，来了就干</h2><pre><code class="java">ExecutorService pool = Executors.newCachedThreadPool();
+</code></pre>
+<p>底层实际等价于：</p>
+<pre><code class="java">new ThreadPoolExecutor(
+    0,                     // 核心线程数 = 0，没活时一个线程都不留
+    Integer.MAX_VALUE,     // 最大线程数 ≈ 无限
+    60L,                   // 60 秒空闲就回收
+    TimeUnit.SECONDS,
+    new SynchronousQueue&lt;&gt;()  // 不存任务，手递手交接
+);
+</code></pre>
+<p><code>SynchronousQueue</code> 是一个容量为 0 的队列——它不存储任务，仅仅作为生产者（提交任务）和消费者（线程取任务）之间的”交接点”。没有空闲线程来接？那就立即创建新线程。</p>
+<p><strong>行为</strong>：任务来了必须有人立刻接。没人在？当场创建新线程接。一个线程 60 秒没活干就回收。</p>
+<p><strong>风险</strong>：<code>maxPoolSize = Integer.MAX_VALUE</code>，高并发下不停创建线程 → 线程爆炸 → OOM。</p>
+<h2 id="3-3-SingleThreadExecutor-——-单窗口，串行执行"><a href="#3-3-SingleThreadExecutor-——-单窗口，串行执行" class="headerlink" title="3.3 SingleThreadExecutor —— 单窗口，串行执行"></a>3.3 SingleThreadExecutor —— 单窗口，串行执行</h2><pre><code class="java">ExecutorService pool = Executors.newSingleThreadExecutor();
+</code></pre>
+<p>底层实际等价于：</p>
+<pre><code class="java">new ThreadPoolExecutor(
+    1,     // 核心线程数 = 1
+    1,     // 最大线程数 = 1
+    0L,
+    TimeUnit.MILLISECONDS,
+    new LinkedBlockingQueue&lt;&gt;()  // 同 Fixed，无界队列
+);
+</code></pre>
+<p>本质就是 <code>FixedThreadPool(1)</code>。所有任务由一个线程严格按提交顺序串行执行，天然保证顺序。</p>
+<p><strong>风险</strong>：同 FixedThreadPool，无界队列 → 堆积 OOM。</p>
+<h2 id="3-4-ScheduledThreadPool-——-定时闹钟，到点了再执行"><a href="#3-4-ScheduledThreadPool-——-定时闹钟，到点了再执行" class="headerlink" title="3.4 ScheduledThreadPool —— 定时闹钟，到点了再执行"></a>3.4 ScheduledThreadPool —— 定时闹钟，到点了再执行</h2><pre><code class="java">ScheduledExecutorService pool = Executors.newScheduledThreadPool(3);
+</code></pre>
+<p>底层实际等价于：</p>
+<pre><code class="java">new ScheduledThreadPoolExecutor(
+    3,     // 核心线程数
+    Integer.MAX_VALUE,  // 最大线程数（理论上限，很少触发）
+    0, NANOSECONDS,
+    new DelayedWorkQueue()  // 按到期时间排序的堆
+);
+</code></pre>
+<p>它跟前面三个不一样：线程还是那些线程，但任务不是”提交了就立刻执行”的，而是到了设定的时间才执行。</p>
+<pre><code class="java">ScheduledExecutorService pool = Executors.newScheduledThreadPool(3);
+
+// 延迟 3 秒执行一次
+pool.schedule(() -&gt; System.out.println(&quot;3 秒后执行&quot;), 3, TimeUnit.SECONDS);
+
+// 等 1 秒后开始，之后每 2 秒执行一次
+pool.scheduleAtFixedRate(() -&gt; System.out.println(&quot;每 2 秒一次&quot;), 1, 2, TimeUnit.SECONDS);
+
+// 等 1 秒后开始，上次执行完后再等 2 秒执行
+pool.scheduleWithFixedDelay(() -&gt; System.out.println(&quot;间隔 2 秒&quot;), 1, 2, TimeUnit.SECONDS);
+</code></pre>
+<p><code>DelayedWorkQueue</code> 是一个按到期时间排序的堆，任务在里面不是按提交顺序出队，而是”谁的闹钟先响谁先出来”。线程拿任务时，如果堆顶的任务还没到期，就阻塞等着。</p>
+<h1 id="四、四种线程池对比"><a href="#四、四种线程池对比" class="headerlink" title="四、四种线程池对比"></a>四、四种线程池对比</h1><table>
+<thead>
+<tr>
+<th>线程池</th>
+<th>核心线程</th>
+<th>最大线程</th>
+<th>队列</th>
+<th>设计意图</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FixedThreadPool</td>
+<td>n</td>
+<td>n</td>
+<td>无界链表队列</td>
+<td>固定线程数，超出排队</td>
+<td>队列堆积 OOM</td>
+</tr>
+<tr>
+<td>CachedThreadPool</td>
+<td>0</td>
+<td>MAX_VALUE</td>
+<td>零容量交接队列</td>
+<td>来活就干，弹性伸缩</td>
+<td>线程爆炸 OOM</td>
+</tr>
+<tr>
+<td>SingleThreadExecutor</td>
+<td>1</td>
+<td>1</td>
+<td>无界链表队列</td>
+<td>单线程串行</td>
+<td>同 Fixed</td>
+</tr>
+<tr>
+<td>ScheduledThreadPool</td>
+<td>n</td>
+<td>MAX_VALUE</td>
+<td>延迟优先级堆</td>
+<td>定时&#x2F;周期执行</td>
+<td>相对安全</td>
+</tr>
+</tbody></table>
+<p>可以看到，区别就是<strong>核心线程数、最大线程数、队列类型</strong>这三项的参数组合不同。同一个 <code>ThreadPoolExecutor</code>，换一组参数就是完全不同的行为。</p>
+<h1 id="五、阿里为什么禁止用-Executors-创建线程池"><a href="#五、阿里为什么禁止用-Executors-创建线程池" class="headerlink" title="五、阿里为什么禁止用 Executors 创建线程池"></a>五、阿里为什么禁止用 Executors 创建线程池</h1><p>阿里巴巴 Java 开发手册明确规定：<strong>不允许使用 <code>Executors</code> 创建线程池，必须手动 <code>new ThreadPoolExecutor</code>。</strong></p>
+<p>原因就是你上面看到的：<code>Executors</code> 帮你”偷偷”填了有问题的默认值。</p>
+<table>
+<thead>
+<tr>
+<th><code>Executors</code> 方法</th>
+<th>偷偷填了什么</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>newFixedThreadPool(n)</code></td>
+<td><code>new LinkedBlockingQueue()</code> — 容量 Integer.MAX_VALUE</td>
+<td>任务无限堆积 → OOM</td>
+</tr>
+<tr>
+<td><code>newCachedThreadPool()</code></td>
+<td><code>maximumPoolSize = Integer.MAX_VALUE</code></td>
+<td>线程无限创建 → OOM</td>
+</tr>
+<tr>
+<td><code>newSingleThreadExecutor()</code></td>
+<td>同 Fixed，队列无界</td>
+<td>同上</td>
+</tr>
+</tbody></table>
+<p><code>Executors</code> 让你一行代码创建线程池，帮你省了 5 行，代价是线上 OOM 排查到凌晨 3 点。</p>
+<p><strong>正确做法</strong>：手动 <code>new ThreadPoolExecutor</code>，所有参数明牌：</p>
+<pre><code class="java">ThreadPoolExecutor pool = new ThreadPoolExecutor(
+    5,                         // 核心 5 个
+    10,                        // 最多 10 个
+    60, TimeUnit.SECONDS,      // 空闲 60 秒回收非核心线程
+    new LinkedBlockingQueue&lt;&gt;(100),  // 队列只存 100 个
+    new ThreadPoolExecutor.CallerRunsPolicy()  // 满了让提交任务的人自己执行
+);
+</code></pre>
+<p>拒绝策略有四种可选：</p>
+<table>
+<thead>
+<tr>
+<th>拒绝策略</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AbortPolicy</code>（默认）</td>
+<td>抛异常 <code>RejectedExecutionException</code></td>
+</tr>
+<tr>
+<td><code>CallerRunsPolicy</code></td>
+<td>谁提交的谁自己跑，给线程池减压</td>
+</tr>
+<tr>
+<td><code>DiscardPolicy</code></td>
+<td>直接丢弃新任务，不抛异常</td>
+</tr>
+<tr>
+<td><code>DiscardOldestPolicy</code></td>
+<td>丢弃队列中最老的任务，把新任务加进去</td>
+</tr>
+</tbody></table>
+<p>一般用 <code>CallerRunsPolicy</code>，配合有界队列，配合监控埋点，线上出问题随时知道。</p>
+<h1 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h1><ul>
+<li><strong>线程池</strong> &#x3D; 提前创建好的线程，任务来了就分配，复用不销毁</li>
+<li><strong>六参数 + 执行流程</strong>：核心线程 → 队列排队 → 最大线程 → 拒绝策略，记住了就掌握了线程池</li>
+<li><strong>四种线程池</strong>本质是 <code>ThreadPoolExecutor</code> 配了不同的核心线程数、最大线程数、队列</li>
+<li><strong>阿里禁止 Executors</strong> 是因为它隐藏了危险默认值（无界队列、无限线程），必须手写 <code>new ThreadPoolExecutor</code></li>
+<li>线程池用得好，系统稳稳当当；用不好，OOM 在等着你</li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

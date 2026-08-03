@@ -185,7 +185,7 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00bcd4">
+                <a href="/tags/Android/" style="color: #ff7d73">
                     Android
                 </a>
             </span>
@@ -430,6 +430,7 @@ Message next() &#123;
 &#125;
 </code></pre>
 <p><code>nativePollOnce</code> 底层用的是 Linux <strong>epoll</strong> 机制：没有消息时线程在 native 层被挂起，CPU 完全释放。有消息进来时（<code>enqueueMessage</code> → <code>nativeWake</code>），管道写入一个字节唤醒 <code>epoll_wait</code>，线程立刻恢复。</p>
+<p><code>epoll</code>：epoll 是 Linux 内核提供的一种 I&#x2F;O 多路复用 机制。名字拆开就是 event poll （事件轮询）。它可以同时监控多个文件描述符（fd），哪个 fd 有数据来了就通知你，不用你一个个去轮询。</p>
 <p>所以主线程的”死循环”并不是在反复检查——它<strong>绝大部分时间是在睡觉</strong>。这也是为什么屏幕触摸事件也能唤醒主线程：触摸事件和 Handler 消息注册在同一个 epoll 里，硬件中断同样通过 fd 唤醒 <code>epoll_wait</code>。</p>
 <h3 id="同步屏障与异步消息"><a href="#同步屏障与异步消息" class="headerlink" title="同步屏障与异步消息"></a>同步屏障与异步消息</h3><p>同步屏障可以拦截同步消息，只让异步消息通过，用于 UI 绘制的优先级提升。</p>
 <pre><code class="java">// 发送异步消息
@@ -459,6 +460,25 @@ public static void loop() &#123;
     &#125;
 &#125;
 </code></pre>
+<h3 id="ThreadLocal：如何做到每个线程有自己的-Looper？"><a href="#ThreadLocal：如何做到每个线程有自己的-Looper？" class="headerlink" title="ThreadLocal：如何做到每个线程有自己的 Looper？"></a>ThreadLocal：如何做到每个线程有自己的 Looper？</h3><p>一个关键问题：<code>Looper.prepare()</code> 和 <code>Looper.myLooper()</code> 是怎么知道当前线程对应哪个 Looper 的？答案就是 <strong>ThreadLocal</strong>。</p>
+<p>ThreadLocal 的机制很简单——每个 <code>Thread</code> 对象内部有一个 <code>ThreadLocalMap</code>（定制哈希表），ThreadLocal 本身只是存取数据的 key：</p>
+<pre><code class="java">// Looper.java 源码
+static final ThreadLocal&lt;Looper&gt; sThreadLocal = new ThreadLocal&lt;&gt;();
+
+// Looper.prepare() 中：
+// 把新创建的 Looper 存到当前线程的 ThreadLocalMap 里
+sThreadLocal.set(new Looper());
+
+// Looper.myLooper() 中：
+// 从当前线程的 ThreadLocalMap 里取出对应的 Looper
+return sThreadLocal.get();
+</code></pre>
+<pre><code>主线程的 Thread 对象              子线程的 Thread 对象
+  threadLocals                        threadLocals
+    [sThreadLocal -&gt; 主线程Looper]      [sThreadLocal -&gt; 子线程Looper]
+</code></pre>
+<p>同一个 <code>sThreadLocal</code> 对象，在不同线程里拿到的 Looper 完全不同。这就是为什么主线程的 Handler 发消息和子线程的 Handler 发消息互不干扰——它们各自跑在各自的 Looper 循环里。</p>
+<p><strong>内存泄漏提醒</strong>：ThreadLocalMap 的 key 是弱引用，但 value 是强引用。如果 ThreadLocal 对象被 GC 回收了，key 变 null，value 却还留着。线程池环境下线程长期存活，会导致泄漏。Looper 里用的 <code>static final</code> 避免了这个问题（永远不会被 GC），但你自己用 ThreadLocal 时记得用完调 <code>remove()</code>。</p>
 <h3 id="Handler-分发消息流程"><a href="#Handler-分发消息流程" class="headerlink" title="Handler 分发消息流程"></a>Handler 分发消息流程</h3><pre><code class="java">// Handler.dispatchMessage()
 public void dispatchMessage(@NonNull Message msg) &#123;
     if (msg.callback != null) &#123;

@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>JVM内存模型详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>JVM内存模型详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/24
+        </span>
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/java/" style="color: #ffa2c4">
+                    java
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/JVM/" style="color: #00a596">
+                    JVM
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>你写了一段 Java 代码，点下运行，它就执行了。但在这个过程中，你 <code>new</code> 出来的对象放在哪里？方法里的局部变量又在哪里？为什么递归太深会报 <code>StackOverflowError</code>？答案都在 <strong>JVM 内存模型</strong> 里。</p>
+<span id="more"></span>
+
+<h1 id="一、先搞懂一个基本问题：JVM-内存是用来干什么的？"><a href="#一、先搞懂一个基本问题：JVM-内存是用来干什么的？" class="headerlink" title="一、先搞懂一个基本问题：JVM 内存是用来干什么的？"></a>一、先搞懂一个基本问题：JVM 内存是用来干什么的？</h1><p>简单说，JVM 启动后会从操作系统申请一大块内存，然后<strong>自己管理这块内存</strong>。你写的每行代码、创建的每个对象，运行时的数据都放在这块内存里。</p>
+<p>JVM 把这块内存分成了几个区域，各有各的职责。就像一个大办公室，分成了不同的功能区——有办公区、仓库、档案室，各司其职。</p>
+<h1 id="二、JVM-运行时数据区总览"><a href="#二、JVM-运行时数据区总览" class="headerlink" title="二、JVM 运行时数据区总览"></a>二、JVM 运行时数据区总览</h1><p>Java 程序运行时，JVM 内存主要分为以下五大区域：</p>
+<p>JVM 内存结构：</p>
+<ul>
+<li><strong>线程私有</strong>（每个线程独立一份）：程序计数器、虚拟机栈、本地方法栈</li>
+<li><strong>线程共享</strong>（所有线程共用一份）：堆、方法区（元空间）</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>存放什么</th>
+<th>线程共享？</th>
+<th>会 OOM 吗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序计数器</td>
+<td>当前线程执行的字节码行号</td>
+<td>私有</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>虚拟机栈</td>
+<td>方法调用的局部变量、操作数栈等</td>
+<td>私有</td>
+<td>会（StackOverflow &#x2F; OOM）</td>
+</tr>
+<tr>
+<td>本地方法栈</td>
+<td>native 方法的调用数据</td>
+<td>私有</td>
+<td>会</td>
+</tr>
+<tr>
+<td>堆</td>
+<td>所有 <code>new</code> 出来的对象和数组</td>
+<td>共享</td>
+<td>会（最常见的 OOM）</td>
+</tr>
+<tr>
+<td>方法区</td>
+<td>类的结构信息、静态变量、常量池</td>
+<td>共享</td>
+<td>会</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>线程私有 vs 线程共享</strong>：线程私有的意思是每个线程都有自己独立的一份，和其他线程互不干扰。线程共享的意思是所有线程都在同一块区域里操作，所以会有并发安全问题——这也就是为什么 <code>synchronized</code> 锁的是堆里的对象。</p>
+</blockquote>
+<p>下面逐一展开。</p>
+<h1 id="三、程序计数器（Program-Counter-Register）"><a href="#三、程序计数器（Program-Counter-Register）" class="headerlink" title="三、程序计数器（Program Counter Register）"></a>三、程序计数器（Program Counter Register）</h1><p><strong>最”透明”的区域，你平常根本感觉不到它的存在，但它不可或缺。</strong></p>
+<p>你可以把它理解为<strong>一个行号指示器</strong>：记录当前线程正在执行哪一行字节码指令。CPU 在执行一个线程时，随时可能切去执行另一个线程，切回来的时候靠什么知道上次执行到哪了？就靠程序计数器。</p>
+<pre><code>线程 A 执行到第 5 行 → 被切换走 → 程序计数器记下&quot;第 5 行&quot;
+线程 B 执行...
+切回线程 A → 程序计数器说&quot;接着第 5 行往下走&quot;
+</code></pre>
+<p>特点：</p>
+<ul>
+<li>每个线程都有自己独立的程序计数器，互不影响</li>
+<li>如果线程正在执行的是 Java 方法，计数器记录字节码行号；如果是 native 方法，计数器为空</li>
+<li><strong>唯一一个不会抛出 OutOfMemoryError 的区域</strong>，因为它只存一个行号，空间极小</li>
+</ul>
+<h1 id="四、Java-虚拟机栈（JVM-Stack）"><a href="#四、Java-虚拟机栈（JVM-Stack）" class="headerlink" title="四、Java 虚拟机栈（JVM Stack）"></a>四、Java 虚拟机栈（JVM Stack）</h1><p><strong>这是你接触最频繁的区域，每次调用一个方法，都会和它打交道。</strong></p>
+<h2 id="4-1-栈帧是什么？"><a href="#4-1-栈帧是什么？" class="headerlink" title="4.1 栈帧是什么？"></a>4.1 栈帧是什么？</h2><p>虚拟机栈由一个个<strong>栈帧</strong>（Stack Frame）组成，每次调用一个方法，JVM 就压入一个新的栈帧；方法执行完，栈帧就弹出销毁。栈帧里装着：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>存放什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>局部变量表</strong></td>
+<td>方法参数、方法内定义的局部变量</td>
+<td>一张登记表，记下这个方法里有什么变量</td>
+</tr>
+<tr>
+<td><strong>操作数栈</strong></td>
+<td>计算过程中的中间结果</td>
+<td>一个草稿本，算到一半的数字写在这里</td>
+</tr>
+<tr>
+<td><strong>动态链接</strong></td>
+<td>指向运行时常量池中该方法的引用</td>
+<td>方法”身份证”，标明这个方法是哪个类的</td>
+</tr>
+<tr>
+<td><strong>返回地址</strong></td>
+<td>方法执行完后回到哪里</td>
+<td>回家地址，走之前记下”办完事回这里”</td>
+</tr>
+</tbody></table>
+<h2 id="4-2-用一段代码走一遍流程"><a href="#4-2-用一段代码走一遍流程" class="headerlink" title="4.2 用一段代码走一遍流程"></a>4.2 用一段代码走一遍流程</h2><pre><code class="java">public int add(int a, int b) &#123;
+    int sum = a + b;   // 局部变量 a、b、sum 都在局部变量表里
+    return sum;         // a+b 的计算过程在操作数栈里完成
+&#125;
+</code></pre>
+<p>当 <code>add(3, 5)</code> 被调用时：</p>
+<pre><code>1. 压入一个栈帧
+2. 局部变量表：[a=3, b=5, sum=未赋值]
+3. 操作数栈：把 a 压入 → 把 b 压入 → 执行加法 → 得到 8 → 赋给 sum
+4. 返回 8，栈帧弹出销毁
+</code></pre>
+<h2 id="4-3-两个常见异常"><a href="#4-3-两个常见异常" class="headerlink" title="4.3 两个常见异常"></a>4.3 两个常见异常</h2><p><strong>StackOverflowError</strong>：栈深度超过限制。最经典的场景就是<strong>递归太深</strong>：</p>
+<pre><code class="java">public void recurse() &#123;
+    recurse();  // 无限递归，栈帧越压越多，爆了
+&#125;
+</code></pre>
+<p>每个 <code>recurse()</code> 调用压一个栈帧，压到上限就抛出 <code>StackOverflowError</code>。</p>
+<p><strong>OutOfMemoryError</strong>：如果栈可以动态扩展但申请不到足够内存时抛出。主流 HotSpot 虚拟机栈大小是固定的，所以更常见的还是 StackOverflowError。</p>
+<blockquote>
+<p>栈的大小可以通过 <code>-Xss</code> 参数调整，比如 <code>-Xss1m</code> 表示每个线程的栈为 1MB。</p>
+</blockquote>
+<h1 id="五、本地方法栈（Native-Method-Stack）"><a href="#五、本地方法栈（Native-Method-Stack）" class="headerlink" title="五、本地方法栈（Native Method Stack）"></a>五、本地方法栈（Native Method Stack）</h1><p>和虚拟机栈功能一样，只不过它是为 <strong>native 方法</strong>服务的。native 方法就是那些用 C&#x2F;C++ 写的、通过 <code>native</code> 关键字声明的方法。普通 Java 程序员很少直接接触，知道有这个东西就行。</p>
+<h1 id="六、堆（Heap）——-重中之重"><a href="#六、堆（Heap）——-重中之重" class="headerlink" title="六、堆（Heap）—— 重中之重"></a>六、堆（Heap）—— 重中之重</h1><p><strong>这是 JVM 内存中最大的一块，也是 GC 的主要战场。</strong></p>
+<h2 id="6-1-堆是干什么的？"><a href="#6-1-堆是干什么的？" class="headerlink" title="6.1 堆是干什么的？"></a>6.1 堆是干什么的？</h2><p>一句话：<strong>所有用 <code>new</code> 创建的对象和数组，都放在堆里。</strong> 不管你在哪个线程里 <code>new</code> 的，都扔到这里。</p>
+<pre><code class="java">Person p = new Person();  // p 是引用（在栈里），new Person() 这个对象（在堆里）
+</code></pre>
+<pre><code>栈（线程私有）                  堆（线程共享）
+p = 引用（变量）      ─────→     Person 对象 &#123; name = &quot;张三&quot;, age = 25 &#125;
+</code></pre>
+<h2 id="6-2-堆的分代结构"><a href="#6-2-堆的分代结构" class="headerlink" title="6.2 堆的分代结构"></a>6.2 堆的分代结构</h2><p>堆又细分为<strong>新生代</strong>和<strong>老年代</strong>，这是为 GC 服务的：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>占比</th>
+<th>放什么</th>
+<th>GC 频率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新生代（Young Gen）</td>
+<td>约 1&#x2F;3</td>
+<td>刚创建的新对象</td>
+<td>频繁（Minor GC）</td>
+</tr>
+<tr>
+<td>老年代（Old Gen）</td>
+<td>约 2&#x2F;3</td>
+<td>活得久的对象</td>
+<td>较少（Major &#x2F; Full GC）</td>
+</tr>
+</tbody></table>
+<p>新生代又分为 Eden 区和两个 Survivor 区（S0、S1），比例默认 8:1:1。新对象在 Eden 出生，经过 GC 存活后搬到 Survivor 区，熬够一定次数再搬到老年代。</p>
+<blockquote>
+<p>关于 GC 的详细内容参见 <a href="/2026/07/13/Java-GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">Java GC机制详解</a>，本文重点在内存区域的划分，不再展开。</p>
+</blockquote>
+<h1 id="七、方法区（Method-Area）-元空间（Metaspace）"><a href="#七、方法区（Method-Area）-元空间（Metaspace）" class="headerlink" title="七、方法区（Method Area）&#x2F; 元空间（Metaspace）"></a>七、方法区（Method Area）&#x2F; 元空间（Metaspace）</h1><p><strong>JDK 8 是一个分水岭：</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>JDK 7 及以前</th>
+<th>JDK 8 及以后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>叫什么</td>
+<td>永久代（PermGen）</td>
+<td>元空间（Metaspace）</td>
+</tr>
+<tr>
+<td>在哪</td>
+<td>堆内存里</td>
+<td><strong>本地内存</strong>（操作系统直接分配）</td>
+</tr>
+<tr>
+<td>大小</td>
+<td><code>-XX:MaxPermSize</code> 限制</td>
+<td>默认无限，可用 <code>-XX:MaxMetaspaceSize</code> 限制</td>
+</tr>
+</tbody></table>
+<p>**这个区域存的是类的”档案”**：类的结构信息（字段名、方法签名、父类、接口）、运行时常量池、静态变量等。每当加载一个新类，它的”档案”就被写入方法区。</p>
+<pre><code class="java">public class Student &#123;
+    private String name;     // 字段信息 → 存入方法区
+    public void study() &#123;&#125;   // 方法信息 → 存入方法区
+    static String school;    // 静态变量   → 存入方法区
+&#125;
+</code></pre>
+<p><strong>为什么 JDK 8 要挪到本地内存？</strong> 因为永久代大小固定，类加载多了容易 <code>java.lang.OutOfMemoryError: PermGen space</code>。改用本地内存后，只要操作系统还有空闲内存，元空间就可以一直扩展，这个问题基本消失。</p>
+<h1 id="八、一张图理清所有区域的关系"><a href="#八、一张图理清所有区域的关系" class="headerlink" title="八、一张图理清所有区域的关系"></a>八、一张图理清所有区域的关系</h1><p>以 <code>Person p = new Person(&quot;张三&quot;)</code> 为例，整行代码在执行时各区域的协作过程：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发生了什么</th>
+<th>涉及区域</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 编译</td>
+<td>源码编译为字节码：<code>new #2, invokespecial #3, astore_1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>2. 加载类</td>
+<td>JVM 读取 Person 类的字段、方法签名等信息</td>
+<td><strong>方法区</strong>（存入类”档案”和常量 “张三”）</td>
+</tr>
+<tr>
+<td>3. 创建对象</td>
+<td><code>new Person(&quot;张三&quot;)</code> 在堆中分配内存，生成对象</td>
+<td><strong>堆</strong>（Person { name: “张三” }）</td>
+</tr>
+<tr>
+<td>4. 存引用</td>
+<td><code>p</code> 这个引用变量存入当前方法的栈帧</td>
+<td><strong>虚拟机栈</strong>（栈帧中局部变量表）</td>
+</tr>
+<tr>
+<td>5. 执行追踪</td>
+<td>记录当前执行到哪一行</td>
+<td><strong>程序计数器</strong>（行号指示）</td>
+</tr>
+</tbody></table>
+<p>最终形成的指向关系：<strong>栈帧中的引用 p → 堆中的 Person 对象 → 方法区中的 Person 类信息</strong>。程序计数器和本地方法栈在后台默默工作，不直接参与对象引用。</p>
+<h1 id="九、各区域对比速查表"><a href="#九、各区域对比速查表" class="headerlink" title="九、各区域对比速查表"></a>九、各区域对比速查表</h1><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>存什么</th>
+<th>谁来管</th>
+<th>异常</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序计数器</td>
+<td>字节码行号</td>
+<td>JVM 自动</td>
+<td>无</td>
+</tr>
+<tr>
+<td>虚拟机栈</td>
+<td>方法调用的局部变量、操作数</td>
+<td>JVM 自动（入栈出栈）</td>
+<td>StackOverflow</td>
+</tr>
+<tr>
+<td>本地方法栈</td>
+<td>native 方法数据</td>
+<td>JVM 自动</td>
+<td>StackOverflow</td>
+</tr>
+<tr>
+<td>堆</td>
+<td>对象、数组</td>
+<td>GC 管理</td>
+<td>OutOfMemoryError</td>
+</tr>
+<tr>
+<td>方法区</td>
+<td>类信息、常量、静态变量</td>
+<td>GC 也会回收（类卸载）</td>
+<td>OutOfMemoryError</td>
+</tr>
+</tbody></table>
+<h1 id="十、常见面试问题速答"><a href="#十、常见面试问题速答" class="headerlink" title="十、常见面试问题速答"></a>十、常见面试问题速答</h1><p><strong>Q: 堆和栈的区别？</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>堆</th>
+<th>栈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存什么</td>
+<td>对象实例、数组</td>
+<td>局部变量、方法调用信息</td>
+</tr>
+<tr>
+<td>线程</td>
+<td>共享</td>
+<td>私有</td>
+</tr>
+<tr>
+<td>管理</td>
+<td>GC 自动回收</td>
+<td>方法结束自动弹出</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>大（可调）</td>
+<td>小（固定&#x2F;可调）</td>
+</tr>
+<tr>
+<td>异常</td>
+<td>OOM</td>
+<td>StackOverflow</td>
+</tr>
+</tbody></table>
+<p><strong>Q: <code>new String(&quot;abc&quot;)</code> 会创建几个对象？</strong></p>
+<p>可能 1 个或 2 个。如果字符串常量池里没有 <code>&quot;abc&quot;</code>，会先在常量池创建一个（在方法区&#x2F;元空间），再在堆中创建一个 String 对象指向它；如果常量池已经有了，就只在堆中创建一个。</p>
+<p><strong>Q: 栈里能存对象吗？</strong></p>
+<p>不能。栈只存<strong>基本类型变量</strong>和<strong>引用</strong>。对象本身永远在堆里。你看着像 <code>int[] arr = new int[3]</code>，<code>arr</code> 这个引用在栈，数组本身在堆。</p>
+<h1 id="十一、总结"><a href="#十一、总结" class="headerlink" title="十一、总结"></a>十一、总结</h1><ul>
+<li><strong>程序计数器</strong>：行号记录员，最不起眼但必不可少</li>
+<li><strong>虚拟机栈</strong>：方法调用的舞台，进来搭台（压栈帧），演完拆台（弹出），递归太深就塌了</li>
+<li><strong>堆</strong>：对象的家，GC 的战场，新生代和老年代的划分是为了高效回收</li>
+<li><strong>方法区</strong>：类的档案室，JDK 8 后从堆内搬到本地内存，改名元空间</li>
+<li>理解 JVM 内存模型，你就明白了对象在哪、变量在哪、异常为什么发生</li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+

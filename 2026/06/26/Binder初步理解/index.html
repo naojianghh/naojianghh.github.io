@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
-    <title>Android Binder详解 | NaoJianghh</title>
+    <title>Binder 初步理解 | NaoJianghh</title>
     <meta name="author" content="脑浆糊" />
     <meta name="description" content="Welcome to My Blog" />
     <meta name="keywords" content="学习" />
@@ -157,7 +157,7 @@
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
             <div class="article">
     <div>
-        <h1>Android Binder详解</h1>
+        <h1>Binder 初步理解</h1>
     </div>
     <div class="info">
         <span class="date">
@@ -185,14 +185,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #03a9f4">
+                <a href="/tags/Android/" style="color: #ff7d73">
                     Android
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">
                     原理
                 </a>
             </span>
@@ -213,13 +213,13 @@
 <li><code>getSystemService()</code> —— 获取各种系统服务</li>
 </ul>
 <p>跨进程就要走 IPC。要理解 IPC，先要了解 Linux 的进程空间划分：</p>
-<p><img src="/images/binder/process-space.png" alt="进程空间划分"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cprocess-space.png" alt="进程空间划分"></p>
 <ul>
 <li><strong>用户空间</strong>：每个进程独享，数据不可共享</li>
 <li><strong>内核空间</strong>：所有进程共用，数据可共享</li>
 <li>进程间要通信，必须通过内核空间中转——这就是 IPC 的本质</li>
 </ul>
-<p><img src="/images/binder/ipc-basic.png" alt="IPC基本原理"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cipc-basic.png" alt="IPC基本原理"></p>
 <p>Linux 本身提供了管道、共享内存、Socket 等 IPC 机制，但 Android 选择了自研的 Binder。为什么？</p>
 <table>
 <thead>
@@ -246,9 +246,9 @@
 </tr>
 </tbody></table>
 <h2 id="Binder-的核心架构"><a href="#Binder-的核心架构" class="headerlink" title="Binder 的核心架构"></a>Binder 的核心架构</h2><p>Binder 通信模型基于 Client-Server 架构，加上 Binder 驱动和 ServiceManager 总共四个角色：</p>
-<p><img src="/images/binder/binder-model.png" alt="Binder通信模型"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cbinder-model.png" alt="Binder通信模型"></p>
 <p><strong>模型角色说明</strong>：</p>
-<p><img src="/images/binder/roles.png" alt="角色说明"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Croles.png" alt="角色说明"></p>
 <ul>
 <li><strong>Client</strong>：调用方，持有远端服务的 Proxy 对象</li>
 <li><strong>Service</strong>：服务提供方，持有处理请求的 Stub</li>
@@ -256,7 +256,7 @@
 <li><strong>Binder 驱动</strong>（内核层）：负责数据传输、线程调度、引用计数、内存映射</li>
 </ul>
 <p>需要注意的是，Client、Service、ServiceManager 都处于用户空间，<strong>三者之间不能直接交互</strong>，必须全部通过内核空间的 Binder 驱动来中转：</p>
-<p><img src="/images/binder/indirect.png" alt="非直接交互"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cindirect.png" alt="非直接交互"></p>
 <p>你调用的每一步都走这个流程：Proxy 打包参数 → 驱动传数据 → Stub 解包执行 → 结果原路返回。</p>
 <h2 id="从一段代码看-Binder-怎么用"><a href="#从一段代码看-Binder-怎么用" class="headerlink" title="从一段代码看 Binder 怎么用"></a>从一段代码看 Binder 怎么用</h2><h3 id="1-定义接口（AIDL）"><a href="#1-定义接口（AIDL）" class="headerlink" title="1. 定义接口（AIDL）"></a>1. 定义接口（AIDL）</h3><pre><code class="java">// IMyService.aidl
 package com.example;
@@ -336,7 +336,7 @@ interface IMyService &#123;
 </code></pre>
 <p>关键：<strong>数据只拷贝一次</strong>。传统 IPC（如 Socket）要拷贝两次：发送方用户空间 → 内核 → 接收方用户空间。</p>
 <p>Binder 通过 <code>mmap</code> 内存映射实现一次性拷贝，原理如下：</p>
-<p><img src="/images/binder/mmap.png" alt="内存映射一次拷贝"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cmmap.png" alt="内存映射一次拷贝"></p>
 <p>发送方将数据拷贝到内核 Binder 缓冲区后，接收方通过内存映射直接读取同一块物理内存，省去了”内核 → 接收方”的第二次拷贝。这是 Binder 比传统 IPC 高效的关键原因。</p>
 <h2 id="Binder-关键机制盘点"><a href="#Binder-关键机制盘点" class="headerlink" title="Binder 关键机制盘点"></a>Binder 关键机制盘点</h2><h3 id="1-ServiceManager-——-服务大管家"><a href="#1-ServiceManager-——-服务大管家" class="headerlink" title="1. ServiceManager —— 服务大管家"></a>1. ServiceManager —— 服务大管家</h3><p>所有系统服务在 ServiceManager 注册，App 通过名字查找：</p>
 <pre><code class="java">// App 进程调用
@@ -370,7 +370,7 @@ private static class Proxy implements IMyService &#123;
 </code></pre>
 <p>Proxy 做的事：把方法名变成 int code，把参数写进 Parcel → 调 <code>transact</code> 发给驱动。Stub 做的事：收到 <code>onTransact</code> 回调 → 从 Parcel 读参数 → 根据 code 调对应方法 → 结果写回 Parcel。</p>
 <p>整个调用链路如下：</p>
-<p><img src="/images/binder/proxy-stub-flow.png" alt="Proxy-Stub调用流程"></p>
+<p><img src="/..%5Cimages%5Cbinder%5Cproxy-stub-flow.png" alt="Proxy-Stub调用流程"></p>
 <h3 id="3-Parcel-——-跨进程的数据信件"><a href="#3-Parcel-——-跨进程的数据信件" class="headerlink" title="3. Parcel —— 跨进程的数据信件"></a>3. Parcel —— 跨进程的数据信件</h3><p>Parcel 是 Android 的序列化容器，用于在进程中打包和拆解数据：</p>
 <pre><code class="kotlin">val parcel = Parcel.obtain()
 parcel.writeInt(42)

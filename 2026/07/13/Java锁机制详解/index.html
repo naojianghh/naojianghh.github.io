@@ -185,14 +185,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/java/" style="color: #ffa2c4">
+                <a href="/tags/java/" style="color: #ff7d73">
                     java
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #03a9f4">
+                <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00bcd4">
                     并发
                 </a>
             </span>
@@ -238,6 +238,52 @@
 <li><strong>乐观锁（CAS）</strong>：不。线程直接进入临界区操作，操作完再检查有没有冲突——这恰恰就是两种锁哲学的根本差异</li>
 </ul>
 </blockquote>
+<h2 id="线程安全要保证什么？"><a href="#线程安全要保证什么？" class="headerlink" title="线程安全要保证什么？"></a>线程安全要保证什么？</h2><p>把多线程可能出的所有问题归结起来，就三类。线程安全就是保证这三类问题都不发生：</p>
+<table>
+<thead>
+<tr>
+<th>要保证的</th>
+<th>是什么</th>
+<th>出了问题会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>原子性</strong></td>
+<td>一段操作要么全做完，要么全不做，中间不被插队</td>
+<td>经典 <code>i++</code> 多线程少加、转账扣了钱没加上</td>
+</tr>
+<tr>
+<td><strong>可见性</strong></td>
+<td>一个线程改了数据，其他线程能立刻看到</td>
+<td>改了 flag 另一个线程还在死循环</td>
+</tr>
+<tr>
+<td><strong>有序性</strong></td>
+<td>代码按你写的顺序执行，不重排</td>
+<td>单例拿到的对象没初始化完</td>
+</tr>
+</tbody></table>
+<p>后续讲到的 <code>synchronized</code>、<code>volatile</code>、<code>CAS</code> 等，本质上都是在不同维度、不同代价下解决这三个问题。</p>
+<p>下面对应三类经典 bug，分别因不保证原子性、可见性、有序性而导致的线程安全问题：</p>
+<p><strong>① 不保证原子性 —— <code>i++</code> 少加</strong></p>
+<pre><code class="java">int count = 0;
+// 10 个线程各执行 1000 次 count++
+// 期望 10000，实际远小于 10000
+// 原因：count++ 分三步（读→+1→写），线程 A 刚读到 5，线程 B 已经写回 6，
+//       线程 A 还在基于过期的 5 加 1 写回 6，B 的那次自增被覆盖了
+</code></pre>
+<p><strong>② 不保证可见性 —— 死循环停不下来</strong></p>
+<pre><code class="java">boolean running = true;  // 不加 volatile
+// 线程 A
+while (running) &#123; /* 干活 */ &#125;  // 缓存在 CPU 缓存里，永远读不到 false
+// 主线程
+running = false;  // 线程 A 看不见这个修改，死循环停不下来
+</code></pre>
+<p><strong>③ 不保证有序性 —— 单例拿到半成品对象</strong></p>
+<pre><code class="java">// 双重检查锁单例，instance 不加 volatile
+// 线程 A：new Singleton() → 重排序：先赋值引用，后初始化对象
+// 线程 B：读 instance ≠ null → 直接返回一个还没初始化完的半成品对象 → 调用方法报错
+</code></pre>
 <h1 id="一、悲观锁与乐观锁"><a href="#一、悲观锁与乐观锁" class="headerlink" title="一、悲观锁与乐观锁"></a>一、悲观锁与乐观锁</h1><h2 id="1-1-两种哲学"><a href="#1-1-两种哲学" class="headerlink" title="1.1 两种哲学"></a>1.1 两种哲学</h2><table>
 <thead>
 <tr>
@@ -400,6 +446,36 @@ try &#123;
 <td>略优，实际开发可忽略</td>
 </tr>
 </tbody></table>
+<h3 id="AQS-是什么"><a href="#AQS-是什么" class="headerlink" title="AQS 是什么"></a>AQS 是什么</h3><p>上表中 <code>ReentrantLock</code> 的实现写的是”基于 AQS”，AQS 全称 <code>AbstractQueuedSynchronizer</code>，中文叫<strong>抽象队列同步器</strong>。可以把它理解成一幅锁的<strong>骨架</strong>——它帮你处理了排队、阻塞、唤醒这些最麻烦的事，你只需要重写几个方法告诉它”什么情况下算抢到锁、什么情况下算释放锁”就行。</p>
+<p>AQS 内部只维护三样东西：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>是什么</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>state</code>（volatile int）</td>
+<td>锁状态计数器</td>
+<td>0 &#x3D; 没锁，1 &#x3D; 已锁（可重入时递增）</td>
+</tr>
+<tr>
+<td>CLH 双向队列</td>
+<td>排队链表</td>
+<td>抢不到锁的线程包成 Node 节点，挂在队尾排队</td>
+</tr>
+<tr>
+<td><code>park</code> &#x2F; <code>unpark</code></td>
+<td>挂起 &#x2F; 唤醒</td>
+<td>队列中的线程 <code>park</code> 睡觉，前驱释放锁后 <code>unpark</code> 叫醒</td>
+</tr>
+</tbody></table>
+<p><code>ReentrantLock</code>、<code>Semaphore</code>、<code>CountDownLatch</code>、<code>ReentrantReadWriteLock</code> 全都是在这幅骨架上加肉——各自实现不同的 <code>tryAcquire</code> &#x2F; <code>tryRelease</code> 逻辑就行了，排队和唤醒机制 AQS 已经帮你写好了。</p>
+<blockquote>
+<p>AQS 的排队、park、unpark 详细流程见本文 <a href="#%E7%AD%96%E7%95%A5%E4%B8%89%E5%85%A5%E9%98%9F%E6%8C%82%E8%B5%B7aqs">策略三：入队挂起（AQS）</a>。</p>
+</blockquote>
 <h2 id="2-5-悲观锁的隐患：死锁"><a href="#2-5-悲观锁的隐患：死锁" class="headerlink" title="2.5 悲观锁的隐患：死锁"></a>2.5 悲观锁的隐患：死锁</h2><p>死锁是多线程编程中最经典的 bug，一旦发生，相关线程全部卡死，程序失去响应。</p>
 <h3 id="死锁是怎么产生的？"><a href="#死锁是怎么产生的？" class="headerlink" title="死锁是怎么产生的？"></a>死锁是怎么产生的？</h3><p>一个典型场景：线程 A 持有锁 L1，正在等待锁 L2；线程 B 持有锁 L2，正在等待锁 L1。两个线程互相等待对方释放，谁都动不了：</p>
 <pre><code class="java">// 线程 A
