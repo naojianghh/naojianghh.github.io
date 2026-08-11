@@ -192,14 +192,14 @@
             
             <span class="tag">
                 
-                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">
                     原理
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/kotlin/" style="color: #00a596">
+                <a href="/tags/kotlin/" style="color: #ff7d73">
                     kotlin
                 </a>
             </span>
@@ -311,6 +311,12 @@ Object login(String username, String password, Continuation&lt;User&gt; cont) &#
 </code></pre>
 <p>每调一个挂起函数，label 就 +1。如果函数内部挂起了，返回 <code>COROUTINE_SUSPENDED</code>；如果没挂起（如缓存命中直接返回），label 再 +1 继续执行下一段。</p>
 <p>这就是为什么协程写起来是顺序的，跑起来却能被中断——编译器把顺序代码切成了”段”，每段之间用 label 跳转。</p>
+<h3 id="协程的执行过程"><a href="#协程的执行过程" class="headerlink" title="协程的执行过程"></a>协程的执行过程</h3><ol>
+<li>CPS 变换（Continuation Passing Style） ：所有 suspend 函数编译后都会 多出一个隐式参数 Continuation ，这个对象就是”剩余执行步骤”的载体。</li>
+<li>状态机变换 ：协程体被编译成一个以 when 分派的状态机。 每个挂起点（suspend 调用）就是一个状态 ，局部变量会被保存为状态机类的字段。</li>
+<li>挂起过程 ：协程执行到挂起点时，把当前状态、局部变量打包进 Continuation， 然后函数直接 return，把线程释放掉 。线程被释放后立刻可以去跑别的任务。</li>
+<li>恢复过程 ：异步结果回来时，由线程池里的任意一个线程调用 continuation.resumeWith() ，重新进入状态机，从 label+1 的状态继续执行。</li>
+</ol>
 <h1 id="四、结构化并发：Job-的树状管理"><a href="#四、结构化并发：Job-的树状管理" class="headerlink" title="四、结构化并发：Job 的树状管理"></a>四、结构化并发：Job 的树状管理</h1><p>协程的生命周期不是独立的，而是形成一棵树：</p>
 <pre><code class="kotlin">coroutineScope &#123;               // 父协程
     launch &#123;                   // 子协程 A
@@ -339,12 +345,9 @@ lifecycleScope.launch &#123;
     // Activity 销毁时自动取消
 &#125;
 </code></pre>
-<h1 id="五、总结"><a href="#五、总结" class="headerlink" title="五、总结"></a>五、总结</h1><ul>
-<li><code>Dispatchers.Main</code> 底层就是 Handler + Looper，切主线程 &#x3D; <code>handler.post(Runnable)</code></li>
-<li><code>Dispatchers.IO</code> 和 <code>Default</code> 共享 CoroutineScheduler 线程池，IO 可借 Default 线程，区分只是数量上限不同</li>
-<li>协程 ≠ 线程。一个线程可以跑成千上万个协程，挂起时线程去执行别的协程，这就是用户态调度</li>
-<li><code>suspend</code> 编译后变成状态机 + Continuation：label 标记执行到哪了，COROUTINE_SUSPENDED 标志挂起，<code>resumeWith</code> 恢复</li>
-<li>结构化并发用 Job 树管理协程，父等子、父取消子取消，异常自动传播</li>
+<h1 id="五、局限"><a href="#五、局限" class="headerlink" title="五、局限"></a>五、局限</h1><ul>
+<li>协程并不能加速 CPU 密集型计算——它不产生并行能力，并行还是靠它底层跑的线程池。</li>
+<li>协程内部的代码如果调用了真正的阻塞 API（如 Thread.sleep 、 InputStream.read ）， 照样阻塞线程 ，这就是为什么要用 withContext(Dispatchers.IO) 。</li>
 </ul>
 
     </div>

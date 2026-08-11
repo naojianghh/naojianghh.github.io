@@ -185,21 +185,21 @@
             
             <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00bcd4">
+                <a href="/tags/Android/" style="color: #ff7d73">
                     Android
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/kotlin/" style="color: #ffa2c4">
+                <a href="/tags/kotlin/" style="color: #03a9f4">
                     kotlin
                 </a>
             </span>
             
             <span class="tag">
                 
-                <a href="/tags/Jetpack/" style="color: #00bcd4">
+                <a href="/tags/Jetpack/" style="color: #00a596">
                     Jetpack
                 </a>
             </span>
@@ -328,14 +328,14 @@ Greeting(&quot;小明&quot;)   // 屏幕显示：&quot;你好，小明！&quot;
 <td>参数对象创建后绝不复用、且内容永不改变时</td>
 </tr>
 </tbody></table>
-<p><strong><code>@Preview</code> 示例</strong>：</p>
+<p><strong><code>@Preview</code></strong> <strong>示例</strong>：</p>
 <pre><code class="kotlin">@Preview(showBackground = true)     // 加个预览注解，右边就能看效果
 @Composable
 fun GreetingPreview() &#123;
     Greeting(&quot;小明&quot;)                 // 直接调刚才写的组件
 &#125;
 </code></pre>
-<p><strong><code>@Stable</code> 为什么需要？</strong> 前面说过 Compose 通过对比参数的新旧值决定是否重组。普通 <code>class</code> 的 <code>equals()</code> 比较的是内存地址——即使内容一模一样，换个新对象 Compose 就认为”变了”。<code>@Stable</code> 就是告诉 Compose：”这个类你放心用 <code>equals()</code> 比较就行”。</p>
+<p><strong><code>@Stable</code></strong> <strong>为什么需要？</strong> 前面说过 Compose 通过对比参数的新旧值决定是否重组。普通 <code>class</code> 的 <code>equals()</code> 比较的是内存地址——即使内容一模一样，换个新对象 Compose 就认为”变了”。<code>@Stable</code> 就是告诉 Compose：”这个类你放心用 <code>equals()</code> 比较就行”。</p>
 <pre><code class="kotlin">@Stable
 class User(val id: Int, val name: String)   // 不是 data class，手动加 @Stable
 </code></pre>
@@ -481,7 +481,7 @@ Greeting(&quot;小红&quot;)               位置2 | Greeting | 参数=&quot;小
 <p>当数据变了，Compose 按槽位表顺序逐一对比：参数和上次一样吗？一样就跳过，不一样就重新执行。</p>
 <p>关键理解：Compose 靠<strong>调用位置</strong>来追踪”这个状态属于谁”，而不是靠变量名。打个比方——变量名是给程序员看的，Compose 只看”这条 <code>remember</code> 是第几个出现的”。</p>
 <p>什么时候会因为”按位置认人”出事？<strong>列表顺序变化时</strong>：</p>
-<pre><code class="kotlin">// 假设列表原本是 [张三, 李四]
+<pre><code class="Kotlin">// 假设列表原本是 [张三, 李四]
 LazyColumn &#123;
     items(list) &#123; item -&gt;
         var checked by remember &#123; mutableStateOf(false) &#125;   // 位置 N：记住勾选状态
@@ -495,7 +495,7 @@ LazyColumn &#123;
 // 结果：张三白捡了李四的勾选，李四的勾选丢了
 </code></pre>
 <p>变量名叫 <code>checked</code> 还是 <code>李四的checked</code> 都没用——Compose 只认”这是列表里第几个 <code>remember</code>“。</p>
-<p>**解决方法：用 <code>key()</code> 告诉 Compose”按 id 认人，别按位置”**：</p>
+<p><strong>解决方法：用</strong> <strong><code>key()</code></strong> **告诉 Compose”按 id 认人，别按位置”**：</p>
 <pre><code class="kotlin">items(list, key = &#123; item.id &#125;) &#123; item -&gt;   // key = 身份标识
     var checked by remember &#123; mutableStateOf(false) &#125;
     Checkbox(checked = checked, onCheckedChange = &#123; checked = it &#125;)
