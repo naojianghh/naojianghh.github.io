@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>触摸事件分发详解 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>触摸事件分发详解</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/8/21
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #00a596">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">
+                    原理
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>你按下屏幕，Android 怎么知道该让哪个控件响应？同一个滑动，为什么有时是列表在滚、有时是图片在滑？这一切都由<strong>触摸事件分发</strong>决定。这篇文章把两个最核心、也是面试最常考的点讲透：<strong>DOWN 事件如何决定整个事件序列的归属</strong>，以及<strong>滑动冲突怎么解决</strong>。</p>
+<span id="more"></span>
+
+<h2 id="什么是触摸事件分发？"><a href="#什么是触摸事件分发？" class="headerlink" title="什么是触摸事件分发？"></a>什么是触摸事件分发？</h2><p>屏幕上一个完整的触摸动作，会产生一连串事件：</p>
+<ul>
+<li><code>ACTION_DOWN</code>：手指按下</li>
+<li><code>ACTION_MOVE</code>：手指移动（可能很多次）</li>
+<li><code>ACTION_UP</code>：手指抬起</li>
+</ul>
+<p>这一连串事件属于同一个<strong>事件序列</strong>。触摸事件分发要解决的问题就是：<strong>这个事件序列由哪个 View 处理？怎么传给它？</strong></p>
+<blockquote>
+<p>类比：触摸事件分发就像一个快递物流系统。你下单（按下）后，包裹（事件）要经过一个个中转站（View 层级），最终送到正确的收件人（目标 View）手里。一旦签收，后面同一批次的包裹都归同一个收件人。</p>
+</blockquote>
+<h2 id="一、完整分发链路"><a href="#一、完整分发链路" class="headerlink" title="一、完整分发链路"></a>一、完整分发链路</h2><p>一个事件从系统到具体 View，要经过这样一条链（从上到下）：</p>
+<pre><code class="mermaid">flowchart TD
+    A[Activity.dispatchTouchEvent] --&gt; B[PhoneWindow.superDispatchTouchEvent]
+    B --&gt; C[DecorView.dispatchTouchEvent]
+    C --&gt; D[根 ViewGroup.dispatchTouchEvent]
+    D --&gt; E[逐层向下分发到子 View]
+    E --&gt; F&#123;子 View 消费?&#125;
+    F -- 否 --&gt; G[事件沿原路回传给父 View.onTouchEvent]
+    F -- 是 --&gt; H[子 View 处理, 事件序列归属确定]
+</code></pre>
+<p>注意一个细节：分发不是从 ViewGroup 直接开始的，前面还有 <code>Activity</code> → <code>PhoneWindow</code> → <code>DecorView</code> 三层。面试时能说出完整链条，比只说”从 ViewGroup 开始”更有竞争力。</p>
+<h2 id="二、分发的三个方法各管什么"><a href="#二、分发的三个方法各管什么" class="headerlink" title="二、分发的三个方法各管什么"></a>二、分发的三个方法各管什么</h2><p>事件传递路上有三个关键方法，它们的职责完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>谁有</th>
+<th>职责</th>
+<th>返回 true 的含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dispatchTouchEvent</code></td>
+<td>View &#x2F; ViewGroup</td>
+<td><strong>分发</strong>，决定事件往哪走</td>
+<td>事件已处理（不再传递）</td>
+</tr>
+<tr>
+<td><code>onInterceptTouchEvent</code></td>
+<td><strong>只有 ViewGroup</strong></td>
+<td><strong>拦截</strong>，决定是否截胡</td>
+<td>拦截，子 View 收不到</td>
+</tr>
+<tr>
+<td><code>onTouchEvent</code></td>
+<td>View &#x2F; ViewGroup</td>
+<td><strong>消费</strong>，真正处理事件</td>
+<td>消费了，事件链终止</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>类比：<code>dispatchTouchEvent</code> 是快递站站长（分拣派送），<code>onInterceptTouchEvent</code> 是安检员（ViewGroup 专属，拦截违禁包裹），<code>onTouchEvent</code> 是收件人（签收还是拒收）。</p>
+</blockquote>
+<p>两个容易忽略的细节：</p>
+<ol>
+<li><strong><code>onInterceptTouchEvent</code> 只有 ViewGroup 有</strong>，普通 View（Button、TextView）根本没有这个方法。</li>
+<li><strong>普通 View 不消费事件会向上回传</strong>：子 View 的 <code>onTouchEvent</code> 返回 false，父 View 的 <code>onTouchEvent</code> 就会被调用——这就是”递归 + 逐层回溯”。</li>
+</ol>
+<h2 id="三、DOWN-事件决定事件序列归属"><a href="#三、DOWN-事件决定事件序列归属" class="headerlink" title="三、DOWN 事件决定事件序列归属"></a>三、DOWN 事件决定事件序列归属</h2><h3 id="为什么-DOWN-是”风向标”？"><a href="#为什么-DOWN-是”风向标”？" class="headerlink" title="为什么 DOWN 是”风向标”？"></a>为什么 DOWN 是”风向标”？</h3><p>因为<strong>归属只在 DOWN 时确定一次</strong>。整个事件序列必须由同一个 View 处理到底，不允许中途换人。所以 DOWN 就是签约仪式——它决定接下来所有 MOVE&#x2F;UP 归谁。</p>
+<h3 id="归属逻辑与-mFirstTouchTarget"><a href="#归属逻辑与-mFirstTouchTarget" class="headerlink" title="归属逻辑与 mFirstTouchTarget"></a>归属逻辑与 mFirstTouchTarget</h3><p><code>mFirstTouchTarget</code> 是 ViewGroup 内部的一个引用，记录”当前事件序列归谁”。它的取值直接决定后续事件走向，对应源码分支（简化）：</p>
+<pre><code class="java">// ViewGroup.dispatchTouchEvent() 中的关键判断
+if (actionMasked == ACTION_DOWN || mFirstTouchTarget != null) &#123;
+    // 是 DOWN，或已经有归属 → 正常询问 onInterceptTouchEvent
+    intercepted = onInterceptTouchEvent(ev);
+&#125; else &#123;
+    // 没有归属且不是 DOWN → 直接拦截，不再下传
+    intercepted = true;
+&#125;
+</code></pre>
+<pre><code class="mermaid">flowchart TD
+    A[手指按下 ACTION_DOWN] --&gt; B&#123;有子 View 消费了 DOWN 吗?&#125;
+    B -- 否 --&gt; C[mFirstTouchTarget = null]
+    C --&gt; D[后续 MOVE / UP 被父 View 直接拦截, 不再下传子 View]
+    D --&gt; E[整个事件序列作废]
+    B -- 是 --&gt; F[消费 DOWN 的子 View 挂到 mFirstTouchTarget]
+    F --&gt; G[后续 MOVE / UP 只发给 target 链上的 View, 不再重新命中测试]
+    G --&gt; H&#123;父 View 中途想拦截?&#125;
+    H -- 是 --&gt; I[子 View 收到 ACTION_CANCEL, 序列被父 View 夺走]
+    H -- 否 --&gt; J[子 View 处理完整个序列]
+</code></pre>
+<p>两个关键结论：</p>
+<ol>
+<li><strong>DOWN 没被任何子 View 消费</strong> → <code>mFirstTouchTarget == null</code> → 后续 MOVE&#x2F;UP 一律被拦截，整个序列作废。所以想让某个 View 接收滑动，<strong>必须让它处理 DOWN</strong>。</li>
+<li><strong>DOWN 被消费了</strong> → 后续事件只发给 target 链上的 View，不再逐个问”谁要这个事件”，省去重复的命中测试。</li>
+</ol>
+<h3 id="父-View-还能中途夺回吗？"><a href="#父-View-还能中途夺回吗？" class="headerlink" title="父 View 还能中途夺回吗？"></a>父 View 还能中途夺回吗？</h3><p>能。在<strong>非 DOWN 阶段</strong>，父 View 的 <code>onInterceptTouchEvent</code> 一旦返回 true，子 View 会收到 <code>ACTION_CANCEL</code>（相当于”你被裁员了”），事件序列被父 View 接管。</p>
+<p>唯一的例外是子 View 主动调用：</p>
+<pre><code class="java">child.requestDisallowInterceptTouchEvent(true);  // 禁止父 View 拦截
+</code></pre>
+<p>这会设置 <code>FLAG_DISALLOW_INTERCEPT</code> 标志，强制父 View 不拦截。但注意：<strong>这个标志每次 DOWN 都会被重置</strong>，所以每个新的事件序列都必须重新申请。</p>
+<p><strong>记忆口诀</strong>：</p>
+<blockquote>
+<p>DOWN 签约定归属，MOVE 看父拦不拦，CANCEL 是下岗通知，disallow 每次 DOWN 重置。</p>
+</blockquote>
+<h2 id="四、滑动冲突"><a href="#四、滑动冲突" class="headerlink" title="四、滑动冲突"></a>四、滑动冲突</h2><h3 id="冲突的本质"><a href="#冲突的本质" class="headerlink" title="冲突的本质"></a>冲突的本质</h3><p>典型场景：竖向 ScrollView 里面放了一个横向滑动的 ViewGroup。手指一滑，到底是让父 View 上下滚，还是让子 View 左右滑？<strong>父子都想抢这个事件序列</strong>，这就是滑动冲突。</p>
+<p>问题在于：<strong>DOWN 签约的时候还不知道滑动方向</strong>，方向要到 MOVE 阶段才能判断出来。所以冲突的核心矛盾是：签约时无法预知，拆约时已经晚了。</p>
+<h3 id="“上下滑偶发卡住”是什么原因？"><a href="#“上下滑偶发卡住”是什么原因？" class="headerlink" title="“上下滑偶发卡住”是什么原因？"></a>“上下滑偶发卡住”是什么原因？</h3><p>如果你遇到”竖向列表里偶尔划不动、卡住”的诡异 bug，多半是<strong>事件黑洞</strong>：</p>
+<p>子 View 吞掉了 DOWN（签约成功），但它不消费垂直方向的 MOVE（因为它只处理横向）。此时 <code>mFirstTouchTarget != null</code>，父 View 的 <code>onTouchEvent</code> <strong>根本不会执行</strong>——父 View 想滚也滚不了。结果就是这段 MOVE 事件像掉进了黑洞，既没人处理，也没人拦截，滑动就”卡住”了。</p>
+<h3 id="外部拦截法（推荐，父-View-说了算）"><a href="#外部拦截法（推荐，父-View-说了算）" class="headerlink" title="外部拦截法（推荐，父 View 说了算）"></a>外部拦截法（推荐，父 View 说了算）</h3><p>父 View 重写 <code>onInterceptTouchEvent</code>，在 MOVE 中判断方向：</p>
+<pre><code class="java">@Override
+public boolean onInterceptTouchEvent(MotionEvent ev) &#123;
+    if (ev.getActionMasked() == MotionEvent.ACTION_MOVE) &#123;
+        float dx = 手指在 x 轴的位移;
+        float dy = 手指在 y 轴的位移;
+        if (Math.abs(dx) &gt; Math.abs(dy)) &#123;
+            return false;  // 横向：不拦，交给子 View
+        &#125;
+        return true;       // 纵向：拦截，父 View 自己滚
+    &#125;
+    return false;          // DOWN 绝对不能拦截！
+&#125;
+</code></pre>
+<pre><code class="mermaid">flowchart TD
+    A[父 View 收到 MOVE] --&gt; B&#123;比较滑动方向&#125;
+    B -- 水平 \|dx\| &gt; \|dy\| --&gt; C[不拦截, 子 View 处理横向滑动]
+    B -- 垂直 \|dy\| &gt; \|dx\| --&gt; D[父 View 拦截, 自己纵向滚动]
+</code></pre>
+<p>要点：<strong>DOWN 不能拦截</strong>——拦截 DOWN 会导致整个序列直接作废，子 View 永远拿不到事件。</p>
+<h3 id="内部拦截法（子-View-说了算）"><a href="#内部拦截法（子-View-说了算）" class="headerlink" title="内部拦截法（子 View 说了算）"></a>内部拦截法（子 View 说了算）</h3><p>换一个思路，由子 View 主动申请”父 View 别拦我”：</p>
+<pre><code class="java">// 子 View：DOWN 时申请禁止父 View 拦截，MOVE 中按方向决定放不放
+@Override
+public boolean dispatchTouchEvent(MotionEvent ev) &#123;
+    if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) &#123;
+        getParent().requestDisallowInterceptTouchEvent(true);  // 每次 DOWN 都要重新申请
+    &#125; else if (ev.getActionMasked() == MotionEvent.ACTION_MOVE) &#123;
+        getParent().requestDisallowInterceptTouchEvent(需要放行的方向);
+    &#125;
+    return super.dispatchTouchEvent(ev);
+&#125;
+</code></pre>
+<p>配合父 View 在 <code>onInterceptTouchEvent</code> 中<strong>除 DOWN 外一律返回 false</strong>。</p>
+<p>两种方法对比：</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>外部拦截法</th>
+<th>内部拦截法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁做决策</td>
+<td>父 View</td>
+<td>子 View</td>
+</tr>
+<tr>
+<td>改哪个方法</td>
+<td>父的 <code>onInterceptTouchEvent</code></td>
+<td>子的 <code>dispatchTouchEvent</code> + 父配合</td>
+</tr>
+<tr>
+<td>代码量</td>
+<td>少</td>
+<td>多</td>
+</tr>
+<tr>
+<td>推荐度</td>
+<td>✅ 推荐</td>
+<td>特殊情况用</td>
+</tr>
+</tbody></table>
+<h2 id="五、常见问题"><a href="#五、常见问题" class="headerlink" title="五、常见问题"></a>五、常见问题</h2><p><strong>Q1：为什么子 View 一定要消费 DOWN？</strong><br>DOWN 决定了事件序列归属。子 View 不消费 DOWN，<code>mFirstTouchTarget</code> 保持 null，后续所有 MOVE&#x2F;UP 都被父 View 直接拦截，整个序列作废，子 View 永远拿不到滑动事件。</p>
+<p><strong>Q2：父 View 拦截后子 View 会收到什么？</strong><br>子 View 收到 <code>ACTION_CANCEL</code>，代表”事件序列被夺走了”。子 View 应该把状态还原（比如停止高亮、复位动画）。</p>
+<p><strong>Q3：requestDisallowInterceptTouchEvent 为什么每次 DOWN 要重新申请？</strong><br><code>FLAG_DISALLOW_INTERCEPT</code> 标志在每次 DOWN 时都会被系统重置，这是为了给父 View 重新决策的机会。所以子 View 必须在每个新事件序列的 DOWN 里重新申请。</p>
+<p><strong>Q4：为什么推荐外部拦截法？</strong><br>外部拦截法只在父 View 一个地方改代码，逻辑集中、代码量少、好维护；内部拦截法需要父子配合，两处都要改，还要考虑标志位重置问题。</p>
+<p><strong>Q5：ListView 嵌套横向滑动为什么偶尔卡？</strong><br>多半是事件黑洞：子 View 消费了 DOWN 但不消费垂直 MOVE，父 View 的 onTouchEvent 又被 target 机制挡住执行不了，MOVE 事件丢失导致卡顿。用外部拦截法在父 View 判方向即可解决。</p>
+<h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><ul>
+<li><strong>分发链路</strong>：<code>Activity.dispatchTouchEvent</code> → <code>PhoneWindow</code> → <code>DecorView</code> → 根 ViewGroup 逐层下传；子 View 不消费则逐层回溯到父 View</li>
+<li><strong>三个方法</strong>：dispatch 负责分发、onIntercept 负责拦截（仅 ViewGroup）、onTouch 负责消费</li>
+<li><strong>DOWN 决定归属</strong>：DOWN 消费 → 挂到 <code>mFirstTouchTarget</code>，后续事件只发给它；DOWN 没消费 → 整个序列作废</li>
+<li><strong>中途拦截</strong>：父 View 拦截 → 子 View 收 <code>ACTION_CANCEL</code>；子 View 可 <code>requestDisallowInterceptTouchEvent</code> 反制，但每次 DOWN 重置</li>
+<li><strong>滑动冲突</strong>：优先外部拦截法，父 View 在 MOVE 里判方向；”偶发卡住”是事件黑洞</li>
+</ul>
+<blockquote>
+<p>相关阅读：<a href="../source/_posts/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3.md">View绘制流程详解</a> — 触摸事件经 ViewRootImpl 分发，绘制三阶段详解</p>
+</blockquote>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+
