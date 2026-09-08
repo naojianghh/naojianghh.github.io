@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>广播详解：注册方式、版本限制与应用内通信 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            <div class="article">
+    <div>
+        <h1>广播详解：注册方式、版本限制与应用内通信</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/9/7
+        </span>
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                
+                <a href="/tags/Android/" style="color: #ffa2c4">
+                    Android
+                </a>
+            </span>
+            
+            <span class="tag">
+                
+                <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #ff7d73">
+                    组件
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>广播（Broadcast）是 Android 四大组件里最”轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播”失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
+<span id="more"></span>
+
+<h2 id="1-什么是广播？"><a href="#1-什么是广播？" class="headerlink" title="1. 什么是广播？"></a>1. 什么是广播？</h2><p>想想小区的广播喇叭：物业（<strong>发送方</strong>）对着喇叭喊”今晚停水”（<strong>广播内容</strong>），所有住户（<strong>接收方</strong>）只要没把喇叭拆掉，都能听到并做出反应。</p>
+<p>Android 的广播就是同一套模型：</p>
+<ul>
+<li><strong>发送方</strong>：任何应用，通过 <code>sendBroadcast(intent)</code> 喊一嗓子；</li>
+<li><strong>广播内容</strong>：一个 <code>Intent</code>，靠 <code>action</code>（动作名）区分”这是哪件事”；</li>
+<li><strong>接收方</strong>：<code>BroadcastReceiver</code>（广播接收者），像”登记过的住户”，只关心自己注册过的 action。</li>
+</ul>
+<pre><code class="mermaid">flowchart LR
+    Sender[App A&lt;br/&gt;sendBroadcast] --&gt;|Intent(action=xxx)| AMS[系统服务&lt;br/&gt;登记表匹配]
+    AMS --&gt;|投递| R1[App B 的 Receiver&lt;br/&gt;注册了该 action]
+    AMS --&gt;|不投递| R2[App C 的 Receiver&lt;br/&gt;没注册该 action]
+</code></pre>
+<p>实际流程中，广播会先经过系统服务（AMS）做”登记表”匹配，再分发给符合条件的接收者。中间的跨进程通信由 Binder 完成，想深入了解可看站内《AMS详解》和《Binder 数据结构流转》。</p>
+<p>广播主要分两类：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>发送方</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统广播</td>
+<td>Android 系统</td>
+<td>开机完成、电量低、网络变化</td>
+</tr>
+<tr>
+<td>自定义广播</td>
+<td>你自己的代码</td>
+<td>登录状态变化、下载完成</td>
+</tr>
+</tbody></table>
+<h2 id="2-接收广播：两种注册方式"><a href="#2-接收广播：两种注册方式" class="headerlink" title="2. 接收广播：两种注册方式"></a>2. 接收广播：两种注册方式</h2><p>想”听”广播，必须先注册。Android 提供两种注册方式：<strong>静态注册</strong>（写在清单文件里）和<strong>动态注册</strong>（写在代码里）。</p>
+<h3 id="2-1-静态注册（Manifest-注册）"><a href="#2-1-静态注册（Manifest-注册）" class="headerlink" title="2.1 静态注册（Manifest 注册）"></a>2.1 静态注册（Manifest 注册）</h3><p>在 <code>AndroidManifest.xml</code> 中声明一个 <code>&lt;receiver&gt;</code>，并指明它关心哪个 action：</p>
+<pre><code class="xml">&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+
+    &lt;!-- 例：接收&quot;应用被替换&quot;的系统广播（在白名单里，可静态注册） --&gt;
+    &lt;receiver
+        android:name=&quot;.AppUpdateReceiver&quot;
+        android:exported=&quot;true&quot;&gt;
+        &lt;intent-filter&gt;
+            &lt;action android:name=&quot;android.intent.action.MY_PACKAGE_REPLACED&quot; /&gt;
+        &lt;/intent-filter&gt;
+    &lt;/receiver&gt;
+
+&lt;/manifest&gt;
+</code></pre>
+<p>对应的接收者类：</p>
+<pre><code class="kotlin">class AppUpdateReceiver : BroadcastReceiver() &#123;
+
+    override fun onReceive(context: Context?, intent: Intent?) &#123;
+        // 应用升级完成后，系统广播会唤醒这里
+        // 注意：onReceive 运行在主线程，且只能存活很短时间（见第 6 节）
+    &#125;
+&#125;
+</code></pre>
+<p><strong>静态注册最大的特点：应用进程没启动也能收到广播</strong>。因为系统把 <code>&lt;receiver&gt;</code> 注册信息”备份”在系统服务里，广播到达时会<strong>先拉起你的进程</strong>再回调 <code>onReceive</code>。开机自启、升级后清理数据这类场景必须靠它。</p>
+<h3 id="2-2-动态注册（代码注册）"><a href="#2-2-动态注册（代码注册）" class="headerlink" title="2.2 动态注册（代码注册）"></a>2.2 动态注册（代码注册）</h3><p>在代码里用 <code>registerReceiver()</code> 注册，用 <code>unregisterReceiver()</code> 注销：</p>
+<pre><code class="kotlin">class MainActivity : AppCompatActivity() &#123;
+
+    // 1. 定义一个接收者
+    private val loginReceiver = object : BroadcastReceiver() &#123;
+        override fun onReceive(context: Context?, intent: Intent?) &#123;
+            // 收到&quot;登录状态变化&quot;广播后的处理
+        &#125;
+    &#125;
+
+    private fun register() &#123;
+        // 2. 声明关心哪个 action
+        val filter = IntentFilter().apply &#123; addAction(ACTION_LOGIN_CHANGED) &#125;
+        // 3. 注册（flag 参数含义见第 5.3 节）
+        if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.TIRAMISU) &#123;
+            registerReceiver(loginReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        &#125; else &#123;
+            registerReceiver(loginReceiver, filter)
+        &#125;
+    &#125;
+
+    override fun onResume() &#123;
+        super.onResume()
+        register() // 界面可见时注册
+    &#125;
+
+    override fun onPause() &#123;
+        super.onPause()
+        unregisterReceiver(loginReceiver) // 界面不可见时注销，必须成对！
+    &#125;
+&#125;
+</code></pre>
+<p><strong>动态注册最大的特点：生命周期跟着组件走</strong>。Activity 销毁前如果忘记注销，接收者会被系统判为”泄漏”，轻则内存泄漏，重则直接崩溃（<code>IllegalArgumentException</code>）。</p>
+<h3 id="2-3-两种注册方式对比"><a href="#2-3-两种注册方式对比" class="headerlink" title="2.3 两种注册方式对比"></a>2.3 两种注册方式对比</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>静态注册（Manifest）</th>
+<th>动态注册（代码）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>注册位置</td>
+<td>XML 声明</td>
+<td>代码调用 registerReceiver</td>
+</tr>
+<tr>
+<td>是否需要进程存活</td>
+<td><strong>不需要</strong>，可唤醒进程</td>
+<td>需要，进程死了就收不到</td>
+</tr>
+<tr>
+<td>能否接收系统广播</td>
+<td>仅限系统白名单（见第 5 节）</td>
+<td>基本都能接收</td>
+</tr>
+<tr>
+<td>何时注销</td>
+<td>无法注销</td>
+<td>手动 unregisterReceiver</td>
+</tr>
+<tr>
+<td>应用内自定义广播</td>
+<td>8.0 后基本收不到（见第 5 节）</td>
+<td>正常接收</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>开机自启、升级后处理</td>
+<td>页面内实时监听</td>
+</tr>
+</tbody></table>
+<h2 id="3-发送广播的三种方式"><a href="#3-发送广播的三种方式" class="headerlink" title="3. 发送广播的三种方式"></a>3. 发送广播的三种方式</h2><p>知道了怎么”听”，再看看怎么”喊”。发送也有三种方式：</p>
+<h3 id="3-1-无序广播-sendBroadcast"><a href="#3-1-无序广播-sendBroadcast" class="headerlink" title="3.1 无序广播 sendBroadcast"></a>3.1 无序广播 sendBroadcast</h3><p>默认方式，一条广播<strong>并发</strong>发给所有匹配的接收者，<strong>无法拦截、无法修改</strong>，接收者之间互不知道对方存在。</p>
+<pre><code class="kotlin">val intent = Intent(ACTION_LOGIN_CHANGED)
+intent.setPackage(packageName) // 见第 5.1 节，安全习惯
+sendBroadcast(intent)
+</code></pre>
+<h3 id="3-2-有序广播-sendOrderedBroadcast"><a href="#3-2-有序广播-sendOrderedBroadcast" class="headerlink" title="3.2 有序广播 sendOrderedBroadcast"></a>3.2 有序广播 sendOrderedBroadcast</h3><p>广播会<strong>按优先级依次</strong>发给接收者，每个接收者可以：</p>
+<ul>
+<li>用 <code>setResultData()</code> 修改广播内容传给下一个；</li>
+<li>用 <code>abortBroadcast()</code> <strong>中断</strong>广播，后面的接收者就收不到了。</li>
+</ul>
+<pre><code class="kotlin">sendOrderedBroadcast(intent, null)
+</code></pre>
+<pre><code class="kotlin">class FirstReceiver : BroadcastReceiver() &#123;
+    override fun onReceive(context: Context?, intent: Intent?) &#123;
+        // 处理后继续往下传
+        setResultData(&quot;已被 FirstReceiver 修改&quot;)
+        // abortBroadcast() // 调用后，后面的接收者都收不到
+    &#125;
+&#125;
+</code></pre>
+<p>优先级通过 <code>android:priority</code>（静态）或 <code>IntentFilter.priority</code>（动态）设置，数值越大越先收到。</p>
+<h3 id="3-3-粘性广播-sendStickyBroadcast（已废弃）"><a href="#3-3-粘性广播-sendStickyBroadcast（已废弃）" class="headerlink" title="3.3 粘性广播 sendStickyBroadcast（已废弃）"></a>3.3 粘性广播 sendStickyBroadcast（已废弃）</h3><p>广播发出后会被系统<strong>缓存</strong>，后注册的接收者也能立刻收到最近一次的值。听起来方便，但会长期占用系统资源、有隐私风险，<strong>API 21 起就被官方废弃</strong>，看到就绕道。</p>
+<h2 id="4-版本限制：为什么你的广播突然收不到了？"><a href="#4-版本限制：为什么你的广播突然收不到了？" class="headerlink" title="4. 版本限制：为什么你的广播突然收不到了？"></a>4. 版本限制：为什么你的广播突然收不到了？</h2><p>广播限制是面试和实战中最大的坑，核心是几个版本的”连环刀”。</p>
+<h3 id="4-1-Android-8-0（API-26）：隐式广播不再唤醒静态注册者"><a href="#4-1-Android-8-0（API-26）：隐式广播不再唤醒静态注册者" class="headerlink" title="4.1 Android 8.0（API 26）：隐式广播不再唤醒静态注册者"></a>4.1 Android 8.0（API 26）：隐式广播不再唤醒静态注册者</h3><p>系统规定：</p>
+<blockquote>
+<p><strong>大多数隐式广播（只写 action、不指定接收者），无法再被静态注册的 <code>&lt;receiver&gt;</code> 接收到。</strong></p>
+</blockquote>
+<p>为什么？为了省电。以前任何 App 都能在 Manifest 里注册各种广播，应用不断被系统广播”叫醒”，白白耗电。8.0 之后，这类广播只发给<strong>正在运行的应用</strong>（即动态注册者）。</p>
+<p><strong>只有少数”重要的、必须能唤醒”的系统广播还在白名单里</strong>，常见的有：</p>
+<table>
+<thead>
+<tr>
+<th>白名单系统广播</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ACTION_BOOT_COMPLETED</code></td>
+<td>开机完成</td>
+</tr>
+<tr>
+<td><code>ACTION_MY_PACKAGE_REPLACED</code></td>
+<td>自己应用被覆盖升级</td>
+</tr>
+<tr>
+<td><code>ACTION_PACKAGE_ADDED/REMOVED</code></td>
+<td>应用安装&#x2F;卸载（需注意限制）</td>
+</tr>
+<tr>
+<td><code>ACTION_TIMEZONE_CHANGED</code> &#x2F; <code>ACTION_LOCALE_CHANGED</code></td>
+<td>时区&#x2F;语言改变</td>
+</tr>
+</tbody></table>
+<p><strong>自定义广播想发给静态注册者怎么办？</strong> 两条路：</p>
+<ol>
+<li>改投<strong>显式广播</strong>（明确指定接收组件）——不受 8.0 限制；</li>
+<li>放弃静态注册，改用动态注册。</li>
+</ol>
+<pre><code class="kotlin">// 显式广播：直接指定要发给哪个 Receiver
+val intent = Intent(this, MyStaticReceiver::class.java)
+sendBroadcast(intent)
+</code></pre>
+<blockquote>
+<p>顺带一提：8.0 限制的是”隐式 + 静态”，<strong>动态注册不受此限制</strong>。所以应用内通信的广播几乎都该动态注册。</p>
+</blockquote>
+<h3 id="4-2-Android-8-0：后台应用发广播也受限"><a href="#4-2-Android-8-0：后台应用发广播也受限" class="headerlink" title="4.2 Android 8.0：后台应用发广播也受限"></a>4.2 Android 8.0：后台应用发广播也受限</h3><p>8.0 同时限制了<strong>后台应用发送广播</strong>：应用处于后台时，<code>sendBroadcast</code> 发送的隐式广播可能延迟送达。这也是大家转向”不依赖广播的应用内通信方案”的原因之一。</p>
+<h3 id="4-3-Android-12-13：强制声明-exported"><a href="#4-3-Android-12-13：强制声明-exported" class="headerlink" title="4.3 Android 12&#x2F;13：强制声明 exported"></a>4.3 Android 12&#x2F;13：强制声明 exported</h3><ul>
+<li><strong>Android 12（API 31）</strong>：清单里凡是有 <code>intent-filter</code> 的组件（含 <code>&lt;receiver&gt;</code>），必须**显式写 <code>android:exported</code>**，否则无法安装。</li>
+<li><strong>Android 13（API 33）</strong>：动态注册 <code>registerReceiver</code> 必须<strong>显式传 exported 标志</strong>，否则抛 <code>SecurityException</code>：</li>
+</ul>
+<pre><code class="kotlin">// 只接收&quot;本应用自己发的广播&quot;（最安全）
+registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+
+// 需要接收&quot;其他应用发的广播&quot;时
+registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+</code></pre>
+<p><code>exported</code> 的中文意思就是”对外导出”：<code>EXPORTED</code> &#x3D; 愿意接收外部应用投递的广播；<code>NOT_EXPORTED</code> &#x3D; 只管自己人。<strong>系统广播不受此限制</strong>，<code>NOT_EXPORTED</code> 也能正常接收系统广播。</p>
+<h3 id="4-4-Android-14（API-34）：静态接收者进一步收紧"><a href="#4-4-Android-14（API-34）：静态接收者进一步收紧" class="headerlink" title="4.4 Android 14（API 34）：静态接收者进一步收紧"></a>4.4 Android 14（API 34）：静态接收者进一步收紧</h3><p>从 <code>targetSdk 34</code> 起：清单里声明为 <code>exported=false</code> 的静态接收者，<strong>无法接收非系统来源的隐式广播</strong>。自己应用内部的自定义广播，静态注册这条路基本被彻底堵死。</p>
+<p><strong>小结一下版本演进的逻辑</strong>：系统在一步步把”全局广播”从”想收就收”收窄成”必须显式确认”。这也解释了第 7 节为什么推荐应用内改用其他方案。</p>
+<h2 id="5-onReceive-的”紧箍咒”：主线程-短命"><a href="#5-onReceive-的”紧箍咒”：主线程-短命" class="headerlink" title="5. onReceive 的”紧箍咒”：主线程 + 短命"></a>5. onReceive 的”紧箍咒”：主线程 + 短命</h2><p><code>BroadcastReceiver</code> 和 Activity、Service 完全不同，它<strong>没有自己的生命周期</strong>，只有一个 10 秒上下的”表演窗口”：</p>
+<blockquote>
+<p><code>onReceive</code> 运行在<strong>主线程</strong>，且整个接收者生命周期极短（约 10 秒）。方法一返回，接收者就被系统视为”不活跃”，随时可能被回收。</p>
+</blockquote>
+<p>这带来两个硬约束：</p>
+<ol>
+<li><strong>禁止在 onReceive 里做耗时操作</strong>（网络请求、大文件读写）。卡住主线程超过阈值会 ANR；自己开线程也不管用——<code>onReceive</code> 一返回接收者就”死”了，线程拿着一个失效的接收者毫无意义。</li>
+<li><code>goAsync()</code> 并不是万能解药：它能让你在 <code>onReceive</code> 返回后继续持有接收者一小段时间，但<strong>总时限并没有本质放宽</strong>，超时照样被系统处理。</li>
+</ol>
+<p>正确的姿势是：<code>onReceive</code> 里只做”转发”——把任务扔给 Service 或协程去执行：</p>
+<pre><code class="kotlin">override fun onReceive(context: Context?, intent: Intent?) &#123;
+    val serviceIntent = Intent(context, DownloadService::class.java)
+    context?.startForegroundService(serviceIntent) // 耗时任务交给服务
+&#125;
+</code></pre>
+<h2 id="6-应用内通信：请对全局广播说”不”"><a href="#6-应用内通信：请对全局广播说”不”" class="headerlink" title="6. 应用内通信：请对全局广播说”不”"></a>6. 应用内通信：请对全局广播说”不”</h2><h3 id="6-1-全局广播的四大缺点"><a href="#6-1-全局广播的四大缺点" class="headerlink" title="6.1 全局广播的四大缺点"></a>6.1 全局广播的四大缺点</h3><p>App 内部模块间通信，很多人习惯发一个全局广播。但全局广播有四个天然缺陷：</p>
+<ol>
+<li><strong>安全性差</strong>：隐式广播是”喊给全世界听的”，其他应用也能注册监听你的 action，甚至<strong>伪造一条一模一样的广播</strong>来欺骗你的应用（广播伪造攻击）。</li>
+<li><strong>性能开销大</strong>：一条广播要跨进程走系统服务（AMS）再分发回来，为了 App 内部传一句话，绕一大圈，没必要。</li>
+<li><strong>不稳定</strong>：8.0 之后隐式广播的限制越来越多，你的广播可能”喊了没人听到”。</li>
+<li><strong>生命周期麻烦</strong>：动态注册要小心成对注销，漏了就是泄漏崩溃。</li>
+</ol>
+<h3 id="6-2-LocalBroadcastManager：曾经的好方案，如今已退役"><a href="#6-2-LocalBroadcastManager：曾经的好方案，如今已退役" class="headerlink" title="6.2 LocalBroadcastManager：曾经的好方案，如今已退役"></a>6.2 LocalBroadcastManager：曾经的好方案，如今已退役</h3><p>Google 曾提供 <code>LocalBroadcastManager</code> 解决”应用内广播”问题：它把广播<strong>限制在进程内部</strong>，不经过系统服务，快且安全。</p>
+<p>但 <strong>AndroidX 1.1.0 起官方正式废弃了它</strong>，理由是：”请使用 LiveData 或 Kotlin Flow”。所以现在新代码不建议再用。</p>
+<h3 id="6-3-现代替代方案"><a href="#6-3-现代替代方案" class="headerlink" title="6.3 现代替代方案"></a>6.3 现代替代方案</h3><p>应用内通知消息，现在的主流选择：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>特点</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>StateFlow &#x2F; Flow</strong></td>
+<td>协程生态，类型安全、可组合、支持背压</td>
+<td>推荐首选</td>
+</tr>
+<tr>
+<td><strong>LiveData</strong></td>
+<td>感知生命周期，自动防泄漏</td>
+<td>简单场景、Java 项目</td>
+</tr>
+<tr>
+<td><strong>SharedFlow（事件）</strong></td>
+<td>只发一次不粘滞，适合”提示&#x2F;跳转”类事件</td>
+<td>一次性事件</td>
+</tr>
+<tr>
+<td>接口回调</td>
+<td>最简单，一对一直连</td>
+<td>父子组件直接调用</td>
+</tr>
+</tbody></table>
+<p>一个用 <code>StateFlow</code> 替代广播的例子（只演示思路，不展开协程细节）：</p>
+<pre><code class="kotlin">// 1. 一个全局的&quot;登录状态仓库&quot;
+object LoginStore &#123;
+    val isLogin = MutableStateFlow(false)
+&#125;
+
+// 2. 登录成功后，更新状态（替代 sendBroadcast）
+LoginStore.isLogin.value = true
+
+// 3. 任何界面收集状态变化（替代 registerReceiver）
+lifecycleScope.launch &#123;
+    LoginStore.isLogin.collect &#123; isLogin -&gt;
+        // 界面刷新
+    &#125;
+&#125;
+</code></pre>
+<p><strong>记忆口诀</strong>：跨应用通信用广播；应用内通信用 StateFlow&#x2F;LiveData；不跨进程就别惊动系统。</p>
+<h2 id="7-综合示例：一个”登录状态变更”的完整写法"><a href="#7-综合示例：一个”登录状态变更”的完整写法" class="headerlink" title="7. 综合示例：一个”登录状态变更”的完整写法"></a>7. 综合示例：一个”登录状态变更”的完整写法</h2><p>用第 2~4 章的知识，写一个符合所有版本约束的完整例子：登录状态变化 → 广播通知相关页面。关键点：<strong>自定义广播一律动态注册 + NOT_EXPORTED + 成对注销</strong>。</p>
+<h3 id="第-1-步：定义-action（放一个公共文件）"><a href="#第-1-步：定义-action（放一个公共文件）" class="headerlink" title="第 1 步：定义 action（放一个公共文件）"></a>第 1 步：定义 action（放一个公共文件）</h3><pre><code class="kotlin">object BroadcastActions &#123;
+    const val ACTION_LOGIN_CHANGED = &quot;com.example.app.ACTION_LOGIN_CHANGED&quot;
+&#125;
+</code></pre>
+<h3 id="第-2-步：发送方（登录成功后广播）"><a href="#第-2-步：发送方（登录成功后广播）" class="headerlink" title="第 2 步：发送方（登录成功后广播）"></a>第 2 步：发送方（登录成功后广播）</h3><pre><code class="kotlin">// 登录页面里，登录成功后：
+fun notifyLoginChanged() &#123;
+    val intent = Intent(BroadcastActions.ACTION_LOGIN_CHANGED)
+    // 保险：明确只发给本应用（配合 NOT_EXPORTED 双保险）
+    intent.setPackage(packageName)
+    sendBroadcast(intent)
+&#125;
+</code></pre>
+<h3 id="第-3-步：接收方（订单页监听，只在本页面可见时接收）"><a href="#第-3-步：接收方（订单页监听，只在本页面可见时接收）" class="headerlink" title="第 3 步：接收方（订单页监听，只在本页面可见时接收）"></a>第 3 步：接收方（订单页监听，只在本页面可见时接收）</h3><pre><code class="kotlin">class OrderActivity : AppCompatActivity() &#123;
+
+    private val loginReceiver = object : BroadcastReceiver() &#123;
+        override fun onReceive(context: Context?, intent: Intent?) &#123;
+            // 收到登录状态变化，刷新订单列表
+            refreshOrders()
+        &#125;
+    &#125;
+
+    private fun registerLoginReceiver() &#123;
+        val filter = IntentFilter(BroadcastActions.ACTION_LOGIN_CHANGED)
+        if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.TIRAMISU) &#123;
+            // API 33+ 必须指定 exported：这里只收本应用自己的广播
+            registerReceiver(loginReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        &#125; else &#123;
+            registerReceiver(loginReceiver, filter)
+        &#125;
+    &#125;
+
+    override fun onResume() &#123;
+        super.onResume()
+        registerLoginReceiver() // 进入页面就&quot;支起耳朵&quot;
+    &#125;
+
+    override fun onPause() &#123;
+        super.onPause()
+        unregisterReceiver(loginReceiver) // 离开页面就&quot;摘下耳朵&quot;，避免泄漏
+    &#125;
+&#125;
+</code></pre>
+<h3 id="第-4-步（补充）：真正需要静态注册的场景"><a href="#第-4-步（补充）：真正需要静态注册的场景" class="headerlink" title="第 4 步（补充）：真正需要静态注册的场景"></a>第 4 步（补充）：真正需要静态注册的场景</h3><p>比如”应用被覆盖升级后清缓存”——应用没在运行，必须静态注册（该 action 在系统白名单内，8.0 后仍有效）：</p>
+<pre><code class="kotlin">// Manifest 里（exported=true，因为系统要能触达它）
+class AppUpdateReceiver : BroadcastReceiver() &#123;
+    override fun onReceive(context: Context?, intent: Intent?) &#123;
+        if (intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) &#123;
+            // 应用升级完成，清理旧缓存
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<p><strong>判断方法总结</strong>：进程可能没活着 + 属于系统白名单 → 用静态；否则一律动态注册。</p>
+<h2 id="8-高频面试问答速查"><a href="#8-高频面试问答速查" class="headerlink" title="8. 高频面试问答速查"></a>8. 高频面试问答速查</h2><p><strong>Q1：静态注册和动态注册有什么区别？</strong><br>静态注册写在 Manifest，应用没启动也能被系统唤醒接收广播（尤其系统广播）；动态注册写在代码里，跟随组件生命周期，必须成对注销。8.0 后大多数隐式广播无法再唤醒静态注册者。</p>
+<p><strong>Q2：Android 8.0 后静态注册有什么限制？</strong><br>除系统白名单（如 BOOT_COMPLETED）外，隐式广播不再投递给静态注册的 <code>&lt;receiver&gt;</code>。要接收自定义广播，请改显式广播或动态注册。</p>
+<p><strong>Q3：Android 13 的动态注册要注意什么？</strong><br>必须传 <code>RECEIVER_EXPORTED</code> 或 <code>RECEIVER_NOT_EXPORTED</code>，否则 <code>SecurityException</code>。App 内部通信用 <code>NOT_EXPORTED</code> 更安全。</p>
+<p><strong>Q4：onReceive 里能开线程做耗时操作吗？</strong><br>不能。onReceive 运行在主线程，且接收者生命周期极短（约 10 秒）；开线程后 onReceive 一返回接收者就被回收，线程白开。耗时任务应转交 Service 或协程。goAsync() 只放宽极有限的时间，不是灵丹妙药。</p>
+<p><strong>Q5：有序广播和无序广播什么区别？</strong><br>无序并发分发、互不可见；有序按优先级串行分发，接收者可用 setResultData 修改内容、abortBroadcast 中断广播。</p>
+<p><strong>Q6：为什么不用全局广播做应用内通信？</strong><br>四大缺点：可被外部应用伪造&#x2F;监听（不安全）、要跨进程走系统（慢）、8.0 后隐式广播不可靠、注册注销易泄漏。现代替代方案是 StateFlow&#x2F;LiveData。</p>
+<p><strong>Q7：LocalBroadcastManager 还能用吗？</strong><br>官方已废弃（AndroidX 1.1.0 起），建议迁移到 LiveData 或 Flow。</p>
+<p><strong>Q8：系统广播都能在 Manifest 静态注册吗？</strong><br>不是。绝大多数系统 action 属于”受保护广播”，只能在 Manifest 里声明；而且 8.0 后只有白名单内的隐式系统广播能唤醒静态注册者。</p>
+<p><strong>Q9：广播能拉起 App 界面吗？</strong><br>onReceive 里不能直接弹出界面（限制弹窗）。常见做法是发通知，用户点通知再进界面。</p>
+<p><strong>Q10：动态注册收系统广播，应用在后台能收到吗？</strong><br>应用处于后台时，系统会延迟或限制部分广播的投递（后台执行限制），所以依赖后台实时收广播的场景要慎重设计。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>一句话浓缩全篇：</p>
+<pre><code class="mermaid">flowchart TB
+    Q&#123;要通信的对象是谁?&#125; --&gt;|本应用内部| F[StateFlow / LiveData&lt;br/&gt;别用广播]
+    Q --&gt;|跨应用 / 收系统广播| S&#123;接收方进程&lt;br/&gt;可能没启动吗?&#125;
+    S --&gt;|可能没启动| ST[静态注册&lt;br/&gt;需在系统白名单内&lt;br/&gt;或改显式广播]
+    S --&gt;|进程一定活着| DY[动态注册&lt;br/&gt;RECEIVER_NOT_EXPORTED&lt;br/&gt;必须成对注销]
+    ST --&gt; R[onReceive 里只做转发&lt;br/&gt;耗时交给 Service/协程]
+    DY --&gt; R
+</code></pre>
+<p><strong>四条最重要的结论，送给读完的你</strong>：</p>
+<ol>
+<li><strong>注册看场景</strong>：进程可能没活着 → 静态；页面内实时监听 → 动态，且<strong>必须成对注销</strong>；</li>
+<li><strong>8.0 是分水岭</strong>：隐式广播再也无法唤醒静态注册者，自定义广播老老实实动态注册或显式广播；</li>
+<li>**onReceive 是”短命主线程”**：只做轻量转发，耗时任务交给 Service 或协程；</li>
+<li><strong>应用内通信别用全局广播</strong>：用 StateFlow&#x2F;LiveData，又快又安全。</li>
+</ol>
+<p>理解了这四条，广播相关的面试题和实战坑基本都能从容应对。想继续深挖，可以读站内《AMS详解》看系统服务是如何管理广播的。</p>
+
+    </div>
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.min.js"></script>
+</html>
+
