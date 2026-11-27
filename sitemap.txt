@@ -118,9 +118,9 @@ http://example.com/tags/%E4%BA%8C%E5%8F%89%E6%A0%91/
 http://example.com/tags/IDA/
 http://example.com/tags/JVM/
 http://example.com/tags/%E5%B9%B6%E5%8F%91/
+http://example.com/tags/Jetpack/
 http://example.com/tags/SQL/
 http://example.com/tags/%E7%BD%91%E7%BB%9C/
-http://example.com/tags/Jetpack/
 http://example.com/tags/c/
 http://example.com/tags/%E7%BB%84%E4%BB%B6/
 http://example.com/tags/Git/

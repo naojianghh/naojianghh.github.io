@@ -161,20 +161,63 @@
             
 
 <div class="post-page">
-    <aside class="post-toc" id="post-toc" aria-label="文章目录">
-        <div class="post-toc-head">
-            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
-            <span class="post-toc-count" id="post-toc-count"></span>
-        </div>
-        <nav class="post-toc-body" id="post-toc-body"></nav>
-        <div class="post-toc-foot">
-            <div class="post-toc-foot-row">
-                <span>阅读进度</span>
-                <span id="post-toc-percent">0%</span>
+    <div class="post-side">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>98</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>36</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>10</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
             </div>
-            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
-        </div>
-    </aside>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
 
     <div class="article">
         <div class="post-header">
@@ -856,6 +899,6 @@ savedInstanceState.putString(&quot;image_path&quot;, path)
     id="background"
     style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
 ></canvas>
-<script src="/js/background.min.js"></script>
+<script src="/js/background.js"></script>
 </html>
 

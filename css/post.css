@@ -9,7 +9,7 @@
     align-items: flex-start;
     box-sizing: border-box;
     display: flex;
-    gap: 32px;
+    gap: 28px;
     justify-content: center;
     margin: 100px auto 0;
     max-width: 1240px;
@@ -23,19 +23,30 @@
     width: 900px;
 }
 
+/* ===== Left sidebar ===== */
+.post-side {
+    display: flex;
+    flex: 0 0 260px;
+    flex-direction: column;
+    gap: 16px;
+    max-height: calc(100vh - 120px);
+    position: sticky;
+    top: 72px;
+    width: 260px;
+}
+
 /* ===== Table of contents ===== */
 .post-toc {
     background: #fff;
     border-radius: 16px;
     box-shadow: 0 10px 40px #6e91b929, 0 0 0 1px #e6eef7e6;
     display: flex;
-    flex: 0 0 240px;
+    flex: 0 1 auto;
     flex-direction: column;
-    max-height: calc(100vh - 100px);
+    min-height: 180px;
     overflow: hidden;
-    position: sticky;
-    top: 72px;
-    width: 240px;
+    position: relative;
+    width: 100%;
 }
 
 .post-toc::before {
@@ -172,6 +183,173 @@
     height: 100%;
     transition: width 0.15s linear;
     width: 0;
+}
+
+/* ===== Author card ===== */
+.author-card {
+    background: #fff;
+    border-radius: 16px;
+    flex: 0 0 auto;
+    box-shadow: 0 10px 40px #6e91b929, 0 0 0 1px #e6eef7e6;
+    padding: 20px 16px 16px;
+    position: relative;
+    text-align: center;
+}
+
+.author-card::before {
+    background: linear-gradient(90deg, #9abbf7, #ffbbf4);
+    border-radius: 16px 16px 0 0;
+    content: "";
+    height: 4px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.author-avatar {
+    height: 80px;
+    margin: 2px auto 10px;
+    position: relative;
+    width: 80px;
+}
+
+.author-avatar img {
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #eaf3ff, 0 8px 20px #6e91b92e;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.author-avatar-badge {
+    align-items: center;
+    background: #24292f;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    bottom: -2px;
+    color: #fff;
+    display: flex;
+    font-size: 12px;
+    height: 24px;
+    justify-content: center;
+    position: absolute;
+    right: -2px;
+    transition: background 0.2s, transform 0.2s;
+    width: 24px;
+}
+
+.author-avatar-badge:hover {
+    background: #66afef;
+    opacity: 1;
+    transform: scale(1.08);
+}
+
+.author-name {
+    color: #17384d;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.author-handle {
+    color: #8aa0b5;
+    display: block;
+    font-size: 12px;
+    margin-top: 1px;
+    transition: color 0.2s;
+}
+
+.author-handle:hover {
+    color: #66afef;
+    opacity: 1;
+}
+
+.author-stats {
+    border-bottom: 1px dashed #e8eff8;
+    border-top: 1px dashed #e8eff8;
+    display: flex;
+    margin: 12px 0;
+    padding: 10px 0;
+}
+
+.author-stat {
+    color: #5c6b72;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    transition: color 0.2s;
+}
+
+.author-stat + .author-stat {
+    border-left: 1px solid #eef4fa;
+}
+
+.author-stat strong {
+    color: #2f7dd1;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    transition: color 0.2s;
+}
+
+.author-stat span {
+    color: #8aa0b5;
+    font-size: 11px;
+}
+
+.author-stat:hover strong {
+    color: #e18cc9;
+}
+
+.author-follow {
+    align-items: center;
+    background: linear-gradient(120deg, #66afef, #9abbf7);
+    border-radius: 10px;
+    box-shadow: 0 6px 16px #66afef4d;
+    color: #fff;
+    display: flex;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 7px;
+    height: 36px;
+    justify-content: center;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.author-follow:hover {
+    box-shadow: 0 8px 20px #66afef66;
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.author-links {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.author-links a {
+    align-items: center;
+    background: #f4f8fd;
+    border-radius: 50%;
+    color: #7b8fa3;
+    display: flex;
+    font-size: 14px;
+    height: 30px;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+    width: 30px;
+}
+
+.author-links a:hover {
+    background: #66afef;
+    color: #fff;
+    opacity: 1;
+    transform: translateY(-2px);
 }
 
 /* ===== Article header ===== */
@@ -584,6 +762,14 @@ body.toc-empty .post-toc-toggle {
         width: 100%;
     }
 
+    .post-side {
+        display: contents;
+    }
+
+    .author-card {
+        display: none;
+    }
+
     .post-toc {
         border-radius: 0 18px 18px 0;
         bottom: 0;
@@ -591,6 +777,7 @@ body.toc-empty .post-toc-toggle {
         height: 100%;
         left: 0;
         max-height: none;
+        min-height: 0;
         position: fixed;
         top: 0;
         transform: translateX(-105%);
