@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
+<link rel="stylesheet" href="/css/post.css" />
+
+
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
 </head>
 <body>
@@ -155,51 +158,59 @@
 </transition>
 
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-            <div class="article">
-    <div>
-        <h1>Flutter 代码生成工具实战指南</h1>
-    </div>
-    <div class="info">
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/3/3
-        </span>
-        
-        <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
+            
+
+<div class="post-page">
+    <aside class="post-toc" id="post-toc" aria-label="文章目录">
+        <div class="post-toc-head">
+            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+            <span class="post-toc-count" id="post-toc-count"></span>
+        </div>
+        <nav class="post-toc-body" id="post-toc-body"></nav>
+        <div class="post-toc-foot">
+            <div class="post-toc-foot-row">
+                <span>阅读进度</span>
+                <span id="post-toc-percent">0%</span>
+            </div>
+            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+        </div>
+    </aside>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">移动端开发</a>
+            </div>
+            
+            <h1 class="post-title">Flutter 代码生成工具实战指南</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-03-03
                 </span>
-                移动端开发
-            </a>
-        </span>
-        
-        
-        <span class="tags">
-            <span class="icon">
-                <i class="fa-solid fa-tags fa-fw"></i>
-            </span>
-            
-            
-            <span class="tag">
                 
-                <a href="/tags/flutter/" style="color: #03a9f4">
-                    flutter
-                </a>
-            </span>
-            
-            <span class="tag">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    3 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    1k 字
+                </span>
                 
-                <a href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #ff7d73">
-                    工具
-                </a>
-            </span>
-            
-        </span>
-        
-    </div>
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/flutter/" style="color: #ffa2c4">#flutter</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #00bcd4">#工具</a>
+                    
+                </span>
+                
+            </div>
+        </div>
     
     <div class="content" v-pre>
         <p>json_serializable，riverpod_generator，freezed</p>
@@ -730,6 +741,29 @@ final int userAge;
     </div>
     
     
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/03/03/flutter-eventBus%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">Flutter EventBus 使用指南</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/02/27/ai-skills-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">AI 技能库配置指南：解锁 Cursor/Trae 的完全体工作流</span>
+        </a>
+        
+    </nav>
+    
+    
+    
     
     
     <div id="comment">
@@ -739,7 +773,18 @@ final int userAge;
     
     
     
+    </div>
+
 </div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
 
             <footer id="footer">
     <div id="footer-wrap">
@@ -769,6 +814,9 @@ final int userAge;
         
     </div>
     <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
     
     
 <script

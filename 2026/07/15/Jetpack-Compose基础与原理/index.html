@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
+<link rel="stylesheet" href="/css/post.css" />
+
+
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
 </head>
 <body>
@@ -155,58 +158,61 @@
 </transition>
 
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-            <div class="article">
-    <div>
-        <h1>Jetpack Compose 基础与原理</h1>
-    </div>
-    <div class="info">
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/7/15
-        </span>
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
+            
+
+<div class="post-page">
+    <aside class="post-toc" id="post-toc" aria-label="文章目录">
+        <div class="post-toc-head">
+            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+            <span class="post-toc-count" id="post-toc-count"></span>
+        </div>
+        <nav class="post-toc-body" id="post-toc-body"></nav>
+        <div class="post-toc-foot">
+            <div class="post-toc-foot-row">
+                <span>阅读进度</span>
+                <span id="post-toc-percent">0%</span>
+            </div>
+            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+        </div>
+    </aside>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Jetpack Compose 基础与原理</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-07-15
                 </span>
-                Android
-            </a>
-        </span>
-        
-        
-        <span class="tags">
-            <span class="icon">
-                <i class="fa-solid fa-tags fa-fw"></i>
-            </span>
-            
-            
-            <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00bcd4">
-                    Android
-                </a>
-            </span>
-            
-            <span class="tag">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    13 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    5k 字
+                </span>
                 
-                <a href="/tags/kotlin/" style="color: #ffa2c4">
-                    kotlin
-                </a>
-            </span>
-            
-            <span class="tag">
                 
-                <a href="/tags/Jetpack/" style="color: #00a596">
-                    Jetpack
-                </a>
-            </span>
-            
-        </span>
-        
-    </div>
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/kotlin/" style="color: #00bcd4">#kotlin</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Jetpack/" style="color: #03a9f4">#Jetpack</a>
+                    
+                </span>
+                
+            </div>
+        </div>
     
     <div class="content" v-pre>
         <p>Jetpack Compose 是 Google 推出的 Android 声明式 UI 框架。听起来很玄乎？其实核心思想就一句话：<strong>你告诉系统”UI 应该长什么样”，系统自己搞定怎么画。</strong></p>
@@ -797,6 +803,29 @@ fun NameList(names: List&lt;String&gt;) &#123;
     </div>
     
     
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">Binder数据结构流转：Parcel → flat_binder_object → binder_transaction_data → binder_transaction</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/07/13/Java%20GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Java GC机制详解</span>
+        </a>
+        
+    </nav>
+    
+    
+    
     
     
     <div id="comment">
@@ -806,7 +835,18 @@ fun NameList(names: List&lt;String&gt;) &#123;
     
     
     
+    </div>
+
 </div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
 
             <footer id="footer">
     <div id="footer-wrap">
@@ -836,6 +876,9 @@ fun NameList(names: List&lt;String&gt;) &#123;
         
     </div>
     <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
     
     
 <script

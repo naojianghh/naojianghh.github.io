@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
+<link rel="stylesheet" href="/css/post.css" />
+
+
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
 </head>
 <body>
@@ -155,51 +158,59 @@
 </transition>
 
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-            <div class="article">
-    <div>
-        <h1>ViewModel+LiveData+DataBinding</h1>
-    </div>
-    <div class="info">
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2025/9/24
-        </span>
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
+            
+
+<div class="post-page">
+    <aside class="post-toc" id="post-toc" aria-label="文章目录">
+        <div class="post-toc-head">
+            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+            <span class="post-toc-count" id="post-toc-count"></span>
+        </div>
+        <nav class="post-toc-body" id="post-toc-body"></nav>
+        <div class="post-toc-foot">
+            <div class="post-toc-foot-row">
+                <span>阅读进度</span>
+                <span id="post-toc-percent">0%</span>
+            </div>
+            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+        </div>
+    </aside>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">ViewModel+LiveData+DataBinding</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2025-09-24
                 </span>
-                Android
-            </a>
-        </span>
-        
-        
-        <span class="tags">
-            <span class="icon">
-                <i class="fa-solid fa-tags fa-fw"></i>
-            </span>
-            
-            
-            <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #00bcd4">
-                    Android
-                </a>
-            </span>
-            
-            <span class="tag">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.2k 字
+                </span>
                 
-                <a href="/tags/kotlin/" style="color: #00a596">
-                    kotlin
-                </a>
-            </span>
-            
-        </span>
-        
-    </div>
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/kotlin/" style="color: #00bcd4">#kotlin</a>
+                    
+                </span>
+                
+            </div>
+        </div>
     
     <div class="content" v-pre>
         <p> ViewModel + LiveData + DataBinding 是 Android 官方推荐的 MVVM 架构核心组合，三者协同实现了<strong>数据驱动 UI</strong>、<strong>生命周期安全</strong>和<strong>双向绑定</strong>，彻底解决了传统 MVC 架构的内存泄漏和代码耦合问题。 </p>
@@ -520,6 +531,29 @@ class AnotherViewModel : ViewModel() &#123;
     </div>
     
     
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2025/09/27/%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">内存泄漏</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2025/09/23/Jetpack%E5%85%A8%E5%AE%B6%E6%A1%B6%E4%BB%8B%E7%BB%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Jetpack全家桶介绍</span>
+        </a>
+        
+    </nav>
+    
+    
+    
     
     
     <div id="comment">
@@ -529,7 +563,18 @@ class AnotherViewModel : ViewModel() &#123;
     
     
     
+    </div>
+
 </div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
 
             <footer id="footer">
     <div id="footer-wrap">
@@ -559,6 +604,9 @@ class AnotherViewModel : ViewModel() &#123;
         
     </div>
     <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
     
     
 <script

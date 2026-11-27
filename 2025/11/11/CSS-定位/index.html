@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
+<link rel="stylesheet" href="/css/post.css" />
+
+
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
 </head>
 <body>
@@ -155,44 +158,57 @@
 </transition>
 
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-            <div class="article">
-    <div>
-        <h1>CSS_定位</h1>
-    </div>
-    <div class="info">
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2025/11/11
-        </span>
-        
-        <span class="category">
-            <a href="/categories/web/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
+            
+
+<div class="post-page">
+    <aside class="post-toc" id="post-toc" aria-label="文章目录">
+        <div class="post-toc-head">
+            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+            <span class="post-toc-count" id="post-toc-count"></span>
+        </div>
+        <nav class="post-toc-body" id="post-toc-body"></nav>
+        <div class="post-toc-foot">
+            <div class="post-toc-foot-row">
+                <span>阅读进度</span>
+                <span id="post-toc-percent">0%</span>
+            </div>
+            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+        </div>
+    </aside>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/web/">web</a>
+            </div>
+            
+            <h1 class="post-title">CSS_定位</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2025-11-11
                 </span>
-                web
-            </a>
-        </span>
-        
-        
-        <span class="tags">
-            <span class="icon">
-                <i class="fa-solid fa-tags fa-fw"></i>
-            </span>
-            
-            
-            <span class="tag">
                 
-                <a href="/tags/CSS/" style="color: #ffa2c4">
-                    CSS
-                </a>
-            </span>
-            
-        </span>
-        
-    </div>
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/CSS/" style="color: #ffa2c4">#CSS</a>
+                    
+                </span>
+                
+            </div>
+        </div>
     
     <div class="content" v-pre>
         <p>定位（<code>position</code>）是 CSS 中控制元素<strong>精确位置</strong>的核心属性，通过改变元素在页面中的布局规则（脱离标准文档流或保留文档流位置），实现浮动无法完成的复杂布局（如固定导航、弹窗、元素叠加等）。本文将从核心概念、属性值、定位规则、应用场景及常见问题全面解析。</p>
@@ -558,6 +574,29 @@
     </div>
     
     
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2025/11/11/CSS-%E5%8A%A8%E7%94%BB/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">CSS_动画</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2025/11/11/CSS-%E6%B5%AE%E5%8A%A8/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">CSS_浮动</span>
+        </a>
+        
+    </nav>
+    
+    
+    
     
     
     <div id="comment">
@@ -567,7 +606,18 @@
     
     
     
+    </div>
+
 </div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
 
             <footer id="footer">
     <div id="footer-wrap">
@@ -597,6 +647,9 @@
         
     </div>
     <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
     
     
 <script

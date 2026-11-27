@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
+<link rel="stylesheet" href="/css/post.css" />
+
+
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
 </head>
 <body>
@@ -155,51 +158,59 @@
 </transition>
 
         <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-            <div class="article">
-    <div>
-        <h1>Kotlin Lambda详解</h1>
-    </div>
-    <div class="info">
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/6/26
-        </span>
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
+            
+
+<div class="post-page">
+    <aside class="post-toc" id="post-toc" aria-label="文章目录">
+        <div class="post-toc-head">
+            <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+            <span class="post-toc-count" id="post-toc-count"></span>
+        </div>
+        <nav class="post-toc-body" id="post-toc-body"></nav>
+        <div class="post-toc-foot">
+            <div class="post-toc-foot-row">
+                <span>阅读进度</span>
+                <span id="post-toc-percent">0%</span>
+            </div>
+            <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+        </div>
+    </aside>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Kotlin Lambda详解</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-06-26
                 </span>
-                Android
-            </a>
-        </span>
-        
-        
-        <span class="tags">
-            <span class="icon">
-                <i class="fa-solid fa-tags fa-fw"></i>
-            </span>
-            
-            
-            <span class="tag">
                 
-                <a href="/tags/Android/" style="color: #03a9f4">
-                    Android
-                </a>
-            </span>
-            
-            <span class="tag">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    5 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2k 字
+                </span>
                 
-                <a href="/tags/kotlin/" style="color: #ffa2c4">
-                    kotlin
-                </a>
-            </span>
-            
-        </span>
-        
-    </div>
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/kotlin/" style="color: #00bcd4">#kotlin</a>
+                    
+                </span>
+                
+            </div>
+        </div>
     
     <div class="content" v-pre>
         <p>Lambda 表达式是 Kotlin 最强大的语言特性之一。它让代码更加简洁、函数式编程成为可能，也是集合操作、协程等高级特性的基石。本文从零开始，带你彻底掌握 Kotlin 的 Lambda。</p>
@@ -755,6 +766,29 @@ val data = measureTime(&quot;网络请求&quot;) &#123;
     </div>
     
     
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">Binder 初步理解</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/06/26/Kotlin%E5%8D%8F%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Kotlin协程详解</span>
+        </a>
+        
+    </nav>
+    
+    
+    
     
     
     <div id="comment">
@@ -764,7 +798,18 @@ val data = measureTime(&quot;网络请求&quot;) &#123;
     
     
     
+    </div>
+
 </div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
 
             <footer id="footer">
     <div id="footer-wrap">
@@ -794,6 +839,9 @@ val data = measureTime(&quot;网络请求&quot;) &#123;
         
     </div>
     <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
     
     
 <script
