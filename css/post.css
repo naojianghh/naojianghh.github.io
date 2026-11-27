@@ -55,16 +55,6 @@
     width: 100%;
 }
 
-.post-toc::before {
-    background: linear-gradient(90deg, #9abbf7, #ffbbf4);
-    content: "";
-    height: 4px;
-    left: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
-}
-
 .post-toc-head {
     align-items: center;
     display: flex;
@@ -200,17 +190,6 @@
     padding: 20px 16px 16px;
     position: relative;
     text-align: center;
-}
-
-.author-card::before {
-    background: linear-gradient(90deg, #9abbf7, #ffbbf4);
-    border-radius: 16px 16px 0 0;
-    content: "";
-    height: 4px;
-    left: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
 }
 
 .author-avatar {
