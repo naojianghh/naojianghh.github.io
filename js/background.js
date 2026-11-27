@@ -78,11 +78,6 @@
         ctx.beginPath();
         ctx.arc(auraX, auraY, radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(154, 187, 247, " + 0.18 * pointerGlow + ")";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(auraX, auraY, radius * 0.52, 0, Math.PI * 2);
-        ctx.stroke();
         ctx.restore();
     }
 
