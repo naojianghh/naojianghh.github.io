@@ -6,33 +6,39 @@
 }
 
 .post-page {
-    align-items: flex-start;
+    align-items: start;
     box-sizing: border-box;
-    display: flex;
-    gap: 28px;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 240px minmax(0, 1fr) 230px;
     justify-content: center;
     margin: 100px auto 0;
-    max-width: 1240px;
+    max-width: 1360px;
     padding: 0 20px;
     width: 100%;
 }
 
 .post-page > .article {
-    flex: 0 0 900px;
     margin: 0;
-    width: 900px;
+    min-width: 0;
+    width: 100%;
 }
 
-/* ===== Left sidebar ===== */
+/* ===== Sidebars ===== */
 .post-side {
-    display: flex;
-    flex: 0 0 260px;
-    flex-direction: column;
-    gap: 16px;
-    max-height: calc(100vh - 120px);
+    min-width: 0;
     position: sticky;
     top: 72px;
-    width: 260px;
+}
+
+.post-side-left {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 120px);
+}
+
+.post-side-right {
+    display: block;
 }
 
 /* ===== Table of contents ===== */
@@ -762,11 +768,11 @@ body.toc-empty .post-toc-toggle {
         width: 100%;
     }
 
-    .post-side {
+    .post-side-left {
         display: contents;
     }
 
-    .author-card {
+    .post-side-right {
         display: none;
     }
 
