@@ -2,6 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>http://example.com/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/</loc>
+    
+    <lastmod>2026-11-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>http://example.com/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/</loc>
     
     <lastmod>2026-09-08</lastmod>
@@ -77,15 +86,6 @@
     <loc>http://example.com/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/</loc>
     
     <lastmod>2026-08-07</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>http://example.com/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/</loc>
-    
-    <lastmod>2026-07-28</lastmod>
     
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
