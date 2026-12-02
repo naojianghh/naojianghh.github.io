@@ -195,11 +195,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    13 分钟
+                    19 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    5k 字
+                    7.6k 字
                 </span>
                 
                 
@@ -220,6 +220,13 @@
         <p>Jetpack Compose 是 Google 推出的 Android 声明式 UI 框架。听起来很玄乎？其实核心思想就一句话：<strong>你告诉系统”UI 应该长什么样”，系统自己搞定怎么画。</strong></p>
 <span id="more"></span>
 
+<p>不过光知道这句话，写起代码还是会懵。真正让人卡住的，是下面这几个问题：</p>
+<ul>
+<li>一个普通的 Kotlin 函数，调用完就结束了，凭什么能在屏幕上留下东西？</li>
+<li>为什么 Composable 函数”可能被反复执行”？谁在执行它？</li>
+<li>我说”只有读了状态的组件才会刷新”，框架是怎么知道谁读了？</li>
+</ul>
+<p>这篇文章就顺着这条线往上推：<strong>先把函数怎么变成 UI 讲透，再讲状态怎么驱动更新，最后讲重组到底”重”的是什么。</strong> 搞清这条链，一大堆规则就不用背了。</p>
 <h2 id="一、先理解”声明式-UI”到底是什么"><a href="#一、先理解”声明式-UI”到底是什么" class="headerlink" title="一、先理解”声明式 UI”到底是什么"></a>一、先理解”声明式 UI”到底是什么</h2><p>讲技术之前，用一个生活例子理解两个核心编程范式。</p>
 <p><strong>命令式（传统 View 方式）</strong>：你像一个指挥官，每一步都要亲手指挥。</p>
 <pre><code>&quot;喂，TextView！把文字改成&#39;张三&#39;！&quot;
@@ -311,6 +318,13 @@ Greeting(&quot;小明&quot;)   // 屏幕显示：&quot;你好，小明！&quot;
 <blockquote>
 <p><strong>简单理解</strong>：Composable 函数 &#x3D; 你写的一个”UI 零件”。一个零件可以包含其他零件，拼起来就是一个完整界面。</p>
 </blockquote>
+<p>上表最后一行其实埋了三个问题，别急着往下背语法，先把这三件事搞清楚：</p>
+<ol>
+<li>为什么”只能在 Composable 里调”？</li>
+<li>为什么”会被反复执行”？</li>
+<li>一个函数执行完，UI 是怎么留下来的？</li>
+</ol>
+<p>答案都在下一章。</p>
 <h3 id="常见注解速查"><a href="#常见注解速查" class="headerlink" title="常见注解速查"></a>常见注解速查</h3><p>除了 <code>@Composable</code>，还有几个常用注解：</p>
 <table>
 <thead>
@@ -327,13 +341,13 @@ Greeting(&quot;小明&quot;)   // 屏幕显示：&quot;你好，小明！&quot;
 </tr>
 <tr>
 <td><code>@Stable</code></td>
-<td>告诉 Compose”这个类的 <code>equals()</code> 是可靠的，放心对比”</td>
-<td>用了第三方库的类做参数、又不是 <code>data class</code> 时</td>
+<td>承诺：<code>equals()</code> 可靠，且属性变化能被 Compose 感知</td>
+<td>含 <code>MutableState</code> 的类（如 ViewModel）、第三方库的类型、含 <code>var</code> 但变化可感知的类</td>
 </tr>
 <tr>
 <td><code>@Immutable</code></td>
-<td>比 <code>@Stable</code> 更严格——告诉 Compose”这个类的属性永远不会变”</td>
-<td>参数对象创建后绝不复用、且内容永不改变时</td>
+<td>承诺：所有属性永不改变，比 <code>@Stable</code> 更强</td>
+<td>不可变的值对象；含集合但确认不会被外部修改的类</td>
 </tr>
 </tbody></table>
 <p><strong><code>@Preview</code></strong> <strong>示例</strong>：</p>
@@ -343,14 +357,122 @@ fun GreetingPreview() &#123;
     Greeting(&quot;小明&quot;)                 // 直接调刚才写的组件
 &#125;
 </code></pre>
-<p><strong><code>@Stable</code></strong> <strong>为什么需要？</strong> 前面说过 Compose 通过对比参数的新旧值决定是否重组。普通 <code>class</code> 的 <code>equals()</code> 比较的是内存地址——即使内容一模一样，换个新对象 Compose 就认为”变了”。<code>@Stable</code> 就是告诉 Compose：”这个类你放心用 <code>equals()</code> 比较就行”。</p>
-<pre><code class="kotlin">@Stable
-class User(val id: Int, val name: String)   // 不是 data class，手动加 @Stable
+<p><strong>这两个注解不是”必贴的标签”，日常大多数情况根本不用加。</strong></p>
+<p>Compose 编译器会在编译期自动推断稳定性：只要一个类的所有字段都是 <code>val</code>、且类型本身稳定，它<strong>自动就是 stable</strong>，加不加注解都一样。所以：</p>
+<pre><code class="kotlin">// 自动 stable，不需要任何注解
+data class Point(val x: Int, val y: Int)
+
+// 仍是 unstable！List 是接口，编译器无法确认它会不会被外部改掉
+data class User(val id: Int, val tags: List&lt;String&gt;)
 </code></pre>
-<p>如果你用的是 <code>data class</code>，自带 <code>equals()</code>，不需要加 <code>@Stable</code>。</p>
-<h2 id="四、怎么让数据驱动-UI-更新？"><a href="#四、怎么让数据驱动-UI-更新？" class="headerlink" title="四、怎么让数据驱动 UI 更新？"></a>四、怎么让数据驱动 UI 更新？</h2><p>传统写法里，你想改一个文字，要写 <code>textView.text = &quot;新内容&quot;</code>。在 Compose 里怎么做到”数据变了，文字自动跟着变”？</p>
-<h3 id="4-1-先认识两个新东西：mutableStateOf-和-remember"><a href="#4-1-先认识两个新东西：mutableStateOf-和-remember" class="headerlink" title="4.1 先认识两个新东西：mutableStateOf 和 remember"></a>4.1 先认识两个新东西：mutableStateOf 和 remember</h3><p>在你理解它们”怎么配合”之前，先分别搞清楚各自是干嘛的。</p>
-<p><strong>mutableStateOf</strong>：相当于给数据装了个”警报器”。</p>
+<p>关键在于：**<code>data class</code> 只保证自动生成 <code>equals()</code>，并不保证 stable。** 一旦字段里出现 <code>List</code> &#x2F; <code>Set</code> &#x2F; <code>Map</code>（集合接口在编译期无法确认可变性），这个类就还是 unstable，享受不到跳过机制。</p>
+<p>所以 <code>@Stable</code> &#x2F; <code>@Immutable</code> 的真实用途是<strong>给编译器补上它推断不出来的信息</strong>，而不是给 data class 打补丁。</p>
+<blockquote>
+<p>这两个注解是”承诺”，要自己担保。把一个含 <code>MutableList</code> 的类标成 <code>@Stable</code>、外部却偷偷改了集合，Compose 会误判”没变化”而跳过更新。更安全的做法是把集合换成 <code>ImmutableList</code>。</p>
+</blockquote>
+<p>等第六章讲完”跳过机制”，你会明白这两个注解到底在影响什么。</p>
+<h2 id="四、原理：一个函数怎么变成屏幕上的画面？"><a href="#四、原理：一个函数怎么变成屏幕上的画面？" class="headerlink" title="四、原理：一个函数怎么变成屏幕上的画面？"></a>四、原理：一个函数怎么变成屏幕上的画面？</h2><p>这是整篇文章最重要的一章。想通这一章，后面的概念会自己归位。</p>
+<h3 id="4-1-先确立一个反直觉的事实"><a href="#4-1-先确立一个反直觉的事实" class="headerlink" title="4.1 先确立一个反直觉的事实"></a>4.1 先确立一个反直觉的事实</h3><p>普通函数 <code>Greeting(&quot;小明&quot;)</code> 调用完，栈帧销毁，什么都没留下。那 UI 凭什么留在屏幕上？</p>
+<p>答案：<strong>Composable 函数不返回 UI，它”向一个地方登记 UI”。</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>普通函数</th>
+<th>Composable 函数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调用后</td>
+<td>执行完 → 返回 → 栈帧销毁</td>
+<td>执行完 → 返回 → <strong>但留下了记录</strong></td>
+</tr>
+<tr>
+<td>产物</td>
+<td>一个返回值</td>
+<td>一次”登记”动作</td>
+</tr>
+</tbody></table>
+<p>那个”地方”叫 <code>Composer</code>。后面所有机制都围绕它展开。</p>
+<h3 id="4-2-编译器到底改了什么"><a href="#4-2-编译器到底改了什么" class="headerlink" title="4.2 编译器到底改了什么"></a>4.2 编译器到底改了什么</h3><p><code>@Composable</code> 不是普通注解，它是<strong>编译期改写</strong>。你写的：</p>
+<pre><code class="kotlin">@Composable
+fun Greeting(name: String) &#123;
+    Text(&quot;你好，$name&quot;)
+&#125;
+</code></pre>
+<p>编译器改完，概念上等价于（简化示意）：</p>
+<pre><code class="kotlin">fun Greeting(name: String, $composer: Composer) &#123;   // ① 多了一个隐藏参数
+    $composer.startGroup()                            // ② 标记一段 UI 描述的开始
+    Text(&quot;你好，$name&quot;, $composer)                    // ③ 内部调用也把 composer 传下去
+    $composer.endGroup()                              // ④ 标记结束
+&#125;
+</code></pre>
+<p>三个关键观察：</p>
+<ol>
+<li><strong>多了一个 <code>$composer</code> 参数</strong> —— 这就是”Composable 只能在 Composable 里调用”的根本原因：必须有它一路往下传，普通函数接不上这个链条</li>
+<li><strong>内部的 <code>Text</code> 也被塞进了 <code>$composer</code></strong> —— 所有 UI 描述都登记到同一个地方</li>
+<li><strong><code>startGroup</code> &#x2F; <code>endGroup</code></strong> —— 这就是”槽位”的边界，标记一段 UI 描述的范围</li>
+</ol>
+<p>所以 <code>@Composable</code> 并没有让函数获得”绘图能力”，只是让它获得了<strong>和 Composer 对话的资格</strong>。</p>
+<h3 id="4-3-槽位表：一张按执行顺序排号的表格"><a href="#4-3-槽位表：一张按执行顺序排号的表格" class="headerlink" title="4.3 槽位表：一张按执行顺序排号的表格"></a>4.3 槽位表：一张按执行顺序排号的表格</h3><p><code>Composer</code> 内部维护一张<strong>线性表</strong>，按执行顺序给每一段登记编号：</p>
+<pre><code class="mermaid">graph LR
+    A[&quot;第 0 格&lt;br/&gt;Greeting 的参数 name&quot;] --&gt; B[&quot;第 1 格&lt;br/&gt;Greeting 里的 remember&quot;] --&gt; C[&quot;第 2 格&lt;br/&gt;Text 的参数&quot;]
+</code></pre>
+<p>每次函数执行，游标从 0 开始，<strong>按顺序</strong>走一遍，遇到需要记录的东西就取当前序号的格子。</p>
+<p>“槽位表”这三个字的全部含义就是：<strong>一张按执行顺序排号的表格。</strong></p>
+<h3 id="4-4-remember-的真相"><a href="#4-4-remember-的真相" class="headerlink" title="4.4 remember 的真相"></a>4.4 remember 的真相</h3><p>现在可以解释 <code>remember</code> 到底做了什么。它的机制本质上就是这段伪代码：</p>
+<pre><code class="kotlin">// remember 的真实机制（伪代码）
+fun &lt;T&gt; remember(init: () -&gt; T): T &#123;
+    val slot = slots[cursor]          // 取当前编号的格子
+    if (slot 还没初始化) &#123;
+        slot.value = init()           // 第一次：算出来放进去
+    &#125;
+    cursor++                          // 游标后移
+    return slot.value as T            // 之后每次都取回同一个值
+&#125;
+</code></pre>
+<p>注意它存的是**”第 N 格”**，不是”变量 count”。这直接解释了两件事：</p>
+<ul>
+<li><strong>为什么 <code>remember</code> 能跨重组保留值</strong>：值存在表里，表比函数活得久</li>
+<li><strong>为什么列表顺序一变就错乱</strong>：表只认编号，第 2 格的勾选状态永远是第 2 格，不管第 2 个元素换成了谁</li>
+</ul>
+<p><code>key</code> 的作用就是给格子换标签：<strong>按 id 编号，不按顺序编号</strong>。</p>
+<h3 id="4-5-于是这些”规则”不用背了"><a href="#4-5-于是这些”规则”不用背了" class="headerlink" title="4.5 于是这些”规则”不用背了"></a>4.5 于是这些”规则”不用背了</h3><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>背后的机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Composable 只能在 Composable 里调用</td>
+<td>需要把 <code>$composer</code> 一路传下去</td>
+</tr>
+<tr>
+<td><code>remember</code> 必须用</td>
+<td>值活不活在槽位表里，取决于有没有走 <code>remember</code></td>
+</tr>
+<tr>
+<td>同名变量不算同一份数据</td>
+<td>表按<strong>顺序编号</strong>，不认变量名</td>
+</tr>
+<tr>
+<td>列表要加 <code>key</code></td>
+<td>顺序变了格子对不上号，得改成按 id 找格</td>
+</tr>
+<tr>
+<td>参数没变就跳过</td>
+<td>Composer 拿新参数和槽位里的旧参数比对</td>
+</tr>
+<tr>
+<td>必须幂等</td>
+<td>同一个函数会被反复执行，每次都在改写同一批格子</td>
+</tr>
+</tbody></table>
+<p><strong>一条链：函数 → 编译器注入 Composer → 按顺序写格子 → 重跑时按序号取格子 → 比对更新。</strong></p>
+<p>先记住这条链，下面两章都是在它上面继续展开。</p>
+<h2 id="五、state-怎么驱动-UI-更新？"><a href="#五、state-怎么驱动-UI-更新？" class="headerlink" title="五、state 怎么驱动 UI 更新？"></a>五、state 怎么驱动 UI 更新？</h2><p>传统写法里，你想改一个文字，要写 <code>textView.text = &quot;新内容&quot;</code>。在 Compose 里怎么做到”数据变了，文字自动跟着变”？</p>
+<h3 id="5-1-两个必备工具：mutableStateOf-和-remember"><a href="#5-1-两个必备工具：mutableStateOf-和-remember" class="headerlink" title="5.1 两个必备工具：mutableStateOf 和 remember"></a>5.1 两个必备工具：mutableStateOf 和 remember</h3><p><strong>mutableStateOf</strong>：相当于给数据装了个”警报器”。</p>
 <pre><code class="kotlin">// 普通变量：改了没人知道
 var name = &quot;张三&quot;
 name = &quot;李四&quot;
@@ -362,9 +484,7 @@ name.value = &quot;李四&quot;
 // 系统收到了&quot;name 变了！&quot;的通知
 // 所有用到 name 的 UI 会自动刷新
 </code></pre>
-<p><code>mutableStateOf</code> 把普通数据变成了”可观察数据”——数据的值被读取时，Compose 会悄悄记下”谁在关注我”。值被修改时，Compose 会通知那些关注者”我变了，你们更新一下”。</p>
-<p><strong>remember</strong>：相当于给数据开了个”保险柜”。</p>
-<p>Composable 函数有一个特点：可能会被反复执行。如果不做特殊处理，每次执行都会创建<strong>全新的变量</strong>：</p>
+<p><strong>remember</strong>：相当于给数据开了个”保险柜”。它的机制在上一章已经拆过——<strong>把值存进槽位表，函数重跑时按序号取回来</strong>。没有它，每次执行都会创建全新的变量：</p>
 <pre><code class="kotlin">@Composable
 fun BadExample() &#123;
     var count = 0          // 每次执行都会创建一个新的 count = 0
@@ -373,7 +493,6 @@ fun BadExample() &#123;
 // 为什么？因为函数重新执行时，var count = 0 又被执行了一遍
 // 上次的 5、10、100……全丢光了，又回到 0
 </code></pre>
-<p><code>remember &#123; ... &#125;</code> 解决了这个问题：</p>
 <pre><code class="kotlin">@Composable
 fun GoodExample() &#123;
     // remember 说：&quot;我第一次执行时创建 count，之后不管执行多少次，都直接用上次那个&quot;
@@ -400,7 +519,30 @@ fun GoodExample() &#123;
 <td>给数据开保险柜</td>
 </tr>
 </tbody></table>
-<h3 id="4-2-合体：可变-记忆-自动更新-UI"><a href="#4-2-合体：可变-记忆-自动更新-UI" class="headerlink" title="4.2 合体：可变 + 记忆 &#x3D; 自动更新 UI"></a>4.2 合体：可变 + 记忆 &#x3D; 自动更新 UI</h3><p>两个配合使用，才能实现”点了按钮 → 数据变化 → UI 自动刷新”：</p>
+<h3 id="5-2-关键机制：state-被读时，会登记”谁在读我”"><a href="#5-2-关键机制：state-被读时，会登记”谁在读我”" class="headerlink" title="5.2 关键机制：state 被读时，会登记”谁在读我”"></a>5.2 关键机制：state 被读时，会登记”谁在读我”</h3><p>这是很多教程一句话带过、但实际最该讲透的一环。</p>
+<p>警报器不是天生知道”该通知谁”。它是靠<strong>读取时登记</strong>做到的：</p>
+<pre><code class="kotlin">// MutableState 的机制（伪代码）
+class MutableState&lt;T&gt;(var value: T) &#123;
+    private val observers = mutableListOf&lt;Scope&gt;()
+
+    fun get(): T &#123;
+        currentScope?.let &#123; observers.add(it) &#125;   // 读的时候：把当前执行的作用域登记进来
+        return value
+    &#125;
+
+    fun set(newValue: T) &#123;
+        value = newValue
+        observers.forEach &#123; it.invalidate() &#125;      // 写的时候：通知所有观察者&quot;你该重跑了&quot;
+    &#125;
+&#125;
+</code></pre>
+<p>两个动作，一读一写：</p>
+<ul>
+<li><strong>读</strong>：当前正在执行的 Composable 作用域，被记进这个 state 的观察者列表</li>
+<li><strong>写</strong>：遍历观察者列表，让它们全部标记为”需要重跑”</li>
+</ul>
+<p>这就解释了那句常被当成口号的话——**”只有读了 state 的组件才会刷新”**。因为没读过的组件，压根没登记进观察者列表，通知根本到不了它。</p>
+<h3 id="5-3-合体：一次点击的完整链路"><a href="#5-3-合体：一次点击的完整链路" class="headerlink" title="5.3 合体：一次点击的完整链路"></a>5.3 合体：一次点击的完整链路</h3><p>两个工具配合使用，才能实现”点了按钮 → 数据变化 → UI 自动刷新”：</p>
 <pre><code class="kotlin">@Composable
 fun Counter() &#123;
     // by 是什么？Kotlin 属性委托语法，让你能直接写 count++ 而不是 count.value++
@@ -416,20 +558,28 @@ fun Counter() &#123;
     &#125;
 &#125;
 </code></pre>
-<p><strong>发生了什么？（这是重点，多看几遍）</strong></p>
+<p><strong>完整链路（这是重点，多看几遍）：</strong></p>
 <ol>
-<li>用户点击按钮 → <code>count++</code> 执行</li>
-<li><code>mutableStateOf</code> 检测到值变了 → 发出通知：”count 从 0 变成了 1！”</li>
-<li>Compose 收到通知 → 查找所有”读了 count”的代码 → 找到了 <code>Text(&quot;当前计数：$count&quot;)</code></li>
-<li>重新执行 <code>Text(&quot;当前计数：$count&quot;)</code>，这次 <code>$count</code> 的值是 1</li>
-<li>屏幕上”当前计数：0” → 变成”当前计数：1”</li>
+<li>首次执行时，<code>Text(&quot;当前计数：$count&quot;)</code> 读了 <code>count</code> → <code>count</code> 把当前作用域登记进自己的观察者列表</li>
+<li>用户点击按钮 → <code>count++</code> 执行 → 写入新值</li>
+<li><code>count</code> 通知观察者：”我变了” → 对应作用域被标记为需要重跑</li>
+<li>Compose 在下一帧重跑这个作用域 → <code>Text</code> 再次执行，这次读到的 <code>$count</code> 是 1</li>
+<li>槽位表里 <code>Text</code> 的参数从 <code>&quot;当前计数：0&quot;</code> 变成 <code>&quot;当前计数：1&quot;</code> → 标记需要重绘 → 屏幕更新</li>
 </ol>
-<p>整个过程你没有写任何 <code>setText()</code>、<code>invalidate()</code>、<code>notifyDataSetChanged()</code>。<strong>你只改了数据，UI 自己跟上了。</strong></p>
-<h2 id="五、再说清楚重组（Recomposition）是怎么回事"><a href="#五、再说清楚重组（Recomposition）是怎么回事" class="headerlink" title="五、再说清楚重组（Recomposition）是怎么回事"></a>五、再说清楚重组（Recomposition）是怎么回事</h2><h3 id="5-1-什么是重组？"><a href="#5-1-什么是重组？" class="headerlink" title="5.1 什么是重组？"></a>5.1 什么是重组？</h3><p>“重组”这个词听起来吓人，其实就是一句话：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;首次渲染: Text 读 count&quot;] --&gt; B[&quot;count 登记当前作用域为观察者&quot;]
+    B --&gt; C[&quot;用户点击, count++&quot;]
+    C --&gt; D[&quot;count 通知观察者: 你该重跑了&quot;]
+    D --&gt; E[&quot;重跑该作用域&quot;]
+    E --&gt; F[&quot;Text 读到新值&quot;]
+    F --&gt; G[&quot;槽位表参数变化, 触发重绘&quot;]
+</code></pre>
+<p>整个过程你没有写任何 <code>setText()</code>、<code>invalidate()</code>、<code>notifyDataSetChanged()</code>。<strong>你只改了数据，剩下的是”登记 → 通知 → 重跑”自动完成的。</strong></p>
+<h2 id="六、重组的真相：作用域与跳过"><a href="#六、重组的真相：作用域与跳过" class="headerlink" title="六、重组的真相：作用域与跳过"></a>六、重组的真相：作用域与跳过</h2><h3 id="6-1-重组是”重跑函数”，不是”重画屏幕”"><a href="#6-1-重组是”重跑函数”，不是”重画屏幕”" class="headerlink" title="6.1 重组是”重跑函数”，不是”重画屏幕”"></a>6.1 重组是”重跑函数”，不是”重画屏幕”</h3><p>“重组”这个词听起来吓人，其实就是一句话：</p>
 <blockquote>
 <p>当状态（State）变化时，Compose 重新执行<strong>受影响的</strong> Composable 函数，刷新它们的 UI。</p>
 </blockquote>
-<p>“受影响的”是关键词——不是整个界面重画，而是<strong>只刷新那些读了这个状态的函数</strong>。</p>
+<p>关键词是”受影响的”和”重新执行”。<strong>它不是把屏幕擦掉重画，而是重新跑一遍读了这个状态的函数，把新描述写回槽位表，最后才重绘变化的那部分。</strong></p>
 <pre><code class="kotlin">@Composable
 fun SmartUpdate() &#123;
     var name by remember &#123; mutableStateOf(&quot;小明&quot;) &#125;
@@ -447,47 +597,58 @@ fun SmartUpdate() &#123;
 &#125;
 </code></pre>
 <p>点击按钮后，只有第 ① 行重新执行，第 ② ③ 行纹丝不动。这就是”精确重组”。</p>
-<h3 id="5-2-什么时候会触发重组？"><a href="#5-2-什么时候会触发重组？" class="headerlink" title="5.2 什么时候会触发重组？"></a>5.2 什么时候会触发重组？</h3><table>
+<h3 id="6-2-重组作用域：重跑的边界在哪"><a href="#6-2-重组作用域：重跑的边界在哪" class="headerlink" title="6.2 重组作用域：重跑的边界在哪"></a>6.2 重组作用域：重跑的边界在哪</h3><p>第 4.2 节提到的 <code>startGroup</code>，在会重组的函数里其实是 <strong><code>startRestartGroup</code><strong>。它围起来的范围，就是一个</strong>重组作用域</strong>。</p>
+<p>每个 Composable 函数都是一个独立的作用域。state 变化时，<strong>只重跑那些登记过它的作用域</strong>，其它作用域原地不动：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;name 变化&quot;] --&gt; B[&quot;查找登记过 name 的作用域&quot;]
+    B --&gt; C[&quot;只有 Text 所在作用域被重跑&quot;]
+    B --&gt; D[&quot;其它作用域直接跳过&quot;]
+</code></pre>
+<p>这带来一个非常实用的推论：<strong>作用域粒度越细，重组的范围越小。</strong></p>
+<p>所以最佳实践是”把读 state 的地方尽量往下放”——交给叶子节点去读，而不是在父节点读完了再往下传。父节点读了，整个父作用域都要重跑；叶子节点读了，只有它自己重跑。</p>
+<h3 id="6-3-跳过机制：参数没变，函数体根本不执行"><a href="#6-3-跳过机制：参数没变，函数体根本不执行" class="headerlink" title="6.3 跳过机制：参数没变，函数体根本不执行"></a>6.3 跳过机制：参数没变，函数体根本不执行</h3><p>父作用域重跑了，子函数是不是一定要跟着跑？不一定。</p>
+<p>Compose 在进入子函数之前，会<strong>先比对参数</strong>：</p>
+<ul>
+<li>参数和上次一样 → <strong>跳过</strong>，连函数体都不执行</li>
+<li>参数变了 → 才真正执行</li>
+</ul>
+<p>判断”一样”用的就是 <code>equals()</code>。这解释了两件事：</p>
+<ol>
+<li><strong>为什么值对象适合做参数</strong>：<code>equals()</code> 可靠，内容相同就能跳过</li>
+<li>**为什么含集合、含 <code>var</code> 的类容易被判”变了”**：字段类型不稳定，编译器不敢跳过</li>
+</ol>
+<p>注意，这里的第一条和”是不是 <code>data class</code>“无关。普通 class 只要字段全是 <code>val</code> + 稳定类型，同样能被跳过；反过来，<code>data class</code> 只要含 <code>List</code>，照样稳定不了。</p>
+<p>这正是第三章那两张注解的真实用途：</p>
+<table>
 <thead>
 <tr>
-<th>触发条件</th>
-<th>举例</th>
+<th>注解</th>
+<th>含义</th>
+<th>效果</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>状态值变化（最常见）</td>
-<td><code>count++</code>、<code>name = &quot;新值&quot;</code></td>
+<td><code>@Stable</code></td>
+<td>属性变化会通知 Compose，且 <code>equals()</code> 可靠</td>
+<td>可以被安全跳过</td>
 </tr>
 <tr>
-<td>父组件重组了</td>
-<td>父 Composable 被重新执行，子组件跟着重组</td>
-</tr>
-<tr>
-<td>动画帧刷新</td>
-<td>运行动画时每帧都触发</td>
-</tr>
-<tr>
-<td>系统原因</td>
-<td>配置变更、内存压力等</td>
+<td><code>@Immutable</code></td>
+<td>属性永不变化</td>
+<td>比 <code>@Stable</code> 更彻底，永远可跳过</td>
 </tr>
 </tbody></table>
-<h3 id="5-3-重组的重要规则"><a href="#5-3-重组的重要规则" class="headerlink" title="5.3 重组的重要规则"></a>5.3 重组的重要规则</h3><p>重组<strong>不保证次数</strong>和<strong>不保证顺序</strong>。一个 Composable 函数可能被执行 1 次、5 次、100 次——你没法控制。</p>
-<p>因此有一个铁律：**Composable 函数必须”幂等”**——执行 1 次和执行 100 次，结果一样。</p>
-<p>这就解释了为什么 <code>remember</code> 是必须的：</p>
+<p>一句话：**<code>@Stable</code> &#x2F; <code>@Immutable</code> 本质是在给 Compose 一个”可以信任 equals”的承诺，让它敢于跳过。**</p>
+<h3 id="6-4-重组不保证次数，所以必须幂等"><a href="#6-4-重组不保证次数，所以必须幂等" class="headerlink" title="6.4 重组不保证次数，所以必须幂等"></a>6.4 重组不保证次数，所以必须幂等</h3><p>重组<strong>不保证次数</strong>，也<strong>不保证顺序</strong>。一个 Composable 函数可能被执行 1 次、5 次、100 次——你没法控制。</p>
+<p>因此有一条铁律：**Composable 函数必须”幂等”**——执行 1 次和执行 100 次，结果一样。</p>
 <pre><code class="kotlin">@Composable
 fun ❌ 错误示例() &#123;
     var x = 0  // 每次重组都创建新的 x = 0，永远不知道用户点了多少次
     // 正确：var x by remember &#123; mutableStateOf(0) &#125;
 &#125;
 </code></pre>
-<h3 id="5-4-Compose-怎么知道”谁该重组、谁该跳过”？"><a href="#5-4-Compose-怎么知道”谁该重组、谁该跳过”？" class="headerlink" title="5.4 Compose 怎么知道”谁该重组、谁该跳过”？"></a>5.4 Compose 怎么知道”谁该重组、谁该跳过”？</h3><p>Compose 内部有一张<strong>槽位表</strong>，记录每个 Composable 函数的”身份信息”——包括调用位置和参数。</p>
-<pre><code>你的代码                        Compose 的记录
-────────────────────────────────────────────────
-Greeting(&quot;小明&quot;)               位置1 | Greeting | 参数=&quot;小明&quot;
-Greeting(&quot;小红&quot;)               位置2 | Greeting | 参数=&quot;小红&quot;
-</code></pre>
-<p>当数据变了，Compose 按槽位表顺序逐一对比：参数和上次一样吗？一样就跳过，不一样就重新执行。</p>
-<p>关键理解：Compose 靠<strong>调用位置</strong>来追踪”这个状态属于谁”，而不是靠变量名。打个比方——变量名是给程序员看的，Compose 只看”这条 <code>remember</code> 是第几个出现的”。</p>
+<p>这也是第八章”副作用”存在的原因：因为函数会被反复执行，所以发网络请求、注册监听器这类”做一次就够”的事，不能直接写在函数体里。</p>
+<h3 id="6-5-为什么”按位置认人”，以及-key-怎么救"><a href="#6-5-为什么”按位置认人”，以及-key-怎么救" class="headerlink" title="6.5 为什么”按位置认人”，以及 key 怎么救"></a>6.5 为什么”按位置认人”，以及 key 怎么救</h3><p>Compose 靠<strong>调用位置</strong>追踪”这个状态属于谁”，而不是靠变量名。槽位表是按执行顺序编号的，所以它只看”这是第几个出现的”。</p>
 <p>什么时候会因为”按位置认人”出事？<strong>列表顺序变化时</strong>：</p>
 <pre><code class="Kotlin">// 假设列表原本是 [张三, 李四]
 LazyColumn &#123;
@@ -510,11 +671,27 @@ LazyColumn &#123;
     Text(item.name)
 &#125;
 </code></pre>
-<p>加了 <code>key</code> 之后，Compose 内部的记录方式从”按位置”变成了”按 id”：</p>
-<pre><code>没有 key：位置 1 = false, 位置 2 = true   → 换座位就乱
-加了 key：id=张三 = false,  id=李四 = true → 换座位也不乱
-</code></pre>
-<h2 id="六、布局和-Modifier：怎么”排布”你的-UI？"><a href="#六、布局和-Modifier：怎么”排布”你的-UI？" class="headerlink" title="六、布局和 Modifier：怎么”排布”你的 UI？"></a>六、布局和 Modifier：怎么”排布”你的 UI？</h2><h3 id="6-1-三个基础布局组件"><a href="#6-1-三个基础布局组件" class="headerlink" title="6.1 三个基础布局组件"></a>6.1 三个基础布局组件</h3><table>
+<p>加 <code>key</code> 前后，槽位表的编号方式完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>槽位表的记账方式</th>
+<th>顺序变化时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不加 <code>key</code></td>
+<td>按位置编号：第 1 格、第 2 格</td>
+<td>换座位就错乱</td>
+</tr>
+<tr>
+<td>加了 <code>key</code></td>
+<td>按 id 编号：id&#x3D;张三、id&#x3D;李四</td>
+<td>换座位也不乱</td>
+</tr>
+</tbody></table>
+<h2 id="七、布局和-Modifier：怎么”排布”你的-UI？"><a href="#七、布局和-Modifier：怎么”排布”你的-UI？" class="headerlink" title="七、布局和 Modifier：怎么”排布”你的 UI？"></a>七、布局和 Modifier：怎么”排布”你的 UI？</h2><h3 id="7-1-三个基础布局组件"><a href="#7-1-三个基础布局组件" class="headerlink" title="7.1 三个基础布局组件"></a>7.1 三个基础布局组件</h3><table>
 <thead>
 <tr>
 <th>组件</th>
@@ -557,7 +734,7 @@ fun LayoutDemo() &#123;
 // 左 中 右
 // 第三行
 </code></pre>
-<h3 id="6-2-Modifier：给组件”加属性”"><a href="#6-2-Modifier：给组件”加属性”" class="headerlink" title="6.2 Modifier：给组件”加属性”"></a>6.2 Modifier：给组件”加属性”</h3><p>传统 XML 里，宽度、内边距、背景色……各是各的属性，散落在不同标签里。Compose 把它们统一成一个东西：<strong>Modifier</strong>。它通过链式调用给组件叠加属性：</p>
+<h3 id="7-2-Modifier：给组件”加属性”"><a href="#7-2-Modifier：给组件”加属性”" class="headerlink" title="7.2 Modifier：给组件”加属性”"></a>7.2 Modifier：给组件”加属性”</h3><p>传统 XML 里，宽度、内边距、背景色……各是各的属性，散落在不同标签里。Compose 把它们统一成一个东西：<strong>Modifier</strong>。它通过链式调用给组件叠加属性：</p>
 <pre><code class="kotlin">@Composable
 fun ModifierDemo() &#123;
     Box(
@@ -573,7 +750,7 @@ fun ModifierDemo() &#123;
     &#125;
 &#125;
 </code></pre>
-<h3 id="6-3-Modifier-顺序不同-效果不同（重要！）"><a href="#6-3-Modifier-顺序不同-效果不同（重要！）" class="headerlink" title="6.3 Modifier 顺序不同 &#x3D; 效果不同（重要！）"></a>6.3 Modifier 顺序不同 &#x3D; 效果不同（重要！）</h3><p>Modifier 链的规则：<strong>从左到右 &#x3D; 从外到内</strong>。顺序错了，效果完全不同：</p>
+<h3 id="7-3-Modifier-顺序不同-效果不同（重要！）"><a href="#7-3-Modifier-顺序不同-效果不同（重要！）" class="headerlink" title="7.3 Modifier 顺序不同 &#x3D; 效果不同（重要！）"></a>7.3 Modifier 顺序不同 &#x3D; 效果不同（重要！）</h3><p>Modifier 链的规则：<strong>从左到右 &#x3D; 从外到内</strong>。顺序错了，效果完全不同：</p>
 <pre><code class="kotlin">// 顺序 A：先把内容缩进去，再涂色
 Modifier.padding(16.dp).background(Color.Blue)
 // 结果：蓝色方块 + 白色外圈（padding 的区域没被涂色）
@@ -585,7 +762,7 @@ Modifier.background(Color.Blue).padding(16.dp)
 <blockquote>
 <p><strong>记忆方法</strong>：Modifier 链像一个洋葱，最左边的 Modifier 是<strong>最外层</strong>的皮，从外到内一层一层裹上去。</p>
 </blockquote>
-<h2 id="七、组件之间怎么传数据？"><a href="#七、组件之间怎么传数据？" class="headerlink" title="七、组件之间怎么传数据？"></a>七、组件之间怎么传数据？</h2><p>Compose 最重要的设计模式叫<strong>状态提升</strong>。四个字记牢：<strong>状态往上提，回调往下传</strong>。</p>
+<h2 id="八、组件之间怎么传数据？"><a href="#八、组件之间怎么传数据？" class="headerlink" title="八、组件之间怎么传数据？"></a>八、组件之间怎么传数据？</h2><p>Compose 最重要的设计模式叫<strong>状态提升</strong>。四个字记牢：<strong>状态往上提，回调往下传</strong>。</p>
 <p>什么意思？用搜索框举个例子：</p>
 <pre><code class="kotlin">// 第 1 步：写一个&quot;无状态&quot;的子组件
 // 它自己不保存任何数据，数据全靠外面传进来
@@ -626,17 +803,18 @@ fun SearchScreen() &#123;
 <ul>
 <li><code>SearchBar</code> 成了<strong>纯展示组件</strong>——给什么就显示什么，不自己偷偷改数据。你可以把它搬到任何页面复用。</li>
 <li>状态<strong>只有一个源头</strong>——在 <code>SearchScreen</code> 里。绝不会出现”父子各存了一份数据，结果数据对不上了”的 bug。</li>
+<li>结合第六章的跳过机制看：<code>SearchBar</code> 的参数是 <code>String</code>，<code>equals()</code> 可靠，参数没变时会被跳过，不会白白重跑。</li>
 <li><code>SearchBar</code> 不直接持有 Activity 或 Fragment 的引用，从根本上避开了内存泄漏。</li>
 </ul>
-<h2 id="八、副作用：除了显示-UI，还想干点别的怎么办？"><a href="#八、副作用：除了显示-UI，还想干点别的怎么办？" class="headerlink" title="八、副作用：除了显示 UI，还想干点别的怎么办？"></a>八、副作用：除了显示 UI，还想干点别的怎么办？</h2><p>Composable 函数的设计初衷是”描述 UI”，应该保持纯净——同样的输入永远产生同样的 UI。但现实中你需要：</p>
+<h2 id="九、副作用：除了显示-UI，还想干点别的怎么办？"><a href="#九、副作用：除了显示-UI，还想干点别的怎么办？" class="headerlink" title="九、副作用：除了显示 UI，还想干点别的怎么办？"></a>九、副作用：除了显示 UI，还想干点别的怎么办？</h2><p>Composable 函数的设计初衷是”描述 UI”，应该保持纯净——同样的输入永远产生同样的 UI。但现实中你需要：</p>
 <ul>
 <li>发网络请求加载数据</li>
 <li>注册系统监听器，用完要注销</li>
 <li>弹 Toast、打日志</li>
 </ul>
-<p>这些”显示 UI 之外的事”就叫<strong>副作用</strong>。你不能把它们直接写进 Composable 函数体里——因为函数可能被反复重组，每重组一次就发一次网络请求，服务器直接被你打爆。</p>
+<p>这些”显示 UI 之外的事”就叫<strong>副作用</strong>。你不能把它们直接写进 Composable 函数体里——因为函数可能被反复重组（第六章讲过），每重组一次就发一次网络请求，服务器直接被你打爆。</p>
 <p>Compose 提供了专门的 API 来安全地处理副作用：</p>
-<h3 id="8-1-LaunchedEffect：适合”进去时做一件事”"><a href="#8-1-LaunchedEffect：适合”进去时做一件事”" class="headerlink" title="8.1 LaunchedEffect：适合”进去时做一件事”"></a>8.1 LaunchedEffect：适合”进去时做一件事”</h3><pre><code class="kotlin">@Composable
+<h3 id="9-1-LaunchedEffect：适合”进去时做一件事”"><a href="#9-1-LaunchedEffect：适合”进去时做一件事”" class="headerlink" title="9.1 LaunchedEffect：适合”进去时做一件事”"></a>9.1 LaunchedEffect：适合”进去时做一件事”</h3><pre><code class="kotlin">@Composable
 fun UserPage(userId: String) &#123;
     // 创建一个可空的 User 状态，初始为 null（表示还没有数据）
     var user by remember &#123; mutableStateOf&lt;User?&gt;(null) &#125;
@@ -662,7 +840,7 @@ fun UserPage(userId: String) &#123;
 <li>请求完成：<code>user = 用户数据</code> → 状态变了 → 触发重组 → <code>Text</code> 显示用户名，加载圈消失</li>
 <li>如果 <code>userId</code> 变了一个新值：<code>LaunchedEffect</code> 检测到 key 变了 → 重新发请求获取新用户</li>
 </ol>
-<h3 id="8-2-DisposableEffect：适合”进去时注册、离开时注销”"><a href="#8-2-DisposableEffect：适合”进去时注册、离开时注销”" class="headerlink" title="8.2 DisposableEffect：适合”进去时注册、离开时注销”"></a>8.2 DisposableEffect：适合”进去时注册、离开时注销”</h3><p>很多 Android API 是”用完必须关”的，比如注册了广播接收器，页面销毁前要注销——否则内存泄漏。</p>
+<h3 id="9-2-DisposableEffect：适合”进去时注册、离开时注销”"><a href="#9-2-DisposableEffect：适合”进去时注册、离开时注销”" class="headerlink" title="9.2 DisposableEffect：适合”进去时注册、离开时注销”"></a>9.2 DisposableEffect：适合”进去时注册、离开时注销”</h3><p>很多 Android API 是”用完必须关”的，比如注册了广播接收器，页面销毁前要注销——否则内存泄漏。</p>
 <pre><code class="kotlin">@Composable
 fun BackHandler(onBack: () -&gt; Unit) &#123;
     // LocalContext.current：拿到当前 Activity 的 Context
@@ -689,7 +867,7 @@ fun BackHandler(onBack: () -&gt; Unit) &#123;
 &#125;
 </code></pre>
 <p>注意：<strong>注册和注销写在一起</strong>，不会漏掉。传统写法需要在 <code>onDestroy</code> 里手动注销，Compose 版本是”注册即声明注销”，安全得多。</p>
-<h3 id="8-3-副作用-API-速查"><a href="#8-3-副作用-API-速查" class="headerlink" title="8.3 副作用 API 速查"></a>8.3 副作用 API 速查</h3><table>
+<h3 id="9-3-副作用-API-速查"><a href="#9-3-副作用-API-速查" class="headerlink" title="9.3 副作用 API 速查"></a>9.3 副作用 API 速查</h3><table>
 <thead>
 <tr>
 <th>API</th>
@@ -713,7 +891,7 @@ fun BackHandler(onBack: () -&gt; Unit) &#123;
 <td>在按钮点击等事件中启动协程</td>
 </tr>
 </tbody></table>
-<h2 id="九、LazyColumn：原来-RecyclerView-可以这么简单"><a href="#九、LazyColumn：原来-RecyclerView-可以这么简单" class="headerlink" title="九、LazyColumn：原来 RecyclerView 可以这么简单"></a>九、LazyColumn：原来 RecyclerView 可以这么简单</h2><p>传统 RecyclerView 需要：</p>
+<h2 id="十、LazyColumn：原来-RecyclerView-可以这么简单"><a href="#十、LazyColumn：原来-RecyclerView-可以这么简单" class="headerlink" title="十、LazyColumn：原来 RecyclerView 可以这么简单"></a>十、LazyColumn：原来 RecyclerView 可以这么简单</h2><p>传统 RecyclerView 需要：</p>
 <ol>
 <li>写一个 Adapter 类</li>
 <li>写一个 ViewHolder 类</li>
@@ -735,7 +913,7 @@ fun NameList(names: List&lt;String&gt;) &#123;
 &#125;
 </code></pre>
 <p><code>LazyColumn</code> 只会渲染<strong>屏幕上能看见的那些项</strong>，滚出屏幕的项会被自动回收——和 RecyclerView 一样的原理，但完全不用写 Adapter。</p>
-<h2 id="十、Compose-vs-传统-View-体系"><a href="#十、Compose-vs-传统-View-体系" class="headerlink" title="十、Compose vs 传统 View 体系"></a>十、Compose vs 传统 View 体系</h2><table>
+<h2 id="十一、Compose-vs-传统-View-体系"><a href="#十一、Compose-vs-传统-View-体系" class="headerlink" title="十一、Compose vs 传统 View 体系"></a>十一、Compose vs 传统 View 体系</h2><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -771,7 +949,11 @@ fun NameList(names: List&lt;String&gt;) &#123;
 </tbody></table>
 <p><strong>什么时候用 Compose？</strong> 新项目、新页面直接用。列表密集的页面、动画多的页面尤其适合。</p>
 <p><strong>什么时候用传统 View？</strong> 老项目慢慢迁移，别一次全重写。地图、视频播放器这些底层依赖 SurfaceView 的场景，继续用传统 View。</p>
-<h2 id="十一、总结"><a href="#十一、总结" class="headerlink" title="十一、总结"></a>十一、总结</h2><p>Compose 的五个核心概念，按理解顺序排列：</p>
+<h2 id="十二、总结"><a href="#十二、总结" class="headerlink" title="十二、总结"></a>十二、总结</h2><p>先记住那条主线，它串起了所有概念：</p>
+<blockquote>
+<p><strong>函数 → 编译器注入 Composer → 按顺序写槽位表 → state 被读时登记观察者 → 状态变化 → 只重跑登记过的作用域 → 比对参数决定跳过 → 更新槽位表 → 重绘变化部分。</strong></p>
+</blockquote>
+<p>对应的核心概念：</p>
 <table>
 <thead>
 <tr>
@@ -781,19 +963,31 @@ fun NameList(names: List&lt;String&gt;) &#123;
 </thead>
 <tbody><tr>
 <td><code>@Composable</code> 函数</td>
-<td>用来描述 UI 的函数，只能在别的 Composable 函数里调用</td>
+<td>被编译器改写的函数，多了 <code>$composer</code> 参数，负责”登记 UI”而不是”返回 UI”</td>
+</tr>
+<tr>
+<td>Composer &#x2F; 槽位表</td>
+<td>按执行顺序排号的表格，所有 UI 描述和 <code>remember</code> 值都存在这里</td>
 </tr>
 <tr>
 <td><code>mutableStateOf</code></td>
-<td>让数据”可观察”，值变了自动通知 UI 更新</td>
+<td>让数据”可观察”：读时登记观察者，写时通知它们重跑</td>
 </tr>
 <tr>
 <td><code>remember</code></td>
-<td>让变量跨过函数反复执行，记得上次的值</td>
+<td>把值存进槽位表，让它在函数反复执行时不被重置</td>
 </tr>
 <tr>
 <td>重组</td>
-<td>状态变化时，框架自动重新执行”读了那个状态”的代码，没读的跳过</td>
+<td>状态变化时，重新执行”读了它”的作用域，不是重画整个屏幕</td>
+</tr>
+<tr>
+<td>重组作用域</td>
+<td><code>startRestartGroup</code> 围出的范围，粒度越细，重跑范围越小</td>
+</tr>
+<tr>
+<td>跳过机制</td>
+<td>参数 <code>equals</code> 相同就跳过，<code>@Stable</code> &#x2F; <code>@Immutable</code> 用来告诉 Compose”可以信任”</td>
 </tr>
 <tr>
 <td>副作用 API</td>
