@@ -13,6 +13,10 @@ mixins.highlight = {
         highlight() {
             let codes = document.querySelectorAll("pre");
             for (let i of codes) {
+                // mermaid 代码块交给 mermaid.js 渲染成图表，不走高亮
+                if (i.querySelector("code.mermaid")) {
+                    continue;
+                }
                 let code = i.textContent;
                 let language = [...i.classList, ...i.firstChild.classList][0] || "plaintext";
                 let highlighted;
