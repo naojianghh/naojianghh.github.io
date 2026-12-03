@@ -1,6 +1,6 @@
 /**
  * Mermaid 图表渲染
- * 把 mermaid 代码块转换为带标题栏的图表卡片
+ * 把 mermaid 代码块转换为可拖拽、可滚轮缩放的图表卡片
  */
 (function () {
   if (typeof mermaid === "undefined") {
@@ -133,7 +133,7 @@
 
     var hint = document.createElement("span");
     hint.className = "mermaid-caption-hint";
-    hint.textContent = "横向滚动查看";
+    hint.textContent = "拖动平移 · 滚轮缩放";
 
     var tag = document.createElement("span");
     tag.className = "mermaid-caption-tag";
@@ -146,6 +146,7 @@
 
     var container = document.createElement("div");
     container.className = "mermaid";
+    container.title = "拖动平移，滚轮缩放，双击复位";
     container.textContent = source;
     container.dataset.source = source;
 
@@ -188,16 +189,149 @@
     });
   }
 
-  function updateScrollable(container) {
-    var figure = container.closest(".mermaid-figure");
-    if (!figure) {
+  function setupViewer(container) {
+    if (container._mermaidView) {
+      container._mermaidView.reset();
       return;
     }
-    var scrollable = container.scrollWidth > container.clientWidth + 4;
-    figure.classList.toggle("mermaid-scrollable", scrollable);
-    if (scrollable && container.scrollLeft === 0) {
-      container.scrollLeft = (container.scrollWidth - container.clientWidth) / 2;
+
+    var svg = container.querySelector("svg");
+    if (!svg) {
+      return;
     }
+
+    var viewBox = svg.viewBox && svg.viewBox.baseVal;
+    var rect = svg.getBoundingClientRect();
+    var naturalW = (viewBox && viewBox.width) || rect.width;
+    var naturalH = (viewBox && viewBox.height) || rect.height;
+    if (!naturalW || !naturalH) {
+      return;
+    }
+
+    svg.style.position = "absolute";
+    svg.style.left = "0";
+    svg.style.top = "0";
+    svg.style.width = naturalW + "px";
+    svg.style.height = naturalH + "px";
+    svg.style.maxWidth = "none";
+    svg.style.transformOrigin = "0 0";
+
+    var state = {
+      fit: 1,
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      startTx: 0,
+      startTy: 0
+    };
+    container._mermaidView = state;
+
+    function apply() {
+      svg.style.transform =
+        "translate(" + state.tx + "px, " + state.ty + "px) scale(" + state.scale + ")";
+    }
+
+    function fit() {
+      var width = container.clientWidth;
+      var padding = 16;
+      var available = Math.max(80, width - padding * 2);
+      var scale = Math.min(1, available / naturalW);
+      var maxHeight = Math.min(640, Math.max(320, window.innerHeight * 0.72));
+      var viewHeight = Math.min(maxHeight, naturalH * scale + padding * 2);
+      state.fit = scale;
+      state.scale = scale;
+      state.tx = (width - naturalW * scale) / 2;
+      state.ty = padding;
+      container.style.height = viewHeight + "px";
+      apply();
+    }
+
+    state.reset = fit;
+
+    container.addEventListener(
+      "wheel",
+      function (event) {
+        event.preventDefault();
+        var delta = event.deltaY;
+        if (event.deltaMode === 1) {
+          delta *= 16;
+        } else if (event.deltaMode === 2) {
+          delta *= container.clientHeight;
+        }
+
+        var box = container.getBoundingClientRect();
+        var x = event.clientX - box.left;
+        var y = event.clientY - box.top;
+        var factor = Math.exp(-delta * 0.0012);
+        var maxScale = Math.max(1, state.fit * 4);
+        var next = state.scale * factor;
+        if (next <= state.fit) {
+          fit();
+          return;
+        }
+        if (next > maxScale) {
+          next = maxScale;
+        }
+
+        var contentX = (x - state.tx) / state.scale;
+        var contentY = (y - state.ty) / state.scale;
+        state.scale = next;
+        state.tx = x - contentX * next;
+        state.ty = y - contentY * next;
+        apply();
+      },
+      { passive: false }
+    );
+
+    container.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) {
+        return;
+      }
+      state.dragging = true;
+      state.startX = event.clientX;
+      state.startY = event.clientY;
+      state.startTx = state.tx;
+      state.startTy = state.ty;
+      container.classList.add("is-dragging");
+      try {
+        container.setPointerCapture(event.pointerId);
+      } catch (e) {}
+      event.preventDefault();
+    });
+
+    container.addEventListener("pointermove", function (event) {
+      if (!state.dragging) {
+        return;
+      }
+      state.tx = state.startTx + (event.clientX - state.startX);
+      state.ty = state.startTy + (event.clientY - state.startY);
+      apply();
+      event.preventDefault();
+    });
+
+    function endDrag(event) {
+      if (!state.dragging) {
+        return;
+      }
+      state.dragging = false;
+      container.classList.remove("is-dragging");
+      try {
+        container.releasePointerCapture(event.pointerId);
+      } catch (e) {}
+    }
+
+    container.addEventListener("pointerup", endDrag);
+    container.addEventListener("pointercancel", endDrag);
+
+    container.addEventListener("dblclick", function (event) {
+      event.preventDefault();
+      fit();
+    });
+
+    fit();
   }
 
   async function renderAll(containers) {
@@ -207,7 +341,7 @@
         await mermaid.run({ nodes: [container] });
         container.classList.add("mermaid-ready");
         decorate(container);
-        updateScrollable(container);
+        setupViewer(container);
       } catch (e) {
         container.classList.add("mermaid-error");
         container.textContent = container.dataset.source || "";
@@ -261,7 +395,11 @@
     resizeTimer = setTimeout(function () {
       Array.prototype.forEach.call(
         document.querySelectorAll(".mermaid"),
-        updateScrollable
+        function (container) {
+          if (container._mermaidView) {
+            container._mermaidView.reset();
+          }
+        }
       );
     }, 150);
   });

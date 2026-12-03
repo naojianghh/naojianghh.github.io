@@ -40,7 +40,7 @@
 
 
 <script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
-<script src="/js/lib/mermaid.js?v=20261203d"></script>
+<script src="/js/lib/mermaid.js?v=20261203f"></script>
 
 
 
@@ -52,7 +52,7 @@
 
 <link rel="stylesheet" href="/css/main.css" />
 
-<link rel="stylesheet" href="/css/post.css?v=20261203d" />
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
 
 
 <meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
@@ -199,11 +199,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    8 分钟
+                    10 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    3.1k 字
+                    4k 字
                 </span>
                 
                 
@@ -232,17 +232,65 @@
 <blockquote>
 <p>类比：触摸事件分发就像一个快递物流系统。你下单（按下）后，包裹（事件）要经过一个个中转站（View 层级），最终送到正确的收件人（目标 View）手里。一旦签收，后面同一批次的包裹都归同一个收件人。</p>
 </blockquote>
-<h2 id="一、完整分发链路"><a href="#一、完整分发链路" class="headerlink" title="一、完整分发链路"></a>一、完整分发链路</h2><p>一个事件从系统到具体 View，要经过这样一条链（从上到下）：</p>
+<h2 id="一、完整分发链路"><a href="#一、完整分发链路" class="headerlink" title="一、完整分发链路"></a>一、完整分发链路</h2><p>一个事件从硬件到具体 View，经过的是一条跨越内核、系统进程、应用进程的完整链：</p>
 <pre><code class="mermaid">flowchart TD
-    A[Activity.dispatchTouchEvent] --&gt; B[PhoneWindow.superDispatchTouchEvent]
-    B --&gt; C[DecorView.dispatchTouchEvent]
-    C --&gt; D[根 ViewGroup.dispatchTouchEvent]
-    D --&gt; E[逐层向下分发到子 View]
-    E --&gt; F&#123;子 View 消费?&#125;
-    F -- 否 --&gt; G[事件沿原路回传给父 View.onTouchEvent]
-    F -- 是 --&gt; H[子 View 处理, 事件序列归属确定]
+    A[触摸屏硬件中断] --&gt; B[内核 input 子系统&lt;br/&gt;/dev/input/eventX]
+    B --&gt; C[InputReader&lt;br/&gt;读原始事件，加工成 MotionEvent]
+    C --&gt; D[InputDispatcher&lt;br/&gt;按窗口信息找目标窗口]
+    W[WMS&lt;br/&gt;addWindow 时注册窗口与 InputChannel] -.-&gt; D
+    D --&gt; E[InputChannel&lt;br/&gt;socketpair 跨进程投递]
+    E --&gt; F[ViewRootImpl.dispatchPointerEvent&lt;br/&gt;应用进程侧入口]
+    F --&gt; G[DecorView.dispatchTouchEvent&lt;br/&gt;入口]
+    G --&gt; H[Activity.dispatchTouchEvent&lt;br/&gt;经 Window.Callback 回调]
+    H --&gt; I[PhoneWindow.superDispatchTouchEvent]
+    I --&gt; J[DecorView.superDispatchTouchEvent&lt;br/&gt;回到 FrameLayout 实现]
+    J --&gt; K[根 ViewGroup.dispatchTouchEvent]
+    K --&gt; L[逐层向下分发到子 View]
+    L --&gt; M&#123;子 View 消费?&#125;
+    M -- 否 --&gt; N[事件沿原路回传给父 View.onTouchEvent]
+    M -- 是 --&gt; O[子 View 处理, 事件序列归属确定]
 </code></pre>
-<p>注意一个细节：分发不是从 ViewGroup 直接开始的，前面还有 <code>Activity</code> → <code>PhoneWindow</code> → <code>DecorView</code> 三层。面试时能说出完整链条，比只说”从 ViewGroup 开始”更有竞争力。</p>
+<p>这条链可以分成三段：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>在哪</th>
+<th>谁在干活</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>采集</td>
+<td>内核</td>
+<td>触摸屏中断 → input 子系统 → <code>/dev/input/eventX</code></td>
+</tr>
+<tr>
+<td>派发</td>
+<td>system_server</td>
+<td><code>InputManagerService</code> 的 <code>InputReader</code> + <code>InputDispatcher</code>，<code>WMS</code> 提供窗口信息</td>
+</tr>
+<tr>
+<td>分发</td>
+<td>应用进程</td>
+<td><code>ViewRootImpl</code> → <code>DecorView</code> → Activity → PhoneWindow → ViewGroup</td>
+</tr>
+</tbody></table>
+<p>几个容易漏掉的角色：</p>
+<ul>
+<li><strong>中断</strong>：最早的触发点。触摸屏控制器发出硬件中断，内核 input 驱动接收后写入设备节点</li>
+<li><strong>InputReader</strong>：IMS 里的 native 线程，负责读原始事件，加工成 <code>MotionEvent</code></li>
+<li><strong>InputDispatcher</strong>：IMS 里的 native 线程，决定事件投给哪个窗口</li>
+<li><strong>WMS</strong>：不是事件的”搬运工”，它在 <code>addWindow</code> 时<strong>注册</strong>窗口信息和 <code>InputChannel</code>，<code>InputDispatcher</code> 靠这些信息找目标</li>
+<li><strong>InputChannel</strong>：一对 Unix domain socket，事件靠它跨进程从 IMS 送到应用</li>
+</ul>
+<p>所以严格说：<strong>AMS 不参与，但 IMS 和 WMS 都参与，而且真正的起点是硬件中断。</strong></p>
+<p>这里有个非常容易搞错的地方：<strong>DecorView 出现了两次</strong>。</p>
+<ul>
+<li>第一次：作为窗口事件的入口，把事件转给 Activity</li>
+<li>第二次：Activity 转给 PhoneWindow 后，PhoneWindow 又转回 DecorView 的父类实现（<code>FrameLayout</code>），这时才真正开始 View 树分发</li>
+</ul>
+<p>所以 Activity 和 PhoneWindow 不是”分发起点”，而是 DecorView 主动回调出去、再绕回来的一段路。另外，<code>Activity.onTouchEvent()</code> 是<strong>最后一层兜底</strong>——只有整个 View 树都没人消费时才会调到它。</p>
+<p>面试时能说出”绕一圈”这个细节，比只说”从 ViewGroup 开始”更有竞争力。</p>
 <h2 id="二、分发的三个方法各管什么"><a href="#二、分发的三个方法各管什么" class="headerlink" title="二、分发的三个方法各管什么"></a>二、分发的三个方法各管什么</h2><p>事件传递路上有三个关键方法，它们的职责完全不同：</p>
 <table>
 <thead>
@@ -389,7 +437,8 @@ public boolean dispatchTouchEvent(MotionEvent ev) &#123;
 <p><strong>Q4：为什么推荐外部拦截法？</strong><br>外部拦截法只在父 View 一个地方改代码，逻辑集中、代码量少、好维护；内部拦截法需要父子配合，两处都要改，还要考虑标志位重置问题。</p>
 <p><strong>Q5：ListView 嵌套横向滑动为什么偶尔卡？</strong><br>多半是事件黑洞：子 View 消费了 DOWN 但不消费垂直 MOVE，父 View 的 onTouchEvent 又被 target 机制挡住执行不了，MOVE 事件丢失导致卡顿。用外部拦截法在父 View 判方向即可解决。</p>
 <h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><ul>
-<li><strong>分发链路</strong>：<code>Activity.dispatchTouchEvent</code> → <code>PhoneWindow</code> → <code>DecorView</code> → 根 ViewGroup 逐层下传；子 View 不消费则逐层回溯到父 View</li>
+<li><strong>完整链路</strong>：触摸屏中断 → 内核 input 子系统 → <code>InputManagerService</code>（<code>InputReader</code> + <code>InputDispatcher</code>，<code>WMS</code> 提供窗口信息）→ <code>InputChannel</code> 跨进程 → <code>ViewRootImpl</code> → <code>DecorView</code>（入口）→ Activity（经 <code>Window.Callback</code> 回调）→ <code>PhoneWindow</code> → <code>DecorView</code>（<code>FrameLayout</code> 分发）→ 根 ViewGroup</li>
+<li><strong>回传与兜底</strong>：子 View 不消费则逐层回溯到父 View，最后兜底到 <code>Activity.onTouchEvent</code></li>
 <li><strong>三个方法</strong>：dispatch 负责分发、onIntercept 负责拦截（仅 ViewGroup）、onTouch 负责消费</li>
 <li><strong>DOWN 决定归属</strong>：DOWN 消费 → 挂到 <code>mFirstTouchTarget</code>，后续事件只发给它；DOWN 没消费 → 整个序列作废</li>
 <li><strong>中途拦截</strong>：父 View 拦截 → 子 View 收 <code>ACTION_CANCEL</code>；子 View 可 <code>requestDisallowInterceptTouchEvent</code> 反制，但每次 DOWN 重置</li>

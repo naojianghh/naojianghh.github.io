@@ -888,19 +888,10 @@ body.toc-empty .post-toc-toggle {
 
 .mermaid-caption-hint {
     color: #b6c6d6;
-    display: none;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.2px;
     margin-left: auto;
-}
-
-.mermaid-figure.mermaid-scrollable .mermaid-caption-hint {
-    display: inline;
-}
-
-.mermaid-figure.mermaid-scrollable .mermaid-caption-tag {
-    display: none;
 }
 
 .mermaid-caption-tag {
@@ -908,39 +899,45 @@ body.toc-empty .post-toc-toggle {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.4px;
-    margin-left: auto;
+    margin-left: 8px;
 }
 
 .mermaid {
     background-color: #fbfdff;
     background-image: radial-gradient(circle at 1px 1px, #66afef14 1px, transparent 0);
     background-size: 18px 18px;
-    display: flex;
-    justify-content: flex-start;
+    cursor: grab;
+    height: 0;
     margin: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 20px 16px 22px;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
+    padding: 0;
+    position: relative;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.mermaid.is-dragging {
+    cursor: grabbing;
 }
 
 .mermaid svg {
     animation: mermaid-in 0.45s ease both;
     display: block;
-    flex: 0 0 auto;
-    height: auto;
-    margin: 0 auto;
+    left: 0;
     max-width: none;
+    position: absolute;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
 }
 
 @keyframes mermaid-in {
     from {
         opacity: 0;
-        transform: translateY(6px);
     }
     to {
         opacity: 1;
-        transform: none;
     }
 }
 
@@ -1004,25 +1001,17 @@ body.toc-empty .post-toc-toggle {
     font-weight: 600;
 }
 
-.mermaid::-webkit-scrollbar {
-    height: 6px;
-}
-
-.mermaid::-webkit-scrollbar-thumb {
-    background: #cfe0e8;
-    border-radius: 3px;
-}
-
-.mermaid::-webkit-scrollbar-track {
-    background: transparent;
-}
-
 .mermaid.mermaid-error {
     color: #c0392b;
+    cursor: default;
     display: block;
     font-family: "Fira Code", "Noto Sans SC", monospace;
     font-size: 13px;
+    height: auto;
     line-height: 1.7;
+    min-height: 80px;
+    overflow: auto;
+    padding: 16px;
     white-space: pre-wrap;
 }
 
@@ -1036,7 +1025,11 @@ body.toc-empty .post-toc-toggle {
         padding: 9px 12px;
     }
 
-    .mermaid {
-        padding: 14px 8px 16px;
+    .mermaid-caption-hint {
+        font-size: 10px;
+    }
+
+    .mermaid-caption-tag {
+        display: none;
     }
 }
