@@ -846,23 +846,162 @@ body.toc-empty .post-toc-toggle {
     }
 }
 
-/* ===== Mermaid 图表容器 ===== */
-.mermaid {
+/* ===== Mermaid 图表 ===== */
+.mermaid-figure {
+    background: #fff;
+    border: 1px solid #e4eef8;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px #6e91b91f;
+    margin: 26px 0;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.mermaid-figure:hover {
+    border-color: #d3e4f6;
+    box-shadow: 0 14px 38px #6e91b92e;
+}
+
+.mermaid-caption {
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px dashed #e8f0f9;
+    color: #5c6b72;
     display: flex;
-    justify-content: center;
-    margin: 1.6em 0;
-    padding: 18px 14px;
-    background: #f8fbfd;
-    border: 1px solid #e6eef3;
-    border-radius: 12px;
+    gap: 8px;
+    padding: 10px 16px;
+}
+
+.mermaid-caption-dot {
+    background: linear-gradient(135deg, #9abbf7, #ffbbf4);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #9abbf71f;
+    height: 7px;
+    width: 7px;
+}
+
+.mermaid-caption-text {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.mermaid-caption-hint {
+    color: #b6c6d6;
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    margin-left: auto;
+}
+
+.mermaid-figure.mermaid-scrollable .mermaid-caption-hint {
+    display: inline;
+}
+
+.mermaid-figure.mermaid-scrollable .mermaid-caption-tag {
+    display: none;
+}
+
+.mermaid-caption-tag {
+    color: #b6c6d6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    margin-left: auto;
+}
+
+.mermaid {
+    background-color: #fbfdff;
+    background-image: radial-gradient(circle at 1px 1px, #66afef14 1px, transparent 0);
+    background-size: 18px 18px;
+    display: flex;
+    justify-content: flex-start;
+    margin: 0;
     overflow-x: auto;
     overflow-y: hidden;
+    padding: 20px 16px 22px;
     -webkit-overflow-scrolling: touch;
 }
 
 .mermaid svg {
-    max-width: 100%;
+    animation: mermaid-in 0.45s ease both;
+    display: block;
+    flex: 0 0 auto;
     height: auto;
+    margin: 0 auto;
+    max-width: none;
+}
+
+@keyframes mermaid-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mermaid svg {
+        animation: none;
+    }
+}
+
+.mermaid .node {
+    filter: drop-shadow(0 4px 10px #66afef1f);
+}
+
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node ellipse,
+.mermaid .node polygon,
+.mermaid .node path,
+.mermaid .actor,
+.mermaid .note {
+    stroke-width: 1.5px;
+}
+
+.mermaid .actor,
+.mermaid .note {
+    filter: drop-shadow(0 4px 10px #66afef1f);
+}
+
+.mermaid .edgePath .path,
+.mermaid .flowchart-link,
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
+    stroke: #9aaec2;
+    stroke-width: 1.5px;
+}
+
+.mermaid marker path {
+    fill: #9aaec2;
+    stroke: #9aaec2;
+}
+
+.mermaid .edgeLabel rect {
+    fill: #fff;
+}
+
+.mermaid .edgeLabel span,
+.mermaid .edgeLabel div {
+    color: #5c6b72;
+    font-size: 12px;
+}
+
+.mermaid .cluster rect {
+    fill: #f8fbff;
+    stroke: #d8e7f5;
+    stroke-dasharray: 4 4;
+}
+
+.mermaid .cluster-label span,
+.mermaid .cluster-label div {
+    color: #5c6b72;
+    font-weight: 600;
 }
 
 .mermaid::-webkit-scrollbar {
@@ -878,9 +1017,26 @@ body.toc-empty .post-toc-toggle {
     background: transparent;
 }
 
+.mermaid.mermaid-error {
+    color: #c0392b;
+    display: block;
+    font-family: "Fira Code", "Noto Sans SC", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
 @media screen and (max-width: 600px) {
+    .mermaid-figure {
+        border-radius: 12px;
+        margin: 20px 0;
+    }
+
+    .mermaid-caption {
+        padding: 9px 12px;
+    }
+
     .mermaid {
-        padding: 10px 6px;
-        border-radius: 8px;
+        padding: 14px 8px 16px;
     }
 }
