@@ -237,14 +237,15 @@
     function fit() {
       var width = container.clientWidth;
       var padding = 16;
-      var available = Math.max(80, width - padding * 2);
-      var scale = Math.min(1, available / naturalW);
       var maxHeight = Math.min(640, Math.max(320, window.innerHeight * 0.72));
+      var availableW = Math.max(80, width - padding * 2);
+      var availableH = Math.max(80, maxHeight - padding * 2);
+      var scale = Math.min(1, availableW / naturalW, availableH / naturalH);
       var viewHeight = Math.min(maxHeight, naturalH * scale + padding * 2);
       state.fit = scale;
       state.scale = scale;
       state.tx = (width - naturalW * scale) / 2;
-      state.ty = padding;
+      state.ty = (viewHeight - naturalH * scale) / 2;
       container.style.height = viewHeight + "px";
       apply();
     }
