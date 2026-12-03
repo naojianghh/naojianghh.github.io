@@ -9,10 +9,51 @@
 
   mermaid.initialize({
     startOnLoad: false,
-    theme: "default",
+    theme: "base",
     securityLevel: "loose",
-    flowchart: { useMaxWidth: true },
-    sequence: { useMaxWidth: true }
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif',
+    fontSize: 14,
+    themeVariables: {
+      // 基础色：取主题的青、蓝、粉色系
+      primaryColor: "#e6f7fb",
+      primaryTextColor: "#2b3a42",
+      primaryBorderColor: "#00bcd4",
+      secondaryColor: "#fff3f7",
+      secondaryTextColor: "#402b33",
+      secondaryBorderColor: "#ffa2c4",
+      tertiaryColor: "#eef6ff",
+      tertiaryTextColor: "#2b3542",
+      tertiaryBorderColor: "#03a9f4",
+      lineColor: "#8aa0ab",
+      textColor: "#2b3a42",
+      mainBkg: "#e6f7fb",
+      nodeBorder: "#00bcd4",
+      clusterBkg: "#f6fafc",
+      clusterBorder: "#cfe3ec",
+      edgeLabelBackground: "#ffffff",
+      titleColor: "#2b3a42",
+      // 备注块
+      noteBkgColor: "#fff8e1",
+      noteBorderColor: "#ffd54f",
+      noteTextColor: "#5d4037",
+      // 时序图
+      actorBkg: "#e6f7fb",
+      actorBorder: "#00bcd4",
+      actorTextColor: "#2b3a42",
+      actorLineColor: "#b6ccd6",
+      signalColor: "#607d8b",
+      signalTextColor: "#37474f",
+      labelBoxBkgColor: "#e6f7fb",
+      labelBoxBorderColor: "#00bcd4",
+      labelTextColor: "#2b3a42",
+      loopTextColor: "#37474f",
+      activationBkgColor: "#d7f0f7",
+      activationBorderColor: "#00bcd4",
+      sequenceNumberColor: "#ffffff"
+    },
+    flowchart: { useMaxWidth: true, curve: "basis", htmlLabels: true },
+    sequence: { useMaxWidth: true, mirrorActors: false, actorMargin: 56 }
   });
 
   // Hexo 开启 line_number 后，代码块会被渲染成

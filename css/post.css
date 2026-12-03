@@ -845,3 +845,42 @@ body.toc-empty .post-toc-toggle {
         right: 18px;
     }
 }
+
+/* ===== Mermaid 图表容器 ===== */
+.mermaid {
+    display: flex;
+    justify-content: center;
+    margin: 1.6em 0;
+    padding: 18px 14px;
+    background: #f8fbfd;
+    border: 1px solid #e6eef3;
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.mermaid::-webkit-scrollbar {
+    height: 6px;
+}
+
+.mermaid::-webkit-scrollbar-thumb {
+    background: #cfe0e8;
+    border-radius: 3px;
+}
+
+.mermaid::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+@media screen and (max-width: 600px) {
+    .mermaid {
+        padding: 10px 6px;
+        border-radius: 8px;
+    }
+}
