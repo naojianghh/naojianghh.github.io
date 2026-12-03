@@ -42,6 +42,7 @@
 
 
 
+
 <script src="/js/lib/home.js"></script>
 
 <link rel="stylesheet" href="/css/main.css" />
@@ -183,6 +184,65 @@
         
 
 <div class="post">
+    <a href="/2026/12/03/Linux%E8%BF%9B%E7%A8%8B%E4%B8%8EZygote/">
+        <h2 class="post-title">Linux 进程与 Zygote：一个 App 是怎么被&#34;生&#34;出来的</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/3
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>你点开微信图标，半秒左右界面就出来了。这半秒里，Linux 内核和 Android 框架其实干了一连串的事：<strong>创建进程 → 复制内存 → 加载代码 → 启动主线程</strong>。</p>
+<p>这条链的起点，是 Linux 里一个叫 <code>fork</code> 的系统调用；终点，是 Android 特有的 <strong>Zygote 进程</strong>。搞懂这两者，你就理解了 Android 进程管理的根基。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/03/Linux%E8%BF%9B%E7%A8%8B%E4%B8%8EZygote/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
     <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/">
         <h2 class="post-title">Binder 驱动做了什么：从进程隔离到跨进程传对象</h2>
     </a>
@@ -224,12 +284,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">原理</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
         </span>
         
     </div>
@@ -277,12 +337,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #00a596">组件</a>
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #03a9f4">组件</a>
         </span>
         
     </div>
@@ -330,12 +390,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #03a9f4">组件</a>
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #00a596">组件</a>
         </span>
         
     </div>
@@ -383,7 +443,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
@@ -393,59 +453,6 @@
         
     </div>
     <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/">
-        <h2 class="post-title">Android KV持久化存储</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                Android
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/8/21
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%AD%98%E5%82%A8/" style="color: #03a9f4">存储</a>
-        </span>
-        
-    </div>
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/" class="go-post">阅读全文</a>
 </div>
 
 

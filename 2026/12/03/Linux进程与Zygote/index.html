@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Linux 进程与 Zygote：一个 App 是怎么被&#34;生&#34;出来的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">Linux 进程与 Zygote：一个 App 是怎么被&#34;生&#34;出来的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    10 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你点开微信图标，半秒左右界面就出来了。这半秒里，Linux 内核和 Android 框架其实干了一连串的事：<strong>创建进程 → 复制内存 → 加载代码 → 启动主线程</strong>。</p>
+<p>这条链的起点，是 Linux 里一个叫 <code>fork</code> 的系统调用；终点，是 Android 特有的 <strong>Zygote 进程</strong>。搞懂这两者，你就理解了 Android 进程管理的根基。</p>
+<span id="more"></span>
+
+<h2 id="一、先搞清楚：进程到底是什么？"><a href="#一、先搞清楚：进程到底是什么？" class="headerlink" title="一、先搞清楚：进程到底是什么？"></a>一、先搞清楚：进程到底是什么？</h2><h3 id="1-1-程序-≠-进程"><a href="#1-1-程序-≠-进程" class="headerlink" title="1.1 程序 ≠ 进程"></a>1.1 程序 ≠ 进程</h3><p>这两个词天天混着用，但它们是两回事：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>程序</th>
+<th>进程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是什么</td>
+<td>硬盘上的一个文件</td>
+<td>正在运行的那份”活”的实例</td>
+</tr>
+<tr>
+<td>有没有状态</td>
+<td>没有，静态的</td>
+<td>有，动态的</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>一本菜谱</td>
+<td>厨师正照着菜谱炒的那盘菜</td>
+</tr>
+</tbody></table>
+<p>同一份菜谱，可以同时有五个厨师在炒——<strong>同一个程序，也可以同时有五个进程在跑</strong>（比如你开了两个微信分身）。</p>
+<h3 id="1-2-进程里到底装了什么"><a href="#1-2-进程里到底装了什么" class="headerlink" title="1.2 进程里到底装了什么"></a>1.2 进程里到底装了什么</h3><p>一个进程不只是”一段代码在跑”，内核为它维护了一大堆东西：</p>
+<table>
+<thead>
+<tr>
+<th>组成部分</th>
+<th>装什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地址空间</td>
+<td>代码段、数据段、堆、栈</td>
+<td>这个厨师的工作台</td>
+</tr>
+<tr>
+<td>寄存器状态</td>
+<td>CPU 当前算到哪了</td>
+<td>厨师手正放在哪个位置</td>
+</tr>
+<tr>
+<td>打开的文件表</td>
+<td>这个进程打开了哪些文件</td>
+<td>厨师手边摊开了哪几本参考书</td>
+</tr>
+<tr>
+<td>信号处理表</td>
+<td>收到中断信号时怎么办</td>
+<td>厨房着火了先救哪个锅</td>
+</tr>
+<tr>
+<td>进程 ID（PID）</td>
+<td>内核给它的唯一编号</td>
+<td>工牌号</td>
+</tr>
+</tbody></table>
+<p>这些东西合起来，内核里用一个结构体表示，叫 <strong>PCB</strong>（Process Control Block，进程控制块）。Linux 里它的具体名字是 <code>task_struct</code>。</p>
+<blockquote>
+<p><strong>记住一个结论</strong>：进程 &#x3D; 程序的代码 + 一整套运行状态。创建进程，本质上就是<strong>复制一整套运行状态</strong>。</p>
+</blockquote>
+<h2 id="二、进程是怎么被创建出来的？fork"><a href="#二、进程是怎么被创建出来的？fork" class="headerlink" title="二、进程是怎么被创建出来的？fork"></a>二、进程是怎么被创建出来的？fork</h2><h3 id="2-1-fork-做的唯一一件事：复制自己"><a href="#2-1-fork-做的唯一一件事：复制自己" class="headerlink" title="2.1 fork 做的唯一一件事：复制自己"></a>2.1 fork 做的唯一一件事：复制自己</h3><p>Linux 创建新进程只有一个入口：<code>fork()</code>。它的行为非常反直觉——**不是”凭空造一个新进程”，而是”把当前进程复制一份”**。</p>
+<pre><code class="c">#include &lt;unistd.h&gt;
+#include &lt;stdio.h&gt;
+
+int main() &#123;
+    pid_t pid = fork();   // 调用一次，返回两次
+
+    if (pid == 0) &#123;
+        // 这里是子进程：fork 返回 0
+        printf(&quot;我是子进程，我的 PID 是 %d\n&quot;, getpid());
+    &#125; else &#123;
+        // 这里是父进程：fork 返回子进程的 PID
+        printf(&quot;我是父进程，我创建了子进程 %d\n&quot;, pid);
+    &#125;
+    return 0;
+&#125;
+</code></pre>
+<p>这段代码最奇怪的地方是：**<code>fork()</code> 调用了一次，却返回了两次**。</p>
+<ul>
+<li>在<strong>父进程</strong>里，它返回子进程的 PID（一个大于 0 的数）</li>
+<li>在<strong>子进程</strong>里，它返回 0</li>
+<li>失败时返回 -1</li>
+</ul>
+<p>子进程是父进程的<strong>完整副本</strong>：代码一样、变量一样、连执行到哪一行都一样。唯一的区别就是 <code>fork()</code> 的返回值不同，程序靠这个值来判断”我到底是爸爸还是儿子”。</p>
+<h3 id="2-2-为什么设计成”复制自己”"><a href="#2-2-为什么设计成”复制自己”" class="headerlink" title="2.2 为什么设计成”复制自己”"></a>2.2 为什么设计成”复制自己”</h3><p>这个设计一开始很反人类，但想一下它的好处就明白了：</p>
+<p><strong>复制自己，等于免费继承了父进程的所有环境。</strong></p>
+<p>子进程不需要重新配置环境变量、不需要重新打开文件、不需要重新建立连接——它一出生就拥有父进程的一切。这在 Unix 的设计哲学里叫”遗传”。</p>
+<p>类比：<strong>细胞分裂</strong>。新细胞不是从零组装的，而是从母细胞分裂出来，天然带着完整的细胞结构。</p>
+<h3 id="2-3-fork-的致命问题：太慢了"><a href="#2-3-fork-的致命问题：太慢了" class="headerlink" title="2.3 fork 的致命问题：太慢了"></a>2.3 fork 的致命问题：太慢了</h3><p>问题来了。如果一个进程占了 500MB 内存，<code>fork</code> 一次要把这 500MB <strong>全部复制一遍</strong>吗？</p>
+<p>按最初的实现，是的。这就是 <code>fork</code> 慢得离谱的原因：</p>
+<table>
+<thead>
+<tr>
+<th>进程大小</th>
+<th>全量复制的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10 MB</td>
+<td>复制 10 MB，勉强能接受</td>
+</tr>
+<tr>
+<td>500 MB</td>
+<td>复制 500 MB，几百毫秒</td>
+</tr>
+<tr>
+<td>2 GB</td>
+<td>卡到没法用</td>
+</tr>
+</tbody></table>
+<p>而且更尴尬的是：<strong>大多数时候，<code>fork</code> 完马上就会调用 <code>exec()</code> 把整个地址空间换成一个新程序</strong>。也就是说，刚才辛辛苦苦复制的 500MB，下一秒就被全部丢弃了。</p>
+<p>这就像：复印了一整本书，只为了在封面上写个字，然后把书烧了重买一本。</p>
+<h2 id="三、COW：写时复制，一招解决性能问题"><a href="#三、COW：写时复制，一招解决性能问题" class="headerlink" title="三、COW：写时复制，一招解决性能问题"></a>三、COW：写时复制，一招解决性能问题</h2><h3 id="3-1-核心思想：先别复制，等真要写的时候再说"><a href="#3-1-核心思想：先别复制，等真要写的时候再说" class="headerlink" title="3.1 核心思想：先别复制，等真要写的时候再说"></a>3.1 核心思想：先别复制，等真要写的时候再说</h3><p>Linux 的解决方案叫 <strong>COW</strong>（Copy-On-Write，写时复制）。核心思路一句话：</p>
+<blockquote>
+<p><strong><code>fork</code> 时不复制内存，只把父子进程的页表都指向同一批物理页，并标记为”只读”。谁要写，谁才触发一次真正的复制。</strong></p>
+</blockquote>
+<p>类比：图书馆只有一本《三体》，十个人都想看。管理员不会给每人复印一本（太浪费），而是让大家一起看这一本。<strong>只有当某人想在上面写字时，管理员才单独给他复印一份。</strong></p>
+<h3 id="3-2-具体怎么工作"><a href="#3-2-具体怎么工作" class="headerlink" title="3.2 具体怎么工作"></a>3.2 具体怎么工作</h3><p>整个过程分四步：</p>
+<ol>
+<li><strong><code>fork()</code> 调用</strong>：父子进程的页表都指向同一批物理页</li>
+<li><strong>标记只读</strong>：所有页被标记为”只读”</li>
+<li><strong>尝试写入</strong>：任一进程要写某一页时，触发缺页中断，内核介入</li>
+<li><strong>复制这一页</strong>：内核复制被写的那一页，把页表改成可写，然后写入成功；其他页继续共享</li>
+</ol>
+<p>关键是<strong>按页复制</strong>，不是整个进程复制。一页通常 4KB，只有被写到的那些页才会真正复制。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>物理内存占用</th>
+<th>耗时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fork</code> 瞬间</td>
+<td>几乎为 0（只复制页表）</td>
+<td>微秒级</td>
+</tr>
+<tr>
+<td>子进程只读</td>
+<td>依然为 0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>子进程写 1 页</td>
+<td>多占 4KB</td>
+<td>一次缺页中断</td>
+</tr>
+<tr>
+<td>子进程写 100 页</td>
+<td>多占 400KB</td>
+<td>100 次缺页中断</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-一个关键洞察"><a href="#3-3-一个关键洞察" class="headerlink" title="3.3 一个关键洞察"></a>3.3 一个关键洞察</h3><p>因为 <code>fork</code> 之后通常紧跟 <code>exec</code>（换成一个新程序），<strong>子进程几乎不会写任何内存</strong>，所以 COW 让这种情况下几乎零复制。</p>
+<p>这就是为什么 Linux 上 <code>fork + exec</code> 启动程序的速度，比”完整复制一遍再替换”快了成百上千倍。</p>
+<h2 id="四、Zygote：Android-的”进程工厂”"><a href="#四、Zygote：Android-的”进程工厂”" class="headerlink" title="四、Zygote：Android 的”进程工厂”"></a>四、Zygote：Android 的”进程工厂”</h2><h3 id="4-1-如果-Android-直接用-fork-exec-会怎样"><a href="#4-1-如果-Android-直接用-fork-exec-会怎样" class="headerlink" title="4.1 如果 Android 直接用 fork + exec 会怎样"></a>4.1 如果 Android 直接用 fork + exec 会怎样</h3><p>理论上，Android 启动一个 App 可以这样：</p>
+<pre><code>init 进程 → fork → exec(&quot;/system/bin/app_process&quot;) → 加载 App
+</code></pre>
+<p>但这样做会有一个灾难性的问题：<strong>每个 App 都要从零加载一遍 Android 框架</strong>。</p>
+<p>一个 Android 框架包含什么？</p>
+<table>
+<thead>
+<tr>
+<th>要加载的东西</th>
+<th>大概量级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>framework 的 Java 类</td>
+<td>数千个类</td>
+</tr>
+<tr>
+<td>系统资源（主题、图标、布局）</td>
+<td>数百 MB</td>
+</tr>
+<tr>
+<td>常用 native 库</td>
+<td>几十个 .so</td>
+</tr>
+</tbody></table>
+<p>如果每次启动 App 都重新加载这些，<strong>光是初始化就要一两秒</strong>。用户点开图标要等两秒，这在手机上是不可接受的。</p>
+<h3 id="4-2-Zygote-的思路：先热好身，再分裂"><a href="#4-2-Zygote-的思路：先热好身，再分裂" class="headerlink" title="4.2 Zygote 的思路：先热好身，再分裂"></a>4.2 Zygote 的思路：先热好身，再分裂</h3><p>Android 的解法非常巧妙：<strong>开机时就启动一个”预热完毕”的进程，之后所有 App 都从它复制出来。</strong></p>
+<p>这个进程就是 <strong>Zygote</strong>（受精卵）——名字起得很贴切，它就是所有 App 进程的”母细胞”。</p>
+<p>四个步骤：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 开机</td>
+<td><code>init</code> 进程启动 Zygote（<code>/system/bin/app_process</code>）</td>
+</tr>
+<tr>
+<td>2. 预加载</td>
+<td>Zygote 把 framework 类、系统资源、常用 native 库全部加载进自己的内存</td>
+</tr>
+<tr>
+<td>3. 收到请求</td>
+<td>用户点开 App，系统服务通过 socket 通知 Zygote</td>
+</tr>
+<tr>
+<td>4. fork 子进程</td>
+<td>Zygote 复制自己，子进程直接继承所有预加载内容，执行 <code>ActivityThread.main()</code></td>
+</tr>
+</tbody></table>
+<h3 id="4-3-为什么这样快"><a href="#4-3-为什么这样快" class="headerlink" title="4.3 为什么这样快"></a>4.3 为什么这样快</h3><p>这就是 COW 真正发光的地方：</p>
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>原理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不用重新加载类</td>
+<td>预加载的类已经在内存里，fork 直接继承</td>
+</tr>
+<tr>
+<td>几乎不占额外内存</td>
+<td>预加载的内容是只读的，所有 App 进程通过 COW <strong>共享同一份物理内存</strong></td>
+</tr>
+<tr>
+<td>省掉了解释&#x2F;编译</td>
+<td>类已经解析好了，直接可用</td>
+</tr>
+</tbody></table>
+<p><strong>第二条是最关键的</strong>：你手机里开着 20 个 App，它们各自”拥有”一份 framework 类，但物理内存里其实只有<strong>一份</strong>。这就是 Android 能在有限内存里跑这么多 App 的核心原因。</p>
+<h3 id="4-4-一个-App-从点击到显示的完整链路"><a href="#4-4-一个-App-从点击到显示的完整链路" class="headerlink" title="4.4 一个 App 从点击到显示的完整链路"></a>4.4 一个 App 从点击到显示的完整链路</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发生了什么</th>
+<th>涉及的角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>用户点击图标</td>
+<td>桌面 Launcher</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Launcher 通知系统服务</td>
+<td>ActivityManagerService（AMS）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>AMS 通过 socket 请求 Zygote</td>
+<td>Zygote</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Zygote 执行 <code>fork()</code></td>
+<td>内核</td>
+</tr>
+<tr>
+<td>5</td>
+<td>子进程执行 <code>ActivityThread.main()</code></td>
+<td>新 App 进程</td>
+</tr>
+<tr>
+<td>6</td>
+<td>创建 Application、启动 Activity</td>
+<td>App 自己</td>
+</tr>
+<tr>
+<td>7</td>
+<td>首帧绘制完成，界面出现</td>
+<td>SurfaceFlinger</td>
+</tr>
+</tbody></table>
+<p>注意第 5 步：子进程里跑的入口是 <code>ActivityThread.main()</code>——你在源码里看到的那个 <code>main</code> 方法，<strong>其实就是这个进程的入口</strong>，和我们写 Java 时的 <code>main</code> 是一回事。</p>
+<h2 id="五、进程隔离：为什么一个-App-崩了不影响别的"><a href="#五、进程隔离：为什么一个-App-崩了不影响别的" class="headerlink" title="五、进程隔离：为什么一个 App 崩了不影响别的"></a>五、进程隔离：为什么一个 App 崩了不影响别的</h2><h3 id="5-1-每个进程有独立的地址空间"><a href="#5-1-每个进程有独立的地址空间" class="headerlink" title="5.1 每个进程有独立的地址空间"></a>5.1 每个进程有独立的地址空间</h3><p>因为每个 App 都是从 Zygote <code>fork</code> 出来的独立进程，内核给每个进程分配了<strong>独立的虚拟地址空间</strong>。A 进程的指针指向不到 B 进程的内存——这是硬件（MMU）级别保证的，不是靠软件检查。</p>
+<p>所以微信崩了，你正在看的抖音毫发无损。</p>
+<h3 id="5-2-每个-App-有独立的-UID"><a href="#5-2-每个-App-有独立的-UID" class="headerlink" title="5.2 每个 App 有独立的 UID"></a>5.2 每个 App 有独立的 UID</h3><p>除了内存隔离，Android 还给每个 App 分配了一个<strong>独立的 Linux UID</strong>（用户 ID）。你在 <code>adb shell ps</code> 里看到的 <code>u0_a123</code>，就是这个。</p>
+<p>这意味着：**两个 App 在 Linux 眼里是两个不同的”用户”**，一个用户自然读不了另一个用户的私有文件。这是 Android 沙箱的基础。</p>
+<blockquote>
+<p>UID 和 SELinux 怎么构成完整的权限体系，是另一篇文章的主题，这里先记住”每个 App 一个 UID”这个事实。</p>
+</blockquote>
+<h3 id="5-3-隔离的代价"><a href="#5-3-隔离的代价" class="headerlink" title="5.3 隔离的代价"></a>5.3 隔离的代价</h3><p>天下没有免费的午餐。进程隔离带来的直接后果是：</p>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个 App 崩溃不影响别人</td>
+<td>进程间不能直接读写对方内存</td>
+</tr>
+<tr>
+<td>安全边界清晰</td>
+<td>传数据必须走 IPC（进程间通信）</td>
+</tr>
+<tr>
+<td>内存互不干扰</td>
+<td>每次传数据都要序列化、拷贝</td>
+</tr>
+</tbody></table>
+<p>这个代价，就是 Android 必须要有一套进程间通信机制的原因——<strong>Binder</strong>。它为什么是驱动、为什么”一次拷贝”就能传数据，是下一篇的内容。</p>
+<h2 id="六、把这条链串起来"><a href="#六、把这条链串起来" class="headerlink" title="六、把这条链串起来"></a>六、把这条链串起来</h2><p>整条链路是：</p>
+<ol>
+<li><code>init</code> 进程启动 <strong>Zygote</strong></li>
+<li>Zygote 预加载 framework 类、资源、native 库</li>
+<li>收到启动 App 的请求</li>
+<li>执行 <code>fork()</code> 复制自己（COW 让只读页共享，几乎零内存开销）</li>
+<li>子进程执行 <code>ActivityThread.main()</code>，App 启动完成</li>
+</ol>
+<p>回顾一下每一步的”为什么”：</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>解决什么问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fork</code></td>
+<td>创建进程的唯一入口，靠复制自己继承环境</td>
+</tr>
+<tr>
+<td>COW</td>
+<td>让复制几乎零成本，只在真正写入时才复制</td>
+</tr>
+<tr>
+<td>Zygote</td>
+<td>避免每个 App 重复加载框架，把”初始化”成本变成一次性</td>
+</tr>
+<tr>
+<td>独立地址空间</td>
+<td>进程互不干扰，崩溃不传染</td>
+</tr>
+<tr>
+<td>独立 UID</td>
+<td>每个 App 一个 Linux 用户，构成沙箱基础</td>
+</tr>
+</tbody></table>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>程序是菜谱，进程是正在炒的菜</strong>：进程 &#x3D; 代码 + 一整套运行状态</li>
+<li><strong><code>fork</code> 是复制自己</strong>：一次调用两次返回，靠返回值区分父子</li>
+<li><strong>COW 是写时复制</strong>：先共享只读，谁写谁复制，按页进行</li>
+<li><strong>Zygote 是进程工厂</strong>：开机预加载，之后所有 App 都从它 fork，共享同一份框架内存</li>
+<li><strong>进程隔离靠硬件</strong>：独立地址空间 + 独立 UID，安全但代价是必须走 IPC</li>
+<li>你在 Android 里看到的一切”进程”行为——启动慢、内存占用、崩溃隔离——背后都是这几个 Linux 机制</li>
+</ul>
+<p>下一篇，我们从”进程之间怎么传数据”出发，看看 Binder 为什么被设计成一个<strong>驱动</strong>，而不是普通的 socket。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        
+        <a class="post-nav-item next" href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Binder 驱动做了什么：从进程隔离到跨进程传对象</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>100</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
