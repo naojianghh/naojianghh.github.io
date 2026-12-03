@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>系统调用：IPC 为什么天生就比本地调用慢 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">系统调用：IPC 为什么天生就比本地调用慢</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.1k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
+<p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
+<span id="more"></span>
+
+<h2 id="一、CPU-为什么要分”两态”"><a href="#一、CPU-为什么要分”两态”" class="headerlink" title="一、CPU 为什么要分”两态”"></a>一、CPU 为什么要分”两态”</h2><h3 id="1-1-一个思想实验"><a href="#1-1-一个思想实验" class="headerlink" title="1.1 一个思想实验"></a>1.1 一个思想实验</h3><p>假设 CPU 执行指令时不分级别。你的 App 里随手写一句”修改页表”或者”关掉中断”，会发生什么？</p>
+<ul>
+<li>整个系统直接崩溃</li>
+<li>或者某个恶意 App 偷偷读了另一个 App 的聊天记录</li>
+</ul>
+<p><strong>没有约束的能力等于危险。</strong> 所以 CPU 从硬件层面就规定：指令分两种，一种谁都能执行，一种只有”特权代码”能执行。</p>
+<h3 id="1-2-两种状态"><a href="#1-2-两种状态" class="headerlink" title="1.2 两种状态"></a>1.2 两种状态</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>用户态（User Mode）</th>
+<th>内核态（Kernel Mode）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>跑什么代码</td>
+<td>你的 App、普通库</td>
+<td>内核代码、驱动</td>
+</tr>
+<tr>
+<td>能执行的指令</td>
+<td>普通指令</td>
+<td>全部指令，包括特权指令</td>
+</tr>
+<tr>
+<td>能访问的内存</td>
+<td>只有自己的地址空间</td>
+<td>全部内存</td>
+</tr>
+<tr>
+<td>出错后果</td>
+<td>当前进程崩溃</td>
+<td>整个系统崩溃</td>
+</tr>
+</tbody></table>
+<p>类比：<strong>用户态像普通员工，只能进自己的工位；内核态像管理员，能进机房、能改电闸。</strong> 普通员工要用机房里的东西，必须打申请，由管理员代劳。</p>
+<h3 id="1-3-你天天在用，但没感觉"><a href="#1-3-你天天在用，但没感觉" class="headerlink" title="1.3 你天天在用，但没感觉"></a>1.3 你天天在用，但没感觉</h3><p>你写的每一行 Java&#x2F;Kotlin，只要碰了”资源”，背后都是申请：</p>
+<table>
+<thead>
+<tr>
+<th>你的代码</th>
+<th>实际发生的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>File.read()</code></td>
+<td>系统调用，进内核读磁盘</td>
+</tr>
+<tr>
+<td><code>socket.connect()</code></td>
+<td>系统调用，进内核建连接</td>
+</tr>
+<tr>
+<td><code>System.out.println()</code></td>
+<td>系统调用，进内核写屏幕</td>
+</tr>
+<tr>
+<td><code>new Thread().start()</code></td>
+<td>系统调用，进内核创建线程</td>
+</tr>
+</tbody></table>
+<p><strong>用户态程序永远不能直接操作硬件</strong>，只能”请求”内核代劳。</p>
+<h2 id="二、系统调用：用户态向内核”打报告”"><a href="#二、系统调用：用户态向内核”打报告”" class="headerlink" title="二、系统调用：用户态向内核”打报告”"></a>二、系统调用：用户态向内核”打报告”</h2><h3 id="2-1-它是怎么发生的"><a href="#2-1-它是怎么发生的" class="headerlink" title="2.1 它是怎么发生的"></a>2.1 它是怎么发生的</h3><p>系统调用不是普通函数调用。普通函数调用只是在同一个地址空间里跳来跳去；系统调用则要<strong>切换 CPU 的运行级别</strong>。</p>
+<p>过程大致是：</p>
+<ol>
+<li>用户态代码把”要办什么事、参数是什么”放进约定的寄存器</li>
+<li>执行一条特殊指令（x86 上是 <code>syscall</code>，ARM 上是 <code>svc</code>），CPU 收到后<strong>主动切换到内核态</strong></li>
+<li>内核根据编号查系统调用表，找到对应的处理函数</li>
+<li>内核执行完，把结果放回寄存器，再切回用户态</li>
+</ol>
+<p>这个”切过去再切回来”的过程，叫<strong>上下文切换</strong>（context switch）。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant U as 用户态
+    participant K as 内核态
+    U-&gt;&gt;U: 参数放进寄存器
+    U-&gt;&gt;K: 执行 syscall 指令，切换特权级
+    K-&gt;&gt;K: 查系统调用表，执行处理函数
+    K-&gt;&gt;K: 访问硬件 / 修改内核数据
+    K--&gt;&gt;U: 结果放回寄存器，切回用户态
+    U-&gt;&gt;U: 继续执行
+</code></pre>
+<h3 id="2-2-开销花在哪"><a href="#2-2-开销花在哪" class="headerlink" title="2.2 开销花在哪"></a>2.2 开销花在哪</h3><p>一次系统调用看起来”只是切一下”，但实际成本不低：</p>
+<table>
+<thead>
+<tr>
+<th>开销来源</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特权级切换</td>
+<td>CPU 要保存当前寄存器状态、切换栈</td>
+</tr>
+<tr>
+<td>缓存失效</td>
+<td>用户态的指令&#x2F;数据缓存可能被污染，回来要重新预热</td>
+</tr>
+<tr>
+<td>安全检查</td>
+<td>内核要校验参数地址是否合法，防止越界</td>
+</tr>
+<tr>
+<td>TLB 影响</td>
+<td>地址空间切换可能影响页表缓存</td>
+</tr>
+</tbody></table>
+<p>量级上，一次系统调用通常要<strong>几百纳秒到几微秒</strong>。单看不多，但高频调用时会积少成多。</p>
+<blockquote>
+<p>这就是为什么读文件要加缓冲：一次读 4KB，比读 4000 次 1 字节快几个数量级——省的是系统调用次数，不是磁盘速度。</p>
+</blockquote>
+<h2 id="三、IPC-为什么天生就慢"><a href="#三、IPC-为什么天生就慢" class="headerlink" title="三、IPC 为什么天生就慢"></a>三、IPC 为什么天生就慢</h2><p>现在可以回答核心问题了。一次跨进程调用，本质上要经过什么？</p>
+<h3 id="3-1-最少两次系统调用"><a href="#3-1-最少两次系统调用" class="headerlink" title="3.1 最少两次系统调用"></a>3.1 最少两次系统调用</h3><p>以 Binder 同步调用为例：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;Client 用户态&lt;br/&gt;binderProxy.add()&quot;] --&gt;|系统调用 1&lt;br/&gt;ioctl 提交事务| B[&quot;内核&lt;br/&gt;binder 驱动&quot;]
+    B --&gt;|唤醒| C[&quot;Server 用户态&lt;br/&gt;onTransact()&quot;]
+    C --&gt;|系统调用 2&lt;br/&gt;ioctl 提交 reply| B
+    B --&gt;|唤醒| D[&quot;Client 用户态&lt;br/&gt;拿到返回值&quot;]
+</code></pre>
+<ul>
+<li>Client 提交请求：一次系统调用</li>
+<li>Client 等结果：线程被挂起（还是一次调度切换）</li>
+<li>Server 处理：需要被唤醒（又是一次调度）</li>
+<li>Server 回复：一次系统调用</li>
+<li>Client 被唤醒：又一次调度</li>
+</ul>
+<p><strong>一次简单的远程调用，至少包含 2 次系统调用 + 2 次线程调度。</strong></p>
+<h3 id="3-2-还要加上数据拷贝"><a href="#3-2-还要加上数据拷贝" class="headerlink" title="3.2 还要加上数据拷贝"></a>3.2 还要加上数据拷贝</h3><p>除了”切换”，数据还要搬。传统 IPC 要搬两次：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>搬什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Client 用户内存 → 内核缓冲区</td>
+</tr>
+<tr>
+<td>2</td>
+<td>内核缓冲区 → Server 用户内存</td>
+</tr>
+</tbody></table>
+<p>Binder 把第 2 次省了（用 mmap 映射），但第 1 次无论如何省不掉。</p>
+<h3 id="3-3-和本地调用对比"><a href="#3-3-和本地调用对比" class="headerlink" title="3.3 和本地调用对比"></a>3.3 和本地调用对比</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>本地方法调用</th>
+<th>跨进程调用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特权级切换</td>
+<td>0 次</td>
+<td>至少 2 次</td>
+</tr>
+<tr>
+<td>数据拷贝</td>
+<td>0 次</td>
+<td>至少 1 次</td>
+</tr>
+<tr>
+<td>线程调度</td>
+<td>0 次</td>
+<td>至少 2 次</td>
+</tr>
+<tr>
+<td>典型耗时</td>
+<td>纳秒级</td>
+<td>微秒到毫秒级</td>
+</tr>
+</tbody></table>
+<p><strong>差了 3 个数量级以上。</strong> 这就是为什么”跨进程调用要少做、要批量做”。</p>
+<h2 id="四、为什么不能干脆全放内核态"><a href="#四、为什么不能干脆全放内核态" class="headerlink" title="四、为什么不能干脆全放内核态"></a>四、为什么不能干脆全放内核态</h2><p>既然内核态这么强，为什么不把 App 也放进内核态跑，省掉切换？</p>
+<p>因为那等于<strong>取消所有保护</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>如果全在内核态</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 能直接改页表</td>
+<td>一个 bug 就能让整机崩溃</td>
+</tr>
+<tr>
+<td>App 能读任意内存</td>
+<td>聊天记录、密码全部裸奔</td>
+</tr>
+<tr>
+<td>App 能关中断</td>
+<td>系统时钟直接停摆</td>
+</tr>
+</tbody></table>
+<p><strong>用户态的存在，是为了让”一个程序出错”最多只影响它自己。</strong> 这个隔离带来的安全感，远大于切换的开销。</p>
+<p>这也是 Android 敢让几十个第三方 App 同时跑的前提。</p>
+<h2 id="五、Android-里怎么减少这个开销"><a href="#五、Android-里怎么减少这个开销" class="headerlink" title="五、Android 里怎么减少这个开销"></a>五、Android 里怎么减少这个开销</h2><p>既然开销不可避免，工程上就绕着走：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>做法</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>批量合并</td>
+<td>一次调用带多个请求</td>
+<td>Binder 的 <code>transaction</code> 可打包多个 Parcel 操作</td>
+</tr>
+<tr>
+<td>共享内存</td>
+<td>大数据只传 fd，不传内容</td>
+<td>传大图用 ashmem</td>
+</tr>
+<tr>
+<td>异步化</td>
+<td><code>oneway</code> 调用，不等待</td>
+<td>通知类、日志类</td>
+</tr>
+<tr>
+<td>缓存结果</td>
+<td>减少重复请求</td>
+<td>系统服务常见做法</td>
+</tr>
+<tr>
+<td>减少调用次数</td>
+<td>合并请求</td>
+<td>业务层优化</td>
+</tr>
+</tbody></table>
+<p>一个典型例子：<strong>跨进程传 Bitmap 不要塞进 Parcel</strong>。正确做法是把像素数据放进共享内存，只通过 Binder 传一个文件描述符——这样 Binder 只搬 4 个字节，而不是几 MB。</p>
+<h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><ul>
+<li><strong>两态是硬件强制的</strong>：用户态只能干普通事，特权操作必须请内核代劳</li>
+<li><strong>系统调用 &#x3D; 切换特权级</strong>：一次切换有几百纳秒到几微秒的成本</li>
+<li><strong>IPC 慢在结构上</strong>：2 次以上系统调用 + 线程调度 + 数据拷贝，缺一不可</li>
+<li><strong>不能取消隔离</strong>：用户态保护的是”一个 App 崩了不影响全机”</li>
+<li><strong>工程上靠绕</strong>：批量、共享内存、异步、缓存</li>
+</ul>
+<p>下一篇讲<strong>虚拟内存和 mmap</strong>，看 Binder 是怎么把”两次拷贝”压缩成”一次”的，以及 MMKV 为什么敢说”写入即持久化”。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">一切皆文件：为什么 Binder 是一个&#34;驱动&#34;</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

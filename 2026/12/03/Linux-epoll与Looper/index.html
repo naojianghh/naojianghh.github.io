@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>每个 Android 开发者都背过一句话：<code>Looper.loop()</code> 是一个死循环，不断从 <code>MessageQueue</code> 里取消息。</p>
+<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。**它显然不是”傻转”**。</p>
+<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个”睡 - 醒”机制。</p>
+<span id="more"></span>
+
+<h2 id="一、先理解”阻塞”"><a href="#一、先理解”阻塞”" class="headerlink" title="一、先理解”阻塞”"></a>一、先理解”阻塞”</h2><h3 id="1-1-阻塞-I-O-是什么"><a href="#1-1-阻塞-I-O-是什么" class="headerlink" title="1.1 阻塞 I&#x2F;O 是什么"></a>1.1 阻塞 I&#x2F;O 是什么</h3><p>想象你去柜台办事，工作人员说”结果要等一会儿”。你有两种做法：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>对应</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>站在柜台前一直等</td>
+<td><strong>阻塞</strong></td>
+<td>你什么都干不了</td>
+</tr>
+<tr>
+<td>留个电话，办好了打给你</td>
+<td>非阻塞 + 事件通知</td>
+<td>你可以干别的</td>
+</tr>
+</tbody></table>
+<p>阻塞的意思是：<strong>调用方停下来，直到条件满足</strong>。对程序来说，就是线程被操作系统挂起，不占 CPU。</p>
+<h3 id="1-2-但”一个线程等一件事”太浪费"><a href="#1-2-但”一个线程等一件事”太浪费" class="headerlink" title="1.2 但”一个线程等一件事”太浪费"></a>1.2 但”一个线程等一件事”太浪费</h3><p>如果你的程序要同时等 100 个连接的数据，用阻塞 I&#x2F;O 就得开 100 个线程。每个线程占 1MB 栈，还要被操作系统调度——开销巨大。</p>
+<p>这就引出了多路复用。</p>
+<h2 id="二、多路复用：一个线程等很多件事"><a href="#二、多路复用：一个线程等很多件事" class="headerlink" title="二、多路复用：一个线程等很多件事"></a>二、多路复用：一个线程等很多件事</h2><h3 id="2-1-核心思想"><a href="#2-1-核心思想" class="headerlink" title="2.1 核心思想"></a>2.1 核心思想</h3><p><strong>与其开 100 个线程各等各的，不如开 1 个线程统一等，谁好了就处理谁。</strong></p>
+<p>这就是 I&#x2F;O 多路复用：一个线程监听多个文件描述符（fd），哪个有事件就返回哪个。</p>
+<h3 id="2-2-三代方案"><a href="#2-2-三代方案" class="headerlink" title="2.2 三代方案"></a>2.2 三代方案</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>select</code></td>
+<td>每次把所有 fd 拷给内核，内核遍历一遍</td>
+<td>fd 数量有上限（1024），每次全量遍历</td>
+</tr>
+<tr>
+<td><code>poll</code></td>
+<td>用链表代替位图，无数量上限</td>
+<td>还是要全量遍历</td>
+</tr>
+<tr>
+<td><code>epoll</code></td>
+<td>内核维护一个”关注列表”，事件就绪才通知</td>
+<td>几乎无遍历开销，数量无上限</td>
+</tr>
+</tbody></table>
+<p><strong>epoll 的关键改进</strong>：把”我要关注哪些 fd”这个登记动作，只做一次。之后内核自己维护，有事件才叫你。</p>
+<pre><code class="c">int epfd = epoll_create1(0);                    // 1. 创建一个 epoll 实例
+epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &amp;event);     // 2. 登记要关注的 fd
+epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
+</code></pre>
+<p>三个函数，对应三件事：<strong>建表、登记、等待</strong>。</p>
+<p><code>epoll_wait</code> 的第三个参数是超时时间：<code>-1</code> 表示无限等，<code>0</code> 表示立即返回，正数表示最多等这么久。</p>
+<h2 id="三、Looper-和-epoll-的关系"><a href="#三、Looper-和-epoll-的关系" class="headerlink" title="三、Looper 和 epoll 的关系"></a>三、Looper 和 epoll 的关系</h2><h3 id="3-1-一个关键事实：消息队列在用户态"><a href="#3-1-一个关键事实：消息队列在用户态" class="headerlink" title="3.1 一个关键事实：消息队列在用户态"></a>3.1 一个关键事实：消息队列在用户态</h3><p>很多人以为 Android 的消息队列在内核里。<strong>并不是</strong>。</p>
+<p><code>MessageQueue</code> 就是 Java 层的一个链表，完全在用户态。内核根本不知道你有哪些消息。</p>
+<p>那 <code>epoll</code> 在这里干什么？</p>
+<h3 id="3-2-epoll-只负责”睡”和”醒”"><a href="#3-2-epoll-只负责”睡”和”醒”" class="headerlink" title="3.2 epoll 只负责”睡”和”醒”"></a>3.2 epoll 只负责”睡”和”醒”</h3><p>Looper 的机制可以拆成两部分：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>在哪</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MessageQueue</code></td>
+<td>用户态</td>
+<td>存消息</td>
+</tr>
+<tr>
+<td><code>epoll</code> + <code>pipe</code></td>
+<td>内核态</td>
+<td>负责让主线程睡着、被叫醒</td>
+</tr>
+</tbody></table>
+<p><strong>epoll 不管理消息，它只管理”什么时候该醒”。</strong></p>
+<h3 id="3-3-用值班室打个比方"><a href="#3-3-用值班室打个比方" class="headerlink" title="3.3 用值班室打个比方"></a>3.3 用值班室打个比方</h3><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>对应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>值班员</td>
+<td><code>Looper</code></td>
+</tr>
+<tr>
+<td>信箱</td>
+<td><code>MessageQueue</code>（放消息）</td>
+</tr>
+<tr>
+<td>门铃</td>
+<td><code>pipe</code> &#x2F; <code>eventfd</code></td>
+</tr>
+<tr>
+<td>值班室的门</td>
+<td><code>epoll_wait</code></td>
+</tr>
+</tbody></table>
+<p>流程是这样的：</p>
+<ol>
+<li><strong>值班员检查信箱</strong>：有信就直接处理</li>
+<li><strong>信箱空了</strong>：值班员去值班室睡觉（<code>epoll_wait</code> 阻塞）</li>
+<li><strong>有人放信进信箱</strong>：同时按一下门铃（往 pipe 写一个字节）</li>
+<li><strong>门铃响</strong>：值班员醒来，回信箱取信</li>
+</ol>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;Looper.loop()&quot;] --&gt; B[&quot;MessageQueue.next()&quot;]
+    B --&gt; C&#123;&quot;队列有消息?&quot;&#125;
+    C --&gt;|有| D[&quot;取消息，分发给 Handler&quot;]
+    D --&gt; A
+    C --&gt;|没有| E[&quot;nativePollOnce&lt;br/&gt;调用 epoll_wait 睡眠&quot;]
+    E --&gt; F&#123;&quot;pipe 有事件?&quot;&#125;
+    F --&gt;|被写入| G[&quot;唤醒，回到 B 重新检查&quot;]
+    G --&gt; B
+</code></pre>
+<h3 id="3-4-为什么必须有个-pipe"><a href="#3-4-为什么必须有个-pipe" class="headerlink" title="3.4 为什么必须有个 pipe"></a>3.4 为什么必须有个 pipe</h3><p>问题来了：消息在用户态，内核不知道什么时候有新消息。那 <code>epoll_wait</code> 靠什么被唤醒？</p>
+<p>答案：<strong>靠一个专门的”门铃” fd</strong>。</p>
+<p>主线程的 Looper 初始化时，会创建一个 <code>pipe</code>（或 <code>eventfd</code>），把它的读端注册到 <code>epoll</code>。当有新消息入队时，代码会往 pipe 写一个字节——内核立刻感知到”这个 fd 有事件了”，把 <code>epoll_wait</code> 唤醒。</p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>具体做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入队</td>
+<td><code>MessageQueue.enqueueMessage()</code> 把消息挂到链表</td>
+</tr>
+<tr>
+<td>按门铃</td>
+<td>调用 <code>nativeWake()</code>，往 pipe 写一个字节</td>
+</tr>
+<tr>
+<td>醒来</td>
+<td><code>epoll_wait</code> 返回，<code>next()</code> 重新检查链表</td>
+</tr>
+</tbody></table>
+<p><strong>消息本身永远在用户态，pipe 只传递”有活了”这个信号。</strong> 这就是为什么必须多一个 pipe。</p>
+<h2 id="四、完整链路：从-sendMessage-到-handleMessage"><a href="#四、完整链路：从-sendMessage-到-handleMessage" class="headerlink" title="四、完整链路：从 sendMessage 到 handleMessage"></a>四、完整链路：从 sendMessage 到 handleMessage</h2><pre><code class="mermaid">sequenceDiagram
+    participant T as 工作线程
+    participant MQ as MessageQueue（用户态）
+    participant P as pipe（内核）
+    participant L as Looper（主线程）
+    T-&gt;&gt;MQ: sendMessage()
+    MQ-&gt;&gt;MQ: 按时间插入链表
+    MQ-&gt;&gt;P: nativeWake，写一个字节
+    P-&gt;&gt;L: epoll_wait 返回，主线程被唤醒
+    L-&gt;&gt;MQ: next() 重新取消息
+    MQ--&gt;&gt;L: 返回队头消息
+    L-&gt;&gt;L: dispatchMessage → handleMessage
+</code></pre>
+<p>注意那个”按时间插入链表”：<code>MessageQueue</code> 是按 <code>when</code>（执行时间）排序的。<code>next()</code> 取消息时如果队头还没到时间，会算出还差多少毫秒，作为 <code>epoll_wait</code> 的超时时间——<strong>睡到该执行的那一刻自动醒来</strong>，不需要别人叫。</p>
+<p>这就是 <code>postDelayed</code> 的底层实现：不是定时器，是”算好时间睡过去”。</p>
+<h2 id="五、几个开发时必须知道的结论"><a href="#五、几个开发时必须知道的结论" class="headerlink" title="五、几个开发时必须知道的结论"></a>五、几个开发时必须知道的结论</h2><table>
+<thead>
+<tr>
+<th>结论</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>主线程阻塞时不会占 CPU</strong></td>
+<td>它睡在 <code>epoll_wait</code> 里，不消耗 CPU</td>
+</tr>
+<tr>
+<td><strong>主线程卡死不是因为”在等”，而是因为”在算”</strong></td>
+<td>真正卡住主线程的是耗时计算，不是 <code>loop()</code> 本身</td>
+</tr>
+<tr>
+<td><strong><code>postDelayed</code> 精度依赖系统</strong></td>
+<td>睡多久由内核调度，不是精确到毫秒</td>
+</tr>
+<tr>
+<td><strong>消息队列在用户态，<code>epoll</code> 只负责唤醒</strong></td>
+<td>两者职责分离</td>
+</tr>
+<tr>
+<td><strong>每个线程的 Looper 都有自己的一套</strong></td>
+<td><code>ThreadLocal</code> 持有，线程间互不干扰</td>
+</tr>
+</tbody></table>
+<h3 id="一个常见误解"><a href="#一个常见误解" class="headerlink" title="一个常见误解"></a>一个常见误解</h3><p>“主线程一直在死循环，为什么不会 ANR？”</p>
+<p>因为 <strong><code>epoll_wait</code> 是阻塞的，不占 CPU</strong>。主线程只是在”待命”，有消息才干活。真正导致 ANR 的是：<strong>消息处理函数里做了耗时操作，导致下一条消息迟迟得不到处理</strong>。</p>
+<h2 id="六、为什么不用-Thread-阻塞读"><a href="#六、为什么不用-Thread-阻塞读" class="headerlink" title="六、为什么不用 Thread + 阻塞读"></a>六、为什么不用 Thread + 阻塞读</h2><p>那为什么不干脆用”一个线程阻塞读一个 socket”的模型？</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>100 个连接的开销</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一连接一线程</td>
+<td>100 个线程，100MB 栈 + 频繁调度</td>
+</tr>
+<tr>
+<td>epoll 单线程</td>
+<td>1 个线程 + 1 张关注表</td>
+</tr>
+</tbody></table>
+<p>线程是有成本的：栈内存、调度切换、上下文保存。epoll 用”事件驱动”把这份成本压到最低。</p>
+<p><strong>这也是 Android 主线程能”只用一个线程处理所有 UI 消息”的底气。</strong></p>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>阻塞</strong>：线程被挂起，不占 CPU</li>
+<li><strong>多路复用</strong>：一个线程等多个 fd，<code>epoll</code> 是其中最高效的</li>
+<li><strong>epoll 三函数</strong>：<code>create</code> 建表、<code>ctl</code> 登记、<code>wait</code> 等待</li>
+<li><strong>Looper 的真相</strong>：消息队列在用户态，<code>epoll</code> 只负责睡着和被叫醒</li>
+<li><strong>pipe 是门铃</strong>：消息入队时写一个字节，唤醒 <code>epoll_wait</code></li>
+<li>**<code>postDelayed</code>**：把剩余时间作为超时传给 <code>epoll_wait</code>，睡到点自动醒</li>
+<li><strong>主线程不卡</strong>：因为它在睡，不是在做</li>
+</ul>
+<p>下一篇讲<strong>调度和优先级</strong>：既然主线程是”睡醒干活”的模型，那当它该醒却醒不来（CPU 被别的线程占着）时，会发生什么——ANR 和卡顿的真正来源。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux%E8%B0%83%E5%BA%A6%E4%B8%8EANR%E5%8D%A1%E9%A1%BF/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">调度与优先级：ANR 和卡顿到底是怎么来的</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">OOM Killer 与 cgroup：你的后台 App 为什么总是被杀</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

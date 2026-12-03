@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>调度与优先级：ANR 和卡顿到底是怎么来的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">调度与优先级：ANR 和卡顿到底是怎么来的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说主线程大部分时间在 <code>epoll_wait</code> 里睡着，不占 CPU。那为什么还会 ANR、还会卡？</p>
+<p>因为”睡着”和”该醒了却醒不来”是两件事。CPU 是所有线程抢的资源，你的主线程想跑，得先抢到 CPU。</p>
+<p>这一篇讲清楚：<strong>调度是怎么分配 CPU 的，以及为什么优先级救不了烂代码。</strong></p>
+<span id="more"></span>
+
+<h2 id="一、CPU-只有几个，线程有几百个"><a href="#一、CPU-只有几个，线程有几百个" class="headerlink" title="一、CPU 只有几个，线程有几百个"></a>一、CPU 只有几个，线程有几百个</h2><h3 id="1-1-并发的真相"><a href="#1-1-并发的真相" class="headerlink" title="1.1 并发的真相"></a>1.1 并发的真相</h3><p>你的手机可能只有 8 个 CPU 核心，但系统里同时有几百上千个线程。它们”同时”运行，其实是<strong>轮流使用</strong>。</p>
+<p>内核里负责”决定谁先跑、跑多久”的模块，叫<strong>调度器</strong>。</p>
+<h3 id="1-2-时间片"><a href="#1-2-时间片" class="headerlink" title="1.2 时间片"></a>1.2 时间片</h3><p>最简单的调度思路：给每个线程一小段时间（时间片），用完就换下一个。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>时间片</td>
+<td>一个线程一次能连续跑多久，通常几毫秒到几十毫秒</td>
+</tr>
+<tr>
+<td>抢占</td>
+<td>时间片用完，内核强制切换，线程自己说了不算</td>
+</tr>
+<tr>
+<td>上下文切换</td>
+<td>换线程时要保存&#x2F;恢复寄存器、栈指针等状态</td>
+</tr>
+</tbody></table>
+<p><strong>“同时运行”是假象，本质是快速轮换。</strong> 切换本身也要花时间，所以时间片不能太短（切换太频繁）也不能太长（响应变慢）。</p>
+<h3 id="1-3-CFS：Linux-的默认调度器"><a href="#1-3-CFS：Linux-的默认调度器" class="headerlink" title="1.3 CFS：Linux 的默认调度器"></a>1.3 CFS：Linux 的默认调度器</h3><p>现代 Linux 用的是 <strong>CFS</strong>（Completely Fair Scheduler，完全公平调度）。它的核心思想很朴素：</p>
+<blockquote>
+<p><strong>谁过去得到的 CPU 时间少，接下来就优先让它跑。</strong></p>
+</blockquote>
+<p>为了实现”公平”，它给每个线程维护一个”虚拟运行时间”：跑得越多的线程，虚拟时间增长越快，越难被再次选中。</p>
+<h2 id="二、优先级：让”重要”的线程多跑一点"><a href="#二、优先级：让”重要”的线程多跑一点" class="headerlink" title="二、优先级：让”重要”的线程多跑一点"></a>二、优先级：让”重要”的线程多跑一点</h2><h3 id="2-1-nice-值"><a href="#2-1-nice-值" class="headerlink" title="2.1 nice 值"></a>2.1 nice 值</h3><p>Linux 用 <strong>nice 值</strong>表达优先级，范围 <strong>-20 到 19</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>nice 值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>-20</td>
+<td>最高优先级，最”不客气”（最不让着别人）</td>
+</tr>
+<tr>
+<td>0</td>
+<td>默认</td>
+</tr>
+<tr>
+<td>19</td>
+<td>最低优先级，最”nice”（最谦让）</td>
+</tr>
+</tbody></table>
+<p>名字的由来很有意思：值越高，这个线程越”友善”，越愿意把 CPU 让给别人。</p>
+<p><strong>注意</strong>：调低 nice 值（提高优先级）需要特权。普通进程只能往”更友善”的方向调。</p>
+<h3 id="2-2-实时优先级"><a href="#2-2-实时优先级" class="headerlink" title="2.2 实时优先级"></a>2.2 实时优先级</h3><p>除了 CFS，Linux 还有<strong>实时调度</strong>（<code>SCHED_FIFO</code>、<code>SCHED_RR</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SCHED_NORMAL</code></td>
+<td>普通线程，走 CFS</td>
+</tr>
+<tr>
+<td><code>SCHED_FIFO</code></td>
+<td>实时，先来先跑，不被普通线程抢占</td>
+</tr>
+<tr>
+<td><code>SCHED_RR</code></td>
+<td>实时，但同优先级之间轮转</td>
+</tr>
+</tbody></table>
+<p>实时线程优先级高于所有普通线程。<strong>音频、显示合成、输入处理</strong>这类”晚一点就出事”的任务，通常用实时策略。</p>
+<p><strong>风险</strong>：实时线程如果死循环，会把 CPU 完全占死，普通线程永远得不到执行。所以普通 App 拿不到实时权限。</p>
+<h2 id="三、Android-怎么用这套机制"><a href="#三、Android-怎么用这套机制" class="headerlink" title="三、Android 怎么用这套机制"></a>三、Android 怎么用这套机制</h2><h3 id="3-1-线程优先级的调整"><a href="#3-1-线程优先级的调整" class="headerlink" title="3.1 线程优先级的调整"></a>3.1 线程优先级的调整</h3><p>Android 提供了 <code>Process.setThreadPriority()</code>，底层就是设置 nice 值：</p>
+<pre><code class="java">// 把当前线程调成后台优先级（更友善，更少抢 CPU）
+Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+
+// 主线程默认是 THREAD_PRIORITY_DEFAULT = 0
+</code></pre>
+<p>常见的几个常量：</p>
+<table>
+<thead>
+<tr>
+<th>常量</th>
+<th>值</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>THREAD_PRIORITY_DEFAULT</code></td>
+<td>0</td>
+<td>主线程、普通工作</td>
+</tr>
+<tr>
+<td><code>THREAD_PRIORITY_BACKGROUND</code></td>
+<td>10</td>
+<td>后台任务，尽量不抢前台资源</td>
+</tr>
+<tr>
+<td><code>THREAD_PRIORITY_DISPLAY</code></td>
+<td>-4</td>
+<td>渲染相关</td>
+</tr>
+<tr>
+<td><code>THREAD_PRIORITY_URGENT_AUDIO</code></td>
+<td>-19</td>
+<td>音频</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-系统会主动调整"><a href="#3-2-系统会主动调整" class="headerlink" title="3.2 系统会主动调整"></a>3.2 系统会主动调整</h3><p>不只开发者会调，系统也在动态调整：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>系统动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 切到前台</td>
+<td>提升主线程优先级</td>
+</tr>
+<tr>
+<td>App 切到后台</td>
+<td>降低优先级</td>
+</tr>
+<tr>
+<td>输入事件到来</td>
+<td>临时提升接收方的优先级</td>
+</tr>
+</tbody></table>
+<p><strong>目的</strong>：让”用户正在感知”的线程优先拿到 CPU。</p>
+<h3 id="3-3-但优先级不是万能的"><a href="#3-3-但优先级不是万能的" class="headerlink" title="3.3 但优先级不是万能的"></a>3.3 但优先级不是万能的</h3><p>优先级只决定”排队顺序”，不能决定”跑多久”。如果你的主线程里有一个 5 秒的耗时计算，<strong>再高的优先级也救不了</strong>——它照样会占着 CPU 5 秒，期间消息队列全部堵住。</p>
+<h2 id="四、ANR：主线程”该醒却醒不来”"><a href="#四、ANR：主线程”该醒却醒不来”" class="headerlink" title="四、ANR：主线程”该醒却醒不来”"></a>四、ANR：主线程”该醒却醒不来”</h2><h3 id="4-1-ANR-是什么"><a href="#4-1-ANR-是什么" class="headerlink" title="4.1 ANR 是什么"></a>4.1 ANR 是什么</h3><p><strong>ANR</strong>（Application Not Responding）：应用无响应。系统弹窗问你”要等待还是关闭”。</p>
+<p>触发条件：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>超时时间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入事件（点击、按键）5 秒未处理</td>
+<td>5 秒</td>
+</tr>
+<tr>
+<td>BroadcastReceiver 未执行完</td>
+<td>10 秒（前台）&#x2F; 60 秒（后台）</td>
+</tr>
+<tr>
+<td>Service 未执行完</td>
+<td>20 秒（前台）&#x2F; 200 秒（后台）</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-本质原因"><a href="#4-2-本质原因" class="headerlink" title="4.2 本质原因"></a>4.2 本质原因</h3><p>回顾上一篇：主线程靠 <code>Looper</code> 循环取消息、处理消息。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;输入事件到达&lt;br/&gt;进入消息队列&quot;] --&gt; B[&quot;主线程 next() 取消息&quot;]
+    B --&gt; C&#123;&quot;主线程在干什么?&quot;&#125;
+    C --&gt;|空闲，睡在 epoll_wait| D[&quot;立刻被唤醒，处理事件&quot;]
+    D --&gt; E[&quot;正常响应&quot;]
+    C --&gt;|正在执行耗时任务| F[&quot;消息排队等着&quot;]
+    F --&gt; G&#123;&quot;超过 5 秒?&quot;&#125;
+    G --&gt;|是| H[&quot;ANR&quot;]
+</code></pre>
+<p><strong>ANR 不是”主线程死了”，而是”主线程忙得没空理你”。</strong></p>
+<h3 id="4-3-三种典型-ANR"><a href="#4-3-三种典型-ANR" class="headerlink" title="4.3 三种典型 ANR"></a>4.3 三种典型 ANR</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>触发原因</th>
+<th>常见写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入超时</td>
+<td>主线程在做耗时操作</td>
+<td>主线程读数据库、解析大 JSON</td>
+</tr>
+<tr>
+<td>广播超时</td>
+<td><code>onReceive</code> 里做耗时活</td>
+<td>在广播里同步请求网络</td>
+</tr>
+<tr>
+<td>Service 超时</td>
+<td><code>onStartCommand</code> 里做耗时活</td>
+<td>在 Service 里同步下载</td>
+</tr>
+</tbody></table>
+<p><strong>共同点：都在主线程做了本该放到子线程的事。</strong></p>
+<h2 id="五、卡顿：掉帧的本质"><a href="#五、卡顿：掉帧的本质" class="headerlink" title="五、卡顿：掉帧的本质"></a>五、卡顿：掉帧的本质</h2><h3 id="5-1-一帧只有-16-6-毫秒"><a href="#5-1-一帧只有-16-6-毫秒" class="headerlink" title="5.1 一帧只有 16.6 毫秒"></a>5.1 一帧只有 16.6 毫秒</h3><p>屏幕刷新率 60Hz，意味着每秒画 60 帧，每帧只有：</p>
+<pre><code>1000ms ÷ 60 ≈ 16.6ms
+</code></pre>
+<p>这 16.6ms 里，主线程要做完：测量、布局、绘制、提交。<strong>任何一环超时，这一帧就画不出来</strong>，用户看到的就是”卡了一下”。</p>
+<h3 id="5-2-卡顿和-ANR-是同一件事的两个程度"><a href="#5-2-卡顿和-ANR-是同一件事的两个程度" class="headerlink" title="5.2 卡顿和 ANR 是同一件事的两个程度"></a>5.2 卡顿和 ANR 是同一件事的两个程度</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>卡顿</th>
+<th>ANR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>主线程没在 16.6ms 内完成一帧</td>
+<td>主线程超过 5 秒没处理输入</td>
+</tr>
+<tr>
+<td>程度</td>
+<td>轻，掉几帧</td>
+<td>重，系统弹窗</td>
+</tr>
+<tr>
+<td>原因</td>
+<td>完全相同：主线程被占用</td>
+<td>同左</td>
+</tr>
+</tbody></table>
+<p><strong>卡顿是 ANR 的早期信号。</strong> 一个持续掉帧的页面，离 ANR 只差一个更重的操作。</p>
+<h3 id="5-3-调度能帮什么，不能帮什么"><a href="#5-3-调度能帮什么，不能帮什么" class="headerlink" title="5.3 调度能帮什么，不能帮什么"></a>5.3 调度能帮什么，不能帮什么</h3><table>
+<thead>
+<tr>
+<th>调度能做的</th>
+<th>调度做不到的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>让重要线程优先拿到 CPU</td>
+<td>让 5 秒的计算变成 1 秒</td>
+</tr>
+<tr>
+<td>减少无关线程的干扰</td>
+<td>消除主线程里的 I&#x2F;O 阻塞</td>
+</tr>
+<tr>
+<td>降低上下文切换的抖动</td>
+<td>弥补糟糕的代码设计</td>
+</tr>
+</tbody></table>
+<p><strong>优先级是”分配”，不是”加速”。</strong> 你不可能靠调优先级让一段 O(n²) 的算法变快。</p>
+<h2 id="六、真正有效的做法"><a href="#六、真正有效的做法" class="headerlink" title="六、真正有效的做法"></a>六、真正有效的做法</h2><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主线程做网络&#x2F;数据库</td>
+<td>切到 IO 线程，结果回主线程</td>
+</tr>
+<tr>
+<td>主线程解析大 JSON</td>
+<td>后台解析，只把结果交给 UI</td>
+</tr>
+<tr>
+<td>频繁 GC 造成卡顿</td>
+<td>减少临时对象、复用</td>
+</tr>
+<tr>
+<td>布局层级过深</td>
+<td>用 ConstraintLayout、减少嵌套</td>
+</tr>
+<tr>
+<td>频繁刷新 UI</td>
+<td>合并更新、减少重绘</td>
+</tr>
+</tbody></table>
+<p><strong>一句话</strong>：调度解决”抢不抢得到 CPU”，代码质量决定”需要多久 CPU”。后者才是根本。</p>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>调度器</strong>：CPU 是抢的，CFS 按”谁跑得少谁优先”分配</li>
+<li><strong>nice 值</strong>：-20 到 19，越低越优先，调高优先级需要特权</li>
+<li><strong>实时调度</strong>：给”晚一点就出事”的任务用，普通 App 拿不到</li>
+<li><strong>ANR 本质</strong>：主线程忙得没空处理输入，不是”死了”</li>
+<li><strong>卡顿本质</strong>：16.6ms 内没画完一帧，和 ANR 同源</li>
+<li><strong>优先级不是加速器</strong>：只能调整排队顺序，救不了烂代码</li>
+</ul>
+<p>下一篇讲<strong>沙箱</strong>：UID 和 SELinux。为什么一个 App 读不到另一个 App 的数据，为什么 root 能突破一切——安全边界到底划在哪。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux-UID%E4%B8%8ESELinux%E6%B2%99%E7%AE%B1/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">UID 与 SELinux：Android 沙箱是怎么把 App 关起来的</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

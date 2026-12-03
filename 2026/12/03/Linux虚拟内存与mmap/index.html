@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34; | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.6k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称”写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
+<p>同一个机制，撑起了 Android 里两个最重要的组件。这一篇把它讲透。</p>
+<span id="more"></span>
+
+<h2 id="一、为什么每个进程都”以为自己有整块内存”"><a href="#一、为什么每个进程都”以为自己有整块内存”" class="headerlink" title="一、为什么每个进程都”以为自己有整块内存”"></a>一、为什么每个进程都”以为自己有整块内存”</h2><h3 id="1-1-一个反直觉的事实"><a href="#1-1-一个反直觉的事实" class="headerlink" title="1.1 一个反直觉的事实"></a>1.1 一个反直觉的事实</h3><p>你写 <code>int* p = malloc(100)</code>，拿到一个地址比如 <code>0x7f001200</code>。但此时物理内存里<strong>可能根本没有分配任何东西</strong>——这块地址只是被”登记”了一下。</p>
+<p>更神奇的是：你手机只有 8GB 内存，但十几个 App 各自都以为自己能用几个 GB。</p>
+<h3 id="1-2-虚拟内存：给每个进程一张”假地图”"><a href="#1-2-虚拟内存：给每个进程一张”假地图”" class="headerlink" title="1.2 虚拟内存：给每个进程一张”假地图”"></a>1.2 虚拟内存：给每个进程一张”假地图”</h3><p>答案是<strong>虚拟内存</strong>：每个进程看到的地址，都不是物理内存的真实地址，而是一张”假地图”上的坐标。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>虚拟地址</th>
+<th>物理地址</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁看得见</td>
+<td>进程自己</td>
+<td>只有内核和硬件知道</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>每个进程都以为自己独占一大片</td>
+<td>全机共享，真实有限</td>
+</tr>
+<tr>
+<td>是否一定要有实物</td>
+<td>不一定，可以”欠着”</td>
+<td>一定有</td>
+</tr>
+</tbody></table>
+<p>真正把”假地址”翻译成”真地址”的，是 CPU 里的一个硬件单元：<strong>MMU</strong>（内存管理单元），它查的那张表叫<strong>页表</strong>。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;进程里的虚拟地址&lt;br/&gt;0x7f001200&quot;] --&gt; B[&quot;MMU 查页表&quot;]
+    B --&gt; C[&quot;物理内存&lt;br/&gt;实际那一页&quot;]
+</code></pre>
+<h3 id="1-3-虚拟内存解决了三个大问题"><a href="#1-3-虚拟内存解决了三个大问题" class="headerlink" title="1.3 虚拟内存解决了三个大问题"></a>1.3 虚拟内存解决了三个大问题</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>没有虚拟内存会怎样</th>
+<th>有了虚拟内存</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>隔离</td>
+<td>A 进程能直接读写 B 进程内存</td>
+<td>页表里根本没有对方的映射，访问直接报错</td>
+</tr>
+<tr>
+<td>碎片</td>
+<td>程序必须找一块连续的物理内存</td>
+<td>虚拟地址连续，物理页可以散落各处</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>只能用物理内存装得下的量</td>
+<td>可以”借用”磁盘（swap），还能延迟分配</td>
+</tr>
+</tbody></table>
+<p><strong>进程隔离的硬件基础就是页表</strong>：A 进程的页表里没有 B 进程的物理页，所以 A 怎么都访问不到 B。这不是软件检查，是硬件拦截。</p>
+<h2 id="二、缺页中断：用到才给"><a href="#二、缺页中断：用到才给" class="headerlink" title="二、缺页中断：用到才给"></a>二、缺页中断：用到才给</h2><h3 id="2-1-懒惰的分配策略"><a href="#2-1-懒惰的分配策略" class="headerlink" title="2.1 懒惰的分配策略"></a>2.1 懒惰的分配策略</h3><p><code>malloc</code> 之后，内核只记了一笔账：”这个进程应该有 100 字节”，但<strong>物理页一个都没给</strong>。真正分配发生在第一次读写时：</p>
+<ol>
+<li>进程访问某个虚拟地址</li>
+<li>MMU 查页表，发现”这一页没有映射”</li>
+<li>CPU 触发<strong>缺页中断</strong>，交给内核</li>
+<li>内核分配一个物理页、填好页表、返回</li>
+<li>进程重新执行那条指令，这次成功了</li>
+</ol>
+<p><strong>按需分配</strong>是这个机制的核心：不用的内存不占，用了才给。</p>
+<h3 id="2-2-这个机制顺便实现了-COW"><a href="#2-2-这个机制顺便实现了-COW" class="headerlink" title="2.2 这个机制顺便实现了 COW"></a>2.2 这个机制顺便实现了 COW</h3><p>上一篇讲的写时复制，就是缺页中断的一个应用：</p>
+<ul>
+<li><code>fork</code> 时，父子进程的页表都指向同一批物理页，标记为<strong>只读</strong></li>
+<li>谁要写，触发缺页中断</li>
+<li>内核复制一份新的物理页，把写的那方的页表改指向新页、改成可写</li>
+</ul>
+<p><strong>同一个硬件机制，撑起了”延迟分配”和”写时复制”两个功能。</strong></p>
+<h2 id="三、mmap：把文件”搬进”地址空间"><a href="#三、mmap：把文件”搬进”地址空间" class="headerlink" title="三、mmap：把文件”搬进”地址空间"></a>三、mmap：把文件”搬进”地址空间</h2><h3 id="3-1-mmap-做了什么"><a href="#3-1-mmap-做了什么" class="headerlink" title="3.1 mmap 做了什么"></a>3.1 mmap 做了什么</h3><p><code>mmap</code>（memory map）是一句很朴素的话：<strong>把一段文件或设备的内容，映射到我进程的地址空间里</strong>。</p>
+<p>映射之后，你读写这块内存，就等于读写那个文件——不需要 <code>read</code> &#x2F; <code>write</code>。</p>
+<pre><code class="c">int fd = open(&quot;data.bin&quot;, O_RDWR);
+char* p = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+
+p[0] = &#39;A&#39;;   // 这行等于往文件第一个字节写 &#39;A&#39;
+</code></pre>
+<p>对比一下两种写法：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>传统读写</th>
+<th>mmap</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读数据</td>
+<td><code>read(fd, buf, n)</code> 拷贝到 buf</td>
+<td>直接访问指针</td>
+</tr>
+<tr>
+<td>写数据</td>
+<td><code>write(fd, buf, n)</code> 拷贝到内核</td>
+<td>直接改指针指向的内存</td>
+</tr>
+<tr>
+<td>系统调用次数</td>
+<td>每次读写一次</td>
+<td>只有 mmap 一次</td>
+</tr>
+<tr>
+<td>适合场景</td>
+<td>顺序读大文件</td>
+<td>频繁随机访问、多进程共享</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-两种映射：共享-vs-私有"><a href="#3-2-两种映射：共享-vs-私有" class="headerlink" title="3.2 两种映射：共享 vs 私有"></a>3.2 两种映射：共享 vs 私有</h3><table>
+<thead>
+<tr>
+<th>标志</th>
+<th>含义</th>
+<th>改动会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MAP_SHARED</code></td>
+<td>共享映射</td>
+<td>改动会写回文件，其他映射同一文件的进程也能看到</td>
+</tr>
+<tr>
+<td><code>MAP_PRIVATE</code></td>
+<td>私有映射</td>
+<td>改动只对自己可见（触发 COW，不影响文件）</td>
+</tr>
+</tbody></table>
+<p>**Binder 和 MMKV 用的都是 <code>MAP_SHARED</code>**——因为它们都要求”我写的，别人&#x2F;磁盘也能看到”。</p>
+<h2 id="四、Binder-的一次拷贝是怎么省出来的"><a href="#四、Binder-的一次拷贝是怎么省出来的" class="headerlink" title="四、Binder 的一次拷贝是怎么省出来的"></a>四、Binder 的一次拷贝是怎么省出来的</h2><h3 id="4-1-两次拷贝-vs-一次拷贝"><a href="#4-1-两次拷贝-vs-一次拷贝" class="headerlink" title="4.1 两次拷贝 vs 一次拷贝"></a>4.1 两次拷贝 vs 一次拷贝</h3><p>传统 IPC（Socket、管道）：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;Client 用户空间&quot;] --&gt;|拷贝 1| B[&quot;内核缓冲区&quot;]
+    B --&gt;|拷贝 2| C[&quot;Server 用户空间&quot;]
+</code></pre>
+<p>Binder：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;Client 用户空间&quot;] --&gt;|唯一的拷贝| B[&quot;内核 binder 缓冲区&quot;]
+    B -. mmap 映射，Server 直接读 .-&gt; C[&quot;Server 用户空间&quot;]
+</code></pre>
+<p>关键在虚线：内核里那块 binder 缓冲区，<strong>被 <code>mmap</code> 映射进了 Server 进程的地址空间</strong>。所以 Server 读它的时候，读的就是内核里那份数据，不存在”再拷一次”。</p>
+<h3 id="4-2-具体过程"><a href="#4-2-具体过程" class="headerlink" title="4.2 具体过程"></a>4.2 具体过程</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发生什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Server 启动</td>
+<td>打开 <code>/dev/binder</code>，用 <code>mmap</code> 把内核缓冲区映射到自己进程</td>
+</tr>
+<tr>
+<td>2. Client 发请求</td>
+<td>数据从 Client 用户空间拷进内核 binder 缓冲区（<strong>唯一一次拷贝</strong>）</td>
+</tr>
+<tr>
+<td>3. 驱动通知</td>
+<td>Server 的 binder 线程被唤醒</td>
+</tr>
+<tr>
+<td>4. Server 读取</td>
+<td>因为已经映射，直接读那块内存就是数据</td>
+</tr>
+</tbody></table>
+<h3 id="4-3-一个常见误解"><a href="#4-3-一个常见误解" class="headerlink" title="4.3 一个常见误解"></a>4.3 一个常见误解</h3><p>“一次拷贝”不等于”零拷贝”。<strong>Client → 内核这一次是实打实拷了的</strong>，省掉的是”内核 → Server”那一次。</p>
+<p>真正接近零拷贝的是共享内存（双方都映射同一块物理页，谁都不拷），但它没有调用语义、没有身份校验，所以 Android 只在传大数据时才用它。</p>
+<h2 id="五、MMKV-为什么敢说”写完即持久化”"><a href="#五、MMKV-为什么敢说”写完即持久化”" class="headerlink" title="五、MMKV 为什么敢说”写完即持久化”"></a>五、MMKV 为什么敢说”写完即持久化”</h2><h3 id="5-1-普通写文件的流程"><a href="#5-1-普通写文件的流程" class="headerlink" title="5.1 普通写文件的流程"></a>5.1 普通写文件的流程</h3><p>如果用普通的 <code>write</code> 写文件：</p>
+<pre><code>你的内存 → write() → 内核页缓存 → 内核择机刷盘 → 磁盘
+</code></pre>
+<p>问题是：<strong>数据进了内核页缓存，还没到磁盘</strong>。如果进程在这时被杀，数据还在（因为在内核里），但如果<strong>整机断电</strong>，就可能丢。</p>
+<h3 id="5-2-MMKV-的做法"><a href="#5-2-MMKV-的做法" class="headerlink" title="5.2 MMKV 的做法"></a>5.2 MMKV 的做法</h3><p>MMKV 用 <code>mmap</code> 把一个文件映射进进程：</p>
+<pre><code class="c">int fd = open(&quot;mmkv.default&quot;, O_RDWR);
+void* ptr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+
+// 写入就是改内存
+*(int*)(ptr + offset) = 42;
+</code></pre>
+<p>这样做的好处：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写入极快</td>
+<td>只是改内存，没有系统调用</td>
+</tr>
+<tr>
+<td>进程被杀不丢</td>
+<td>数据已经在内核页缓存里，内核还活着</td>
+</tr>
+<tr>
+<td>读也极快</td>
+<td>直接读内存，没有 <code>read</code> 拷贝</td>
+</tr>
+</tbody></table>
+<h3 id="5-3-那它和”真正落盘”差多少"><a href="#5-3-那它和”真正落盘”差多少" class="headerlink" title="5.3 那它和”真正落盘”差多少"></a>5.3 那它和”真正落盘”差多少</h3><p><code>mmap</code> 写入后，数据先落在<strong>内核页缓存</strong>。内核会在合适的时机把它刷到磁盘。所以：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>数据在不在</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进程被杀</td>
+<td><strong>在</strong>（内核页缓存还活着）</td>
+</tr>
+<tr>
+<td>系统正常重启</td>
+<td><strong>在</strong>（刷盘前会有 sync）</td>
+</tr>
+<tr>
+<td>突然断电</td>
+<td><strong>可能丢</strong>最后几毫秒的数据</td>
+</tr>
+</tbody></table>
+<p>这就是为什么 MMKV 的定位是”<strong>崩溃安全</strong>“，而不是”断电绝对安全”。真要保证断电不丢，得在关键写入后调用 <code>msync</code> 强制刷盘，但那会牺牲性能。</p>
+<blockquote>
+<p><code>SharedPreferences</code> 用的是普通 <code>write</code> + 异步刷盘，<code>apply()</code> 在进程被杀时可能丢数据。这是 MMKV 替代它的核心原因。</p>
+</blockquote>
+<h2 id="六、Android-里还有哪些地方用到-mmap"><a href="#六、Android-里还有哪些地方用到-mmap" class="headerlink" title="六、Android 里还有哪些地方用到 mmap"></a>六、Android 里还有哪些地方用到 mmap</h2><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Binder</td>
+<td>内核缓冲区映射进进程</td>
+</tr>
+<tr>
+<td>MMKV</td>
+<td>文件映射，实现高性能 KV</td>
+</tr>
+<tr>
+<td>ashmem</td>
+<td>匿名共享内存，传大图&#x2F;大块数据</td>
+</tr>
+<tr>
+<td>APK 加载</td>
+<td>直接映射 APK 文件，按需读取</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>SQLite 的 WAL 模式部分用到</td>
+</tr>
+</tbody></table>
+<p><strong>记住一句话</strong>：只要你想”不拷贝就访问”，答案几乎都是 <code>mmap</code>。</p>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>虚拟内存</strong>：每个进程一张假地图，MMU + 页表负责翻译</li>
+<li><strong>隔离靠页表</strong>：A 的页表里没有 B 的物理页，硬件层面就访问不到</li>
+<li><strong>缺页中断</strong>：按需分配，顺便实现了 COW</li>
+<li><strong>mmap</strong>：把文件或设备映射进地址空间，读写指针等于读写文件</li>
+<li><strong>Binder 一次拷贝</strong>：内核 buffer 映射给 Server，省掉”内核 → 接收方”那次</li>
+<li><strong>MMKV 快</strong>：写内存即写文件，进程被杀不丢，但断电可能丢最后几毫秒</li>
+</ul>
+<p>下一篇换个方向：内存不够时，系统是怎么决定”杀谁”的——OOM Killer 和 cgroup，以及你的后台 App 为什么总是死得莫名其妙。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">OOM Killer 与 cgroup：你的后台 App 为什么总是被杀</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">系统调用：IPC 为什么天生就比本地调用慢</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -184,8 +184,8 @@
         
 
 <div class="post">
-    <a href="/2026/07/15/Jetpack-Compose%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%8E%9F%E7%90%86/">
-        <h2 class="post-title">Jetpack Compose 基础与原理</h2>
+    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">Service详解：启动方式、生命周期与后台限制</h2>
     </a>
     <div class="category-and-date">
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/15
+            2026/9/7
         </span>
         
         
@@ -210,7 +210,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Jetpack Compose 是 Google 推出的 Android 声明式 UI 框架。听起来很玄乎？其实核心思想就一句话：<strong>你告诉系统”UI 应该长什么样”，系统自己搞定怎么画。</strong></p>
+            <p>Service（服务）是 Android 四大组件之一，负责在后台执行不依赖界面的任务。很多初学者对它有两个根深蒂固的误解：以为 Service 会自动开线程、以为它的生命周期里也有 <code>onStart</code>&#x2F;<code>onStop</code>。这篇文章会用最简单的方式把 Service 讲透：它是什么、为什么需要它、怎么正确使用它，以及那些让人踩坑的版本限制。</p>
             
         </div>
     </div>
@@ -229,76 +229,16 @@
         
         <span class="tag">
             
-            <a href="/tags/kotlin/" style="color: #00bcd4">kotlin</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Jetpack/" style="color: #ffa2c4">Jetpack</a>
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #00bcd4">组件</a>
         </span>
         
     </div>
-    <a href="/2026/07/15/Jetpack-Compose%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
+    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/13/Java%20GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Java GC机制详解</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                后端
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/7/13
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <blockquote>
-<p>C++ 程序员每天操心 <code>malloc</code> 和 <code>free</code>，Java 程序员只管 <code>new</code>。不是对象不需要释放，而是有人替你干了——它就是 GC。</p>
-</blockquote>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/java/" style="color: #00a596">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/JVM/" style="color: #03a9f4">JVM</a>
-        </span>
-        
-    </div>
-    <a href="/2026/07/13/Java%20GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">OkHttp原理详解</h2>
+    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">广播详解：注册方式、版本限制与应用内通信</h2>
     </a>
     <div class="category-and-date">
         
@@ -315,7 +255,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/13
+            2026/9/7
         </span>
         
         
@@ -323,9 +263,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <blockquote>
-<p>在 <a href="../Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/">Retrofit 那篇</a> 里说过：Retrofit 负责”翻译”请求，OkHttp 负责”执行”请求。这一篇就来拆解 OkHttp 到底怎么执行的——核心就三样东西：拦截器链、连接池、缓存。</p>
-</blockquote>
+            <p>广播（Broadcast）是 Android 四大组件里最”轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播”失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
             
         </div>
     </div>
@@ -344,21 +282,16 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">网络</a>
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #00bcd4">组件</a>
         </span>
         
     </div>
-    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/">
-        <h2 class="post-title">Kotlin协程深入：调度器与挂起恢复原理</h2>
+    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">触摸事件分发详解</h2>
     </a>
     <div class="category-and-date">
         
@@ -375,7 +308,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/13
+            2026/8/21
         </span>
         
         
@@ -383,7 +316,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲了协程的基本用法。这篇深入两个核心问题：<strong>调度器到底怎么切换线程</strong>，以及 <strong><code>suspend</code> 函数被编译后到底变成了什么</strong>。</p>
+            <p>你按下屏幕，Android 怎么知道该让哪个控件响应？同一个滑动，为什么有时是列表在滚、有时是图片在滑？这一切都由<strong>触摸事件分发</strong>决定。这篇文章把两个最核心、也是面试最常考的点讲透：<strong>DOWN 事件如何决定整个事件序列的归属</strong>，以及<strong>滑动冲突怎么解决</strong>。</p>
             
         </div>
     </div>
@@ -397,26 +330,21 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">原理</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/kotlin/" style="color: #ffa2c4">kotlin</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
         </span>
         
     </div>
-    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
+    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">View绘制流程详解</h2>
+    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/">
+        <h2 class="post-title">Android KV持久化存储</h2>
     </a>
     <div class="category-and-date">
         
@@ -433,7 +361,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/13
+            2026/8/21
         </span>
         
         
@@ -441,8 +369,60 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Android 界面上的一切——按钮、文本、图片、列表——归根到底都是画出来的。View 的绘制遵循一条精密的三阶段流水线：<strong>measure（测量）→ layout（布局）→ draw（绘制）</strong>。</p>
-<p>理解它，就理解了为什么自定义 View 要重写 <code>onMeasure</code>、为什么获取 View 宽高需要 <code>post</code>、为什么 <code>requestLayout</code> 和 <code>invalidate</code> 行为不同。</p>
+            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E5%AD%98%E5%82%A8/" style="color: #ff7d73">存储</a>
+        </span>
+        
+    </div>
+    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">Android AMS详解</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/28
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>Android 四大组件中，除了 ContentProvider 可以靠自身做数据共享之外，Activity、Service、BroadcastReceiver 都离不开同一个幕后角色，这就是 AMS（ActivityManagerService）。它不直接与你写的代码打交道，但你的每一次 <code>startActivity</code>、每一次 <code>bindService</code>、每一次 <code>sendBroadcast</code>，最终都会落到它手里。</p>
             
         </div>
     </div>
@@ -461,11 +441,11 @@
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">原理</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
         </span>
         
     </div>
-    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -490,7 +470,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/20">20</a>
+    <a class="page-num" href="/page/22">22</a>
     
     
     <a class="page-num" href="/page/4/">

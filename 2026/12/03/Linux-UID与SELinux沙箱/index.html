@@ -1,0 +1,655 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>UID 与 SELinux：Android 沙箱是怎么把 App 关起来的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">UID 与 SELinux：Android 沙箱是怎么把 App 关起来的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇结尾提到，App 被杀是因为”不重要”。那换个角度：<strong>为什么一个 App 读不到另一个 App 的聊天记录？</strong></p>
+<p>内存隔离解释了”读不到内存”，但文件呢？数据库文件、SP 文件都存在磁盘上，凭什么一个 App 打不开另一个的？</p>
+<p>答案是一套两层防御：<strong>UID 管”你是谁”，SELinux 管”你能干什么”。</strong></p>
+<span id="more"></span>
+
+<h2 id="一、UID：Linux-里的”身份证”"><a href="#一、UID：Linux-里的”身份证”" class="headerlink" title="一、UID：Linux 里的”身份证”"></a>一、UID：Linux 里的”身份证”</h2><h3 id="1-1-UID-是什么"><a href="#1-1-UID-是什么" class="headerlink" title="1.1 UID 是什么"></a>1.1 UID 是什么</h3><p>Linux 是多用户系统。每个进程都属于一个用户，用 <strong>UID</strong>（User ID）标识。</p>
+<table>
+<thead>
+<tr>
+<th>UID 值</th>
+<th>归属</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>root，超级用户</td>
+</tr>
+<tr>
+<td>1 ~ 999</td>
+<td>系统用户（各种服务）</td>
+</tr>
+<tr>
+<td>1000+</td>
+<td>普通用户</td>
+</tr>
+</tbody></table>
+<p><code>ps</code> 命令看到的每一行，都有一个 UID。</p>
+<h3 id="1-2-Android-的巧思：一个-App-一个-UID"><a href="#1-2-Android-的巧思：一个-App-一个-UID" class="headerlink" title="1.2 Android 的巧思：一个 App 一个 UID"></a>1.2 Android 的巧思：一个 App 一个 UID</h3><p>标准 Linux 是”一个人一个 UID”。Android 借用了这个机制，但换了个用法：<strong>每装一个 App，就分配一个独立的 UID</strong>。</p>
+<pre><code class="bash"># adb shell ps 看到的
+u0_a123   12345  ...  com.tencent.mm
+u0_a145   12400  ...  com.tencent.mobileqq
+</code></pre>
+<p>那个 <code>u0_a123</code> 就是 UID 的字符串形式（实际数字从 10000 起）。</p>
+<p><strong>这意味着：从 Linux 的视角看，微信和 QQ 是两个不同的”人”。</strong></p>
+<h3 id="1-3-UID-带来的隔离"><a href="#1-3-UID-带来的隔离" class="headerlink" title="1.3 UID 带来的隔离"></a>1.3 UID 带来的隔离</h3><p>每个 App 的数据目录是 <code>/data/data/&lt;包名&gt;/</code>，权限大致是：</p>
+<pre><code>drwx------  u0_a123  u0_a123  com.tencent.mm
+</code></pre>
+<p><code>rwx------</code> 的意思是：<strong>只有属主（u0_a123）能读写，其他人一律没权限</strong>。</p>
+<p>于是：</p>
+<table>
+<thead>
+<tr>
+<th>谁想访问</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>微信自己（u0_a123）</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>QQ（u0_a145）</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td>root（UID 0）</td>
+<td><strong>可以</strong> ← 这就是 root 的危险之处</td>
+</tr>
+</tbody></table>
+<p><strong>第一层防御成立</strong>：普通 App 之间互相读不到数据。</p>
+<h2 id="二、DAC-的漏洞：root-能绕过一切"><a href="#二、DAC-的漏洞：root-能绕过一切" class="headerlink" title="二、DAC 的漏洞：root 能绕过一切"></a>二、DAC 的漏洞：root 能绕过一切</h2><h3 id="2-1-传统权限是”自主”的"><a href="#2-1-传统权限是”自主”的" class="headerlink" title="2.1 传统权限是”自主”的"></a>2.1 传统权限是”自主”的</h3><p>上面这套 <code>rwx</code> 权限，叫 <strong>DAC</strong>（Discretionary Access Control，自主访问控制）。”自主”的意思是：<strong>文件的主人可以自己决定给谁权限</strong>。</p>
+<p>问题在于：<strong>root 不受这套规则约束</strong>。root 可以 <code>chmod</code> 任何文件、可以 <code>chown</code> 改属主，甚至可以修改自己进程的 UID 变成别人。</p>
+<p>这意味着：<strong>一旦拿到 root，DAC 形同虚设。</strong></p>
+<h3 id="2-2-所以需要第二层"><a href="#2-2-所以需要第二层" class="headerlink" title="2.2 所以需要第二层"></a>2.2 所以需要第二层</h3><p>Android 需要一个”连 root 都绕不过”的机制。这就是 <strong>SELinux</strong>。</p>
+<h2 id="三、SELinux：强制访问控制"><a href="#三、SELinux：强制访问控制" class="headerlink" title="三、SELinux：强制访问控制"></a>三、SELinux：强制访问控制</h2><h3 id="3-1-DAC-vs-MAC"><a href="#3-1-DAC-vs-MAC" class="headerlink" title="3.1 DAC vs MAC"></a>3.1 DAC vs MAC</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>DAC（传统权限）</th>
+<th>MAC（SELinux）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全称</td>
+<td>自主访问控制</td>
+<td>强制访问控制</td>
+</tr>
+<tr>
+<td>谁定规则</td>
+<td>文件主人</td>
+<td><strong>系统策略，全局统一</strong></td>
+</tr>
+<tr>
+<td>root 能否绕过</td>
+<td><strong>能</strong></td>
+<td><strong>不能</strong></td>
+</tr>
+<tr>
+<td>判断依据</td>
+<td>你是谁（UID）</td>
+<td>你是什么类型、要访问什么类型</td>
+</tr>
+</tbody></table>
+<p><strong>关键区别</strong>：DAC 看”身份”，MAC 看”类型 + 策略”。策略是提前写死的，运行时谁都不能改。</p>
+<h3 id="3-2-核心概念：域和类型"><a href="#3-2-核心概念：域和类型" class="headerlink" title="3.2 核心概念：域和类型"></a>3.2 核心概念：域和类型</h3><p>SELinux 给每个进程和每个文件都打上标签：</p>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>打给谁</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>域（domain）</strong></td>
+<td>进程</td>
+<td><code>untrusted_app</code>、<code>system_server</code>、<code>init</code></td>
+</tr>
+<tr>
+<td><strong>类型（type）</strong></td>
+<td>文件、socket、设备</td>
+<td><code>app_data_file</code>、<code>system_file</code></td>
+</tr>
+</tbody></table>
+<p>然后有一张<strong>策略表</strong>，规定”哪个域能对哪个类型做什么操作”：</p>
+<pre><code>allow untrusted_app app_data_file:file &#123; read write &#125;;
+allow untrusted_app system_file:file read;
+# 没有 allow 的，就是拒绝
+</code></pre>
+<p><strong>默认拒绝</strong>是 SELinux 的核心原则：没写 allow 的，一律不许。</p>
+<h3 id="3-3-Android-里的域"><a href="#3-3-Android-里的域" class="headerlink" title="3.3 Android 里的域"></a>3.3 Android 里的域</h3><table>
+<thead>
+<tr>
+<th>域</th>
+<th>对应什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>init</code></td>
+<td>第一个进程，权限很大</td>
+</tr>
+<tr>
+<td><code>system_server</code></td>
+<td>系统服务进程</td>
+</tr>
+<tr>
+<td><code>untrusted_app</code></td>
+<td>普通第三方 App</td>
+</tr>
+<tr>
+<td><code>platform_app</code></td>
+<td>系统 App</td>
+</tr>
+<tr>
+<td><code>su</code></td>
+<td>root 相关</td>
+</tr>
+</tbody></table>
+<p>一个普通 App 运行在 <code>untrusted_app</code> 域里。这个域的策略极其严格：能读系统文件、能读写自己的数据目录，<strong>但碰不到别人的数据、碰不到内核敏感接口</strong>。</p>
+<h3 id="3-4-所以沙箱是两层"><a href="#3-4-所以沙箱是两层" class="headerlink" title="3.4 所以沙箱是两层"></a>3.4 所以沙箱是两层</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;App 想访问某个文件&quot;] --&gt; B&#123;&quot;UID 检查&lt;br/&gt;(DAC)&quot;&#125;
+    B --&gt;|没权限| X[&quot;拒绝&quot;]
+    B --&gt;|有权限| C&#123;&quot;SELinux 策略检查&lt;br/&gt;(MAC)&quot;&#125;
+    C --&gt;|策略不允许| X
+    C --&gt;|允许| D[&quot;访问成功&quot;]
+</code></pre>
+<p><strong>两层都过才能访问。</strong> 这就是为什么 Android 说”沙箱”——App 被关在一个双重限制的笼子里。</p>
+<h2 id="四、为什么-root-能突破"><a href="#四、为什么-root-能突破" class="headerlink" title="四、为什么 root 能突破"></a>四、为什么 root 能突破</h2><h3 id="4-1-root-突破的是哪一层"><a href="#4-1-root-突破的是哪一层" class="headerlink" title="4.1 root 突破的是哪一层"></a>4.1 root 突破的是哪一层</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>root 能不能突破</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UID（DAC）</td>
+<td><strong>能</strong>，root 可以改自己的 UID、改文件权限</td>
+</tr>
+<tr>
+<td>SELinux（MAC）</td>
+<td>取决于策略和状态</td>
+</tr>
+</tbody></table>
+<p>root 拿到的是”改 DAC 规则”的权力。但 SELinux 的策略是<strong>编译进系统镜像</strong>的，运行时改不了。</p>
+<h3 id="4-2-那-root-为什么还是能读？"><a href="#4-2-那-root-为什么还是能读？" class="headerlink" title="4.2 那 root 为什么还是能读？"></a>4.2 那 root 为什么还是能读？</h3><p>因为 root 通常还做了另一件事：<strong>把 SELinux 设成 permissive 模式</strong>（只记录日志，不拦截），或者直接加载自定义策略。</p>
+<p>一旦 SELinux 被关掉，就只剩 DAC 一层，而 root 对 DAC 免疫——<strong>彻底失守</strong>。</p>
+<p><strong>所以真正的安全边界是 SELinux，不是 root 权限本身。</strong></p>
+<h3 id="4-3-这也解释了刷机的风险"><a href="#4-3-这也解释了刷机的风险" class="headerlink" title="4.3 这也解释了刷机的风险"></a>4.3 这也解释了刷机的风险</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>解锁 Bootloader</td>
+<td>可以刷入修改过的系统镜像</td>
+</tr>
+<tr>
+<td>刷入 root</td>
+<td>获得改 DAC 的权力</td>
+</tr>
+<tr>
+<td>关闭 SELinux</td>
+<td>最后一层防御消失</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>任何 App 都能读任何数据</td>
+</tr>
+</tbody></table>
+<h2 id="五、Android-权限体系和这两层的关系"><a href="#五、Android-权限体系和这两层的关系" class="headerlink" title="五、Android 权限体系和这两层的关系"></a>五、Android 权限体系和这两层的关系</h2><p>你在 Manifest 里声明的权限（相机、定位、通讯录），是<strong>第三层</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>管什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. UID</td>
+<td>进程身份</td>
+<td>每个 App 独立 UID</td>
+</tr>
+<tr>
+<td>2. SELinux</td>
+<td>系统资源访问</td>
+<td>能不能碰某个设备节点</td>
+</tr>
+<tr>
+<td>3. 应用权限</td>
+<td>敏感能力授权</td>
+<td>相机、定位、通讯录</td>
+</tr>
+</tbody></table>
+<p><strong>三者的分工</strong>：</p>
+<ul>
+<li>UID 保证”App 之间互相隔离”</li>
+<li>SELinux 保证”App 碰不到系统敏感区域”</li>
+<li>应用权限保证”用户授权后才能用敏感能力”</li>
+</ul>
+<p>一个 App 想用相机，必须：有正常 UID（第一层）→ SELinux 允许访问相机设备（第二层）→ 用户授予了相机权限（第三层）。<strong>缺一不可。</strong></p>
+<h2 id="六、几个实际影响"><a href="#六、几个实际影响" class="headerlink" title="六、几个实际影响"></a>六、几个实际影响</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>背后的机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个 App 不能直接读对方的 SP 文件</td>
+<td>UID 隔离</td>
+</tr>
+<tr>
+<td>App 不能直接访问 <code>/system</code> 写入</td>
+<td>SELinux 策略 + 分区只读</td>
+</tr>
+<tr>
+<td>修改系统文件需要 root</td>
+<td>DAC + SELinux 双重拦截</td>
+</tr>
+<tr>
+<td>同一签名的 App 想共享数据</td>
+<td>需要 <code>sharedUserId</code>（已废弃）或 ContentProvider</td>
+</tr>
+<tr>
+<td>数据备份能读到 App 数据</td>
+<td>备份进程有专门的 SELinux 域和权限</td>
+</tr>
+</tbody></table>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>UID</strong>：Android 给每个 App 分配独立 UID，<code>/data/data/&lt;包名&gt;</code> 只有自己能访问</li>
+<li><strong>DAC</strong>：传统 <code>rwx</code> 权限，看身份，<strong>root 能绕过</strong></li>
+<li><strong>SELinux</strong>：强制访问控制，看域和类型的策略，<strong>root 也绕不过</strong></li>
+<li><strong>沙箱 &#x3D; 两层</strong>：UID 隔离 + SELinux 策略，都过才能访问</li>
+<li><strong>root 的本质</strong>：拿到改 DAC 的权力，并把 SELinux 关掉</li>
+<li><strong>应用权限是第三层</strong>：管的是”用户授权”，不是”系统隔离”</li>
+</ul>
+<p>下一篇是收尾：把这八篇讲的机制——进程、文件、系统调用、虚拟内存、OOM、epoll、调度、沙箱——串成一条完整链路，看看你点开一个 App 的那 0.5 秒里，它们是怎么协作的。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E4%B8%B2%E8%81%94/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">串成一条链路：点开一个 App 的 0.5 秒里，Linux 做了什么</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E8%B0%83%E5%BA%A6%E4%B8%8EANR%E5%8D%A1%E9%A1%BF/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">调度与优先级：ANR 和卡顿到底是怎么来的</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

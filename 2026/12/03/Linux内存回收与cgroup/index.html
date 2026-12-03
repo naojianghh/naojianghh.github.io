@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>OOM Killer 与 cgroup：你的后台 App 为什么总是被杀 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">OOM Killer 与 cgroup：你的后台 App 为什么总是被杀</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你有没有这样的经历：切到别的 App 逛了两分钟，切回来时发现原来的页面被重置了，进度全没了。</p>
+<p>这不是 App bug，是系统<strong>主动杀掉了你的进程</strong>。这一篇讲清楚：内存不够时，Linux 和 Android 是怎么决定”杀谁”的。</p>
+<span id="more"></span>
+
+<h2 id="一、内存不够了会发生什么"><a href="#一、内存不够了会发生什么" class="headerlink" title="一、内存不够了会发生什么"></a>一、内存不够了会发生什么</h2><h3 id="1-1-内存不是无限的"><a href="#1-1-内存不是无限的" class="headerlink" title="1.1 内存不是无限的"></a>1.1 内存不是无限的</h3><p>手机物理内存就那么几 GB，但所有 App 都想要更多。当可用内存见底，系统有两个选择：</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>让申请内存的程序失败</td>
+<td>它会崩溃，用户看到闪退</td>
+</tr>
+<tr>
+<td>主动杀掉一些进程</td>
+<td>空出内存，系统继续跑</td>
+</tr>
+</tbody></table>
+<p>Linux 选择后者，执行这个动作的模块叫 <strong>OOM Killer</strong>（Out Of Memory Killer）。</p>
+<h3 id="1-2-OOM-Killer-怎么挑人"><a href="#1-2-OOM-Killer-怎么挑人" class="headerlink" title="1.2 OOM Killer 怎么挑人"></a>1.2 OOM Killer 怎么挑人</h3><p>它不随便杀，而是给每个进程算一个分数 <code>oom_score</code>，<strong>分数最高的先杀</strong>。</p>
+<p>分数大致按”占了多少内存”来算：吃得越多、越不重要的进程，分数越高。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;内存耗尽&quot;] --&gt; B[&quot;OOM Killer 触发&quot;]
+    B --&gt; C[&quot;给每个进程算 oom_score&quot;]
+    C --&gt; D[&quot;选分数最高的&quot;]
+    D --&gt; E[&quot;发送信号杀掉它&quot;]
+    E --&gt; F[&quot;内存释放，系统恢复&quot;]
+</code></pre>
+<p>但这个机制有个明显问题：<strong>它只看占用，不看重要性</strong>。一个正在前台放视频的 App 可能内存占用很大，但它显然不该被杀。</p>
+<p>所以需要一个能表达”重要性”的机制——这就是 <code>oom_score_adj</code>。</p>
+<h2 id="二、oom-score-adj：人为干预优先级"><a href="#二、oom-score-adj：人为干预优先级" class="headerlink" title="二、oom_score_adj：人为干预优先级"></a>二、oom_score_adj：人为干预优先级</h2><h3 id="2-1-取值范围"><a href="#2-1-取值范围" class="headerlink" title="2.1 取值范围"></a>2.1 取值范围</h3><p>每个进程都有一个 <code>oom_score_adj</code> 值，范围是 <strong>-1000 到 1000</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>-1000</td>
+<td>几乎不会被杀（系统核心进程）</td>
+</tr>
+<tr>
+<td>-900 ~ -1</td>
+<td>越靠近 -1000 越安全</td>
+</tr>
+<tr>
+<td>0</td>
+<td>默认，正常参与评选</td>
+</tr>
+<tr>
+<td>1 ~ 1000</td>
+<td>越靠近 1000 越容易被杀</td>
+</tr>
+</tbody></table>
+<p>最终分数 &#x3D; 基础分（按内存占用算）+ <code>oom_score_adj</code>。</p>
+<p><strong>这就是 Android 能保护前台进程的抓手</strong>：把重要进程的 adj 调到负数，它就排在后面。</p>
+<h3 id="2-2-一个关键细节：这是普通权限做不到的"><a href="#2-2-一个关键细节：这是普通权限做不到的" class="headerlink" title="2.2 一个关键细节：这是普通权限做不到的"></a>2.2 一个关键细节：这是普通权限做不到的</h3><p><code>oom_score_adj</code> 只有 root 或具备相应能力的进程才能改。普通 App 改不了自己的 adj——否则所有 App 都会把自己设成 -1000，保护机制就失效了。</p>
+<p><strong>调 adj 的权力掌握在系统服务（AMS）手里</strong>，App 只能被动接受。</p>
+<h2 id="三、cgroup：给进程”分区限额”"><a href="#三、cgroup：给进程”分区限额”" class="headerlink" title="三、cgroup：给进程”分区限额”"></a>三、cgroup：给进程”分区限额”</h2><h3 id="3-1-为什么需要分组"><a href="#3-1-为什么需要分组" class="headerlink" title="3.1 为什么需要分组"></a>3.1 为什么需要分组</h3><p>假设系统里有 100 个进程，你只想限制”后台 App 这一类”的总内存，而不是逐个设限。逐个管理太麻烦，而且无法限制”这一类加起来不能超过多少”。</p>
+<p><code>cgroup</code>（control group）就是干这个的：<strong>把进程分组，按组限制资源</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>资源类型</th>
+<th>cgroup 子系统</th>
+<th>限制什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存</td>
+<td><code>memory</code></td>
+<td>这组进程最多用多少内存</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td><code>cpu</code> &#x2F; <code>cpuacct</code></td>
+<td>这组进程能用多少 CPU</td>
+</tr>
+<tr>
+<td>I&#x2F;O</td>
+<td><code>blkio</code></td>
+<td>磁盘读写带宽</td>
+</tr>
+<tr>
+<td>进程数</td>
+<td><code>pids</code></td>
+<td>最多能开多少进程</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-cgroup-和-OOM-Killer-的关系"><a href="#3-2-cgroup-和-OOM-Killer-的关系" class="headerlink" title="3.2 cgroup 和 OOM Killer 的关系"></a>3.2 cgroup 和 OOM Killer 的关系</h3><p>两者是配合关系：</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>cgroup</td>
+<td>划定”这组最多用 N MB”，超了就组内触发回收</td>
+</tr>
+<tr>
+<td>OOM Killer</td>
+<td>真的回收不掉时，组内挑一个杀</td>
+</tr>
+</tbody></table>
+<p>Android 用 cgroup 把进程按重要性分组，每组有不同的内存上限。<strong>后台组的上限很小，所以后台进程更容易被回收。</strong></p>
+<h2 id="四、Android-的进程分级：adj-的完整体系"><a href="#四、Android-的进程分级：adj-的完整体系" class="headerlink" title="四、Android 的进程分级：adj 的完整体系"></a>四、Android 的进程分级：adj 的完整体系</h2><h3 id="4-1-进程优先级分类"><a href="#4-1-进程优先级分类" class="headerlink" title="4.1 进程优先级分类"></a>4.1 进程优先级分类</h3><p>Android 在 Linux 之上做了一层封装，把进程按”用户能感知的程度”分成若干级，每一级对应一个 adj 值：</p>
+<table>
+<thead>
+<tr>
+<th>进程类型</th>
+<th>说明</th>
+<th>adj 大致范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>前台进程</strong></td>
+<td>正在交互的 Activity、前台 Service</td>
+<td>最低（最不易被杀）</td>
+</tr>
+<tr>
+<td><strong>可见进程</strong></td>
+<td>部分可见但不在前台</td>
+<td>较低</td>
+</tr>
+<tr>
+<td><strong>服务进程</strong></td>
+<td>后台 Service</td>
+<td>中等</td>
+</tr>
+<tr>
+<td><strong>缓存&#x2F;后台进程</strong></td>
+<td>切到后台、用户看不见</td>
+<td>较高（优先被杀）</td>
+</tr>
+<tr>
+<td><strong>空进程</strong></td>
+<td>没有任何活跃组件</td>
+<td>最高（最先被杀）</td>
+</tr>
+</tbody></table>
+<p><strong>核心逻辑</strong>：系统永远优先杀”用户感知不到”的进程。所以你切走的 App 被悄悄杀掉，用户是无感的——除非切回来时发现状态丢了。</p>
+<h3 id="4-2-一个真实链路"><a href="#4-2-一个真实链路" class="headerlink" title="4.2 一个真实链路"></a>4.2 一个真实链路</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;你按下 Home 键&quot;] --&gt; B[&quot;Activity 变为不可见&quot;]
+    B --&gt; C[&quot;AMS 调整进程 adj&lt;br/&gt;从低优先级改成后台&quot;]
+    C --&gt; D[&quot;内存紧张时&quot;]
+    D --&gt; E[&quot;lmkd 挑选 adj 高的进程&quot;]
+    E --&gt; F[&quot;杀掉你的 App 后台进程&quot;]
+    F --&gt; G[&quot;你切回来时页面重建&quot;]
+</code></pre>
+<p>中间那个 <code>lmkd</code> 是 Android 特有的：<strong>Low Memory Killer Daemon</strong>，一个用户态守护进程。它监视内存压力，在合适的时候替内核完成”挑谁杀”的动作。相比内核的 OOM Killer，它能结合 Android 的 adj 体系做更精细的判断。</p>
+<h2 id="五、为什么”切回来页面就没了”"><a href="#五、为什么”切回来页面就没了”" class="headerlink" title="五、为什么”切回来页面就没了”"></a>五、为什么”切回来页面就没了”</h2><h3 id="5-1-现象拆解"><a href="#5-1-现象拆解" class="headerlink" title="5.1 现象拆解"></a>5.1 现象拆解</h3><table>
+<thead>
+<tr>
+<th>你以为</th>
+<th>实际发生</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 还在后台跑</td>
+<td>进程已被杀，内存清空</td>
+</tr>
+<tr>
+<td>切回来应该接着看</td>
+<td>系统重新启动进程、重建 Activity</td>
+</tr>
+<tr>
+<td>数据应该还在</td>
+<td>内存里的数据随进程消失</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-正确应对：把状态存对地方"><a href="#5-2-正确应对：把状态存对地方" class="headerlink" title="5.2 正确应对：把状态存对地方"></a>5.2 正确应对：把状态存对地方</h3><p>进程被杀是<strong>正常行为</strong>，不是异常。开发者要做的不是”防止被杀”，而是”被杀之后能恢复”：</p>
+<table>
+<thead>
+<tr>
+<th>要保存的状态</th>
+<th>该放哪</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入框内容、滚动位置</td>
+<td><code>onSaveInstanceState</code> &#x2F; <code>SavedStateHandle</code></td>
+<td>系统会替你保存，重建时还原</td>
+</tr>
+<tr>
+<td>列表数据</td>
+<td>数据库 &#x2F; 网络重新拉取</td>
+<td>内存丢了要能重新拿到</td>
+</tr>
+<tr>
+<td>下载进度</td>
+<td>Room 快照</td>
+<td>重启后能恢复显示</td>
+</tr>
+<tr>
+<td>临时 UI 状态</td>
+<td><code>ViewModel</code></td>
+<td>配置变更时保留，但进程被杀会丢</td>
+</tr>
+</tbody></table>
+<p><strong><code>ViewModel</code> 不能救命</strong>：它只在配置变更（如旋转屏幕）时存活，进程被杀时一样会没。</p>
+<h2 id="六、除了被杀，还有哪些”内存相关”的坑"><a href="#六、除了被杀，还有哪些”内存相关”的坑" class="headerlink" title="六、除了被杀，还有哪些”内存相关”的坑"></a>六、除了被杀，还有哪些”内存相关”的坑</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>后台播放音乐被中断</td>
+<td>进程被杀，播放器 Service 没了</td>
+</tr>
+<tr>
+<td>定时任务不执行</td>
+<td>后台进程被回收，任务没机会跑</td>
+</tr>
+<tr>
+<td>下载到一半断了</td>
+<td>进程被杀，下载线程消失</td>
+</tr>
+</tbody></table>
+<p>对应的解法：</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长时间运行的任务</td>
+<td><code>WorkManager</code>（系统会在合适时机重启）</td>
+</tr>
+<tr>
+<td>前台必须存活</td>
+<td>前台 Service + 通知</td>
+</tr>
+<tr>
+<td>跨进程杀不死</td>
+<td>不推荐，现代 Android 已严格限制</td>
+</tr>
+</tbody></table>
+<p><strong>核心原则</strong>：不要和系统对抗。Android 杀后台是为了整机体验，正确的做法是让任务”可恢复、可重启”，而不是”杀不死”。</p>
+<h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
+<li><strong>OOM Killer</strong>：内存耗尽时按 <code>oom_score</code> 挑人杀，分数 &#x3D; 占用 + <code>oom_score_adj</code></li>
+<li><strong>oom_score_adj</strong>：调低保护、调高优先杀，只有系统权限能改</li>
+<li><strong>cgroup</strong>：按组限额，配合 OOM Killer 实现分级回收</li>
+<li><strong>Android 的 adj 体系</strong>：前台、可见、服务、后台、空进程，用户感知不到的优先杀</li>
+<li><strong>lmkd</strong>：Android 特有的守护进程，按 adj 精细杀进程</li>
+<li><strong>正确姿势</strong>：状态存对地方，任务用 WorkManager，别想着”杀不死”</li>
+</ul>
+<p>下一篇转向线程：<code>epoll</code> 和阻塞，看看 Android 的主线程 Loop 到底是怎么”等消息”的。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -199,11 +199,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    14 分钟
+                    15 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    5.3k 字
+                    5.6k 字
                 </span>
                 
                 
@@ -351,6 +351,23 @@
 </tr>
 </tbody></table>
 <p>一定要理解 <strong>handle 是进程局部的</strong>。同一个服务，在 A 进程里可能是 handle&#x3D;1，在 B 进程里可能是 handle&#x3D;7，互不相干。就像同一个商品，在不同买家的订单里单号肯定不同。</p>
+<h4 id="handle-是怎么拿到的：走一遍-ServiceManager"><a href="#handle-是怎么拿到的：走一遍-ServiceManager" class="headerlink" title="handle 是怎么拿到的：走一遍 ServiceManager"></a>handle 是怎么拿到的：走一遍 ServiceManager</h4><p>Client 不可能凭空知道 handle，这个编号是向 <strong>ServiceManager</strong> 查询得到的。ServiceManager 是系统启动时最先注册的服务，它的 handle 在所有进程里固定为 0，相当于整个 Binder 世界的”总服务台”。</p>
+<p>一次典型的服务注册与查询过程：</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant C as Client
+    participant SM as ServiceManager
+    participant K as Binder 驱动
+    participant S as Server
+    S-&gt;&gt;SM: addService(&quot;foo&quot;, 自己的 BBinder)
+    SM-&gt;&gt;K: 内核记录 handle 0 = SM
+    C-&gt;&gt;SM: getService(&quot;foo&quot;)
+    SM--&gt;&gt;C: 返回 handle（内核转换成对 server node 的 ref）
+    C-&gt;&gt;K: transaction(handle, 数据)
+    K-&gt;&gt;S: 投递给持有该 node 的进程
+    S--&gt;&gt;K: reply
+    K--&gt;&gt;C: 唤醒并返回
+</code></pre>
+<p>注意最后四步：Client 拿到的 handle 只在<strong>它自己的进程</strong>里有效，进入驱动后会被翻译成内核里的 binder_ref，再由 ref 找到 server 的 binder_node。所以同一个服务，两个 Client 进程拿到的 handle 可以完全不同，但最终都指向同一个 node。</p>
 <p>三者关系：</p>
 <pre><code class="mermaid">flowchart LR
     subgraph Client进程
@@ -632,7 +649,7 @@
     <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
     <div class="author-stats">
         <a class="author-stat" href="/archives">
-            <strong>100</strong>
+            <strong>108</strong>
             <span>文章</span>
         </a>
         <a class="author-stat" href="/tags">

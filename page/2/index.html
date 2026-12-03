@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/">
-        <h2 class="post-title">Android KV持久化存储</h2>
+    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/">
+        <h2 class="post-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                操作系统
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/8/21
+            2026/12/3
         </span>
         
         
@@ -210,60 +210,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%AD%98%E5%82%A8/" style="color: #ffa2c4">存储</a>
-        </span>
-        
-    </div>
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Android AMS详解</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                Android
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/7/28
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>Android 四大组件中，除了 ContentProvider 可以靠自身做数据共享之外，Activity、Service、BroadcastReceiver 都离不开同一个幕后角色，这就是 AMS（ActivityManagerService）。它不直接与你写的代码打交道，但你的每一次 <code>startActivity</code>、每一次 <code>bindService</code>、每一次 <code>sendBroadcast</code>，最终都会落到它手里。</p>
+            <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称”写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
+<p>同一个机制，撑起了 Android 里两个最重要的组件。这一篇把它讲透。</p>
             
         </div>
     </div>
@@ -282,25 +230,30 @@
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/24/Java%20%E7%BA%BF%E7%A8%8B%E6%B1%A0/">
-        <h2 class="post-title">Java 线程池</h2>
+    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/">
+        <h2 class="post-title">系统调用：IPC 为什么天生就比本地调用慢</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                操作系统
             </a>
         </span>
         
@@ -308,7 +261,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/24
+            2026/12/3
         </span>
         
         
@@ -316,7 +269,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你写过多线程，可能也会 <code>new Thread().start()</code>。但每次新建一个线程就跑一下、跑完就丢了，这真的是对的吗？等你被生产环境的 OOM 教训过之后，就会明白：<strong>线程不是一次性的，得用池来管。</strong></p>
+            <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
+<p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
             
         </div>
     </div>
@@ -330,30 +284,35 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00a596">并发</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/07/24/Java%20%E7%BA%BF%E7%A8%8B%E6%B1%A0/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/24/JVM%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">JVM内存模型详解</h2>
+    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/">
+        <h2 class="post-title">一切皆文件：为什么 Binder 是一个&#34;驱动&#34;</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                操作系统
             </a>
         </span>
         
@@ -361,7 +320,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/24
+            2026/12/3
         </span>
         
         
@@ -369,10 +328,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你写了一段 Java 代码，点下运行，它就执行了。但在这个过程中，你 <code>new</code> 出来的对象放在哪里？方法里的局部变量又在哪里？为什么递归太深会报 <code>StackOverflowError</code>？答案都在 <strong>JVM 内存模型</strong> 里。</p>
-<blockquote>
-<p>先澄清一个容易混淆的概念：本文说的”JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
-</blockquote>
+            <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
+<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
             
         </div>
     </div>
@@ -386,30 +343,35 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/JVM/" style="color: #ff7d73">JVM</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/07/24/JVM%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/">
-        <h2 class="post-title">Binder数据结构流转：Parcel → flat_binder_object → binder_transaction_data → binder_transaction</h2>
+    <a href="/2026/12/03/Linux%E8%BF%9B%E7%A8%8B%E4%B8%8EZygote/">
+        <h2 class="post-title">Linux 进程与 Zygote：一个 App 是怎么被&#34;生&#34;出来的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                操作系统
             </a>
         </span>
         
@@ -417,7 +379,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/21
+            2026/12/3
         </span>
         
         
@@ -425,7 +387,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Binder IPC 的本质是<strong>数据结构在用户空间和内核空间之间的流转</strong>。从 Client 的 Parcel 序列化开始，经过 flat_binder_object 的扁平化转换，封装成 binder_transaction_data 交给驱动，驱动创建 binder_transaction 完成跨进程传递。</p>
+            <p>你点开微信图标，半秒左右界面就出来了。这半秒里，Linux 内核和 Android 框架其实干了一连串的事：<strong>创建进程 → 复制内存 → 加载代码 → 启动主线程</strong>。</p>
+<p>这条链的起点，是 Linux 里一个叫 <code>fork</code> 的系统调用；终点，是 Android 特有的 <strong>Zygote 进程</strong>。搞懂这两者，你就理解了 Android 进程管理的根基。</p>
             
         </div>
     </div>
@@ -444,11 +407,70 @@
         
         <span class="tag">
             
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/03/Linux%E8%BF%9B%E7%A8%8B%E4%B8%8EZygote/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/">
+        <h2 class="post-title">Binder 驱动做了什么：从进程隔离到跨进程传对象</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/2
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>前面写过两篇 Binder 的文章：《Binder 初步理解》讲了整体架构和 AIDL 用法，《Binder数据结构流转》讲了 Parcel 到内核事务的数据结构。这一篇换个视角，只回答一个问题：<strong>内核里的那个 binder 驱动，到底替我们做了什么？</strong></p>
+<p>把这个问题答清楚，Binder 和 Socket、管道这些传统 IPC 的区别，也就一并说清了。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
             <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
         </span>
         
     </div>
-    <a href="/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/" class="go-post">阅读全文</a>
+    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -473,7 +495,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/20">20</a>
+    <a class="page-num" href="/page/22">22</a>
     
     
     <a class="page-num" href="/page/3/">

@@ -184,8 +184,8 @@
         
 
 <div class="post">
-    <a href="/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/">
-        <h2 class="post-title">Binder 初步理解</h2>
+    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">OkHttp原理详解</h2>
     </a>
     <div class="category-and-date">
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/6/26
+            2026/7/13
         </span>
         
         
@@ -210,7 +210,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Binder 是 Android 从底层向上层贯穿始终的核心机制，四大组件的交互、系统服务的调用、多进程通信全部依赖它。理解 Binder 是理解 Android 系统运作方式的关键一步。</p>
+            <blockquote>
+<p>在 <a href="../Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/">Retrofit 那篇</a> 里说过：Retrofit 负责”翻译”请求，OkHttp 负责”执行”请求。这一篇就来拆解 OkHttp 到底怎么执行的——核心就三样东西：拦截器链、连接池、缓存。</p>
+</blockquote>
             
         </div>
     </div>
@@ -229,16 +231,21 @@
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
+            <a href="/tags/java/" style="color: #ffa2c4">java</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00a596">网络</a>
         </span>
         
     </div>
-    <a href="/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/06/26/Kotlin-Lambda%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Kotlin Lambda详解</h2>
+    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/">
+        <h2 class="post-title">Kotlin协程深入：调度器与挂起恢复原理</h2>
     </a>
     <div class="category-and-date">
         
@@ -255,7 +262,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/6/26
+            2026/7/13
         </span>
         
         
@@ -263,60 +270,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Lambda 表达式是 Kotlin 最强大的语言特性之一。它让代码更加简洁、函数式编程成为可能，也是集合操作、协程等高级特性的基石。本文从零开始，带你彻底掌握 Kotlin 的 Lambda。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/kotlin/" style="color: #03a9f4">kotlin</a>
-        </span>
-        
-    </div>
-    <a href="/2026/06/26/Kotlin-Lambda%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/06/26/Kotlin%E5%8D%8F%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Kotlin协程详解</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                Android
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/6/26
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>协程是 Kotlin 官方推荐的异步编程方案，它用同步的写法完成异步操作，解决了传统回调地狱和线程切换的痛点。无论是网络请求、数据库操作还是并发任务，协程都能让代码简洁且高效。</p>
+            <p>上一篇讲了协程的基本用法。这篇深入两个核心问题：<strong>调度器到底怎么切换线程</strong>，以及 <strong><code>suspend</code> 函数被编译后到底变成了什么</strong>。</p>
             
         </div>
     </div>
@@ -335,16 +289,21 @@
         
         <span class="tag">
             
-            <a href="/tags/kotlin/" style="color: #03a9f4">kotlin</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">原理</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/kotlin/" style="color: #ffa2c4">kotlin</a>
         </span>
         
     </div>
-    <a href="/2026/06/26/Kotlin%E5%8D%8F%E7%A8%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/15/Handler%E6%B6%88%E6%81%AF%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Handler消息机制详解</h2>
+    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">View绘制流程详解</h2>
     </a>
     <div class="category-and-date">
         
@@ -361,7 +320,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/15
+            2026/7/13
         </span>
         
         
@@ -369,7 +328,111 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Handler 是 Android 消息机制的核心，它贯穿了 Android 开发的方方面面——UI 更新、线程通信、延时任务、框架运行都离不开它。理解 Handler 的底层原理，是进阶 Android 开发的必经之路。</p>
+            <p>Android 界面上的一切——按钮、文本、图片、列表——归根到底都是画出来的。View 的绘制遵循一条精密的三阶段流水线：<strong>measure（测量）→ layout（布局）→ draw（绘制）</strong>。</p>
+<p>理解它，就理解了为什么自定义 View 要重写 <code>onMeasure</code>、为什么获取 View 宽高需要 <code>post</code>、为什么 <code>requestLayout</code> 和 <code>invalidate</code> 行为不同。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
+        </span>
+        
+    </div>
+    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/13/RecyclerView%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">RecyclerView详解</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <blockquote>
+<p>如果把 ListView 比作一个连排座位，那么 RecyclerView 就是一套乐高积木——你可以自由组装出线性列表、网格、瀑布流，甚至可以自定义任何排列方式。</p>
+</blockquote>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+        </span>
+        
+    </div>
+    <a href="/2026/07/13/RecyclerView%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/13/Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/">
+        <h2 class="post-title">Retrofit原理解析及使用</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>Retrofit 是 Android 开发中最常用的网络请求框架，由 Square 出品。它用接口 + 注解的方式定义 HTTP 请求，极大简化了网络层的开发。</p>
             
         </div>
     </div>
@@ -388,59 +451,16 @@
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
+            <a href="/tags/java/" style="color: #03a9f4">java</a>
         </span>
-        
-    </div>
-    <a href="/2026/03/15/Handler%E6%B6%88%E6%81%AF%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/03/15/Activity%E7%9A%84%E5%9B%9B%E7%A7%8D%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F/">
-        <h2 class="post-title">Activity的四种启动模式</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                Android
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/3/15
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>Activity 是 Android 四大组件中最常用的组件，它的启动模式决定了 Activity 实例如何与任务栈交互。理解这四种启动模式是掌握 Android 导航和任务管理的关键。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">网络</a>
         </span>
         
     </div>
-    <a href="/2026/03/15/Activity%E7%9A%84%E5%9B%9B%E7%A7%8D%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F/" class="go-post">阅读全文</a>
+    <a href="/2026/07/13/Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -465,7 +485,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/20">20</a>
+    <a class="page-num" href="/page/22">22</a>
     
     
     <a class="page-num" href="/page/6/">

@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>一切皆文件：为什么 Binder 是一个&#34;驱动&#34; | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261127c" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">一切皆文件：为什么 Binder 是一个&#34;驱动&#34;</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-03
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.6k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
+<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
+<span id="more"></span>
+
+<h2 id="一、”一切皆文件”到底是什么意思"><a href="#一、”一切皆文件”到底是什么意思" class="headerlink" title="一、”一切皆文件”到底是什么意思"></a>一、”一切皆文件”到底是什么意思</h2><h3 id="1-1-不是比喻，是真实的抽象"><a href="#1-1-不是比喻，是真实的抽象" class="headerlink" title="1.1 不是比喻，是真实的抽象"></a>1.1 不是比喻，是真实的抽象</h3><p>在 Linux 里，”文件”不只是你桌面上那个 <code>.txt</code>。内核把所有能被读写的资源，都统一包装成了”文件”：</p>
+<table>
+<thead>
+<tr>
+<th>你以为是</th>
+<th>在 Linux 里其实是</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬盘上的文档</td>
+<td>普通文件</td>
+</tr>
+<tr>
+<td>U 盘</td>
+<td>块设备文件</td>
+</tr>
+<tr>
+<td>键盘、鼠标</td>
+<td>字符设备文件</td>
+</tr>
+<tr>
+<td>两个进程之间的管道</td>
+<td>管道文件（<code>|</code> 背后的东西）</td>
+</tr>
+<tr>
+<td>网络连接</td>
+<td>socket 文件</td>
+</tr>
+<tr>
+<td>进程的运行状态</td>
+<td><code>/proc</code> 下的虚拟文件</td>
+</tr>
+</tbody></table>
+<p>这不是”起个名字好听”，而是<strong>统一了操作方式</strong>。不管背后是什么，你都用同一套函数：</p>
+<pre><code class="c">int fd = open(&quot;/dev/xxx&quot;, O_RDWR);   // 打开
+read(fd, buf, size);                 // 读
+write(fd, buf, size);                // 写
+ioctl(fd, 命令, 参数);                // 特殊控制
+close(fd);                           // 关闭
+</code></pre>
+<p><strong>同一套 API 操作所有资源</strong>，这就是”一切皆文件”的价值：程序员只需要学一种交互方式。</p>
+<h3 id="1-2-文件描述符-fd-是什么"><a href="#1-2-文件描述符-fd-是什么" class="headerlink" title="1.2 文件描述符 fd 是什么"></a>1.2 文件描述符 fd 是什么</h3><p><code>open()</code> 返回的那个 <code>int</code>，叫<strong>文件描述符</strong>（file descriptor，fd）。</p>
+<p>它本质上是一个<strong>索引</strong>：内核为每个进程维护一张”打开文件表”，fd 就是这张表的行号。你拿着 3 号 fd 去 <code>read</code>，内核就知道”哦，这个进程要读 3 号表项指向的那个东西”。</p>
+<p>类比：fd 就像储物柜的编号。你不需要知道柜子里到底装了什么，只要报编号，管理员（内核）就能帮你取。</p>
+<h3 id="1-3-设备文件：把硬件也变成文件"><a href="#1-3-设备文件：把硬件也变成文件" class="headerlink" title="1.3 设备文件：把硬件也变成文件"></a>1.3 设备文件：把硬件也变成文件</h3><p>硬件设备在 Linux 里表现为 <code>/dev</code> 目录下的文件。分两类：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>标志</th>
+<th>例子</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字符设备</td>
+<td><code>c</code></td>
+<td><code>/dev/binder</code>、<code>/dev/null</code></td>
+<td>按字节流读写，不能随机定位</td>
+</tr>
+<tr>
+<td>块设备</td>
+<td><code>b</code></td>
+<td><code>/dev/sda</code></td>
+<td>按块读写，可以随机访问</td>
+</tr>
+</tbody></table>
+<p>用 <code>ls -l /dev</code> 看到的第一列是 <code>c</code> 还是 <code>b</code>，就区分了这两类。</p>
+<p><strong>关键点</strong>：设备文件本身不存数据，它是一个”入口”。你 <code>open</code> 它，实际上是让内核找到了背后那个驱动，之后所有读写都由驱动处理。</p>
+<h2 id="二、Binder-就是一个字符设备"><a href="#二、Binder-就是一个字符设备" class="headerlink" title="二、Binder 就是一个字符设备"></a>二、Binder 就是一个字符设备</h2><h3 id="2-1-dev-binder-的真身"><a href="#2-1-dev-binder-的真身" class="headerlink" title="2.1 &#x2F;dev&#x2F;binder 的真身"></a>2.1 &#x2F;dev&#x2F;binder 的真身</h3><p>在 Android 设备上执行 <code>ls -l /dev/binder</code>，你会看到类似：</p>
+<pre><code>crw-rw-rw- 1 root root 10, 42 /dev/binder
+</code></pre>
+<ul>
+<li>开头的 <code>c</code>：字符设备</li>
+<li><code>10, 42</code>：主设备号 10、次设备号 42</li>
+<li>主设备号 10 表示这是一个 <strong>misc 设备</strong>（杂项设备），Binder 驱动就是注册在这里的</li>
+</ul>
+<p><strong>所以 Binder 不是什么神秘的东西，它就是一个标准的 Linux 字符设备驱动。</strong> Android 在标准 Linux 内核里加了这个驱动，仅此而已。</p>
+<h3 id="2-2-用户态怎么和它交互"><a href="#2-2-用户态怎么和它交互" class="headerlink" title="2.2 用户态怎么和它交互"></a>2.2 用户态怎么和它交互</h3><p>Android 的 native 层（C++ 代码）打开这个设备，拿到一个 fd，然后一直用它和驱动通信：</p>
+<pre><code class="c">// 简化示意，对应 ProcessState 的初始化
+int fd = open(&quot;/dev/binder&quot;, O_RDWR);          // 打开驱动，拿到 fd
+
+// 把内核里的一块 binder 缓冲区映射到自己进程的地址空间
+mmap(NULL, MAP_SIZE, PROT_READ, MAP_PRIVATE, fd, 0);
+
+// 之后所有请求都通过 ioctl 发出去
+ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
+</code></pre>
+<p>这三步是全篇的关键：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做了什么</th>
+<th>为什么重要</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>open</code></td>
+<td>拿到驱动 fd</td>
+<td>建立进程和驱动的连接</td>
+</tr>
+<tr>
+<td><code>mmap</code></td>
+<td>把内核缓冲区映射进进程</td>
+<td><strong>这就是”一次拷贝”的物理基础</strong></td>
+</tr>
+<tr>
+<td><code>ioctl</code></td>
+<td>收发事务</td>
+<td>所有 IPC 请求的唯一入口</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-ioctl：设备特有的”自定义命令”"><a href="#2-3-ioctl：设备特有的”自定义命令”" class="headerlink" title="2.3 ioctl：设备特有的”自定义命令”"></a>2.3 ioctl：设备特有的”自定义命令”</h3><p><code>read</code> &#x2F; <code>write</code> 只能传字节流，表达不了”我要调用某个对象的方法”这种语义。所以设备驱动通常用 <code>ioctl</code>（I&#x2F;O control）来接收<strong>自定义命令</strong>。</p>
+<p>Binder 驱动定义了十几种 ioctl 命令，最核心的几个：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BINDER_WRITE_READ</code></td>
+<td>收发事务（最常用，一次调用里既写又读）</td>
+</tr>
+<tr>
+<td><code>BINDER_SET_CONTEXT_MGR</code></td>
+<td>把当前进程设为 ServiceManager</td>
+</tr>
+<tr>
+<td><code>BINDER_VERSION</code></td>
+<td>查询协议版本</td>
+</tr>
+</tbody></table>
+<p>你在 Java 层调 <code>binderProxy.add(3, 5)</code>，一路往下最终就变成了一个 <code>ioctl(fd, BINDER_WRITE_READ, ...)</code>。</p>
+<h2 id="三、为什么必须是”驱动”，不能是普通库"><a href="#三、为什么必须是”驱动”，不能是普通库" class="headerlink" title="三、为什么必须是”驱动”，不能是普通库"></a>三、为什么必须是”驱动”，不能是普通库</h2><p>这是最容易被忽略的问题：既然 Binder 就是搬数据，为什么不能写成用户态的库？</p>
+<p>因为<strong>有几件事只有内核态能做</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>用户态库能不能做</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把同一块物理内存映射给两个进程</td>
+<td><strong>不能</strong></td>
+<td>需要内核的 <code>mmap</code> 机制</td>
+</tr>
+<tr>
+<td>知道调用方的真实 pid &#x2F; uid</td>
+<td><strong>不能</strong></td>
+<td>用户态可以伪造，内核填写才可信</td>
+</tr>
+<tr>
+<td>挂起 &#x2F; 唤醒某个线程</td>
+<td><strong>不能</strong></td>
+<td>线程调度是内核的权力</td>
+</tr>
+<tr>
+<td>管理跨进程的对象引用计数</td>
+<td><strong>不能</strong></td>
+<td>需要全局唯一的 node 表</td>
+</tr>
+</tbody></table>
+<p>逐条看：</p>
+<p><strong>1. 内存映射</strong><br>Binder 的”一次拷贝”靠的是把内核里的一块 buffer 映射进 Server 进程。<code>mmap</code> 是系统调用，只有内核能操作页表。用户态库做不到。</p>
+<p><strong>2. 身份可信</strong><br>如果 pid &#x2F; uid 由发送方自己填在数据包里，那谁都可以伪造成 root。只有内核在陷入（trap）的那一刻记录的身份，才是不可篡改的。</p>
+<p><strong>3. 线程挂起唤醒</strong><br>同步调用要求”调用线程停下来等结果”。让一个线程睡过去、再把它叫醒，这是调度器的活，用户态没有这个权限。</p>
+<p><strong>4. 对象生命周期</strong><br>跨进程传对象时，需要一张全局表记录”谁引用了谁”。这张表必须由内核统一维护，否则两个进程各自记一份，永远对不上。</p>
+<p><strong>结论</strong>：Binder 需要的每一项能力，都指向同一个地方——<strong>内核</strong>。所以它只能做成驱动。</p>
+<h2 id="四、一次调用在系统层面长什么样"><a href="#四、一次调用在系统层面长什么样" class="headerlink" title="四、一次调用在系统层面长什么样"></a>四、一次调用在系统层面长什么样</h2><p>把上面串起来，一次 Binder 调用在系统层面的路径是：</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant App as App（用户态）
+    participant Lib as libbinder（用户态）
+    participant FD as /dev/binder
+    participant Drv as binder 驱动（内核态）
+    App-&gt;&gt;Lib: binderProxy.add(3, 5)
+    Lib-&gt;&gt;Lib: 参数写进 Parcel
+    Lib-&gt;&gt;FD: ioctl(BINDER_WRITE_READ)
+    FD-&gt;&gt;Drv: 陷入内核，切换内核态
+    Drv-&gt;&gt;Drv: 查表定位目标进程，拷贝数据
+    Drv--&gt;&gt;Lib: 目标进程处理完，回传结果
+    Lib-&gt;&gt;App: 返回 8
+</code></pre>
+<p>注意中间那个”陷入内核”：<strong>每一次 Binder 调用，都至少有一次用户态到内核态的切换</strong>。这个切换本身有开销，下一篇专门讲。</p>
+<h2 id="五、Android-里还有哪些”一切皆文件”"><a href="#五、Android-里还有哪些”一切皆文件”" class="headerlink" title="五、Android 里还有哪些”一切皆文件”"></a>五、Android 里还有哪些”一切皆文件”</h2><p>Binder 只是其中一个。Android 大量借用了这套抽象：</p>
+<table>
+<thead>
+<tr>
+<th>设备 &#x2F; 文件</th>
+<th>作用</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/dev/binder</code></td>
+<td>进程间通信</td>
+<td>所有系统服务调用</td>
+</tr>
+<tr>
+<td><code>/dev/ashmem</code></td>
+<td>匿名共享内存</td>
+<td>大块数据共享、Bitmap</td>
+</tr>
+<tr>
+<td><code>/dev/eventfd</code></td>
+<td>事件通知</td>
+<td>Looper 的唤醒机制</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/</code></td>
+<td>进程信息</td>
+<td>查看内存、线程、fd</td>
+</tr>
+<tr>
+<td><code>/sys/</code></td>
+<td>内核对象</td>
+<td>读取设备状态、调频</td>
+</tr>
+</tbody></table>
+<p>你在 Android 里遇到的”跨进程传大图要用 ashmem””Looper 靠 eventfd 唤醒”，本质都是”打开一个设备文件，然后读写它”。</p>
+<h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><ul>
+<li><strong>一切皆文件</strong>：Linux 用统一的 <code>open/read/write/ioctl</code> 抽象了所有资源</li>
+<li><strong>fd 是索引</strong>：指向内核里的打开文件表，你只报编号，内核帮你找</li>
+<li><strong>设备文件只是入口</strong>：真正的逻辑在背后的驱动里</li>
+<li><strong>Binder &#x3D; 字符设备</strong>：<code>/dev/binder</code>，主设备号 10，通过 <code>ioctl</code> 收发事务</li>
+<li><strong>必须是驱动</strong>：内存映射、身份可信、线程调度、对象管理，四件事都只有内核能做</li>
+<li><strong>代价是系统调用</strong>：每次调用都要陷入内核，这个开销是下一篇的主题</li>
+</ul>
+<p>下一篇我们从”用户态和内核态”讲起，看看这一次”陷入”到底付出了什么代价，以及为什么 IPC 天生就比本地调用慢。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">系统调用：IPC 为什么天生就比本地调用慢</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/03/Linux%E8%BF%9B%E7%A8%8B%E4%B8%8EZygote/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Linux 进程与 Zygote：一个 App 是怎么被&#34;生&#34;出来的</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>108</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
