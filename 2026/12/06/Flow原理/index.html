@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Flow 原理：为什么&#34;不 collect 就不执行&#34; | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Flow 原理：为什么&#34;不 collect 就不执行&#34;</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-06
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/kotlin/" style="color: #00bcd4">#kotlin</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Jetpack/" style="color: #03a9f4">#Jetpack</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么”流”到 UI 层？答案通常是 <code>Flow</code>。</p>
+<p>但 Flow 的写法一开始很反直觉：你写了 <code>flow &#123; emit(1) &#125;</code>，它居然什么都不做；必须有人 <code>collect</code>，代码才开始跑。</p>
+<p>这一篇从”数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
+<span id="more"></span>
+
+<h2 id="一、先分清两种数据"><a href="#一、先分清两种数据" class="headerlink" title="一、先分清两种数据"></a>一、先分清两种数据</h2><p>程序里的数据，按”产生次数”可以分成两类：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>一次性数据</strong></td>
+<td>读一个配置、算一次总价</td>
+<td>调用一次，返回一个值</td>
+</tr>
+<tr>
+<td><strong>持续数据</strong></td>
+<td>数据库变化、传感器读数、下载进度、搜索结果</td>
+<td>会不断产生新值</td>
+</tr>
+</tbody></table>
+<p>一次性数据用普通函数就够了：</p>
+<pre><code class="kotlin">fun getConfig(): Config   // 调用，返回，结束
+</code></pre>
+<p>但”持续数据”没法用 return 表达——函数只能返回一次。</p>
+<h2 id="二、传统方案各自的问题"><a href="#二、传统方案各自的问题" class="headerlink" title="二、传统方案各自的问题"></a>二、传统方案各自的问题</h2><h3 id="2-1-回调"><a href="#2-1-回调" class="headerlink" title="2.1 回调"></a>2.1 回调</h3><p>最直觉的做法是传一个回调进去：</p>
+<pre><code class="kotlin">fun watchDatabase(onChange: (List&lt;Item&gt;) -&gt; Unit)
+</code></pre>
+<p>问题：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>嵌套地狱</td>
+<td>多个异步操作串起来，一层套一层</td>
+</tr>
+<tr>
+<td>无法取消</td>
+<td>想不听了，没有统一的取消方式</td>
+</tr>
+<tr>
+<td>生命周期泄漏</td>
+<td>界面销毁了，回调还在被调用</td>
+</tr>
+<tr>
+<td>没有背压</td>
+<td>数据来得太快，处理不过来就堆积</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-LiveData"><a href="#2-2-LiveData" class="headerlink" title="2.2 LiveData"></a>2.2 LiveData</h3><p><code>LiveData</code> 是 Android 官方早期方案，解决了生命周期问题，但：</p>
+<table>
+<thead>
+<tr>
+<th>局限</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>绑定 Android</td>
+<td>纯 Kotlin &#x2F; 领域层用它不合适</td>
+</tr>
+<tr>
+<td>操作符少</td>
+<td>想 map &#x2F; filter &#x2F; 组合，能力有限</td>
+</tr>
+<tr>
+<td>强制主线程</td>
+<td><code>setValue</code> 只能在主线程</td>
+</tr>
+<tr>
+<td>只有”当前值”</td>
+<td>表达”事件流”（比如一次性 Toast）很别扭</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-RxJava"><a href="#2-3-RxJava" class="headerlink" title="2.3 RxJava"></a>2.3 RxJava</h3><p>能力最强，但：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概念多</td>
+<td><code>Observable</code>、<code>Flowable</code>、<code>Single</code>、<code>Maybe</code>、<code>Completable</code>，光选类型就够呛</td>
+</tr>
+<tr>
+<td>学习曲线陡</td>
+<td>操作符上百个</td>
+</tr>
+<tr>
+<td>体积大</td>
+<td>对普通 App 偏重</td>
+</tr>
+</tbody></table>
+<p><strong>Flow 的定位</strong>：用 Kotlin 协程原生的方式，提供”够用的数据流”——比回调安全，比 RxJava 轻。</p>
+<h2 id="三、Flow-的本质：一条”按需启动”的管道"><a href="#三、Flow-的本质：一条”按需启动”的管道" class="headerlink" title="三、Flow 的本质：一条”按需启动”的管道"></a>三、Flow 的本质：一条”按需启动”的管道</h2><h3 id="3-1-一句话定义"><a href="#3-1-一句话定义" class="headerlink" title="3.1 一句话定义"></a>3.1 一句话定义</h3><blockquote>
+<p><strong>Flow 描述的是一条数据生产流程。它只是一份”说明书”，真正执行要等有人来收。</strong></p>
+</blockquote>
+<p>用生活类比：<strong>菜谱和做菜</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>flow &#123; ... &#125;</code></td>
+<td>写好的菜谱</td>
+</tr>
+<tr>
+<td><code>collect &#123; ... &#125;</code></td>
+<td>真的下单开做</td>
+</tr>
+<tr>
+<td>没人 collect</td>
+<td>菜谱放在那，厨房不开火</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-核心接口只有一个方法"><a href="#3-2-核心接口只有一个方法" class="headerlink" title="3.2 核心接口只有一个方法"></a>3.2 核心接口只有一个方法</h3><p><code>Flow</code> 的接口精简得惊人：</p>
+<pre><code class="kotlin">public interface Flow&lt;out T&gt; &#123;
+    public suspend fun collect(collector: FlowCollector&lt;T&gt;)
+&#125;
+</code></pre>
+<p><strong>只有一个 <code>collect</code>，而且是 <code>suspend</code> 的。</strong> 这一句话里藏了三个关键信息：</p>
+<table>
+<thead>
+<tr>
+<th>信息</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有 collect</td>
+<td>没有”启动”，只有”收集”</td>
+</tr>
+<tr>
+<td>collect 是 suspend</td>
+<td>收集过程会挂起，不阻塞线程</td>
+</tr>
+<tr>
+<td>传的是 collector</td>
+<td>数据是”推”给收集者的</td>
+</tr>
+</tbody></table>
+<h2 id="四、特性一：冷流——每次-collect-都从头来"><a href="#四、特性一：冷流——每次-collect-都从头来" class="headerlink" title="四、特性一：冷流——每次 collect 都从头来"></a>四、特性一：冷流——每次 collect 都从头来</h2><h3 id="4-1-什么是冷"><a href="#4-1-什么是冷" class="headerlink" title="4.1 什么是冷"></a>4.1 什么是冷</h3><pre><code class="kotlin">val flow = flow &#123;
+    println(&quot;开始生产&quot;)
+    emit(1)
+    emit(2)
+&#125;
+
+// 到这里为止，什么都不打印
+println(&quot;collect 之前&quot;)
+
+flow.collect &#123; println(&quot;收到 $it&quot;) &#125;
+</code></pre>
+<p>输出：</p>
+<pre><code>collect 之前
+开始生产
+收到 1
+收到 2
+</code></pre>
+<p><strong><code>flow &#123; &#125;</code> 只是创建了一个对象，里面的代码一行都没执行。</strong></p>
+<h3 id="4-2-每一次-collect-都是独立的一次"><a href="#4-2-每一次-collect-都是独立的一次" class="headerlink" title="4.2 每一次 collect 都是独立的一次"></a>4.2 每一次 collect 都是独立的一次</h3><pre><code class="kotlin">flow.collect &#123; &#125;   // 第一次：完整执行一遍
+flow.collect &#123; &#125;   // 第二次：再完整执行一遍
+</code></pre>
+<p>两次 collect 互不影响，各自从头开始。这就是<strong>冷流</strong>（cold flow）：<strong>数据不共享，谁收谁生产一份。</strong></p>
+<h3 id="4-3-为什么这么设计"><a href="#4-3-为什么这么设计" class="headerlink" title="4.3 为什么这么设计"></a>4.3 为什么这么设计</h3><p>因为这样最安全：</p>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无状态共享</td>
+<td>两个界面同时收集，各自拿到完整数据，不会互相干扰</td>
+</tr>
+<tr>
+<td>可重复</td>
+<td>想重试，再 collect 一次即可</td>
+</tr>
+<tr>
+<td>生命周期清晰</td>
+<td>没人收就什么都不发生，不会后台空转</td>
+</tr>
+</tbody></table>
+<h2 id="五、特性二：惰性——不-collect-不执行"><a href="#五、特性二：惰性——不-collect-不执行" class="headerlink" title="五、特性二：惰性——不 collect 不执行"></a>五、特性二：惰性——不 collect 不执行</h2><p>这个特性其实是冷流的推论，但值得单独强调，因为它是<strong>初学者最大的困惑点</strong>。</p>
+<pre><code class="kotlin">fun loadData(): Flow&lt;List&lt;Item&gt;&gt; = flow &#123;
+    val data = api.fetch()      // 网络请求
+    emit(data)
+&#125;
+</code></pre>
+<p>你调用 <code>loadData()</code>，网络请求<strong>不会发出去</strong>。只有 <code>collect</code> 时才发。</p>
+<p><strong>好处</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不会误触发</td>
+<td>定义阶段不产生副作用</td>
+</tr>
+<tr>
+<td>可以复用</td>
+<td>同一个 Flow 给多处使用，各自决定何时启动</td>
+</tr>
+<tr>
+<td>便于测试</td>
+<td>不 collect 就没有副作用</td>
+</tr>
+</tbody></table>
+<h2 id="六、特性三：挂起与背压"><a href="#六、特性三：挂起与背压" class="headerlink" title="六、特性三：挂起与背压"></a>六、特性三：挂起与背压</h2><h3 id="6-1-emit-是-suspend-函数"><a href="#6-1-emit-是-suspend-函数" class="headerlink" title="6.1 emit 是 suspend 函数"></a>6.1 emit 是 suspend 函数</h3><pre><code class="kotlin">public suspend fun emit(value: T)
+</code></pre>
+<p>注意它也是 <code>suspend</code> 的。这意味着：<strong>上游生产一个值，要等下游处理完才能继续。</strong></p>
+<pre><code class="mermaid">sequenceDiagram
+    participant Up as 上游生产
+    participant Down as 下游处理
+    Up-&gt;&gt;Down: emit(1)
+    Note over Down: 处理中（挂起上游）
+    Down--&gt;&gt;Up: 处理完
+    Up-&gt;&gt;Down: emit(2)
+    Note over Down: 处理中（挂起上游）
+    Down--&gt;&gt;Up: 处理完
+</code></pre>
+<h3 id="6-2-这就是”背压”的天然解法"><a href="#6-2-这就是”背压”的天然解法" class="headerlink" title="6.2 这就是”背压”的天然解法"></a>6.2 这就是”背压”的天然解法</h3><p><strong>背压</strong>是指”生产速度 &gt; 消费速度”时怎么办。三种常见策略：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>做法</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>丢弃</td>
+<td>新的覆盖旧的</td>
+<td>实时性优先（如位置）</td>
+</tr>
+<tr>
+<td>缓冲</td>
+<td>放进队列排队</td>
+<td>允许延迟</td>
+</tr>
+<tr>
+<td><strong>挂起生产者</strong></td>
+<td>让上游等一等</td>
+<td><strong>Flow 默认</strong></td>
+</tr>
+</tbody></table>
+<p>Flow 默认用第三种：下游没处理完，上游就挂起等着。因为 <code>emit</code> 是 suspend 的，<strong>不需要额外机制，写代码时就自然带上了</strong>。</p>
+<p>这也是 Flow 相比回调&#x2F;RxJava 的一个明显优势：背压不是”额外配置”，是”语言机制”。</p>
+<h2 id="七、操作符：在管道上装零件"><a href="#七、操作符：在管道上装零件" class="headerlink" title="七、操作符：在管道上装零件"></a>七、操作符：在管道上装零件</h2><h3 id="7-1-map-做了什么"><a href="#7-1-map-做了什么" class="headerlink" title="7.1 map 做了什么"></a>7.1 map 做了什么</h3><pre><code class="kotlin">val numbers = flow &#123; emit(1); emit(2) &#125;
+val doubled = numbers.map &#123; it * 2 &#125;
+</code></pre>
+<p>关键理解：**<code>map</code> 不执行任何计算，它返回的是一个新的 Flow。**</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;flow &#123; emit(1) &#125;&quot;] --&gt; B[&quot;map &#123; it*2 &#125;&quot;]
+    B --&gt; C[&quot;新的 Flow 对象&quot;]
+    C --&gt;|collect 时| D[&quot;1 → 2&quot;]
+    C --&gt;|collect 时| E[&quot;2 → 4&quot;]
+</code></pre>
+<p>可以用”装饰器模式”理解：每加一个操作符，就套一层壳。collect 的时候，数据从最里面流出来，一层层经过这些壳。</p>
+<h3 id="7-2-常用操作符"><a href="#7-2-常用操作符" class="headerlink" title="7.2 常用操作符"></a>7.2 常用操作符</h3><table>
+<thead>
+<tr>
+<th>操作符</th>
+<th>作用</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>map</code></td>
+<td>转换每个值</td>
+<td>加工</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>只保留满足条件的</td>
+<td>筛选</td>
+</tr>
+<tr>
+<td><code>take(n)</code></td>
+<td>只取前 n 个</td>
+<td>截断</td>
+</tr>
+<tr>
+<td><code>debounce(ms)</code></td>
+<td>安静 ms 后才发</td>
+<td>防抖</td>
+</tr>
+<tr>
+<td><code>distinctUntilChanged</code></td>
+<td>相同值不重复发</td>
+<td>去重</td>
+</tr>
+<tr>
+<td><code>combine</code></td>
+<td>多个流合起来</td>
+<td>汇总</td>
+</tr>
+</tbody></table>
+<h2 id="八、flowOn：切换上游的线程"><a href="#八、flowOn：切换上游的线程" class="headerlink" title="八、flowOn：切换上游的线程"></a>八、flowOn：切换上游的线程</h2><h3 id="8-1-一个常见需求"><a href="#8-1-一个常见需求" class="headerlink" title="8.1 一个常见需求"></a>8.1 一个常见需求</h3><p>网络请求要放 IO 线程，UI 更新要放主线程。</p>
+<pre><code class="kotlin">flow &#123;
+    val data = api.fetch()   // 想放 IO
+    emit(data)
+&#125;.flowOn(Dispatchers.IO)
+ .collect &#123; updateUi(it) &#125;  // 想放主线程
+</code></pre>
+<h3 id="8-2-flowOn-只影响上游"><a href="#8-2-flowOn-只影响上游" class="headerlink" title="8.2 flowOn 只影响上游"></a>8.2 flowOn 只影响上游</h3><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>在哪个线程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>flowOn</code> <strong>之前</strong>的操作</td>
+<td>指定的 dispatcher（IO）</td>
+</tr>
+<tr>
+<td><code>collect</code> 和 <code>flowOn</code> <strong>之后</strong>的操作</td>
+<td>收集者所在的线程（主线程）</td>
+</tr>
+</tbody></table>
+<p><strong>记忆方法</strong>：<code>flowOn</code> 改的是”生产端”，改不了”消费端”。收集方在哪个协程里 collect，就在哪个线程收。</p>
+<h3 id="8-3-底层怎么做到的"><a href="#8-3-底层怎么做到的" class="headerlink" title="8.3 底层怎么做到的"></a>8.3 底层怎么做到的</h3><p>不是简单切线程，而是<strong>在上游和下游之间插入一个 Channel</strong>：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;上游 flow&lt;br/&gt;跑在 IO&quot;] --&gt;|emit| B[&quot;Channel&lt;br/&gt;（缓冲区）&quot;]
+    B --&gt;|collect| C[&quot;下游 collect&lt;br/&gt;跑在主线程&quot;]
+</code></pre>
+<p>上游在 IO 线程生产，把数据放进 Channel；下游在主线程从 Channel 取。<strong>Channel 是线程切换的桥梁。</strong></p>
+<h2 id="九、异常处理"><a href="#九、异常处理" class="headerlink" title="九、异常处理"></a>九、异常处理</h2><h3 id="9-1-两种写法"><a href="#9-1-两种写法" class="headerlink" title="9.1 两种写法"></a>9.1 两种写法</h3><pre><code class="kotlin">// 写法一：try / catch 包住 collect
+try &#123;
+    flow.collect &#123; ... &#125;
+&#125; catch (e: Exception) &#123;
+    // 能捕获上游和下游的异常
+&#125;
+
+// 写法二：catch 操作符（只捕获上游）
+flow.catch &#123; e -&gt; emit(fallback) &#125;
+    .collect &#123; ... &#125;
+</code></pre>
+<h3 id="9-2-关键区别"><a href="#9-2-关键区别" class="headerlink" title="9.2 关键区别"></a>9.2 关键区别</h3><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>能捕获什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>try/catch</code> 包 collect</td>
+<td>上游 + 下游 + 收集过程</td>
+</tr>
+<tr>
+<td><code>catch</code> 操作符</td>
+<td><strong>只捕获上游</strong>，捕获不了 collect 里的异常</td>
+</tr>
+</tbody></table>
+<p><strong><code>catch</code> 操作符的位置很重要</strong>：它只处理”它之前”的异常。</p>
+<h2 id="十、热流：StateFlow-和-SharedFlow"><a href="#十、热流：StateFlow-和-SharedFlow" class="headerlink" title="十、热流：StateFlow 和 SharedFlow"></a>十、热流：StateFlow 和 SharedFlow</h2><h3 id="10-1-冷流-vs-热流"><a href="#10-1-冷流-vs-热流" class="headerlink" title="10.1 冷流 vs 热流"></a>10.1 冷流 vs 热流</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>冷流（Flow）</th>
+<th>热流（StateFlow &#x2F; SharedFlow）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据生产</td>
+<td>每个收集者独立生产一份</td>
+<td>公共生产，多个收集者共享</td>
+</tr>
+<tr>
+<td>有状态吗</td>
+<td>无</td>
+<td>有（持有当前值或缓存）</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>一次性数据加载</td>
+<td>UI 状态、事件广播</td>
+</tr>
+</tbody></table>
+<h3 id="10-2-StateFlow：为”状态”而生"><a href="#10-2-StateFlow：为”状态”而生" class="headerlink" title="10.2 StateFlow：为”状态”而生"></a>10.2 StateFlow：为”状态”而生</h3><pre><code class="kotlin">private val _count = MutableStateFlow(0)
+val count: StateFlow&lt;Int&gt; = _count
+</code></pre>
+<p>它的三个特点：</p>
+<table>
+<thead>
+<tr>
+<th>特点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>必须有初始值</td>
+<td>状态不能是”还没有”</td>
+</tr>
+<tr>
+<td>相同值不重复发</td>
+<td>内置去重，<code>0 → 0</code> 不会触发收集</td>
+</tr>
+<tr>
+<td>永远保留最新值</td>
+<td>新收集者立刻拿到当前值</td>
+</tr>
+</tbody></table>
+<p><strong>为什么适合 UI 状态</strong>：界面任何时候都需要一个”当前值”来渲染，<code>StateFlow</code> 天然满足——晚订阅也能立刻拿到最新状态。</p>
+<h3 id="10-3-SharedFlow：为”事件”而生"><a href="#10-3-SharedFlow：为”事件”而生" class="headerlink" title="10.3 SharedFlow：为”事件”而生"></a>10.3 SharedFlow：为”事件”而生</h3><pre><code class="kotlin">private val _events = MutableSharedFlow&lt;String&gt;()
+val events: SharedFlow&lt;String&gt; = _events
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>特点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可以没有初始值</td>
+<td>事件是”发生了才通知”</td>
+</tr>
+<tr>
+<td>可配置 replay</td>
+<td>新订阅者能收到最近 N 个</td>
+</tr>
+<tr>
+<td>默认不重放</td>
+<td>老事件不会补给新订阅者</td>
+</tr>
+</tbody></table>
+<p><strong>用途</strong>：弹 Toast、跳转页面、显示 Snackbar 这类”一次性事件”。</p>
+<h3 id="10-4-两者怎么选"><a href="#10-4-两者怎么选" class="headerlink" title="10.4 两者怎么选"></a>10.4 两者怎么选</h3><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>界面要显示的状态</td>
+<td><code>StateFlow</code></td>
+</tr>
+<tr>
+<td>一次性通知（Toast、导航）</td>
+<td><code>SharedFlow</code>（<code>replay = 0</code>）</td>
+</tr>
+<tr>
+<td>需要重放的广播</td>
+<td><code>SharedFlow</code>（配置 <code>replay</code>）</td>
+</tr>
+</tbody></table>
+<h2 id="十一、UI-层怎么收集"><a href="#十一、UI-层怎么收集" class="headerlink" title="十一、UI 层怎么收集"></a>十一、UI 层怎么收集</h2><h3 id="11-1-错误写法"><a href="#11-1-错误写法" class="headerlink" title="11.1 错误写法"></a>11.1 错误写法</h3><pre><code class="kotlin">lifecycleScope.launch &#123;
+    viewModel.count.collect &#123; ... &#125;   // ❌ 界面不可见时还在收集
+&#125;
+</code></pre>
+<p>问题：Activity 进入后台后，协程还在跑，白白消耗资源；如果收集里做了 UI 操作，还可能出问题。</p>
+<h3 id="11-2-正确写法"><a href="#11-2-正确写法" class="headerlink" title="11.2 正确写法"></a>11.2 正确写法</h3><pre><code class="kotlin">lifecycleScope.launch &#123;
+    repeatOnLifecycle(Lifecycle.State.STARTED) &#123;
+        viewModel.count.collect &#123; value -&gt;
+            updateUi(value)
+        &#125;
+    &#125;
+&#125;
+</code></pre>
+<p><code>repeatOnLifecycle</code> 的语义：</p>
+<table>
+<thead>
+<tr>
+<th>时机</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进入 <code>STARTED</code></td>
+<td>启动收集</td>
+</tr>
+<tr>
+<td>退到 <code>STOPPED</code></td>
+<td>取消收集</td>
+</tr>
+<tr>
+<td>再次 <code>STARTED</code></td>
+<td>重新启动收集</td>
+</tr>
+</tbody></table>
+<p>**注意”重新启动”**：因为 Flow 是冷流（或 StateFlow 有当前值），重新收集会重新拿到最新数据。</p>
+<h2 id="十二、结构化并发：取消会一路传下去"><a href="#十二、结构化并发：取消会一路传下去" class="headerlink" title="十二、结构化并发：取消会一路传下去"></a>十二、结构化并发：取消会一路传下去</h2><p>Flow 的 collect 在某个协程里运行。一旦那个协程被取消：</p>
+<ul>
+<li>collect 被取消</li>
+<li>上游的 <code>flow &#123; &#125;</code> 也跟着取消</li>
+<li>如果上游有 <code>delay</code> 或网络请求，也会被取消</li>
+</ul>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;scope.cancel()&quot;] --&gt; B[&quot;collect 协程取消&quot;]
+    B --&gt; C[&quot;上游 flow 取消&quot;]
+    C --&gt; D[&quot;网络请求 / delay 取消&quot;]
+</code></pre>
+<p><strong>这是协程的结构化并发在起作用</strong>：子协程不会比父协程活得更久。相比回调（取消了还在跑），这是根本性的改进。</p>
+<h2 id="十三、总结"><a href="#十三、总结" class="headerlink" title="十三、总结"></a>十三、总结</h2><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>冷流</strong></td>
+<td>每次 collect 独立生产一份，数据不共享</td>
+</tr>
+<tr>
+<td><strong>惰性</strong></td>
+<td>不 collect 就不执行，定义阶段零副作用</td>
+</tr>
+<tr>
+<td><strong>挂起</strong></td>
+<td><code>emit</code> 是 suspend，上游会等下游处理完</td>
+</tr>
+<tr>
+<td><strong>背压</strong></td>
+<td>靠挂起天然解决，不需要额外配置</td>
+</tr>
+<tr>
+<td><strong>操作符</strong></td>
+<td>返回新 Flow，collect 时才层层执行</td>
+</tr>
+<tr>
+<td><strong>flowOn</strong></td>
+<td>只改上游线程，通过 Channel 切换到下游</td>
+</tr>
+<tr>
+<td><strong>StateFlow</strong></td>
+<td>有初始值、去重、保留最新值，适合 UI 状态</td>
+</tr>
+<tr>
+<td><strong>SharedFlow</strong></td>
+<td>无初始值、可 replay，适合一次性事件</td>
+</tr>
+</tbody></table>
+<p><strong>最核心的一句</strong>：</p>
+<blockquote>
+<p>Flow 不是”数据的容器”，而是”数据生产流程的描述”。你写的 <code>flow &#123; &#125;</code> 是一份菜谱，<code>collect</code> 才是下单开火。</p>
+</blockquote>
+<p>理解了这一点，<code>map</code> 为什么不执行、<code>flowOn</code> 为什么只改上游、<code>StateFlow</code> 为什么要有初始值，就全都顺了。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        
+        <a class="post-nav-item next" href="/2026/12/06/ViewModel%E5%8E%9F%E7%90%86/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">ViewModel 原理：为什么转屏之后数据还在，进程被杀却没了</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>110</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>38</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>11</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
