@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>滑动窗口与流量控制：别把我撑死 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">滑动窗口与流量控制：别把我撑死</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>如果 TCP 每发一个包都要等确认再发下一个，会怎样？</p>
+<p>假设往返 50ms，每个包 1460 字节，那每秒只能传 1460 ÷ 0.05 ≈ 29KB——比 3G 还慢。<strong>带宽再多也没用，瓶颈在”等”。</strong></p>
+<p>滑动窗口就是解决这个问题的：<strong>允许连续发多个包，不用一个个等确认。</strong></p>
+<span id="more"></span>
+
+<h2 id="一、停等协议有多低效"><a href="#一、停等协议有多低效" class="headerlink" title="一、停等协议有多低效"></a>一、停等协议有多低效</h2><p>最朴素的可靠传输是”发一个，等一个 ACK，再发下一个”，叫停等协议。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant S as 发送方
+    participant R as 接收方
+    S-&gt;&gt;R: 包1
+    R--&gt;&gt;S: ACK1
+    S-&gt;&gt;R: 包2
+    R--&gt;&gt;S: ACK2
+    S-&gt;&gt;R: 包3
+    R--&gt;&gt;S: ACK3
+</code></pre>
+<p>问题很明显：<strong>大部分时间线路是空着的</strong>，都在等 ACK 回来。</p>
+<p>利用率大概是：</p>
+<pre><code>利用率 = 发送时间 / (发送时间 + 往返时间)
+</code></pre>
+<p>当 RTT 远大于发送时间时，利用率低得可怜。</p>
+<h2 id="二、滑动窗口的核心思想"><a href="#二、滑动窗口的核心思想" class="headerlink" title="二、滑动窗口的核心思想"></a>二、滑动窗口的核心思想</h2><p><strong>一次发一批，用窗口大小控制”在途”的数据量。</strong></p>
+<pre><code>发送窗口 = 允许同时&quot;已发送但未确认&quot;的字节数
+</code></pre>
+<h3 id="2-1-窗口里分三段"><a href="#2-1-窗口里分三段" class="headerlink" title="2.1 窗口里分三段"></a>2.1 窗口里分三段</h3><pre><code class="mermaid">flowchart LR
+    A[&quot;已发送且已确认&quot;] --&gt; B[&quot;已发送未确认&lt;br/&gt;在途&quot;]
+    B --&gt; C[&quot;可发送但未发&quot;]
+    C --&gt; D[&quot;窗口外&lt;br/&gt;不可发&quot;]
+</code></pre>
+<p>发送方维护一个”窗口”，窗口左边界之前的已经确认，窗口内的是可以发的，窗口右边界之外的必须等窗口前移。</p>
+<p><strong>每收到一个 ACK，窗口就向前滑动一格</strong>，新的数据就可以发了。这就是”滑动”窗口的名字来源。</p>
+<h3 id="2-2-一个具体例子"><a href="#2-2-一个具体例子" class="headerlink" title="2.2 一个具体例子"></a>2.2 一个具体例子</h3><p>假设窗口是 4000 字节，MSS 是 1000：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>动作</th>
+<th>在途数据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t0</td>
+<td>连发 4 个段 1~4</td>
+<td>4000 字节，窗口满</td>
+</tr>
+<tr>
+<td>t1</td>
+<td>收到 ack&#x3D;2001</td>
+<td>前两个段确认，窗口前移 2000</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>再发段 5、6</td>
+<td>在途 4000 字节</td>
+</tr>
+</tbody></table>
+<p><strong>不需要等第 4 个段确认，前面的部分确认就能让窗口滑动。</strong> 这就是流水线的效果。</p>
+<h2 id="三、窗口大小由谁决定"><a href="#三、窗口大小由谁决定" class="headerlink" title="三、窗口大小由谁决定"></a>三、窗口大小由谁决定</h2><p>答案是：<strong>接收方决定。</strong></p>
+<p>接收方在每次回 ACK 时，会在 TCP 头的 <code>window</code> 字段里告诉对方：<strong>我的接收缓冲区还能装多少字节。</strong></p>
+<p>这个机制叫<strong>流量控制</strong>。</p>
+<h3 id="3-1-为什么需要流量控制"><a href="#3-1-为什么需要流量控制" class="headerlink" title="3.1 为什么需要流量控制"></a>3.1 为什么需要流量控制</h3><p>如果发送方发得比接收方处理得快：</p>
+<ol>
+<li>接收缓冲区被填满</li>
+<li>后续到达的包无处安放，只能丢弃</li>
+<li>发送方以为丢了，开始重传</li>
+<li>重传的包继续被丢——雪崩</li>
+</ol>
+<p><strong>流量控制就是接收方在说：”我还能吃这么多，别一次喂太多。”</strong></p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;发送方&lt;br/&gt;按窗口大小发&quot;] --&gt; B[&quot;网络&quot;]
+    B --&gt; C[&quot;接收方缓冲区&quot;]
+    C --&gt; D[&quot;应用读取&quot;]
+    D --&gt;|&quot;腾出空间&quot;| E[&quot;回 ACK 时&lt;br/&gt;通告新窗口&quot;]
+    E --&gt; A
+</code></pre>
+<h3 id="3-2-零窗口与持续探测"><a href="#3-2-零窗口与持续探测" class="headerlink" title="3.2 零窗口与持续探测"></a>3.2 零窗口与持续探测</h3><p>如果接收方缓冲区满了，会通告 <code>window=0</code>。这时发送方必须停下来。</p>
+<p>但有个问题：<strong>如果之后窗口更新了，而那个更新包丢了怎么办？</strong> 双方就永远僵住。</p>
+<p>解决办法是<strong>持续探测（Zero Window Probe）</strong>：发送方定时发一个很小的探测包，逼对方回一个带当前窗口值的 ACK。</p>
+<h2 id="四、窗口大小与带宽的关系"><a href="#四、窗口大小与带宽的关系" class="headerlink" title="四、窗口大小与带宽的关系"></a>四、窗口大小与带宽的关系</h2><p>窗口太小会成为瓶颈。衡量标准是<strong>带宽时延积（BDP）</strong>：</p>
+<pre><code>BDP = 带宽 × 往返时间
+</code></pre>
+<p>BDP 表示”这条链路上同时在途的数据量上限”。如果窗口小于 BDP，就跑不满带宽。</p>
+<p>举个例子：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>带宽</td>
+<td>100 Mbps</td>
+</tr>
+<tr>
+<td>RTT</td>
+<td>100 ms</td>
+</tr>
+<tr>
+<td>BDP</td>
+<td>100M × 0.1 &#x3D; 10 Mbit ≈ 1.25 MB</td>
+</tr>
+</tbody></table>
+<p>也就是说，窗口至少要有 1.25MB 才能跑满 100Mbps。而 TCP 头里的窗口字段只有 16 位，最大 65535 字节（约 64KB）——<strong>远远不够</strong>。</p>
+<p>所以有了<strong>窗口缩放选项（Window Scaling）</strong>，在握手时协商一个缩放因子，把窗口上限扩大到 GB 级别。</p>
+<p><strong>这解释了一个现象</strong>：为什么老系统在高速长距离网络上速度上不去——窗口太小，成了瓶颈。</p>
+<h2 id="五、Nagle-算法与延迟确认"><a href="#五、Nagle-算法与延迟确认" class="headerlink" title="五、Nagle 算法与延迟确认"></a>五、Nagle 算法与延迟确认</h2><p>窗口解决的是”发太多”，但反过来”发太少”也有问题。</p>
+<h3 id="5-1-Nagle-算法：合并小包"><a href="#5-1-Nagle-算法：合并小包" class="headerlink" title="5.1 Nagle 算法：合并小包"></a>5.1 Nagle 算法：合并小包</h3><p>如果应用频繁写 1 个字节，每个字节都发一个包，会造成大量小包（40 字节头 + 1 字节数据），网络利用率极低。</p>
+<p>Nagle 算法的规则：</p>
+<ul>
+<li>如果还有未确认的数据，就把小数据攒起来，等 ACK 回来再一起发</li>
+<li>如果没有未确认数据，立即发</li>
+</ul>
+<p><strong>效果</strong>：减少小包数量。<strong>代价</strong>：增加延迟。</p>
+<h3 id="5-2-延迟确认：攒着-ACK-一起发"><a href="#5-2-延迟确认：攒着-ACK-一起发" class="headerlink" title="5.2 延迟确认：攒着 ACK 一起发"></a>5.2 延迟确认：攒着 ACK 一起发</h3><p>接收方不急着回 ACK，而是等一段时间（通常 40~200ms），看有没有数据要一起回。</p>
+<p><strong>效果</strong>：减少 ACK 数量。<strong>代价</strong>：也增加延迟。</p>
+<h3 id="5-3-两者相遇的坑"><a href="#5-3-两者相遇的坑" class="headerlink" title="5.3 两者相遇的坑"></a>5.3 两者相遇的坑</h3><p>Nagle 在等 ACK，延迟确认在等数据——<strong>互相等，形成几十毫秒的卡顿。</strong></p>
+<p>这就是著名的”Nagle + 延迟确认导致延迟尖刺”问题。解决办法是在需要低延迟的场景关闭 Nagle（<code>TCP_NODELAY</code>），很多 RPC 框架和游戏都会这么设。</p>
+<h2 id="六、糊涂窗口综合征"><a href="#六、糊涂窗口综合征" class="headerlink" title="六、糊涂窗口综合征"></a>六、糊涂窗口综合征</h2><p>还有一个相关的问题：如果接收方每次只腾出几个字节就通告窗口，发送方就只发几个字节——大量小包。</p>
+<p><strong>解决办法</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>端</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接收方</td>
+<td>窗口小于一定值（如 MSS 或缓冲区一半）时不通告，等攒够了再说</td>
+</tr>
+<tr>
+<td>发送方</td>
+<td>数据攒够一个 MSS 或达到一定比例再发（Nagle 就是这个思路）</td>
+</tr>
+</tbody></table>
+<h2 id="七、流量控制-vs-拥塞控制"><a href="#七、流量控制-vs-拥塞控制" class="headerlink" title="七、流量控制 vs 拥塞控制"></a>七、流量控制 vs 拥塞控制</h2><p>这两个经常被搞混，必须分清：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>流量控制</th>
+<th>拥塞控制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关注点</td>
+<td>接收方<strong>能不能处理</strong></td>
+<td>网络<strong>能不能承受</strong></td>
+</tr>
+<tr>
+<td>谁的问题</td>
+<td>端到端（接收方）</td>
+<td>整条链路（网络）</td>
+</tr>
+<tr>
+<td>判断依据</td>
+<td>接收方通告的窗口</td>
+<td>丢包、延迟、RTT 变化</td>
+</tr>
+<tr>
+<td>手段</td>
+<td>调整发送量匹配接收缓冲区</td>
+<td>调整发送量匹配网络容量</td>
+</tr>
+</tbody></table>
+<p><strong>一句话：流量控制怕把对方撑死，拥塞控制怕把网络撑死。</strong></p>
+<p>实际发送时，发送方取两者的较小值：</p>
+<pre><code>实际可发窗口 = min(接收窗口 rwnd, 拥塞窗口 cwnd)
+</code></pre>
+<h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：滑动窗口的作用是什么？"><a href="#Q1：滑动窗口的作用是什么？" class="headerlink" title="Q1：滑动窗口的作用是什么？"></a>Q1：滑动窗口的作用是什么？</h3><p><strong>答</strong>：允许发送方在未收到确认时连续发送多个段，把”停等”变成”流水线”，大幅提升带宽利用率。窗口大小表示允许在途的未确认字节数，收到 ACK 后窗口向前滑动，释放新的发送空间。</p>
+<h3 id="Q2：流量控制是怎么实现的？"><a href="#Q2：流量控制是怎么实现的？" class="headerlink" title="Q2：流量控制是怎么实现的？"></a>Q2：流量控制是怎么实现的？</h3><p><strong>答</strong>：接收方在 ACK 中通过 window 字段通告自己接收缓冲区的剩余空间，发送方据此限制发送量，保证不超过接收方的处理能力。窗口为 0 时发送方暂停，并定期发探测包防止窗口更新丢失导致死锁。</p>
+<h3 id="Q3：接收窗口为-0-时会发生什么？"><a href="#Q3：接收窗口为-0-时会发生什么？" class="headerlink" title="Q3：接收窗口为 0 时会发生什么？"></a>Q3：接收窗口为 0 时会发生什么？</h3><p><strong>答</strong>：发送方停止发送新数据，但会启动持续探测定时器，定期发送零窗口探测包，接收方必须回应并带上当前窗口值。这样即使窗口更新报文丢失，连接也不会永久僵死。</p>
+<h3 id="Q4：什么是带宽时延积？它和窗口有什么关系？"><a href="#Q4：什么是带宽时延积？它和窗口有什么关系？" class="headerlink" title="Q4：什么是带宽时延积？它和窗口有什么关系？"></a>Q4：什么是带宽时延积？它和窗口有什么关系？</h3><p><strong>答</strong>：BDP &#x3D; 带宽 × RTT，表示链路上同时在途的数据量。窗口必须不小于 BDP 才能跑满带宽。由于 16 位窗口字段最大只有 64KB，高速长距离网络需要窗口缩放选项扩大窗口。</p>
+<h3 id="Q5：Nagle-算法和延迟确认会有什么冲突？"><a href="#Q5：Nagle-算法和延迟确认会有什么冲突？" class="headerlink" title="Q5：Nagle 算法和延迟确认会有什么冲突？"></a>Q5：Nagle 算法和延迟确认会有什么冲突？</h3><p><strong>答</strong>：Nagle 会等未确认数据被 ACK 后才发小包，而延迟确认会让接收方攒一段时间再回 ACK，两者互相等待，造成几十到几百毫秒的额外延迟。低延迟场景通常关闭 Nagle（TCP_NODELAY）。</p>
+<h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
+<li>滑动窗口把停等变成流水线，核心是”允许在途的未确认数据”</li>
+<li>窗口大小由接收方通告，这就是流量控制</li>
+<li>窗口必须不小于 BDP 才能跑满带宽</li>
+<li>零窗口要探测，否则会死锁</li>
+<li>流量控制管接收方，拥塞控制管网络</li>
+</ul>
+<p>下一篇讲拥塞控制：<strong>发送方怎么知道”网络现在能承受多少”，以及为什么把丢包当成拥塞信号。</strong></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/TCP%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">TCP 拥塞控制：慢启动、拥塞避免与 BBR</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/TCP%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">TCP 可靠传输：序号、确认与重传是怎么配合的</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

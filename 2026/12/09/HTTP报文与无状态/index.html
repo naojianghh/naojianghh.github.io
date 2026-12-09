@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>HTTP 报文与无状态设计：Cookie、Session 为什么被发明 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">HTTP 报文与无状态设计：Cookie、Session 为什么被发明</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>HTTP 有一个非常鲜明的设计：<strong>无状态</strong>。</p>
+<p>服务器处理完一个请求，就把你忘得一干二净。下一个请求来了，它完全不认识你。</p>
+<p>听起来很糟糕——那登录状态怎么保持？购物车怎么记住？</p>
+<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被”逼”出来的。</p>
+<span id="more"></span>
+
+<h2 id="一、HTTP-报文的结构"><a href="#一、HTTP-报文的结构" class="headerlink" title="一、HTTP 报文的结构"></a>一、HTTP 报文的结构</h2><p>HTTP 是纯文本协议（HTTP&#x2F;2 之前），格式非常规整。</p>
+<h3 id="1-1-请求报文"><a href="#1-1-请求报文" class="headerlink" title="1.1 请求报文"></a>1.1 请求报文</h3><pre><code>GET /user/profile HTTP/1.1        ← 请求行
+Host: api.example.com             ← 头部开始
+User-Agent: Mozilla/5.0
+Accept: application/json
+Cookie: session_id=abc123
+                                  ← 空行（分隔头和 body）
+</code></pre>
+<p>四部分：<strong>请求行、头部、空行、body</strong>。</p>
+<p>请求行三要素：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>例子</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方法</td>
+<td>GET</td>
+<td>要做什么</td>
+</tr>
+<tr>
+<td>路径</td>
+<td>&#x2F;user&#x2F;profile</td>
+<td>要操作哪个资源</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>HTTP&#x2F;1.1</td>
+<td>协议版本</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-响应报文"><a href="#1-2-响应报文" class="headerlink" title="1.2 响应报文"></a>1.2 响应报文</h3><pre><code>HTTP/1.1 200 OK                   ← 状态行
+Content-Type: application/json    ← 头部
+Content-Length: 42
+                                  ← 空行
+&#123;&quot;name&quot;:&quot;张三&quot;,&quot;age&quot;:18&#125;          ← body
+</code></pre>
+<p>状态行三要素：<strong>版本、状态码、原因短语</strong>。</p>
+<h3 id="1-3-空行的作用"><a href="#1-3-空行的作用" class="headerlink" title="1.3 空行的作用"></a>1.3 空行的作用</h3><p>那个空行不是摆设。它是<strong>头部和 body 的分界线</strong>——因为头部长度不固定，必须有个明确的终止标记。</p>
+<p>头部里如果出现 <code>Content-Length</code>，就按长度读 body；没有的话（比如 GET），读到空行就结束。</p>
+<h2 id="二、方法：不只是-GET-和-POST"><a href="#二、方法：不只是-GET-和-POST" class="headerlink" title="二、方法：不只是 GET 和 POST"></a>二、方法：不只是 GET 和 POST</h2><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>语义</th>
+<th>安全</th>
+<th>幂等</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>获取资源</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>提交数据 &#x2F; 创建资源</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>整体替换资源</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>部分更新</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>删除资源</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>HEAD</td>
+<td>只要头部，不要 body</td>
+<td>是</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-“安全”是什么"><a href="#2-1-“安全”是什么" class="headerlink" title="2.1 “安全”是什么"></a>2.1 “安全”是什么</h3><p><strong>不会修改服务器状态</strong>。GET 和 HEAD 是安全的，重复调用一百次结果一样。</p>
+<h3 id="2-2-“幂等”是什么"><a href="#2-2-“幂等”是什么" class="headerlink" title="2.2 “幂等”是什么"></a>2.2 “幂等”是什么</h3><p><strong>执行一次和执行多次，效果相同。</strong></p>
+<p>这是工程上非常重要的属性：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>是否幂等</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查余额（GET）</td>
+<td>幂等</td>
+<td>重试无害</td>
+</tr>
+<tr>
+<td>转账（POST）</td>
+<td>不幂等</td>
+<td>重试会转两次</td>
+</tr>
+<tr>
+<td>设置昵称为”张三”（PUT）</td>
+<td>幂等</td>
+<td>重试结果一样</td>
+</tr>
+<tr>
+<td>昵称加个后缀（PATCH）</td>
+<td>不幂等</td>
+<td>重试会加两次</td>
+</tr>
+</tbody></table>
+<p><strong>这直接决定了网络超时后能不能自动重试。</strong> 不幂等的接口重试必须做去重（比如用请求 ID）。</p>
+<h3 id="2-3-GET-和-POST-的真实区别"><a href="#2-3-GET-和-POST-的真实区别" class="headerlink" title="2.3 GET 和 POST 的真实区别"></a>2.3 GET 和 POST 的真实区别</h3><p>网上流传的”GET 有长度限制””POST 更安全”其实都不准确。</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>GET</th>
+<th>POST</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>参数位置</td>
+<td>URL 里</td>
+<td>body 里</td>
+</tr>
+<tr>
+<td>是否可缓存</td>
+<td>可以</td>
+<td>默认不缓存</td>
+</tr>
+<tr>
+<td>是否留在历史记录</td>
+<td>会</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>语义</td>
+<td>查询</td>
+<td>提交</td>
+</tr>
+<tr>
+<td>长度限制</td>
+<td>浏览器和服务器有 URL 长度限制</td>
+<td>理论上无限制</td>
+</tr>
+</tbody></table>
+<p>“POST 更安全”是误解——<strong>HTTP 明文传输时，body 一样能被抓包看到</strong>。安全靠的是 HTTPS，不是方法。</p>
+<h2 id="三、状态码：五类各管一段"><a href="#三、状态码：五类各管一段" class="headerlink" title="三、状态码：五类各管一段"></a>三、状态码：五类各管一段</h2><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>含义</th>
+<th>常见</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1xx</td>
+<td>信息，请求已收到，继续处理</td>
+<td>101 切换协议（WebSocket）</td>
+</tr>
+<tr>
+<td>2xx</td>
+<td>成功</td>
+<td>200 OK、201 已创建、204 无内容</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>重定向</td>
+<td>301 永久、302 临时、304 未修改</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td>客户端错误</td>
+<td>400 参数错、401 未认证、403 无权限、404 不存在、429 太频繁</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>服务端错误</td>
+<td>500 内部错误、502 网关错误、503 不可用、504 网关超时</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-几个容易混的"><a href="#3-1-几个容易混的" class="headerlink" title="3.1 几个容易混的"></a>3.1 几个容易混的</h3><table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>什么时候出现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>301 vs 302</td>
+<td>301 是永久重定向（浏览器会缓存），302 是临时的</td>
+</tr>
+<tr>
+<td>401 vs 403</td>
+<td>401 是”你没登录”，403 是”你登录了但没权限”</td>
+</tr>
+<tr>
+<td>502 vs 504</td>
+<td>502 是网关连不上后端，504 是后端响应超时</td>
+</tr>
+<tr>
+<td>304</td>
+<td>资源没变，用你本地的缓存</td>
+</tr>
+</tbody></table>
+<p><strong>304 特别值得注意</strong>：它没有 body，靠协商缓存省流量。这是 HTTP 缓存机制的核心（后面 CDN 那篇会讲）。</p>
+<h2 id="四、无状态：HTTP-最核心的设计"><a href="#四、无状态：HTTP-最核心的设计" class="headerlink" title="四、无状态：HTTP 最核心的设计"></a>四、无状态：HTTP 最核心的设计</h2><h3 id="4-1-什么是无状态"><a href="#4-1-什么是无状态" class="headerlink" title="4.1 什么是无状态"></a>4.1 什么是无状态</h3><p><strong>服务器不保存任何关于客户端的历史信息。</strong> 每个请求都是独立的，服务器不需要知道”这个请求是谁发的、之前发过什么”。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;请求1：登录&quot;] --&gt; S[&quot;服务器&quot;]
+    S --&gt; B[&quot;响应：登录成功&quot;]
+    C[&quot;请求2：查订单&quot;] --&gt; S
+    S --&gt; D[&quot;响应：你是谁？&quot;]
+</code></pre>
+<h3 id="4-2-为什么这么设计"><a href="#4-2-为什么这么设计" class="headerlink" title="4.2 为什么这么设计"></a>4.2 为什么这么设计</h3><table>
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务器简单</td>
+<td>不需要为每个用户维护会话状态</td>
+</tr>
+<tr>
+<td>容易扩展</td>
+<td>任何一台服务器都能处理任何请求，天然支持负载均衡</td>
+</tr>
+<tr>
+<td>容错性好</td>
+<td>服务器重启不影响服务，因为没有状态要恢复</td>
+</tr>
+<tr>
+<td>协议简单</td>
+<td>请求自包含，易于理解和实现</td>
+</tr>
+</tbody></table>
+<p><strong>这是 HTTP 能支撑起今天这种规模的根本原因之一。</strong> 如果每个请求都要绑定到某台服务器的内存状态，水平扩展会变得极其困难。</p>
+<h3 id="4-3-但业务需要状态"><a href="#4-3-但业务需要状态" class="headerlink" title="4.3 但业务需要状态"></a>4.3 但业务需要状态</h3><p>问题来了：用户登录后，下一个请求服务器怎么知道”这是我”？</p>
+<p><strong>HTTP 本身不解决这个问题，解决方案是在协议之上加一层。</strong></p>
+<h2 id="五、Cookie：让浏览器帮忙带信息"><a href="#五、Cookie：让浏览器帮忙带信息" class="headerlink" title="五、Cookie：让浏览器帮忙带信息"></a>五、Cookie：让浏览器帮忙带信息</h2><p>Cookie 的思路很直接：<strong>服务器让浏览器存一小段数据，之后每次请求自动带上。</strong></p>
+<h3 id="5-1-流程"><a href="#5-1-流程" class="headerlink" title="5.1 流程"></a>5.1 流程</h3><pre><code class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant S as 服务器
+    B-&gt;&gt;S: POST /login（账号密码）
+    S--&gt;&gt;B: 200 + Set-Cookie: session_id=abc123
+    Note over B: 存起来
+    B-&gt;&gt;S: GET /orders + Cookie: session_id=abc123
+    S-&gt;&gt;S: 查 session 存储，认出用户
+    S--&gt;&gt;B: 200 订单列表
+</code></pre>
+<h3 id="5-2-Cookie-的关键属性"><a href="#5-2-Cookie-的关键属性" class="headerlink" title="5.2 Cookie 的关键属性"></a>5.2 Cookie 的关键属性</h3><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Domain</code></td>
+<td>哪些域名会带上这个 Cookie</td>
+</tr>
+<tr>
+<td><code>Path</code></td>
+<td>哪些路径会带上</td>
+</tr>
+<tr>
+<td><code>Expires</code> &#x2F; <code>Max-Age</code></td>
+<td>什么时候过期</td>
+</tr>
+<tr>
+<td><code>HttpOnly</code></td>
+<td>JS 读不到，防 XSS 窃取</td>
+</tr>
+<tr>
+<td><code>Secure</code></td>
+<td>只在 HTTPS 下发送</td>
+</tr>
+<tr>
+<td><code>SameSite</code></td>
+<td>跨站请求是否携带，防 CSRF</td>
+</tr>
+</tbody></table>
+<p><strong>这几个属性是安全的关键</strong>，尤其是 <code>HttpOnly</code> 和 <code>SameSite</code>，能挡掉大部分常见攻击。</p>
+<h2 id="六、Session：状态存在服务端"><a href="#六、Session：状态存在服务端" class="headerlink" title="六、Session：状态存在服务端"></a>六、Session：状态存在服务端</h2><p>Cookie 只是”带个编号”，真正的状态存在服务端。</p>
+<pre><code>session_id=abc123  →  服务器内存里 &#123; userId: 1001, 登录时间: ... &#125;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>Cookie</th>
+<th>Session</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存哪</td>
+<td>客户端浏览器</td>
+<td>服务端</td>
+</tr>
+<tr>
+<td>存什么</td>
+<td>一个 ID</td>
+<td>完整的用户状态</td>
+</tr>
+<tr>
+<td>安全性</td>
+<td>明文可见（可加密）</td>
+<td>相对安全</td>
+</tr>
+<tr>
+<td>扩展性</td>
+<td>好</td>
+<td><strong>差，需共享存储</strong></td>
+</tr>
+</tbody></table>
+<h3 id="6-1-Session-的扩展性问题"><a href="#6-1-Session-的扩展性问题" class="headerlink" title="6.1 Session 的扩展性问题"></a>6.1 Session 的扩展性问题</h3><p>如果服务端有 10 台机器，用户在 A 机器登录，下一个请求被负载均衡分到 B 机器，B 上没有这个 session——<strong>用户就”掉线”了</strong>。</p>
+<p>解决办法：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Session 粘滞</td>
+<td>同一用户总分配到同一台机器，破坏负载均衡</td>
+</tr>
+<tr>
+<td>Session 共享</td>
+<td>存到 Redis 等集中存储，所有机器都能读</td>
+</tr>
+<tr>
+<td>无状态 Token</td>
+<td>状态放在客户端，服务端不存</td>
+</tr>
+</tbody></table>
+<p>这也解释了为什么<strong>无状态设计在分布式系统里这么重要</strong>。</p>
+<h2 id="七、Token-JWT：把状态交还给客户端"><a href="#七、Token-JWT：把状态交还给客户端" class="headerlink" title="七、Token &#x2F; JWT：把状态交还给客户端"></a>七、Token &#x2F; JWT：把状态交还给客户端</h2><p>JWT 的思路是：把用户信息<strong>签名后</strong>发给客户端，客户端每次带上，服务端验签即可，不需要查存储。</p>
+<pre><code>Header.Payload.Signature
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务端无状态，天然支持横向扩展</td>
+<td>无法主动让令牌失效（签发后一直有效到过期）</td>
+</tr>
+<tr>
+<td>跨域、跨服务方便</td>
+<td>令牌体积比 session_id 大</td>
+</tr>
+<tr>
+<td>适合移动端、微服务</td>
+<td>载荷是 Base64，<strong>不是加密</strong>，不能放敏感信息</td>
+</tr>
+</tbody></table>
+<p><strong>注意</strong>：JWT 的 payload 只是编码，任何人都能解开看内容。它的安全性来自签名（防篡改），不是保密。</p>
+<h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：HTTP-是无状态的，那登录状态怎么保持？"><a href="#Q1：HTTP-是无状态的，那登录状态怎么保持？" class="headerlink" title="Q1：HTTP 是无状态的，那登录状态怎么保持？"></a>Q1：HTTP 是无状态的，那登录状态怎么保持？</h3><p><strong>答</strong>：靠协议之上的机制。Cookie 让浏览器自动携带标识，服务端用 Session 保存状态；或者用签名的 Token（如 JWT）把状态交给客户端保存，服务端只验签。HTTP 本身不提供状态保持。</p>
+<h3 id="Q2：Cookie-和-Session-的区别？"><a href="#Q2：Cookie-和-Session-的区别？" class="headerlink" title="Q2：Cookie 和 Session 的区别？"></a>Q2：Cookie 和 Session 的区别？</h3><p><strong>答</strong>：Cookie 存储在客户端，通常只保存 session_id 等标识；Session 存储在服务端，保存完整用户状态。Cookie 安全性较低但可扩展，Session 更安全但多机部署需要共享存储。</p>
+<h3 id="Q3：为什么说-HTTP-无状态是优点？"><a href="#Q3：为什么说-HTTP-无状态是优点？" class="headerlink" title="Q3：为什么说 HTTP 无状态是优点？"></a>Q3：为什么说 HTTP 无状态是优点？</h3><p><strong>答</strong>：因为请求自包含，任何一台服务器都能处理任意请求，天然支持负载均衡和水平扩展；服务器不需要维护会话内存，重启和扩容都不影响服务。代价是业务状态需要额外机制来维护。</p>
+<h3 id="Q4：GET-和-POST-有什么区别？"><a href="#Q4：GET-和-POST-有什么区别？" class="headerlink" title="Q4：GET 和 POST 有什么区别？"></a>Q4：GET 和 POST 有什么区别？</h3><p><strong>答</strong>：GET 用于查询，参数在 URL，幂等且可缓存；POST 用于提交，参数在 body，不幂等不缓存。GET 受 URL 长度限制，但两者在传输安全性上没有本质区别——安全依赖 HTTPS 而非方法。</p>
+<h3 id="Q5：什么是幂等？为什么重要？"><a href="#Q5：什么是幂等？为什么重要？" class="headerlink" title="Q5：什么是幂等？为什么重要？"></a>Q5：什么是幂等？为什么重要？</h3><p><strong>答</strong>：同一请求执行一次和执行多次对服务器状态的影响相同。它决定了超时后能否安全重试：GET&#x2F;PUT&#x2F;DELETE 幂等可自动重试，POST 不幂等，重试必须靠唯一请求 ID 去重，否则会出现重复下单、重复扣款。</p>
+<h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
+<li>HTTP 报文 &#x3D; 起始行 + 头部 + 空行 + body</li>
+<li>方法与幂等性决定了能否安全重试</li>
+<li>无状态是为了简单和可扩展，代价是需要额外机制维护状态</li>
+<li>Cookie 存标识、Session 存状态、JWT 把状态交给客户端</li>
+<li>状态码要分清 301&#x2F;302、401&#x2F;403、502&#x2F;504</li>
+</ul>
+<p>下一篇讲 HTTP&#x2F;1.1 的性能问题：<strong>为什么浏览器对同一个域名只开 6 个连接？</strong> 以及”队头阻塞”到底是什么。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/DNS%E8%A7%A3%E6%9E%90%E5%8E%9F%E7%90%86/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">DNS：域名是怎么变成 IP 的</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

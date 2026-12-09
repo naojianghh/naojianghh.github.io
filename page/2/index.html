@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/">
-        <h2 class="post-title">epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么</h2>
+    <a href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/">
+        <h2 class="post-title">HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                操作系统
+                计算机网络
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/3
+            2026/12/9
         </span>
         
         
@@ -210,9 +210,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>每个 Android 开发者都背过一句话：<code>Looper.loop()</code> 是一个死循环，不断从 <code>MessageQueue</code> 里取消息。</p>
-<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。**它显然不是”傻转”**。</p>
-<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个”睡 - 醒”机制。</p>
+            <p>打开一个网页，往往要请求几十个资源：HTML、CSS、JS、图片、字体……</p>
+<p>每个请求都要走一遍 TCP 握手吗？如果没有优化，一个网页加载要好几秒。</p>
+<p>这一篇讲 HTTP&#x2F;1.1 为了解决这个问题做了哪些努力、这些努力为什么又带来了新问题。</p>
             
         </div>
     </div>
@@ -226,35 +226,30 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">网络</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/">
-        <h2 class="post-title">OOM Killer 与 cgroup：你的后台 App 为什么总是被杀</h2>
+    <a href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/">
+        <h2 class="post-title">HTTP 报文与无状态设计：Cookie、Session 为什么被发明</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                操作系统
+                计算机网络
             </a>
         </span>
         
@@ -262,7 +257,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/3
+            2026/12/9
         </span>
         
         
@@ -270,8 +265,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你有没有这样的经历：切到别的 App 逛了两分钟，切回来时发现原来的页面被重置了，进度全没了。</p>
-<p>这不是 App bug，是系统<strong>主动杀掉了你的进程</strong>。这一篇讲清楚：内存不够时，Linux 和 Android 是怎么决定”杀谁”的。</p>
+            <p>HTTP 有一个非常鲜明的设计：<strong>无状态</strong>。</p>
+<p>服务器处理完一个请求，就把你忘得一干二净。下一个请求来了，它完全不认识你。</p>
+<p>听起来很糟糕——那登录状态怎么保持？购物车怎么记住？</p>
+<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被”逼”出来的。</p>
             
         </div>
     </div>
@@ -285,35 +282,30 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">网络</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/">
-        <h2 class="post-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</h2>
+    <a href="/2026/12/09/DNS%E8%A7%A3%E6%9E%90%E5%8E%9F%E7%90%86/">
+        <h2 class="post-title">DNS：域名是怎么变成 IP 的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                操作系统
+                计算机网络
             </a>
         </span>
         
@@ -321,7 +313,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/3
+            2026/12/9
         </span>
         
         
@@ -329,8 +321,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称”写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
-<p>同一个机制，撑起了 Android 里两个最重要的组件。这一篇把它讲透。</p>
+            <p>你输入 <code>www.example.com</code>，浏览器就能打开网页。但网络只认 IP 地址，不认域名。</p>
+<p>这中间必须有一次”翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
+<p>这一篇讲清楚 DNS 的完整解析链路、递归和迭代的区别，以及为什么它这么设计。</p>
             
         </div>
     </div>
@@ -344,35 +337,30 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">网络</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/DNS%E8%A7%A3%E6%9E%90%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/">
-        <h2 class="post-title">系统调用：IPC 为什么天生就比本地调用慢</h2>
+    <a href="/2026/12/09/TCP%E7%B2%98%E5%8C%85%E4%B8%8E%E6%8B%86%E5%8C%85/">
+        <h2 class="post-title">TCP 粘包与拆包：TCP 是字节流，不是消息流</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                操作系统
+                计算机网络
             </a>
         </span>
         
@@ -380,7 +368,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/3
+            2026/12/9
         </span>
         
         
@@ -388,8 +376,13 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
-<p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
+            <p>写 Socket 程序的人几乎都遇到过这个怪现象：</p>
+<ul>
+<li>客户端发了两次 “hello” 和 “world”，服务端一次读到了 “helloworld”</li>
+<li>客户端发了一次长消息，服务端分两次才读完</li>
+</ul>
+<p>这就是所谓的”粘包”和”拆包”。</p>
+<p>但先说结论：<strong>这不是 TCP 的 bug，是使用者的误解。</strong> 理解这一点，问题就解决了一半。</p>
             
         </div>
     </div>
@@ -403,35 +396,30 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">网络</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/TCP%E7%B2%98%E5%8C%85%E4%B8%8E%E6%8B%86%E5%8C%85/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/">
-        <h2 class="post-title">一切皆文件：为什么 Binder 是一个&#34;驱动&#34;</h2>
+    <a href="/2026/12/09/TCP%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/">
+        <h2 class="post-title">TCP 拥塞控制：慢启动、拥塞避免与 BBR</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                操作系统
+                计算机网络
             </a>
         </span>
         
@@ -439,7 +427,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/3
+            2026/12/9
         </span>
         
         
@@ -447,8 +435,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
-<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
+            <p>流量控制解决的是”别把接收方撑死”。但还有一个更麻烦的问题：</p>
+<p><strong>中间的路由器也会撑死。</strong></p>
+<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠”试探”——发得快一点，看看会不会出问题。</p>
+<p>这一篇讲清楚这套试探机制：慢启动、拥塞避免、快重传、快恢复，以及为什么后来出现了 BBR。</p>
             
         </div>
     </div>
@@ -462,21 +452,16 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">网络</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/TCP%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -501,7 +486,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/22">22</a>
+    <a class="page-num" href="/page/27">27</a>
     
     
     <a class="page-num" href="/page/3/">

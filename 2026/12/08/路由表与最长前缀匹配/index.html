@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>路由表与最长前缀匹配：路由器怎么决定下一跳 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">路由表与最长前缀匹配：路由器怎么决定下一跳</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.3k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>数据包到了路由器，路由器要做一个决定：<strong>从哪个口发出去，交给谁。</strong></p>
+<p>这个决定全靠路由表。但路由表里通常有几万甚至几十万条记录，匹配规则如果靠”逐条比对”，转发性能根本撑不住。</p>
+<p>这一篇讲清楚路由表长什么样、”最长前缀匹配”怎么算、以及 RIP&#x2F;OSPF&#x2F;BGP 各自在什么位置。</p>
+<span id="more"></span>
+
+<h2 id="一、路由器收到一个包，只做三件事"><a href="#一、路由器收到一个包，只做三件事" class="headerlink" title="一、路由器收到一个包，只做三件事"></a>一、路由器收到一个包，只做三件事</h2><ol>
+<li><strong>查表</strong>：拿目的 IP，在路由表里找到最合适的条目</li>
+<li><strong>转发</strong>：从该条目指定的接口发出去，目的 MAC 改成下一跳的 MAC</li>
+<li><strong>善后</strong>：TTL 减 1，重新计算校验和</li>
+</ol>
+<p>注意：<strong>路由器不看源 IP，不看端口，不看内容。</strong> 它只关心”这个目的地址该往哪走”。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;收到 IP 包&quot;] --&gt; B[&quot;取目的 IP&quot;]
+    B --&gt; C[&quot;查路由表&lt;br/&gt;最长前缀匹配&quot;]
+    C --&gt; D[&quot;TTL 减 1&quot;]
+    D --&gt; E[&quot;重新封装链路层帧&quot;]
+    E --&gt; F[&quot;从对应接口发出&quot;]
+</code></pre>
+<h2 id="二、路由表里有什么"><a href="#二、路由表里有什么" class="headerlink" title="二、路由表里有什么"></a>二、路由表里有什么</h2><p>一条典型的路由表项包含四个要素：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目的网络</td>
+<td>要去的网段</td>
+<td>10.0.0.0</td>
+</tr>
+<tr>
+<td>子网掩码 &#x2F; 前缀长度</td>
+<td>这个网段有多大</td>
+<td>255.0.0.0（&#x2F;8）</td>
+</tr>
+<tr>
+<td>下一跳</td>
+<td>交给谁</td>
+<td>192.168.1.1</td>
+</tr>
+<tr>
+<td>出接口</td>
+<td>从哪个网卡发</td>
+<td>eth0</td>
+</tr>
+<tr>
+<td>度量值（metric）</td>
+<td>这条路”多好”，越小越优</td>
+<td>10</td>
+</tr>
+</tbody></table>
+<p>用命令看：</p>
+<pre><code>route print          # Windows
+ip route             # Linux
+netstat -rn          # 通用
+</code></pre>
+<p>输出大概长这样：</p>
+<pre><code>Destination     Gateway         Genmask         Iface
+0.0.0.0         192.168.1.1     0.0.0.0         wlan0
+192.168.1.0     0.0.0.0         255.255.255.0   wlan0
+10.8.0.0        192.168.1.1     255.255.0.0     wlan0
+</code></pre>
+<h2 id="三、最长前缀匹配：规则只有一句话"><a href="#三、最长前缀匹配：规则只有一句话" class="headerlink" title="三、最长前缀匹配：规则只有一句话"></a>三、最长前缀匹配：规则只有一句话</h2><p>当一个目的 IP 命中多条路由时，<strong>选前缀最长（掩码最精确）的那条</strong>。</p>
+<h3 id="3-1-为什么需要这个规则"><a href="#3-1-为什么需要这个规则" class="headerlink" title="3.1 为什么需要这个规则"></a>3.1 为什么需要这个规则</h3><p>因为路由表允许”重叠”。比如同时存在：</p>
+<table>
+<thead>
+<tr>
+<th>路由</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.0.0.0&#x2F;0</td>
+<td>默认路由，所有流量都兜底</td>
+</tr>
+<tr>
+<td>10.0.0.0&#x2F;8</td>
+<td>整个 10 网段走这边</td>
+</tr>
+<tr>
+<td>10.1.0.0&#x2F;16</td>
+<td>10.1 网段走这边</td>
+</tr>
+<tr>
+<td>10.1.2.0&#x2F;24</td>
+<td>10.1.2 网段走这边</td>
+</tr>
+</tbody></table>
+<p>现在要发一个包给 <code>10.1.2.5</code>，四条全都能匹配上。</p>
+<p>如果随便选一条，可能就会绕远路或者发错地方。<strong>前缀越长，描述的范围越小，信息越精确</strong>，所以优先选最精确的。</p>
+<h3 id="3-2-计算过程"><a href="#3-2-计算过程" class="headerlink" title="3.2 计算过程"></a>3.2 计算过程</h3><pre><code class="mermaid">flowchart TB
+    A[&quot;目的 IP 10.1.2.5&quot;] --&gt; B&#123;&quot;匹配 10.1.2.0/24 吗&quot;&#125;
+    B --&gt;|是| C[&quot;选它，前缀 24 位，最精确&quot;]
+    B --&gt;|否| D&#123;&quot;匹配 10.1.0.0/16 吗&quot;&#125;
+    D --&gt;|是| E[&quot;选它，前缀 16 位&quot;]
+    D --&gt;|否| F[&quot;继续往前缀更短的找&quot;]
+    F --&gt; G[&quot;最后兜底 0.0.0.0/0&quot;]
+</code></pre>
+<p>实际实现不是”一条条试”，而是用 <strong>TCAM 硬件</strong>或<strong>前缀树（Trie）</strong>做的，一次查表就能出结果，跟表的大小几乎无关。这是路由器能做到线速转发的关键。</p>
+<h3 id="3-3-默认路由：0-0-0-0-0"><a href="#3-3-默认路由：0-0-0-0-0" class="headerlink" title="3.3 默认路由：0.0.0.0&#x2F;0"></a>3.3 默认路由：0.0.0.0&#x2F;0</h3><p>前缀长度为 0，意味着”任何地址都匹配”。它是所有路由表里的最后一道兜底。</p>
+<p>家用路由器里那条 <code>0.0.0.0 → 192.168.1.1</code> 就是默认路由：<strong>凡是不知道怎么走的，全丢给光猫&#x2F;上级路由器</strong>。</p>
+<h2 id="四、路由是怎么来的"><a href="#四、路由是怎么来的" class="headerlink" title="四、路由是怎么来的"></a>四、路由是怎么来的</h2><p>路由表不是天上掉下来的，有两种来源。</p>
+<h3 id="4-1-静态路由"><a href="#4-1-静态路由" class="headerlink" title="4.1 静态路由"></a>4.1 静态路由</h3><p>管理员手动配置，比如：</p>
+<pre><code>ip route add 10.8.0.0/16 via 192.168.1.254
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>简单、可控、不占资源</td>
+<td>网络一变就得手动改，规模大了没法维护</td>
+</tr>
+</tbody></table>
+<p>适合小型网络、固定拓扑、或者作为兜底策略。</p>
+<h3 id="4-2-动态路由"><a href="#4-2-动态路由" class="headerlink" title="4.2 动态路由"></a>4.2 动态路由</h3><p>路由器之间互相”聊天”，交换各自知道的网段，自动算出路由表。网络拓扑变了能自动收敛。</p>
+<p>代价是要跑协议、占带宽和 CPU，配置也更复杂。</p>
+<h2 id="五、动态路由协议的分层"><a href="#五、动态路由协议的分层" class="headerlink" title="五、动态路由协议的分层"></a>五、动态路由协议的分层</h2><p>这是面试高频：<strong>为什么要有这么多种路由协议？</strong></p>
+<p>答案：因为它们解决的是不同范围的问题。</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;动态路由协议&quot;] --&gt; B[&quot;IGP 内部网关协议&lt;br/&gt;用于一个自治系统内部&quot;]
+    A --&gt; C[&quot;EGP 外部网关协议&lt;br/&gt;用于自治系统之间&quot;]
+    B --&gt; D[&quot;RIP&lt;br/&gt;距离向量&quot;]
+    B --&gt; E[&quot;OSPF&lt;br/&gt;链路状态&quot;]
+    C --&gt; F[&quot;BGP&lt;br/&gt;路径向量&quot;]
+</code></pre>
+<h3 id="5-1-自治系统（AS）"><a href="#5-1-自治系统（AS）" class="headerlink" title="5.1 自治系统（AS）"></a>5.1 自治系统（AS）</h3><p>一个由单一机构管理、使用统一路由策略的网络，叫自治系统，用 AS 号标识。运营商、大型企业各自是一个 AS。</p>
+<h3 id="5-2-RIP：按”跳数”算距离"><a href="#5-2-RIP：按”跳数”算距离" class="headerlink" title="5.2 RIP：按”跳数”算距离"></a>5.2 RIP：按”跳数”算距离</h3><ul>
+<li>思路：每个路由器告诉邻居”我到各个网段有几跳”</li>
+<li>度量：跳数，最多 15 跳，16 表示不可达</li>
+<li>问题：只看跳数不管带宽，且收敛慢（有”坏消息传得慢”的问题）</li>
+</ul>
+<p>现在基本只在教学和小网络里出现。</p>
+<h3 id="5-3-OSPF：按”链路状态”算最短路径"><a href="#5-3-OSPF：按”链路状态”算最短路径" class="headerlink" title="5.3 OSPF：按”链路状态”算最短路径"></a>5.3 OSPF：按”链路状态”算最短路径</h3><ul>
+<li>思路：每个路由器把”我和谁相连、代价多少”广播给整个区域，所有人拼出完整拓扑图，各自用 Dijkstra 算最短路径</li>
+<li>度量：可以基于带宽</li>
+<li>优点：收敛快、无环路、支持区域划分</li>
+</ul>
+<p>企业网和运营商内部的主流选择。</p>
+<h3 id="5-4-BGP：互联网的骨架"><a href="#5-4-BGP：互联网的骨架" class="headerlink" title="5.4 BGP：互联网的骨架"></a>5.4 BGP：互联网的骨架</h3><ul>
+<li>思路：AS 之间交换”我能到达哪些网段”，路径用 AS 号序列表示</li>
+<li>特点：不追求最短路径，而是按<strong>策略</strong>选路（商业关系、优先级）</li>
+<li>规模：全球路由表有几十万到上百万条</li>
+</ul>
+<p><strong>没有 BGP，互联网就是一个个孤岛。</strong></p>
+<h3 id="5-5-三者对比"><a href="#5-5-三者对比" class="headerlink" title="5.5 三者对比"></a>5.5 三者对比</h3><table>
+<thead>
+<tr>
+<th>协议</th>
+<th>类型</th>
+<th>度量</th>
+<th>规模</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RIP</td>
+<td>距离向量</td>
+<td>跳数</td>
+<td>小</td>
+<td>教学、小型网络</td>
+</tr>
+<tr>
+<td>OSPF</td>
+<td>链路状态</td>
+<td>带宽&#x2F;代价</td>
+<td>中</td>
+<td>企业、运营商内部</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>路径向量</td>
+<td>策略</td>
+<td>巨大</td>
+<td>AS 之间</td>
+</tr>
+</tbody></table>
+<h2 id="六、路由聚合：让路由表瘦下来"><a href="#六、路由聚合：让路由表瘦下来" class="headerlink" title="六、路由聚合：让路由表瘦下来"></a>六、路由聚合：让路由表瘦下来</h2><p>假设一个 ISP 有这些网段：</p>
+<pre><code>200.1.0.0/24
+200.1.1.0/24
+200.1.2.0/24
+200.1.3.0/24
+</code></pre>
+<p>它们的前 22 位相同，可以合并成一条：</p>
+<pre><code>200.1.0.0/22
+</code></pre>
+<p><strong>聚合（也叫路由汇总）</strong>把多条路由合成一条，是控制全球路由表规模的重要手段。没有聚合，BGP 表早就撑爆了。</p>
+<h2 id="七、一个完整的转发过程"><a href="#七、一个完整的转发过程" class="headerlink" title="七、一个完整的转发过程"></a>七、一个完整的转发过程</h2><pre><code class="mermaid">sequenceDiagram
+    participant PC as 电脑 192.168.1.100
+    participant R1 as 家用路由器
+    participant R2 as 运营商路由器
+    participant S as 服务器 203.0.113.5
+    PC-&gt;&gt;R1: 目的IP=203.0.113.5，目的MAC=路由器
+    R1-&gt;&gt;R1: 查表：默认路由，出接口是 WAN
+    R1-&gt;&gt;R2: 重新封装，TTL-1
+    R2-&gt;&gt;R2: 查表：203.0.113.0/24 直连
+    R2-&gt;&gt;S: ARP 求 MAC，发出
+</code></pre>
+<p>每一步都只做”查表 + 重封装”，没有任何一步需要知道整个路径。</p>
+<h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：什么是最长前缀匹配？为什么需要它？"><a href="#Q1：什么是最长前缀匹配？为什么需要它？" class="headerlink" title="Q1：什么是最长前缀匹配？为什么需要它？"></a>Q1：什么是最长前缀匹配？为什么需要它？</h3><p><strong>答</strong>：当目的 IP 匹配多条路由时，选择前缀最长（掩码最精确）的那条。因为路由表允许重叠（默认路由、汇总路由、明细路由共存），越长的前缀描述范围越小，越能准确表达”这条路由更具体”，从而避免绕路或错误转发。</p>
+<h3 id="Q2：默认路由是什么？它的前缀长度是多少？"><a href="#Q2：默认路由是什么？它的前缀长度是多少？" class="headerlink" title="Q2：默认路由是什么？它的前缀长度是多少？"></a>Q2：默认路由是什么？它的前缀长度是多少？</h3><p><strong>答</strong>：默认路由写作 <code>0.0.0.0/0</code>，前缀长度 0，匹配任何目的地址。作用是兜底：所有在路由表里找不到明确匹配的流量都走它，通常指向上级网关。</p>
+<h3 id="Q3：RIP、OSPF、BGP-有什么区别？"><a href="#Q3：RIP、OSPF、BGP-有什么区别？" class="headerlink" title="Q3：RIP、OSPF、BGP 有什么区别？"></a>Q3：RIP、OSPF、BGP 有什么区别？</h3><p><strong>答</strong>：RIP 是距离向量协议，以跳数为度量，最多 15 跳，收敛慢，适合小网络；OSPF 是链路状态协议，各自构建全网拓扑并用最短路径算法计算，收敛快，适合企业内部；BGP 是路径向量协议，运行在 AS 之间，按策略而非最短路径选路，是互联网全球互联的基础。</p>
+<h3 id="Q4：为什么路由器转发时-TTL-要减-1？"><a href="#Q4：为什么路由器转发时-TTL-要减-1？" class="headerlink" title="Q4：为什么路由器转发时 TTL 要减 1？"></a>Q4：为什么路由器转发时 TTL 要减 1？</h3><p><strong>答</strong>：防止路由环路导致包无限循环。TTL 每跳递减，归零即丢弃并回 ICMP 超时，既保护了网络带宽，也被 traceroute 用来探测路径。</p>
+<h3 id="Q5：路由聚合有什么好处？"><a href="#Q5：路由聚合有什么好处？" class="headerlink" title="Q5：路由聚合有什么好处？"></a>Q5：路由聚合有什么好处？</h3><p><strong>答</strong>：把多条明细路由合并为一条，减少路由表条目数量，降低路由器内存和查表开销，同时减少路由更新带来的带宽消耗。互联网 BGP 路由表能维持可控规模，靠的就是聚合。</p>
+<h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
+<li>路由器只做：查表、重封装、TTL 减 1</li>
+<li>匹配规则是<strong>最长前缀匹配</strong>，最精确的优先</li>
+<li><code>0.0.0.0/0</code> 是默认路由，负责兜底</li>
+<li>路由分静态和动态；动态里 RIP&#x2F;OSPF 管内部，BGP 管 AS 之间</li>
+<li>路由聚合是控制路由表规模的关键手段</li>
+</ul>
+<p>下一篇讲一个几乎每个家庭网络都在用、但很多人说不清楚的技术：<strong>NAT</strong>。为什么全家几十台设备能共用一个公网 IP？</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/NAT%E4%B8%8E%E7%A7%81%E7%BD%91%E5%9C%B0%E5%9D%80/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">NAT 与私网地址：几十台设备怎么共用一个公网 IP</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">ARP 与 MAC：同一局域网内怎么找到对方</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

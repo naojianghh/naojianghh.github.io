@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>UDP：为什么 DNS、视频、游戏偏爱它 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">UDP：为什么 DNS、视频、游戏偏爱它</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>UDP 经常被介绍成”TCP 的简化版”、”不可靠的协议”，听起来像是个半成品。</p>
+<p>但事实是：<strong>DNS 用它、视频通话用它、在线游戏用它、HTTP&#x2F;3 也用它。</strong></p>
+<p>一个”不可靠”的协议凭什么被这么多关键场景选中？</p>
+<span id="more"></span>
+
+<h2 id="一、UDP-到底有多简单"><a href="#一、UDP-到底有多简单" class="headerlink" title="一、UDP 到底有多简单"></a>一、UDP 到底有多简单</h2><p>UDP 头部只有 <strong>8 个字节</strong>，四个字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>长度</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>源端口</td>
+<td>16 位</td>
+<td>谁发的</td>
+</tr>
+<tr>
+<td>目的端口</td>
+<td>16 位</td>
+<td>给哪个进程</td>
+</tr>
+<tr>
+<td>长度</td>
+<td>16 位</td>
+<td>整个 UDP 报文多长</td>
+</tr>
+<tr>
+<td>校验和</td>
+<td>16 位</td>
+<td>数据有没有损坏</td>
+</tr>
+</tbody></table>
+<p>就这些。对比 TCP 的 20 字节头部加一堆状态机，UDP 几乎等于”把数据装进信封直接寄出去”。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;应用数据&quot;] --&gt; B[&quot;加 8 字节 UDP 头&quot;]
+    B --&gt; C[&quot;交给 IP 层&quot;]
+    C --&gt; D[&quot;发出去，不管结果&quot;]
+</code></pre>
+<p>UDP 不做的事，列出来很吓人：</p>
+<table>
+<thead>
+<tr>
+<th>不做</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不建立连接</td>
+<td>不需要握手，第一包就是数据</td>
+</tr>
+<tr>
+<td>不确认</td>
+<td>不知道对方收没收到</td>
+</tr>
+<tr>
+<td>不重传</td>
+<td>丢了就是丢了</td>
+</tr>
+<tr>
+<td>不排序</td>
+<td>到达顺序可能和发送不同</td>
+</tr>
+<tr>
+<td>不做流量控制</td>
+<td>发多快由应用自己定</td>
+</tr>
+<tr>
+<td>不做拥塞控制</td>
+<td>网络堵了也不会自动减速</td>
+</tr>
+</tbody></table>
+<p><strong>它只做一件事：把数据报交给目标进程。剩下的全交给应用自己。</strong></p>
+<h2 id="二、为什么”简单”反而是优势"><a href="#二、为什么”简单”反而是优势" class="headerlink" title="二、为什么”简单”反而是优势"></a>二、为什么”简单”反而是优势</h2><h3 id="2-1-没有握手，省一个往返"><a href="#2-1-没有握手，省一个往返" class="headerlink" title="2.1 没有握手，省一个往返"></a>2.1 没有握手，省一个往返</h3><p>TCP 建立连接至少要 1 个 RTT 的握手（三次握手中，客户端发 SYN 到收到 SYN-ACK 是 1 个 RTT）。</p>
+<p>UDP 不需要。对于”一问一答就结束”的场景，这个差别巨大。</p>
+<h3 id="2-2-没有队头阻塞"><a href="#2-2-没有队头阻塞" class="headerlink" title="2.2 没有队头阻塞"></a>2.2 没有队头阻塞</h3><p>TCP 保证顺序，所以如果第 1 个包丢了，即使第 2、3 个包已经到了，也必须等着重传第 1 个，应用才能读到数据。</p>
+<p>UDP 没有这个约束，谁先到就先用谁。<strong>在实时场景里，”旧的数据”往往已经没有价值了。</strong></p>
+<h3 id="2-3-头部开销小"><a href="#2-3-头部开销小" class="headerlink" title="2.3 头部开销小"></a>2.3 头部开销小</h3><p>8 字节 vs 20 字节，每个包省 12 字节。对每秒发几千个小包的游戏来说，这个比例不容忽视。</p>
+<h3 id="2-4-支持广播和组播"><a href="#2-4-支持广播和组播" class="headerlink" title="2.4 支持广播和组播"></a>2.4 支持广播和组播</h3><p>TCP 只能一对一。UDP 可以一对多（组播、广播），适合服务发现、直播分发、局域网发现协议。</p>
+<h2 id="三、典型场景为什么选-UDP"><a href="#三、典型场景为什么选-UDP" class="headerlink" title="三、典型场景为什么选 UDP"></a>三、典型场景为什么选 UDP</h2><h3 id="3-1-DNS：一次问答，快最重要"><a href="#3-1-DNS：一次问答，快最重要" class="headerlink" title="3.1 DNS：一次问答，快最重要"></a>3.1 DNS：一次问答，快最重要</h3><p>查一个域名，正常流程就是：</p>
+<pre><code>客户端 → 服务器：example.com 的 IP 是多少？
+服务器 → 客户端：93.184.216.34
+</code></pre>
+<p>一问一答结束，数据量很小（通常几百字节），一个包就能装下。</p>
+<p>用 UDP 的好处：</p>
+<ul>
+<li>不需要三次握手，省 1 个 RTT</li>
+<li>不需要四次挥手</li>
+<li>丢了客户端自己重发就行（超时重试 2~3 秒）</li>
+</ul>
+<p><strong>注意</strong>：DNS 也会用 TCP——当响应超过 512 字节（比如 DNSSEC、大量记录）时，或者做区域传送时，必须走 TCP。</p>
+<h3 id="3-2-视频通话：宁可丢帧，不要卡顿"><a href="#3-2-视频通话：宁可丢帧，不要卡顿" class="headerlink" title="3.2 视频通话：宁可丢帧，不要卡顿"></a>3.2 视频通话：宁可丢帧，不要卡顿</h3><p>视频通话每秒要发几十帧。如果某一帧丢了：</p>
+<ul>
+<li><strong>TCP 的做法</strong>：等重传，后面的帧全卡住 → 画面卡成 PPT</li>
+<li><strong>UDP 的做法</strong>：丢掉这一帧，继续播下一帧 → 画面短暂花一下，但流畅</li>
+</ul>
+<p>人眼对”偶尔糊一下”的容忍度远高于”卡住不动”。<strong>这就是实时性优先于完整性的场景。</strong></p>
+<h3 id="3-3-在线游戏：延迟就是体验"><a href="#3-3-在线游戏：延迟就是体验" class="headerlink" title="3.3 在线游戏：延迟就是体验"></a>3.3 在线游戏：延迟就是体验</h3><p>射击游戏里，你位置的同步包延迟 200ms，结果就是”明明打中了却判定没中”。</p>
+<p>丢一个位置更新包，下一帧（几十毫秒后）就补上了，影响很小。但如果为了等一个旧包而阻塞后续所有包，体验会直接崩掉。</p>
+<h3 id="3-4-HTTP-3-和-QUIC"><a href="#3-4-HTTP-3-和-QUIC" class="headerlink" title="3.4 HTTP&#x2F;3 和 QUIC"></a>3.4 HTTP&#x2F;3 和 QUIC</h3><p>QUIC 就是”在 UDP 之上重新实现了一套可靠的传输”。</p>
+<p>为什么不直接用 TCP？因为 TCP 在内核里，改进极慢，而且 TCP 的队头阻塞问题无法在协议层面消除。<strong>在 UDP 上自己实现，可以做到：</strong></p>
+<ul>
+<li>用户态可控，升级不用改内核</li>
+<li>每个流独立，一个流丢包不影响其他流</li>
+<li>握手和加密合并，减少 RTT</li>
+</ul>
+<h2 id="四、UDP-的”不可靠”不等于”不能用”"><a href="#四、UDP-的”不可靠”不等于”不能用”" class="headerlink" title="四、UDP 的”不可靠”不等于”不能用”"></a>四、UDP 的”不可靠”不等于”不能用”</h2><p>关键认知：<strong>UDP 把可靠性从传输层移到了应用层。</strong></p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>TCP 提供</th>
+<th>UDP 需要应用自己实现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>丢包重传</td>
+<td>自动</td>
+<td>自己编号 + 超时重发</td>
+</tr>
+<tr>
+<td>顺序保证</td>
+<td>自动</td>
+<td>自己按序号排序</td>
+</tr>
+<tr>
+<td>去重</td>
+<td>自动</td>
+<td>自己按序号去重</td>
+</tr>
+<tr>
+<td>流量控制</td>
+<td>自动</td>
+<td>自己限速</td>
+</tr>
+<tr>
+<td>拥塞控制</td>
+<td>自动</td>
+<td>自己实现（如 QUIC 的算法）</td>
+</tr>
+</tbody></table>
+<p>所以”用 UDP 做可靠传输”完全可行，只是工作量转移给了开发者。QUIC、KCP、很多游戏协议都是这么干的。</p>
+<h2 id="五、UDP-的常见误解"><a href="#五、UDP-的常见误解" class="headerlink" title="五、UDP 的常见误解"></a>五、UDP 的常见误解</h2><h3 id="5-1-“UDP-一定比-TCP-快”"><a href="#5-1-“UDP-一定比-TCP-快”" class="headerlink" title="5.1 “UDP 一定比 TCP 快”"></a>5.1 “UDP 一定比 TCP 快”</h3><p><strong>不一定。</strong> UDP 省掉的是握手和确认的开销，但如果应用自己在上面实现重传和拥塞控制，开销会补回来。</p>
+<p>UDP 的真正优势是<strong>可控</strong>：延迟敏感的场景可以不要重传，需要可靠时可以自己设计更高效的机制。</p>
+<h3 id="5-2-“UDP-不校验数据”"><a href="#5-2-“UDP-不校验数据”" class="headerlink" title="5.2 “UDP 不校验数据”"></a>5.2 “UDP 不校验数据”</h3><p>它<strong>有</strong>校验和字段，会校验。区别在于：校验失败时直接丢弃，不会通知发送方重传。</p>
+<h3 id="5-3-“UDP-没有连接，所以不需要任何状态”"><a href="#5-3-“UDP-没有连接，所以不需要任何状态”" class="headerlink" title="5.3 “UDP 没有连接，所以不需要任何状态”"></a>5.3 “UDP 没有连接，所以不需要任何状态”</h3><p>服务端通常仍会为每个客户端维护会话状态（比如游戏里的玩家位置），只是这些状态不在传输层，而在应用层。</p>
+<h2 id="六、TCP-和-UDP-怎么选"><a href="#六、TCP-和-UDP-怎么选" class="headerlink" title="六、TCP 和 UDP 怎么选"></a>六、TCP 和 UDP 怎么选</h2><pre><code class="mermaid">flowchart TD
+    A[&quot;要传数据&quot;] --&gt; B&#123;&quot;能容忍丢数据或乱序吗&quot;&#125;
+    B --&gt;|不能| C[&quot;用 TCP&quot;]
+    B --&gt;|能| D&#123;&quot;延迟敏感吗&quot;&#125;
+    D --&gt;|是| E[&quot;用 UDP&quot;]
+    D --&gt;|否| F&#123;&quot;数据量小且一问一答吗&quot;&#125;
+    F --&gt;|是| G[&quot;用 UDP&quot;]
+    F --&gt;|否| C
+</code></pre>
+<p>具体对照：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>选择</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网页、文件下载、邮件</td>
+<td>TCP</td>
+<td>必须完整、有序</td>
+</tr>
+<tr>
+<td>DNS 查询</td>
+<td>UDP（大响应走 TCP）</td>
+<td>一问一答，快优先</td>
+</tr>
+<tr>
+<td>视频直播、语音通话</td>
+<td>UDP</td>
+<td>实时优先</td>
+</tr>
+<tr>
+<td>在线游戏</td>
+<td>UDP</td>
+<td>延迟优先</td>
+</tr>
+<tr>
+<td>物联网上报</td>
+<td>视情况</td>
+<td>可能用 UDP + 应用层重试</td>
+</tr>
+<tr>
+<td>内网服务发现</td>
+<td>UDP 组播</td>
+<td>需要一对多</td>
+</tr>
+</tbody></table>
+<h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：UDP-和-TCP-的区别？"><a href="#Q1：UDP-和-TCP-的区别？" class="headerlink" title="Q1：UDP 和 TCP 的区别？"></a>Q1：UDP 和 TCP 的区别？</h3><p><strong>答</strong>：TCP 面向连接、可靠、有序、有流量控制和拥塞控制，头部 20 字节起；UDP 无连接、不保证可靠和顺序、无流控拥塞控制，头部仅 8 字节，支持广播组播。TCP 适合完整性优先的场景，UDP 适合实时性优先或简单请求响应的场景。</p>
+<h3 id="Q2：UDP-如何实现可靠传输？"><a href="#Q2：UDP-如何实现可靠传输？" class="headerlink" title="Q2：UDP 如何实现可靠传输？"></a>Q2：UDP 如何实现可靠传输？</h3><p><strong>答</strong>：在应用层自行实现：给每个报文编号用于排序和去重、接收方回 ACK、发送方超时重传、维护滑动窗口做流量控制、根据丢包和 RTT 估算做拥塞控制。QUIC 就是这么做的。</p>
+<h3 id="Q3：为什么-DNS-主要用-UDP？"><a href="#Q3：为什么-DNS-主要用-UDP？" class="headerlink" title="Q3：为什么 DNS 主要用 UDP？"></a>Q3：为什么 DNS 主要用 UDP？</h3><p><strong>答</strong>：DNS 查询通常是一问一答、数据量小，UDP 省去握手和挥手，只需 1 个 RTT 就能拿到结果，且应用层自己做超时重试成本很低。当响应超过 512 字节或做区域传送时改用 TCP。</p>
+<h3 id="Q4：视频为什么用-UDP-而不是-TCP？"><a href="#Q4：视频为什么用-UDP-而不是-TCP？" class="headerlink" title="Q4：视频为什么用 UDP 而不是 TCP？"></a>Q4：视频为什么用 UDP 而不是 TCP？</h3><p><strong>答</strong>：视频是实时流，TCP 的重传和顺序保证会导致队头阻塞——一个包丢失会卡住后续所有包，画面直接停顿。UDP 允许丢弃过时的帧继续播放，虽然偶尔花屏，但整体流畅度更好。</p>
+<h3 id="Q5：HTTP-3-为什么基于-UDP？"><a href="#Q5：HTTP-3-为什么基于-UDP？" class="headerlink" title="Q5：HTTP&#x2F;3 为什么基于 UDP？"></a>Q5：HTTP&#x2F;3 为什么基于 UDP？</h3><p><strong>答</strong>：TCP 的队头阻塞无法在协议层消除，且 TCP 实现在内核中、升级缓慢。基于 UDP 的 QUIC 在用户态实现可靠传输，支持流级别的独立重传、0-RTT 建连、连接迁移，并能随应用快速迭代。</p>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
+<li>UDP 只做”把数据报交给进程”，8 字节头，其余一概不管</li>
+<li>它的优势是：无握手、无队头阻塞、开销小、支持组播</li>
+<li>DNS 图快、音视频图实时、游戏图低延迟，都选它</li>
+<li>“不可靠”不代表不能用，可靠性可以搬到应用层</li>
+<li>QUIC&#x2F;HTTP&#x2F;3 就是 UDP 上重建可靠传输的代表</li>
+</ul>
+<p>下一篇开始拆 TCP 最著名的部分：<strong>三次握手</strong>。为什么必须是三次，两次到底会出什么问题？</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">TCP 三次握手：为什么必须是三次</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/%E7%AB%AF%E5%8F%A3%E4%B8%8ESocket/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">端口与 Socket：一台主机怎么区分几十个连接</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>CDN 与 WebSocket：内容怎么送到你身边 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">CDN 与 WebSocket：内容怎么送到你身边</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.9k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>这一篇讲两个看似无关、但都在解决”距离”和”实时”问题的技术：</p>
+<ul>
+<li><strong>CDN</strong>：把内容提前搬到离你最近的机房</li>
+<li><strong>WebSocket</strong>：把”请求-响应”变成双向实时通道</li>
+</ul>
+<span id="more"></span>
+
+<h2 id="一、CDN-要解决什么问题"><a href="#一、CDN-要解决什么问题" class="headerlink" title="一、CDN 要解决什么问题"></a>一、CDN 要解决什么问题</h2><p>假设你的服务器在北京，用户在美国。一个 1MB 的图片：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>物理距离</td>
+<td>光速有限，往返延迟至少 100ms 以上</td>
+</tr>
+<tr>
+<td>跨运营商</td>
+<td>中间链路多，丢包和抖动严重</td>
+</tr>
+<tr>
+<td>源站压力</td>
+<td>所有用户都打到你这一台机器</td>
+</tr>
+<tr>
+<td>带宽成本</td>
+<td>国际带宽非常贵</td>
+</tr>
+</tbody></table>
+<p>CDN（Content Delivery Network，内容分发网络）的思路：<strong>在全国甚至全球部署大量边缘节点，把内容缓存到离用户最近的地方。</strong></p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;用户 广州&quot;] --&gt; B[&quot;广州边缘节点&lt;br/&gt;命中缓存&quot;]
+    B --&gt; C[&quot;直接返回，不用回源&quot;]
+    D[&quot;用户 成都&quot;] --&gt; E[&quot;成都边缘节点&lt;br/&gt;未命中&quot;]
+    E --&gt; F[&quot;回源到北京源站&quot;]
+    F --&gt; E
+    E --&gt; D
+</code></pre>
+<h2 id="二、CDN-怎么把用户”导”到最近的节点"><a href="#二、CDN-怎么把用户”导”到最近的节点" class="headerlink" title="二、CDN 怎么把用户”导”到最近的节点"></a>二、CDN 怎么把用户”导”到最近的节点</h2><p>这是 CDN 最巧的地方：<strong>靠 DNS。</strong></p>
+<h3 id="2-1-流程"><a href="#2-1-流程" class="headerlink" title="2.1 流程"></a>2.1 流程</h3><ol>
+<li>你把 <code>static.example.com</code> 的 DNS 解析 <strong>CNAME</strong> 到 CDN 厂商的域名，比如 <code>static.example.com.cdn.com</code></li>
+<li>用户请求时，本地 DNS 会继续解析这个 CDN 域名</li>
+<li>CDN 的 DNS 服务器根据<strong>请求者的 IP 归属地</strong>，返回最近节点的 IP</li>
+</ol>
+<pre><code class="mermaid">sequenceDiagram
+    participant U as 用户
+    participant L as 本地 DNS
+    participant C as CDN DNS
+    U-&gt;&gt;L: static.example.com 的 IP？
+    L-&gt;&gt;C: static.example.com.cdn.com 的 IP？
+    C-&gt;&gt;C: 判断请求者位置（广州）
+    C--&gt;&gt;L: 返回广州节点 IP
+    L--&gt;&gt;U: 广州节点 IP
+</code></pre>
+<p>**这就是”智能 DNS 调度”**。用户完全无感，以为自己在访问源站。</p>
+<h3 id="2-2-调度的依据"><a href="#2-2-调度的依据" class="headerlink" title="2.2 调度的依据"></a>2.2 调度的依据</h3><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地理位置</td>
+<td>就近接入</td>
+</tr>
+<tr>
+<td>运营商</td>
+<td>联通用户给联通节点，避免跨网</td>
+</tr>
+<tr>
+<td>节点负载</td>
+<td>某节点压力大就分流到别处</td>
+</tr>
+<tr>
+<td>网络质量</td>
+<td>实时探测哪条链路更优</td>
+</tr>
+</tbody></table>
+<h2 id="三、CDN-的缓存机制"><a href="#三、CDN-的缓存机制" class="headerlink" title="三、CDN 的缓存机制"></a>三、CDN 的缓存机制</h2><h3 id="3-1-缓存命中"><a href="#3-1-缓存命中" class="headerlink" title="3.1 缓存命中"></a>3.1 缓存命中</h3><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>命中（Hit）</td>
+<td>节点有缓存且未过期，直接返回</td>
+</tr>
+<tr>
+<td>未命中（Miss）</td>
+<td>节点没有，回源站取，取回后缓存</td>
+</tr>
+</tbody></table>
+<p><strong>命中率是 CDN 的核心指标</strong>，命中率越高，回源越少，源站压力越小、用户越快。</p>
+<h3 id="3-2-缓存怎么控制"><a href="#3-2-缓存怎么控制" class="headerlink" title="3.2 缓存怎么控制"></a>3.2 缓存怎么控制</h3><p>靠 HTTP 头部：</p>
+<table>
+<thead>
+<tr>
+<th>头部</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Cache-Control: max-age=3600</code></td>
+<td>缓存 1 小时</td>
+</tr>
+<tr>
+<td><code>Cache-Control: no-cache</code></td>
+<td>可以缓存，但每次要验证</td>
+</tr>
+<tr>
+<td><code>Cache-Control: no-store</code></td>
+<td>完全不缓存</td>
+</tr>
+<tr>
+<td><code>ETag</code></td>
+<td>内容指纹，用于协商缓存</td>
+</tr>
+<tr>
+<td><code>Last-Modified</code></td>
+<td>最后修改时间</td>
+</tr>
+</tbody></table>
+<p><strong>哪些内容适合缓存很久？</strong></p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>带 hash 的静态资源（<code>app.a1b2c3.js</code>）</td>
+<td>缓存一年，内容变了文件名就变</td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>不缓存或很短，保证能拿到最新版本</td>
+</tr>
+<tr>
+<td>API 响应</td>
+<td>视业务，通常短缓存或不缓存</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-内容更新怎么让-CDN-生效"><a href="#3-3-内容更新怎么让-CDN-生效" class="headerlink" title="3.3 内容更新怎么让 CDN 生效"></a>3.3 内容更新怎么让 CDN 生效</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>刷新缓存（Purge）</td>
+<td>主动通知 CDN 删除某个 URL 的缓存</td>
+</tr>
+<tr>
+<td>版本化文件名</td>
+<td><code>app.v2.js</code>，URL 变了自然就是新资源</td>
+</tr>
+<tr>
+<td>缩短 TTL</td>
+<td>让缓存更快过期</td>
+</tr>
+</tbody></table>
+<p>**最佳实践是”版本化文件名”**：不需要刷新，也不会出现新旧混用的问题。</p>
+<h2 id="四、CDN-的进阶能力"><a href="#四、CDN-的进阶能力" class="headerlink" title="四、CDN 的进阶能力"></a>四、CDN 的进阶能力</h2><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>动态加速</td>
+<td>对不可缓存的 API 请求，走优化链路（专线、多路复用）</td>
+</tr>
+<tr>
+<td>边缘计算</td>
+<td>在节点上跑 JS&#x2F;WASM，就近处理逻辑</td>
+</tr>
+<tr>
+<td>安全防护</td>
+<td>DDoS 清洗、WAF、防盗链</td>
+</tr>
+<tr>
+<td>图片处理</td>
+<td>在边缘节点做裁剪、压缩、格式转换</td>
+</tr>
+</tbody></table>
+<p>现代 CDN 已经不只是”缓存静态文件”，而是”离用户最近的一层服务”。</p>
+<h2 id="五、WebSocket：为什么需要它"><a href="#五、WebSocket：为什么需要它" class="headerlink" title="五、WebSocket：为什么需要它"></a>五、WebSocket：为什么需要它</h2><h3 id="5-1-HTTP-的根本限制"><a href="#5-1-HTTP-的根本限制" class="headerlink" title="5.1 HTTP 的根本限制"></a>5.1 HTTP 的根本限制</h3><p>HTTP 是<strong>请求-响应</strong>模型：客户端不问，服务器不能说。</p>
+<p>聊天、实时行情、协同编辑这些场景，都需要服务器主动推消息。</p>
+<h3 id="5-2-早期的凑合方案"><a href="#5-2-早期的凑合方案" class="headerlink" title="5.2 早期的凑合方案"></a>5.2 早期的凑合方案</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短轮询</td>
+<td>客户端每隔一秒问一次</td>
+<td>大量无效请求，延迟高</td>
+</tr>
+<tr>
+<td>长轮询</td>
+<td>请求挂起，有数据才返回</td>
+<td>每次都要重建连接，开销大</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>服务器单向推送</td>
+<td>只能服务器→客户端，不能双向</td>
+</tr>
+</tbody></table>
+<p><strong>这些方案的本质都是”用 HTTP 模拟双向通信”，效率不高。</strong></p>
+<h2 id="六、WebSocket-的建立过程"><a href="#六、WebSocket-的建立过程" class="headerlink" title="六、WebSocket 的建立过程"></a>六、WebSocket 的建立过程</h2><p>WebSocket 复用了 HTTP 的握手，然后升级协议。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant S as 服务器
+    C-&gt;&gt;S: GET /chat HTTP/1.1&lt;br/&gt;Upgrade: websocket&lt;br/&gt;Sec-WebSocket-Key: xxx
+    S--&gt;&gt;C: HTTP/1.1 101 Switching Protocols&lt;br/&gt;Sec-WebSocket-Accept: yyy
+    Note over C,S: 之后不再走 HTTP，改用 WebSocket 帧
+    C-&gt;&gt;S: 数据帧（双向随时可发）
+    S--&gt;&gt;C: 数据帧
+</code></pre>
+<p>关键点：</p>
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态码 101</td>
+<td>表示协议切换</td>
+</tr>
+<tr>
+<td><code>Upgrade: websocket</code></td>
+<td>请求升级</td>
+</tr>
+<tr>
+<td><code>Sec-WebSocket-Key</code></td>
+<td>随机字符串，服务器处理后返回 Accept，用于确认对方真的支持</td>
+</tr>
+<tr>
+<td>握手后</td>
+<td>连接保持，双方随时可发数据</td>
+</tr>
+</tbody></table>
+<p><strong>注意</strong>：WebSocket 的握手是 HTTP，但握手完成后就<strong>不是 HTTP 了</strong>，是全新的二进制帧协议。</p>
+<h3 id="6-1-帧结构"><a href="#6-1-帧结构" class="headerlink" title="6.1 帧结构"></a>6.1 帧结构</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FIN</td>
+<td>是否是消息的最后一帧</td>
+</tr>
+<tr>
+<td>opcode</td>
+<td>文本&#x2F;二进制&#x2F;ping&#x2F;pong&#x2F;关闭</td>
+</tr>
+<tr>
+<td>MASK</td>
+<td>客户端发的帧必须掩码</td>
+</tr>
+<tr>
+<td>payload length</td>
+<td>数据长度</td>
+</tr>
+<tr>
+<td>payload</td>
+<td>数据</td>
+</tr>
+</tbody></table>
+<p><strong>Mask 是强制的</strong>：防止中间代理缓存污染攻击。</p>
+<h2 id="七、WebSocket-的工程问题"><a href="#七、WebSocket-的工程问题" class="headerlink" title="七、WebSocket 的工程问题"></a>七、WebSocket 的工程问题</h2><h3 id="7-1-心跳"><a href="#7-1-心跳" class="headerlink" title="7.1 心跳"></a>7.1 心跳</h3><p>中间设备（NAT、负载均衡）会清理长时间无数据的连接。所以要定时发 ping&#x2F;pong 保活。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;客户端&quot;] --&gt;|&quot;ping 每 30 秒&quot;| B[&quot;服务器&quot;]
+    B --&gt;|&quot;pong&quot;| A
+</code></pre>
+<h3 id="7-2-断线重连"><a href="#7-2-断线重连" class="headerlink" title="7.2 断线重连"></a>7.2 断线重连</h3><p>网络切换、服务端重启都会断。客户端必须实现<strong>指数退避重连</strong>：</p>
+<pre><code>1s → 2s → 4s → 8s → 16s（上限）
+</code></pre>
+<p>避免服务端刚恢复就被大量重连打垮。</p>
+<h3 id="7-3-消息可靠性"><a href="#7-3-消息可靠性" class="headerlink" title="7.3 消息可靠性"></a>7.3 消息可靠性</h3><p>WebSocket 本身基于 TCP，保证有序和可靠。但<strong>断线期间的消息会丢</strong>。</p>
+<p>需要可靠投递时，要在应用层加：</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>消息 ID + 序号</td>
+<td>检测丢失和重复</td>
+</tr>
+<tr>
+<td>ACK 确认</td>
+<td>确认对方收到</td>
+</tr>
+<tr>
+<td>离线消息拉取</td>
+<td>重连后补拉断线期间的消息</td>
+</tr>
+</tbody></table>
+<h3 id="7-4-水平扩展"><a href="#7-4-水平扩展" class="headerlink" title="7.4 水平扩展"></a>7.4 水平扩展</h3><p>WebSocket 是长连接，用户分布在多台服务器上。A 服务器要给 B 服务器上的用户发消息怎么办？</p>
+<p><strong>通常用 Redis Pub&#x2F;Sub 或消息队列做跨节点广播。</strong></p>
+<h2 id="八、WebSocket-与-HTTP-2、HTTP-3-的关系"><a href="#八、WebSocket-与-HTTP-2、HTTP-3-的关系" class="headerlink" title="八、WebSocket 与 HTTP&#x2F;2、HTTP&#x2F;3 的关系"></a>八、WebSocket 与 HTTP&#x2F;2、HTTP&#x2F;3 的关系</h2><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>需要双向实时通信</td>
+<td>WebSocket</td>
+</tr>
+<tr>
+<td>只需要服务器单向推送</td>
+<td>SSE（更简单）</td>
+</tr>
+<tr>
+<td>普通请求响应</td>
+<td>HTTP&#x2F;2 或 HTTP&#x2F;3</td>
+</tr>
+</tbody></table>
+<p>HTTP&#x2F;2 也有服务端推送能力，但它推的是”资源”，不是”消息”，且已被废弃。<strong>真正的双向通信还是 WebSocket。</strong></p>
+<p>HTTP&#x2F;3 之上也有 WebTransport，是 WebSocket 的替代方案，支持多流和不可靠传输，但目前生态还不成熟。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：CDN-是怎么把用户调度到最近节点的？"><a href="#Q1：CDN-是怎么把用户调度到最近节点的？" class="headerlink" title="Q1：CDN 是怎么把用户调度到最近节点的？"></a>Q1：CDN 是怎么把用户调度到最近节点的？</h3><p><strong>答</strong>：主要靠 DNS。源站域名 CNAME 到 CDN 厂商域名，CDN 的智能 DNS 根据请求者的 IP 归属地、运营商、节点负载和链路质量，返回就近节点的 IP。用户无感知，实际访问的是边缘节点。</p>
+<h3 id="Q2：CDN-缓存命中率怎么提高？"><a href="#Q2：CDN-缓存命中率怎么提高？" class="headerlink" title="Q2：CDN 缓存命中率怎么提高？"></a>Q2：CDN 缓存命中率怎么提高？</h3><p><strong>答</strong>：合理设置 Cache-Control 的 max-age；静态资源使用带 hash 的文件名并设置长缓存；减少 URL 参数差异导致的多份缓存；预热热点内容；对动态内容使用边缘计算或动态加速。</p>
+<h3 id="Q3：CDN-内容更新怎么让用户拿到最新版本？"><a href="#Q3：CDN-内容更新怎么让用户拿到最新版本？" class="headerlink" title="Q3：CDN 内容更新怎么让用户拿到最新版本？"></a>Q3：CDN 内容更新怎么让用户拿到最新版本？</h3><p><strong>答</strong>：最推荐版本化文件名（改文件名即改 URL，天然绕过缓存）；也可以主动调用 CDN 的刷新接口清除指定 URL 缓存；或缩短 TTL 让缓存更快过期。HTML 通常不缓存或短缓存。</p>
+<h3 id="Q4：WebSocket-和-HTTP-是什么关系？"><a href="#Q4：WebSocket-和-HTTP-是什么关系？" class="headerlink" title="Q4：WebSocket 和 HTTP 是什么关系？"></a>Q4：WebSocket 和 HTTP 是什么关系？</h3><p><strong>答</strong>：WebSocket 借用 HTTP 完成握手（Upgrade 请求 + 101 响应），握手成功后协议切换为独立的 WebSocket 帧协议，之后不再使用 HTTP 语义。这样既能复用 80&#x2F;443 端口穿过防火墙，又能获得全双工通信能力。</p>
+<h3 id="Q5：WebSocket-断开后怎么保证消息不丢？"><a href="#Q5：WebSocket-断开后怎么保证消息不丢？" class="headerlink" title="Q5：WebSocket 断开后怎么保证消息不丢？"></a>Q5：WebSocket 断开后怎么保证消息不丢？</h3><p><strong>答</strong>：WebSocket 只在连接期间保证有序可靠，断线期间的消息会丢失。需要在应用层实现：消息编号、ACK 确认、离线消息存储，重连后按序号拉取缺失消息并去重。同时配合心跳和指数退避重连提升连接稳定性。</p>
+<h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
+<li>CDN 靠 DNS 智能调度把用户导向最近节点，靠缓存降低回源</li>
+<li>缓存策略由 Cache-Control 控制，静态资源用文件名版本化最稳</li>
+<li>WebSocket 用 HTTP 握手升级，之后是独立的全双工帧协议</li>
+<li>长连接必须处理心跳、重连、消息补偿和跨节点广播</li>
+</ul>
+<p>最后一篇做两件事：<strong>把所有知识串成一条完整链路</strong>，以及<strong>教你用抓包工具验证这些原理</strong>。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/%E5%85%A8%E9%93%BE%E8%B7%AF%E4%B8%B2%E8%81%94%E6%89%93%E5%BC%80%E7%BD%91%E9%A1%B5%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">全链路串联：打开一个网页到底发生了什么</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/HTTP2%E4%B8%8EHTTP3/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">HTTP/2 与 HTTP/3：多路复用和抛弃 TCP 的理由</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

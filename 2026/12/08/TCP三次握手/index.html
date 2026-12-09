@@ -1,0 +1,573 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>TCP 三次握手：为什么必须是三次 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">TCP 三次握手：为什么必须是三次</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>“TCP 三次握手”大概是面试里被问得最多的网络问题。</p>
+<p>但很多人只会背”SYN、SYN-ACK、ACK”，一问”为什么不能两次”就开始含糊。</p>
+<p>这一篇不只讲流程，重点讲清楚<strong>握手到底在解决什么问题</strong>——理解了这个，两次为什么不行就自然明白了。</p>
+<span id="more"></span>
+
+<h2 id="一、握手之前，双方都是”空白”的"><a href="#一、握手之前，双方都是”空白”的" class="headerlink" title="一、握手之前，双方都是”空白”的"></a>一、握手之前，双方都是”空白”的</h2><p>TCP 要提供可靠传输，靠的是序号和确认号。但连接刚开始时，双方都不知道：</p>
+<ul>
+<li>对方的初始序号（ISN）是多少</li>
+<li>对方是否真的能收到我的包</li>
+<li>对方是否真的能发给我</li>
+</ul>
+<p><strong>握手的本质，就是双方交换初始序号，并确认”双向通路都通”。</strong></p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;客户端&lt;br/&gt;不知道从哪开始编号&quot;] --&gt; B[&quot;握手&quot;]
+    B --&gt; C[&quot;双方都知道&lt;br/&gt;对方的 ISN&quot;]
+    B --&gt; D[&quot;双方都确认&lt;br/&gt;收发双向可达&quot;]
+</code></pre>
+<h2 id="二、三次握手的完整过程"><a href="#二、三次握手的完整过程" class="headerlink" title="二、三次握手的完整过程"></a>二、三次握手的完整过程</h2><pre><code class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant S as 服务端
+    Note over C: 状态 CLOSED → SYN_SENT
+    C-&gt;&gt;S: ① SYN, seq=x
+    Note over S: 状态 LISTEN → SYN_RCVD
+    S--&gt;&gt;C: ② SYN+ACK, seq=y, ack=x+1
+    Note over C: 状态 SYN_SENT → ESTABLISHED
+    C-&gt;&gt;S: ③ ACK, seq=x+1, ack=y+1
+    Note over S: 状态 SYN_RCVD → ESTABLISHED
+</code></pre>
+<p>拆开说每一步在干什么：</p>
+<h3 id="2-1-第一次：客户端说”我想连你”"><a href="#2-1-第一次：客户端说”我想连你”" class="headerlink" title="2.1 第一次：客户端说”我想连你”"></a>2.1 第一次：客户端说”我想连你”</h3><pre><code>SYN=1, seq=x
+</code></pre>
+<ul>
+<li><code>SYN=1</code>：这是一个连接请求</li>
+<li><code>seq=x</code>：我的初始序号是 x（x 是随机数）</li>
+<li>同时<strong>不能携带数据</strong>（SYN 包不传业务数据）</li>
+</ul>
+<p>客户端进入 <code>SYN_SENT</code> 状态。</p>
+<h3 id="2-2-第二次：服务端说”我收到了，我也想连你”"><a href="#2-2-第二次：服务端说”我收到了，我也想连你”" class="headerlink" title="2.2 第二次：服务端说”我收到了，我也想连你”"></a>2.2 第二次：服务端说”我收到了，我也想连你”</h3><pre><code>SYN=1, ACK=1, seq=y, ack=x+1
+</code></pre>
+<p>这个包干了两件事：</p>
+<ul>
+<li><code>ACK=1, ack=x+1</code>：确认收到了你的 x（下一个期望 x+1）</li>
+<li><code>SYN=1, seq=y</code>：同时发出自己的连接请求，我的初始序号是 y</li>
+</ul>
+<p>服务端进入 <code>SYN_RCVD</code> 状态。</p>
+<p><strong>为什么把 SYN 和 ACK 合在一个包里？</strong> 因为这两个动作没有依赖关系，合并能省一个包，也就省了半个 RTT。这是性能优化，不是必须——理论上完全可以分成两个包（那就是”四次握手”）。</p>
+<h3 id="2-3-第三次：客户端说”我也收到你的了”"><a href="#2-3-第三次：客户端说”我也收到你的了”" class="headerlink" title="2.3 第三次：客户端说”我也收到你的了”"></a>2.3 第三次：客户端说”我也收到你的了”</h3><pre><code>ACK=1, seq=x+1, ack=y+1
+</code></pre>
+<ul>
+<li>确认收到了服务端的 y</li>
+<li>这个包<strong>可以携带数据</strong>（因为客户端已经确认通路正常）</li>
+</ul>
+<p>双方都进入 <code>ESTABLISHED</code>，连接建立完成。</p>
+<h2 id="三、为什么必须是三次"><a href="#三、为什么必须是三次" class="headerlink" title="三、为什么必须是三次"></a>三、为什么必须是三次</h2><p>这是本文的核心。用两个角度解释。</p>
+<h3 id="3-1-角度一：双方都需要”被确认”"><a href="#3-1-角度一：双方都需要”被确认”" class="headerlink" title="3.1 角度一：双方都需要”被确认”"></a>3.1 角度一：双方都需要”被确认”</h3><p>握手的目标是让<strong>双方</strong>都确认两件事：</p>
+<table>
+<thead>
+<tr>
+<th>要确认的事</th>
+<th>谁能确认</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端能发、服务端能收</td>
+<td>服务端收到 SYN 时确认</td>
+</tr>
+<tr>
+<td>服务端能发、客户端能收</td>
+<td>客户端收到 SYN-ACK 时确认</td>
+</tr>
+<tr>
+<td>服务端知道”客户端收到了我的 SYN”</td>
+<td><strong>只有第三次 ACK 才能确认</strong></td>
+</tr>
+</tbody></table>
+<p>前两次之后，客户端已经确认了双向可达，但<strong>服务端还不知道客户端有没有收到自己的 SYN</strong>。第三次 ACK 就是补上这一环。</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;第1次后：服务端知道&lt;br/&gt;客户端能发&quot;] --&gt; B[&quot;第2次后：客户端知道&lt;br/&gt;双向都通&quot;]
+    B --&gt; C[&quot;第3次后：服务端也知道&lt;br/&gt;客户端收到我了&quot;]
+</code></pre>
+<p><strong>两次握手，服务端就永远无法确认自己的 SYN 是否被收到。</strong></p>
+<h3 id="3-2-角度二：防止”历史连接”造成错乱"><a href="#3-2-角度二：防止”历史连接”造成错乱" class="headerlink" title="3.2 角度二：防止”历史连接”造成错乱"></a>3.2 角度二：防止”历史连接”造成错乱</h3><p>这是更本质的原因。</p>
+<p>设想这样一个场景：客户端之前发过一个 SYN，因为网络拥塞在某个路由器里卡了很久。客户端超时后重发，第二次连接正常建立、传输、关闭了。</p>
+<p>然后那个<strong>迟到的旧 SYN 终于到达</strong>服务端。</p>
+<p><strong>如果是两次握手</strong>：</p>
+<ol>
+<li>服务端收到旧 SYN，直接认为连接建立，分配资源</li>
+<li>服务端开始等待客户端发数据</li>
+<li>但客户端根本没打算连，资源被白白占用，直到超时</li>
+</ol>
+<p><strong>如果是三次握手</strong>：</p>
+<ol>
+<li>服务端回 SYN-ACK</li>
+<li>客户端收到后一看：这个 ack 对不上我现在期望的序号，说明是历史连接 → <strong>回 RST 拒绝</strong></li>
+<li>服务端收到 RST，释放资源</li>
+</ol>
+<p><strong>第三次握手给了客户端一次”否决”的机会。</strong> 这是它不可省略的根本原因。</p>
+<h2 id="四、几个必须搞清的细节"><a href="#四、几个必须搞清的细节" class="headerlink" title="四、几个必须搞清的细节"></a>四、几个必须搞清的细节</h2><h3 id="4-1-ISN-为什么是随机的"><a href="#4-1-ISN-为什么是随机的" class="headerlink" title="4.1 ISN 为什么是随机的"></a>4.1 ISN 为什么是随机的</h3><p>初始序号不是从 0 或 1 开始，而是随机生成。原因有三：</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>安全</td>
+<td>如果可预测，攻击者能伪造包注入连接</td>
+</tr>
+<tr>
+<td>避免旧包干扰</td>
+<td>新旧连接的序号如果重叠，旧包的残留数据会被误认为新连接的数据</td>
+</tr>
+<tr>
+<td>避免序列号回绕冲突</td>
+<td>长时间运行的连接序号会绕回，随机起点能拉开差异</td>
+</tr>
+</tbody></table>
+<p>ISN 不是纯随机，而是基于时钟递增的（每 4 微秒加 1），这样既能保证不可预测，又不会因为随机导致序号跳变过大。</p>
+<h3 id="4-2-第三次握手能带数据吗"><a href="#4-2-第三次握手能带数据吗" class="headerlink" title="4.2 第三次握手能带数据吗"></a>4.2 第三次握手能带数据吗</h3><p><strong>能。</strong> 前两次不能，第三次可以。</p>
+<p>但实际中很少这么做，因为 HTTP 等协议是”请求-响应”模型，客户端本来就要等请求发出后才处理。而 <strong>TCP Fast Open</strong> 就是专门优化这一点：在 SYN 包里携带数据，省掉一个 RTT。</p>
+<h3 id="4-3-半连接队列和全连接队列"><a href="#4-3-半连接队列和全连接队列" class="headerlink" title="4.3 半连接队列和全连接队列"></a>4.3 半连接队列和全连接队列</h3><p>服务端在握手过程中维护两个队列：</p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>存的连接</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>半连接队列（SYN Queue）</td>
+<td>收到 SYN、回了 SYN-ACK，还没收到 ACK</td>
+<td>SYN_RCVD</td>
+</tr>
+<tr>
+<td>全连接队列（Accept Queue）</td>
+<td>握手完成，等待应用 accept</td>
+<td>ESTABLISHED</td>
+</tr>
+</tbody></table>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;收到 SYN&quot;] --&gt; B[&quot;半连接队列&lt;br/&gt;SYN_RCVD&quot;]
+    B --&gt;|&quot;收到 ACK&quot;| C[&quot;全连接队列&lt;br/&gt;ESTABLISHED&quot;]
+    C --&gt;|&quot;应用 accept&quot;| D[&quot;交给程序处理&quot;]
+</code></pre>
+<h3 id="4-4-SYN-Flood-攻击"><a href="#4-4-SYN-Flood-攻击" class="headerlink" title="4.4 SYN Flood 攻击"></a>4.4 SYN Flood 攻击</h3><p>攻击者伪造大量源 IP 发 SYN，服务端回 SYN-ACK 后，攻击者从不回最后的 ACK。</p>
+<p>结果：半连接队列被占满，正常用户的连接请求进不来。</p>
+<p><strong>防御手段</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>原理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYN Cookie</td>
+<td>不立即分配资源，把状态编码进 seq 里，收到 ACK 再验证</td>
+</tr>
+<tr>
+<td>增大队列</td>
+<td>治标不治本</td>
+</tr>
+<tr>
+<td>限制单 IP 速率</td>
+<td>拦截明显异常的来源</td>
+</tr>
+</tbody></table>
+<h2 id="五、握手过程中的抓包长什么样"><a href="#五、握手过程中的抓包长什么样" class="headerlink" title="五、握手过程中的抓包长什么样"></a>五、握手过程中的抓包长什么样</h2><p>用 Wireshark 抓一次，会看到：</p>
+<pre><code>No.  Time      Source         Destination    Info
+1    0.000000  192.168.1.100  93.184.216.34  SYN, seq=0
+2    0.012345  93.184.216.34  192.168.1.100  SYN, ACK, seq=0, ack=1
+3    0.012500  192.168.1.100  93.184.216.34  ACK, seq=1, ack=1
+</code></pre>
+<p>Wireshark 里显示的 seq 通常是相对值（相对于初始序号），所以看起来是 0、1，实际值是随机的大数。</p>
+<p><strong>握手耗时 ≈ 1 个 RTT</strong>（第三个 ACK 不需要等回复就能开始发数据）。</p>
+<h2 id="六、面试高频题"><a href="#六、面试高频题" class="headerlink" title="六、面试高频题"></a>六、面试高频题</h2><h3 id="Q1：为什么-TCP-需要三次握手，两次不行？"><a href="#Q1：为什么-TCP-需要三次握手，两次不行？" class="headerlink" title="Q1：为什么 TCP 需要三次握手，两次不行？"></a>Q1：为什么 TCP 需要三次握手，两次不行？</h3><p><strong>答</strong>：两个原因。第一，两次握手无法让服务端确认”客户端收到了我的 SYN”，也就无法确认自己的发送能力被验证。第二，两次握手时，一个延迟到达的历史 SYN 会让服务端误建连接、浪费资源，第三次 ACK 给了客户端拒绝历史连接的机会。</p>
+<h3 id="Q2：为什么不是四次？"><a href="#Q2：为什么不是四次？" class="headerlink" title="Q2：为什么不是四次？"></a>Q2：为什么不是四次？</h3><p><strong>答</strong>：因为服务端的 ACK 和 SYN 可以合并在一个包里发送，两者没有依赖关系。理论上拆成四次也能工作，但会多一次传输、多半个 RTT，没有必要。</p>
+<h3 id="Q3：ISN-为什么随机生成？"><a href="#Q3：ISN-为什么随机生成？" class="headerlink" title="Q3：ISN 为什么随机生成？"></a>Q3：ISN 为什么随机生成？</h3><p><strong>答</strong>：防止攻击者预测序号伪造报文注入连接；避免同一四元组的新旧连接之间序号重叠导致旧数据被误接收；时钟驱动的递增还能保证序号不会在短时间内重复。</p>
+<h3 id="Q4：SYN-Flood-是什么？怎么防？"><a href="#Q4：SYN-Flood-是什么？怎么防？" class="headerlink" title="Q4：SYN Flood 是什么？怎么防？"></a>Q4：SYN Flood 是什么？怎么防？</h3><p><strong>答</strong>：攻击者发送大量伪造源地址的 SYN 但不完成握手，占满服务端半连接队列，导致正常请求无法建立连接。主要防御是 SYN Cookie——不预先分配资源，把连接信息编码到序号中，收到 ACK 再校验并恢复。</p>
+<h3 id="Q5：第三次握手可以携带数据吗？"><a href="#Q5：第三次握手可以携带数据吗？" class="headerlink" title="Q5：第三次握手可以携带数据吗？"></a>Q5：第三次握手可以携带数据吗？</h3><p><strong>答</strong>：可以，此时客户端已处于 ESTABLISHED 状态。前两次不能携带数据，避免 SYN Flood 时攻击者用大量数据消耗资源。TCP Fast Open 进一步允许在 SYN 中携带数据，以节省 RTT。</p>
+<h2 id="七、小结"><a href="#七、小结" class="headerlink" title="七、小结"></a>七、小结</h2><ul>
+<li>握手目的是交换初始序号并确认双向可达</li>
+<li>三次才能让双方都确认”对方收到了我的请求”</li>
+<li>两次会因历史 SYN 造成资源浪费和连接错乱</li>
+<li>ISN 随机是为了安全，半连接队列是 SYN Flood 的战场</li>
+<li>握手耗时约 1 个 RTT</li>
+</ul>
+<p>下一篇讲连接的结束：<strong>四次挥手</strong>。以及那个让无数人困惑的 <code>TIME_WAIT</code>——为什么断开后还要等 2MSL？</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/TCP%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B%E4%B8%8ETIME_WAIT/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">TCP 四次挥手：TIME_WAIT 为什么必须等 2MSL</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/UDP%E5%8D%8F%E8%AE%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%AB/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">UDP：为什么 DNS、视频、游戏偏爱它</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

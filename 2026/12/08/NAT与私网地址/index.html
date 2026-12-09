@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>NAT 与私网地址：几十台设备怎么共用一个公网 IP | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">NAT 与私网地址：几十台设备怎么共用一个公网 IP</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>家里手机、电脑、电视、扫地机器人全都连着 WiFi，但运营商只给了你一个公网 IP。</p>
+<p>一个 IP 怎么同时服务几十台设备？数据回来的时候，又怎么知道该给哪一台？</p>
+<p>这就是 NAT 要解决的问题。它不算优雅，但撑起了整个 IPv4 互联网。</p>
+<span id="more"></span>
+
+<h2 id="一、先看问题：IPv4-地址不够用"><a href="#一、先看问题：IPv4-地址不够用" class="headerlink" title="一、先看问题：IPv4 地址不够用"></a>一、先看问题：IPv4 地址不够用</h2><p>IPv4 只有 32 位，总共约 43 亿个地址。</p>
+<p>上世纪 90 年代就发现不够了：设备数量增长太快。解决方案有几条路：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>思路</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IPv6</td>
+<td>换成 128 位地址</td>
+<td>部署缓慢，兼容成本高</td>
+</tr>
+<tr>
+<td>CIDR</td>
+<td>更精细地分配地址</td>
+<td>已采用，缓解了浪费</td>
+</tr>
+<tr>
+<td><strong>NAT</strong></td>
+<td>让多台设备共用一个公网 IP</td>
+<td>事实上最成功的方案</td>
+</tr>
+</tbody></table>
+<p>NAT（Network Address Translation，网络地址转换）本来是”过渡方案”，结果用了三十年还在用。</p>
+<h2 id="二、NAT-的基本思路"><a href="#二、NAT-的基本思路" class="headerlink" title="二、NAT 的基本思路"></a>二、NAT 的基本思路</h2><p>核心一句话：<strong>在私网和公网的交界处，改写 IP 包里的地址。</strong></p>
+<pre><code class="mermaid">flowchart LR
+    subgraph 私网[&quot;家庭私网 192.168.1.0/24&quot;]
+        A[手机&lt;br/&gt;192.168.1.101]
+        B[电脑&lt;br/&gt;192.168.1.102]
+        C[电视&lt;br/&gt;192.168.1.103]
+    end
+    A --&gt; R[路由器&lt;br/&gt;公网 IP 1.2.3.4]
+    B --&gt; R
+    C --&gt; R
+    R --&gt; I[互联网]
+</code></pre>
+<p>出去的时候，把源 IP 从 <code>192.168.1.x</code> 改成 <code>1.2.3.4</code>；回来的时候，再改回去。</p>
+<p>但这里马上有个问题：<strong>三台设备都改成了同一个源 IP，回来的包怎么区分是谁的？</strong></p>
+<p>只改 IP 是解决不了的，必须连端口一起改。这就是 NAPT。</p>
+<h2 id="三、NAPT：靠端口区分每一台设备"><a href="#三、NAPT：靠端口区分每一台设备" class="headerlink" title="三、NAPT：靠端口区分每一台设备"></a>三、NAPT：靠端口区分每一台设备</h2><h3 id="3-1-转换表"><a href="#3-1-转换表" class="headerlink" title="3.1 转换表"></a>3.1 转换表</h3><p>路由器内部维护一张映射表：</p>
+<table>
+<thead>
+<tr>
+<th>私网地址:端口</th>
+<th>↔</th>
+<th>公网地址:端口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>192.168.1.101:50000</td>
+<td>↔</td>
+<td>1.2.3.4:60001</td>
+</tr>
+<tr>
+<td>192.168.1.102:50000</td>
+<td>↔</td>
+<td>1.2.3.4:60002</td>
+</tr>
+<tr>
+<td>192.168.1.103:50000</td>
+<td>↔</td>
+<td>1.2.3.4:60003</td>
+</tr>
+</tbody></table>
+<p>三台设备的源端口恰好都是 50000，但路由器给它们分配了<strong>不同的公网端口</strong>，所以回来的包一看端口就知道给谁。</p>
+<p>这种”IP + 端口一起转换”的技术叫 <strong>NAPT</strong>（Network Address Port Translation），日常说的 NAT 大多指它。</p>
+<h3 id="3-2-完整过程"><a href="#3-2-完整过程" class="headerlink" title="3.2 完整过程"></a>3.2 完整过程</h3><pre><code class="mermaid">sequenceDiagram
+    participant P as 手机 192.168.1.101:50000
+    participant N as 路由器 NAT
+    participant S as 服务器 203.0.113.5:80
+    P-&gt;&gt;N: 源 192.168.1.101:50000 → 目的 203.0.113.5:80
+    N-&gt;&gt;N: 查表/建表，改写源地址
+    N-&gt;&gt;S: 源 1.2.3.4:60001 → 目的 203.0.113.5:80
+    S--&gt;&gt;N: 源 203.0.113.5:80 → 目的 1.2.3.4:60001
+    N-&gt;&gt;N: 查表，反查回私网地址
+    N--&gt;&gt;P: 源 203.0.113.5:80 → 目的 192.168.1.101:50000
+</code></pre>
+<p>对服务器来说，它以为在跟 <code>1.2.3.4:60001</code> 通信，<strong>完全不知道后面还有一台手机</strong>。私网对整个互联网是透明的。</p>
+<h3 id="3-3-为什么需要”连接”状态"><a href="#3-3-为什么需要”连接”状态" class="headerlink" title="3.3 为什么需要”连接”状态"></a>3.3 为什么需要”连接”状态</h3><p>NAT 表是有状态的：只有先由内网发出过包、建立了映射，回来的包才能被正确转回去。</p>
+<p><strong>这直接导致了一个重要后果：外网不能主动连内网设备。</strong></p>
+<p>因为外网发来的包，NAT 表里没有对应记录，不知道转给谁，只能丢掉。</p>
+<h2 id="四、NAT-的几种类型"><a href="#四、NAT-的几种类型" class="headerlink" title="四、NAT 的几种类型"></a>四、NAT 的几种类型</h2><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>静态 NAT</td>
+<td>一对一固定映射</td>
+<td>让内网服务器对外提供服务</td>
+</tr>
+<tr>
+<td>动态 NAT</td>
+<td>从地址池里临时分配</td>
+<td>企业出口</td>
+</tr>
+<tr>
+<td>NAPT</td>
+<td>多对一，靠端口区分</td>
+<td>家庭、公司最常见</td>
+</tr>
+<tr>
+<td>端口映射（DNAT）</td>
+<td>把公网某端口固定转到内网某 IP 端口</td>
+<td>内网架设网站、远程桌面</td>
+</tr>
+</tbody></table>
+<p>端口映射就是”主动在 NAT 表里写一条永久记录”，这样外网访问 <code>1.2.3.4:8080</code> 时就知道该转给内网的 <code>192.168.1.50:80</code>。</p>
+<h2 id="五、NAT-带来的麻烦"><a href="#五、NAT-带来的麻烦" class="headerlink" title="五、NAT 带来的麻烦"></a>五、NAT 带来的麻烦</h2><p>NAT 解决了地址问题，但也埋了不少坑。</p>
+<h3 id="5-1-外网无法主动访问内网"><a href="#5-1-外网无法主动访问内网" class="headerlink" title="5.1 外网无法主动访问内网"></a>5.1 外网无法主动访问内网</h3><p>这是最直接的代价。家里想搭个网站给别人访问，必须做端口映射或者用内网穿透工具。</p>
+<h3 id="5-2-P2P-变难了"><a href="#5-2-P2P-变难了" class="headerlink" title="5.2 P2P 变难了"></a>5.2 P2P 变难了</h3><p>两个都在 NAT 后面的设备想直连（比如视频通话、BT 下载），双方都不知道对方的公网映射，无法直接建立连接。</p>
+<p><strong>解决办法：NAT 穿透。</strong></p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;A 在 NAT 后&quot;] --&gt; S[&quot;STUN 服务器&lt;br/&gt;告诉 A 它的公网映射&quot;]
+    B[&quot;B 在 NAT 后&quot;] --&gt; S
+    S --&gt; A
+    S --&gt; B
+    A -.同时向对方公网地址发包&lt;br/&gt;在 NAT 上打出洞.-&gt; B
+</code></pre>
+<p>原理是：双方先通过公网服务器知道自己被映射成了什么地址，然后同时向对方的公网地址发一个包，各自在 NAT 上”打出洞”，之后就能直连。这也是 WebRTC 能工作的基础。</p>
+<p>如果打洞失败（比如遇到对称型 NAT），就只能走 TURN 中继服务器转发，也就是”退化为经服务器转发”。</p>
+<h3 id="5-3-长连接容易断"><a href="#5-3-长连接容易断" class="headerlink" title="5.3 长连接容易断"></a>5.3 长连接容易断</h3><p>NAT 表项有老化时间（UDP 通常几十秒到几分钟）。长时间没有数据往来，表项被清除，连接就断了。</p>
+<p><strong>解决办法：心跳保活。</strong> App 里定时发一个空包，维持 NAT 映射不被回收。很多即时通讯软件都要处理这个。</p>
+<h3 id="5-4-破坏了端到端透明性"><a href="#5-4-破坏了端到端透明性" class="headerlink" title="5.4 破坏了端到端透明性"></a>5.4 破坏了端到端透明性</h3><p>中间设备改写了地址，某些协议（把 IP 写进载荷的，比如老的 FTP、SIP）会因此出问题，需要专门的 ALG（应用层网关）来打补丁。</p>
+<p><strong>这也违背了互联网最开始的端到端设计原则</strong>，所以 IPv6 的设计目标之一就是”不再需要 NAT”。</p>
+<h2 id="六、NAT-和防火墙不是一回事"><a href="#六、NAT-和防火墙不是一回事" class="headerlink" title="六、NAT 和防火墙不是一回事"></a>六、NAT 和防火墙不是一回事</h2><p>经常被混为一谈：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>NAT</th>
+<th>防火墙</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目的</td>
+<td>地址转换，节省 IP</td>
+<td>访问控制，安全防护</td>
+</tr>
+<tr>
+<td>行为</td>
+<td>改写包头</td>
+<td>允许&#x2F;拒绝</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>外网不能主动访问内网（”看起来像安全”）</td>
+<td>阻断流量</td>
+</tr>
+</tbody></table>
+<p>NAT 带来的”外网进不来”只是<strong>副作用</strong>，不是设计目的。不能把它当安全手段用。</p>
+<h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：NAT-是怎么工作的？"><a href="#Q1：NAT-是怎么工作的？" class="headerlink" title="Q1：NAT 是怎么工作的？"></a>Q1：NAT 是怎么工作的？</h3><p><strong>答</strong>：在私网出口处改写 IP 包的源 IP 和源端口，把私网地址映射为公网地址加一个新端口，并在设备内维护映射表；回包到达时按目的端口反查，改回原始私网地址和端口。因为是有状态的，所以只能由内向外先发起。</p>
+<h3 id="Q2：为什么需要-NAPT-而不是只做-NAT？"><a href="#Q2：为什么需要-NAPT-而不是只做-NAT？" class="headerlink" title="Q2：为什么需要 NAPT 而不是只做 NAT？"></a>Q2：为什么需要 NAPT 而不是只做 NAT？</h3><p><strong>答</strong>：如果只改 IP，多台内网设备映射到同一个公网 IP 后，回包无法区分该给谁。加上端口转换后，用”公网 IP + 端口”这个组合唯一标识每条会话，才能实现多对一复用。</p>
+<h3 id="Q3：为什么外网不能主动连内网设备？"><a href="#Q3：为什么外网不能主动连内网设备？" class="headerlink" title="Q3：为什么外网不能主动连内网设备？"></a>Q3：为什么外网不能主动连内网设备？</h3><p><strong>答</strong>：因为 NAT 表项是内网主动发起连接时才动态建立的。外网主动发来的包在映射表里找不到对应条目，无法确定内网目标，只能丢弃。要支持就得手工配置端口映射。</p>
+<h3 id="Q4：NAT-穿透的原理是什么？"><a href="#Q4：NAT-穿透的原理是什么？" class="headerlink" title="Q4：NAT 穿透的原理是什么？"></a>Q4：NAT 穿透的原理是什么？</h3><p><strong>答</strong>：借助公网 STUN 服务器，双方先获知自己被 NAT 映射后的公网地址和端口，再同时向对方的公网地址发包，各自在 NAT 上建立出站映射，形成可双向通信的通道。若 NAT 类型过于严格（对称型），则退化为中继转发。</p>
+<h3 id="Q5：IPv6-为什么不需要-NAT？"><a href="#Q5：IPv6-为什么不需要-NAT？" class="headerlink" title="Q5：IPv6 为什么不需要 NAT？"></a>Q5：IPv6 为什么不需要 NAT？</h3><p><strong>答</strong>：IPv6 地址空间足够大，可以让每台设备都拥有全球唯一的地址，不需要复用。同时 NAT 破坏了端到端的透明性，阻碍 P2P 和某些应用，因此 IPv6 的设计回归了”每台设备可直接寻址”的模型。</p>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
+<li>NAT 在私网与公网交界处改写地址，NAPT 连端口一起改</li>
+<li>靠映射表实现多对一复用，映射表是有状态的</li>
+<li>代价：外网不能主动访问、P2P 困难、长连接需保活</li>
+<li>NAT 不是防火墙，安全性只是副作用</li>
+</ul>
+<p>下一篇讲 IP 层的”辅助工具”：<strong>ICMP</strong>。<code>ping</code> 和 <code>traceroute</code> 到底怎么实现的，以及 MTU 分片为什么会带来麻烦。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/ICMP%E4%B8%8EMTU%E5%88%86%E7%89%87/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">ICMP 与 MTU 分片：ping 和 traceroute 是怎么实现的</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/%E8%B7%AF%E7%94%B1%E8%A1%A8%E4%B8%8E%E6%9C%80%E9%95%BF%E5%89%8D%E7%BC%80%E5%8C%B9%E9%85%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">路由表与最长前缀匹配：路由器怎么决定下一跳</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

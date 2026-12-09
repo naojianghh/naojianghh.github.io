@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>ICMP 与 MTU 分片：ping 和 traceroute 是怎么实现的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">ICMP 与 MTU 分片：ping 和 traceroute 是怎么实现的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.6k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p><code>ping</code> 谁都会用，<code>traceroute</code> 很多人用过但说不清原理。它们俩都不传业务数据，却能把网络的”体检报告”给你。</p>
+<p>这一篇讲三个方面：ICMP 是什么、ping 和 traceroute 靠什么工作、以及 MTU 分片为什么会成为一个麻烦事。</p>
+<span id="more"></span>
+
+<h2 id="一、ICMP-是什么"><a href="#一、ICMP-是什么" class="headerlink" title="一、ICMP 是什么"></a>一、ICMP 是什么</h2><p>ICMP（Internet Control Message Protocol，互联网控制报文协议）是网络层的一个”辅助协议”。</p>
+<p>它和 IP 的关系有点像：</p>
+<table>
+<thead>
+<tr>
+<th>IP</th>
+<th>ICMP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>负责搬数据</td>
+<td>负责报告”路上的情况”</td>
+</tr>
+<tr>
+<td>不解释失败原因</td>
+<td>专门解释哪里出了问题</td>
+</tr>
+</tbody></table>
+<p>ICMP 报文<strong>封装在 IP 包里</strong>发送（IP 头的协议字段值为 1），所以它属于网络层，不属于传输层。</p>
+<h2 id="二、常见的-ICMP-类型"><a href="#二、常见的-ICMP-类型" class="headerlink" title="二、常见的 ICMP 类型"></a>二、常见的 ICMP 类型</h2><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Echo Reply</td>
+<td>ping 的应答</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Destination Unreachable</td>
+<td>目标不可达</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Echo Request</td>
+<td>ping 的请求</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Time Exceeded</td>
+<td>TTL 耗尽</td>
+</tr>
+</tbody></table>
+<p>类型 3 里还细分了原因，比如”网络不可达”、”主机不可达”、”端口不可达”、”需要分片但设置了 DF”。</p>
+<h2 id="三、ping-的原理"><a href="#三、ping-的原理" class="headerlink" title="三、ping 的原理"></a>三、ping 的原理</h2><p>简单到不能再简单：</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant A as 主机 A
+    participant B as 主机 B
+    A-&gt;&gt;B: ICMP Echo Request（类型 8）+ 时间戳
+    B--&gt;&gt;A: ICMP Echo Reply（类型 0）+ 原样带回数据
+    A-&gt;&gt;A: 用当前时间减时间戳 = RTT
+</code></pre>
+<p><strong>它做了三件事</strong>：</p>
+<ol>
+<li>发一个请求，里面带上发送时间</li>
+<li>对方原样返回</li>
+<li>收到后算出往返时间（RTT）</li>
+</ol>
+<p>输出里的信息：</p>
+<pre><code>64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=12.3 ms
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bytes</td>
+<td>数据大小</td>
+</tr>
+<tr>
+<td>icmp_seq</td>
+<td>第几个包（能看出有没有丢）</td>
+</tr>
+<tr>
+<td>ttl</td>
+<td>剩余 TTL（可以粗略推测经过了多少跳）</td>
+</tr>
+<tr>
+<td>time</td>
+<td>往返时间</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-ping-通说明什么"><a href="#3-1-ping-通说明什么" class="headerlink" title="3.1 ping 通说明什么"></a>3.1 ping 通说明什么</h3><table>
+<thead>
+<tr>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ping 通</td>
+<td>网络层可达，目标主机在线，且没禁 ICMP</td>
+</tr>
+<tr>
+<td>ping 不通</td>
+<td>可能：网络不通 &#x2F; 主机不在线 &#x2F; 防火墙禁了 ICMP</td>
+</tr>
+</tbody></table>
+<p><strong>注意最后一种</strong>：很多服务器禁 ping，所以 ping 不通不代表服务不可用。这是排查时最容易误判的点。</p>
+<h2 id="四、traceroute-的原理"><a href="#四、traceroute-的原理" class="headerlink" title="四、traceroute 的原理"></a>四、traceroute 的原理</h2><p>traceroute 用了一个很巧的思路：<strong>利用 TTL 归零会触发 ICMP 超时报文。</strong></p>
+<h3 id="4-1-过程"><a href="#4-1-过程" class="headerlink" title="4.1 过程"></a>4.1 过程</h3><ol>
+<li>发一个 TTL &#x3D; 1 的包，到第一台路由器 TTL 变 0，路由器丢弃并回 ICMP 超时 → 得到了第 1 跳的地址</li>
+<li>发一个 TTL &#x3D; 2 的包，到第二台路由器归零 → 得到第 2 跳</li>
+<li>依此类推，直到到达目标</li>
+</ol>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;TTL=1&quot;] --&gt; R1[&quot;路由器1&lt;br/&gt;TTL归零，回ICMP&quot;]
+    R1 --&gt; B[&quot;TTL=2&quot;]
+    B --&gt; R2[&quot;路由器2&lt;br/&gt;TTL归零，回ICMP&quot;]
+    R2 --&gt; C[&quot;TTL=3&quot;]
+    C --&gt; R3[&quot;路由器3&quot;]
+</code></pre>
+<p>每一个回 ICMP 的路由器，就暴露了自己。<strong>探测路径的同时也顺便测了每跳的延迟。</strong></p>
+<h3 id="4-2-Linux-和-Windows-的差异"><a href="#4-2-Linux-和-Windows-的差异" class="headerlink" title="4.2 Linux 和 Windows 的差异"></a>4.2 Linux 和 Windows 的差异</h3><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>命令</th>
+<th>用的协议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux &#x2F; macOS</td>
+<td><code>traceroute</code></td>
+<td>默认 UDP（高端口），也支持 <code>-I</code> 用 ICMP</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>tracert</code></td>
+<td>默认 ICMP</td>
+</tr>
+</tbody></table>
+<p>用 UDP 时，到达目标后会收到”端口不可达”，以此判断路径结束；用 ICMP 时，收到 Echo Reply 判断结束。</p>
+<h3 id="4-3-为什么有些跳显示"><a href="#4-3-为什么有些跳显示" class="headerlink" title="4.3 为什么有些跳显示 * * *"></a>4.3 为什么有些跳显示 <code>* * *</code></h3><p>路由器可能配置了不回应 ICMP，或者被防火墙拦了。这不代表那台设备不存在，只是它不愿意说话。</p>
+<h2 id="五、MTU-与分片"><a href="#五、MTU-与分片" class="headerlink" title="五、MTU 与分片"></a>五、MTU 与分片</h2><h3 id="5-1-分片是怎么发生的"><a href="#5-1-分片是怎么发生的" class="headerlink" title="5.1 分片是怎么发生的"></a>5.1 分片是怎么发生的</h3><p>一个 IP 包的数据部分如果超过链路的 MTU（以太网 1500），就得切开。</p>
+<p>比如要发 3000 字节的数据：</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;原始 IP 包&lt;br/&gt;3000 字节数据&quot;] --&gt; B[&quot;分片1&lt;br/&gt;1480 字节数据&lt;br/&gt;偏移 0&quot;]
+    A --&gt; C[&quot;分片2&lt;br/&gt;1480 字节数据&lt;br/&gt;偏移 185&quot;]
+    A --&gt; D[&quot;分片3&lt;br/&gt;40 字节数据&lt;br/&gt;偏移 370&quot;]
+</code></pre>
+<p>（偏移以 8 字节为单位，所以 1480&#x2F;8 &#x3D; 185）</p>
+<h3 id="5-2-分片依赖三个字段"><a href="#5-2-分片依赖三个字段" class="headerlink" title="5.2 分片依赖三个字段"></a>5.2 分片依赖三个字段</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>标识（Identification）</strong></td>
+<td>同一个原始包的所有分片用同一个 ID，方便重组</td>
+</tr>
+<tr>
+<td><strong>标志（Flags）</strong></td>
+<td>MF 位表示”后面还有分片”，DF 位表示”禁止分片”</td>
+</tr>
+<tr>
+<td><strong>片偏移</strong></td>
+<td>这个分片在原数据中的位置</td>
+</tr>
+</tbody></table>
+<p>接收方靠 ID + 偏移把分片拼回完整包。</p>
+<h3 id="5-3-分片为什么是坏事"><a href="#5-3-分片为什么是坏事" class="headerlink" title="5.3 分片为什么是坏事"></a>5.3 分片为什么是坏事</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>丢一片就全废</td>
+<td>只要有一个分片丢失，整个原始包都重组失败，全部重传</td>
+</tr>
+<tr>
+<td>消耗更多资源</td>
+<td>路由器要缓存、拼装，增加内存和 CPU 开销</td>
+</tr>
+<tr>
+<td>容易被攻击</td>
+<td>碎片攻击（发送重叠分片）可绕过某些检测</td>
+</tr>
+<tr>
+<td>中间设备不一定支持</td>
+<td>IPv6 直接禁止路由器分片</td>
+</tr>
+</tbody></table>
+<h3 id="5-4-怎么避免分片"><a href="#5-4-怎么避免分片" class="headerlink" title="5.4 怎么避免分片"></a>5.4 怎么避免分片</h3><p>两条路：</p>
+<p><strong>第一条：源端控制大小。</strong> TCP 通过 MSS 协商，保证每个段加头后不超过 MTU。</p>
+<p><strong>第二条：路径 MTU 发现（PMTUD）。</strong> 发送方先把 DF 位置 1（禁止分片），如果路上 MTU 不够，路由器会回一个 ICMP “需要分片但 DF 置位”的消息，并告诉它能支持的最大值，发送方据此调小。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;发送方 DF=1&lt;br/&gt;包 1500&quot;] --&gt; B[&quot;路径 MTU 只有 1400&quot;]
+    B --&gt; C[&quot;路由器回 ICMP&lt;br/&gt;告知 MTU=1400&quot;]
+    C --&gt; D[&quot;发送方调小到 1400 重发&quot;]
+</code></pre>
+<h3 id="5-5-PMTUD-的经典故障"><a href="#5-5-PMTUD-的经典故障" class="headerlink" title="5.5 PMTUD 的经典故障"></a>5.5 PMTUD 的经典故障</h3><p>如果中间设备<strong>把 ICMP 全禁了</strong>，PMTUD 就收不到通知——小包能通，大包永远卡住，表现为”网页能打开但图片加载不出来””SSH 能连但传文件卡死”。</p>
+<p>这是运维里的经典坑，排查时抓包看到大量重传却找不到原因，往往就是它。</p>
+<h2 id="六、ICMP-和安全的纠葛"><a href="#六、ICMP-和安全的纠葛" class="headerlink" title="六、ICMP 和安全的纠葛"></a>六、ICMP 和安全的纠葛</h2><p>ICMP 很方便，也常被滥用：</p>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息泄露</td>
+<td>ping&#x2F;traceroute 能暴露网络拓扑</td>
+</tr>
+<tr>
+<td>隧道</td>
+<td>有人用 ICMP 载荷偷偷传数据绕过检测</td>
+</tr>
+<tr>
+<td>攻击</td>
+<td>Smurf 攻击（伪造源地址的广播 ping）</td>
+</tr>
+</tbody></table>
+<p>所以很多企业防火墙会限制 ICMP，只放行必要的类型。代价就是前面说的 PMTUD 可能失效。</p>
+<h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：ping-是什么原理？"><a href="#Q1：ping-是什么原理？" class="headerlink" title="Q1：ping 是什么原理？"></a>Q1：ping 是什么原理？</h3><p><strong>答</strong>：发送 ICMP Echo Request（类型 8），对方返回 Echo Reply（类型 0），发送方用时间差算出 RTT，同时通过序号和响应情况判断丢包。它工作在网络层，不需要端口。</p>
+<h3 id="Q2：traceroute-是怎么知道路径的？"><a href="#Q2：traceroute-是怎么知道路径的？" class="headerlink" title="Q2：traceroute 是怎么知道路径的？"></a>Q2：traceroute 是怎么知道路径的？</h3><p><strong>答</strong>：利用 TTL 机制。依次发送 TTL 为 1、2、3… 的探测包，每台路由器在 TTL 归零时丢弃包并返回 ICMP 超时报文，其源地址就是该跳路由器的地址，从而逐跳还原路径。</p>
+<h3 id="Q3：为什么-ping-通不代表服务可用？"><a href="#Q3：为什么-ping-通不代表服务可用？" class="headerlink" title="Q3：为什么 ping 通不代表服务可用？"></a>Q3：为什么 ping 通不代表服务可用？</h3><p><strong>答</strong>：ping 只验证网络层可达。服务是否可用还取决于传输层端口是否开放（可能被防火墙拦）、应用是否正常（可能返回 500）。而且很多服务器主动禁 ICMP，导致 ping 不通但服务一切正常。</p>
+<h3 id="Q4：IP-分片的字段有哪些？怎么重组？"><a href="#Q4：IP-分片的字段有哪些？怎么重组？" class="headerlink" title="Q4：IP 分片的字段有哪些？怎么重组？"></a>Q4：IP 分片的字段有哪些？怎么重组？</h3><p><strong>答</strong>：靠标识、标志（MF&#x2F;DF）、片偏移三个字段。同一原始包的各个分片标识相同，片偏移指出该片在原数据中的位置，MF 表示后面是否还有分片。接收方按标识归组、按偏移排序拼装，并等待最后一个 MF&#x3D;0 的分片。</p>
+<h3 id="Q5：什么是路径-MTU-发现？有什么坑？"><a href="#Q5：什么是路径-MTU-发现？有什么坑？" class="headerlink" title="Q5：什么是路径 MTU 发现？有什么坑？"></a>Q5：什么是路径 MTU 发现？有什么坑？</h3><p><strong>答</strong>：发送方将 DF 置 1 探测路径上最小 MTU，路由器若因 MTU 不足无法转发，会回 ICMP”需要分片但 DF 置位”并携带可支持的 MTU，发送方据此减小包大小。坑在于如果中间设备屏蔽了 ICMP，发送方收不到通知，会导致小包通、大包不通的诡异现象。</p>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
+<li>ICMP 是网络层的”状况汇报员”，不传业务数据</li>
+<li>ping &#x3D; Echo Request&#x2F;Reply + 时间差算 RTT</li>
+<li>traceroute &#x3D; 递增 TTL + ICMP 超时，逐跳探测</li>
+<li>分片靠标识、标志、片偏移完成重组，代价是丢一片全废</li>
+<li>PMTUD 能避免分片，但依赖 ICMP，被禁时会出怪问题</li>
+</ul>
+<p>到这里，网络层的主要内容讲完了。下一篇进入传输层，先解决一个基础问题：<strong>一台机器上跑着几十个程序，数据到了到底给谁？</strong></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/%E7%AB%AF%E5%8F%A3%E4%B8%8ESocket/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">端口与 Socket：一台主机怎么区分几十个连接</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/NAT%E4%B8%8E%E7%A7%81%E7%BD%91%E5%9C%B0%E5%9D%80/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">NAT 与私网地址：几十台设备怎么共用一个公网 IP</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

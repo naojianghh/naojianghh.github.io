@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/03/15/Flutter-%E8%B7%AF%E7%94%B1%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/">
-        <h2 class="post-title">Flutter 路由封装使用</h2>
+    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/">
+        <h2 class="post-title">Binder 驱动做了什么：从进程隔离到跨进程传对象</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/Android/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                Android
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/15
+            2026/12/2
         </span>
         
         
@@ -210,7 +210,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <h1 id="Flutter-路由封装使用"><a href="#Flutter-路由封装使用" class="headerlink" title="Flutter 路由封装使用"></a>Flutter 路由封装使用</h1><p>Flutter 路由是应用中页面跳转的核心机制，通过合理的封装可以使路由管理更加简洁和可维护。</p>
+            <p>前面写过两篇 Binder 的文章：《Binder 初步理解》讲了整体架构和 AIDL 用法，《Binder数据结构流转》讲了 Parcel 到内核事务的数据结构。这一篇换个视角，只回答一个问题：<strong>内核里的那个 binder 驱动，到底替我们做了什么？</strong></p>
+<p>把这个问题答清楚，Binder 和 Socket、管道这些传统 IPC 的区别，也就一并说清了。</p>
             
         </div>
     </div>
@@ -224,30 +225,30 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #00a596">flutter</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E8%B7%AF%E7%94%B1/" style="color: #00bcd4">路由</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">原理</a>
         </span>
         
     </div>
-    <a href="/2026/03/15/Flutter-%E8%B7%AF%E7%94%B1%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/05/flutter-hive%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/">
-        <h2 class="post-title">Flutter Hive 封装使用</h2>
+    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">Service详解：启动方式、生命周期与后台限制</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/Android/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                Android
             </a>
         </span>
         
@@ -255,7 +256,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/5
+            2026/9/7
         </span>
         
         
@@ -263,7 +264,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Hive 是 Flutter 中一个轻量级的 NoSQL 数据库，专为移动应用和桌面应用设计。</p>
+            <p>Service（服务）是 Android 四大组件之一，负责在后台执行不依赖界面的任务。很多初学者对它有两个根深蒂固的误解：以为 Service 会自动开线程、以为它的生命周期里也有 <code>onStart</code>&#x2F;<code>onStop</code>。这篇文章会用最简单的方式把 Service 讲透：它是什么、为什么需要它、怎么正确使用它，以及那些让人踩坑的版本限制。</p>
             
         </div>
     </div>
@@ -277,30 +278,30 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #ff7d73">flutter</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #00bcd4">工具</a>
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #00a596">组件</a>
         </span>
         
     </div>
-    <a href="/2026/03/05/flutter-hive%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/03/flutter-eventBus%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">Flutter EventBus 使用指南</h2>
+    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">广播详解：注册方式、版本限制与应用内通信</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/Android/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                Android
             </a>
         </span>
         
@@ -308,7 +309,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/3
+            2026/9/7
         </span>
         
         
@@ -316,7 +317,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>EventBus 是一个发布&#x2F;订阅模式的事件总线库，它允许 Flutter 应用中的不同组件之间进行松耦合的通信。通过 EventBus，我们可以实现跨页面、跨组件的事件传递，而无需直接依赖对方的实例。</p>
+            <p>广播（Broadcast）是 Android 四大组件里最”轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播”失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
             
         </div>
     </div>
@@ -330,25 +331,30 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #ff7d73">flutter</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #ff7d73">组件</a>
         </span>
         
     </div>
-    <a href="/2026/03/03/flutter-eventBus%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/03/flutter%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">Flutter 代码生成工具实战指南</h2>
+    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">触摸事件分发详解</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/Android/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                Android
             </a>
         </span>
         
@@ -356,7 +362,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/3
+            2026/8/21
         </span>
         
         
@@ -364,7 +370,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>json_serializable，riverpod_generator，freezed</p>
+            <p>你按下屏幕，Android 怎么知道该让哪个控件响应？同一个滑动，为什么有时是列表在滚、有时是图片在滑？这一切都由<strong>触摸事件分发</strong>决定。这篇文章把两个最核心、也是面试最常考的点讲透：<strong>DOWN 事件如何决定整个事件序列的归属</strong>，以及<strong>滑动冲突怎么解决</strong>。</p>
             
         </div>
     </div>
@@ -378,30 +384,30 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #ff7d73">flutter</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #ffa2c4">工具</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
         </span>
         
     </div>
-    <a href="/2026/03/03/flutter%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/02/27/ai-skills-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">AI 技能库配置指南：解锁 Cursor/Trae 的完全体工作流</h2>
+    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/">
+        <h2 class="post-title">Android KV持久化存储</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%BC%80%E5%8F%91/">
+            <a href="/categories/Android/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                开发
+                Android
             </a>
         </span>
         
@@ -409,7 +415,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/2/27
+            2026/8/21
         </span>
         
         
@@ -417,7 +423,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>skills配置指南。</p>
+            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
             
         </div>
     </div>
@@ -431,11 +437,16 @@
         
         <span class="tag">
             
-            <a href="/tags/ai/" style="color: #ffa2c4">ai</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E5%AD%98%E5%82%A8/" style="color: #ffa2c4">存储</a>
         </span>
         
     </div>
-    <a href="/2026/02/27/ai-skills-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -460,7 +471,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/22">22</a>
+    <a class="page-num" href="/page/27">27</a>
     
     
     <a class="page-num" href="/page/9/">

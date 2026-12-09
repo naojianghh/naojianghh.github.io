@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>IP 协议：无连接、尽力而为到底意味着什么 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">IP 协议：无连接、尽力而为到底意味着什么</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>网络世界里最反直觉的一件事是：<strong>IP 协议不保证数据能送到。</strong></p>
+<p>它不建立连接、不确认、不重传、不排序，丢了就丢了。可互联网就是建在这么”不靠谱”的协议上的，而且跑得挺好。</p>
+<p>这一篇讲清楚 IP 到底做了什么、故意不做什么，以及为什么这种”摆烂”式设计反而是它成功的原因。</p>
+<span id="more"></span>
+
+<h2 id="一、IP-只干三件事"><a href="#一、IP-只干三件事" class="headerlink" title="一、IP 只干三件事"></a>一、IP 只干三件事</h2><p>把 IP 的职责压缩到最简，就三条：</p>
+<ol>
+<li><strong>编地址</strong>：给每台主机一个全网可路由的 IP 地址</li>
+<li><strong>定方向</strong>：根据目的 IP 决定这个包下一跳去哪</li>
+<li><strong>尽力转发</strong>：能送就送，送不到就丢，不负责善后</li>
+</ol>
+<p>除此之外的事——可靠性、顺序、流量控制——它一概不管，全交给上层。</p>
+<pre><code class="mermaid">flowchart LR
+    A[上层 TCP/UDP] --&gt;|一个数据包| B[IP 层]
+    B --&gt; C&#123;能送到吗&#125;
+    C --&gt;|能| D[送到目的主机]
+    C --&gt;|不能| E[直接丢弃&lt;br/&gt;不通知发送方]
+</code></pre>
+<h2 id="二、”无连接”是什么意思"><a href="#二、”无连接”是什么意思" class="headerlink" title="二、”无连接”是什么意思"></a>二、”无连接”是什么意思</h2><h3 id="2-1-对比有连接"><a href="#2-1-对比有连接" class="headerlink" title="2.1 对比有连接"></a>2.1 对比有连接</h3><p>打电话是”有连接”：先拨号，对方接了，双方建立一条通路，说话过程中一直保持，最后挂断。</p>
+<p>寄信是”无连接”：你把信投进邮筒就走，不需要对方”接听”，也不确认对方在不在家。</p>
+<p><strong>IP 是寄信模式</strong>：每个数据包独立处理，包与包之间没有关系。</p>
+<h3 id="2-2-无连接带来的直接结果"><a href="#2-2-无连接带来的直接结果" class="headerlink" title="2.2 无连接带来的直接结果"></a>2.2 无连接带来的直接结果</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每个包可能走不同的路径</td>
+<td>路由器各自独立决策，不共享”这条连接”的上下文</td>
+</tr>
+<tr>
+<td>包可能乱序到达</td>
+<td>因为走了不同路径、不同拥堵情况</td>
+</tr>
+<tr>
+<td>包可能丢失</td>
+<td>中间任何一环队列满了就丢</td>
+</tr>
+<tr>
+<td>包可能重复</td>
+<td>极少见，但协议上不排除</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-那”连接”是怎么来的"><a href="#2-3-那”连接”是怎么来的" class="headerlink" title="2.3 那”连接”是怎么来的"></a>2.3 那”连接”是怎么来的</h3><p>TCP 的连接是<strong>两端主机自己维护的状态</strong>，网络中间设备完全不知道。所谓”建立连接”，本质是双方各自记下一组状态（序号、窗口），并没有在任何路由器上开通一条专线。</p>
+<p>这点很重要：<strong>TCP 的连接是逻辑上的，IP 网络本身始终是无连接的。</strong></p>
+<h2 id="三、”尽力而为”到底尽了多少力"><a href="#三、”尽力而为”到底尽了多少力" class="headerlink" title="三、”尽力而为”到底尽了多少力"></a>三、”尽力而为”到底尽了多少力</h2><p>Best Effort 常被误解成”随便试试”。它真正的含义是：</p>
+<table>
+<thead>
+<tr>
+<th>会做</th>
+<th>不会做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查路由表，选一条可用的路</td>
+<td>保证这条路一定通</td>
+</tr>
+<tr>
+<td>队列有空就转发</td>
+<td>队列满了给你预留位置</td>
+</tr>
+<tr>
+<td>头部出错就丢</td>
+<td>丢了通知你</td>
+</tr>
+<tr>
+<td>TTL 减到 0 才丢</td>
+<td>保证按时到达</td>
+</tr>
+</tbody></table>
+<p>一句话：<strong>只要不额外花成本，它就尽力；一旦需要额外成本（缓存、重传、确认），它就不做。</strong></p>
+<h3 id="3-1-为什么故意这么设计"><a href="#3-1-为什么故意这么设计" class="headerlink" title="3.1 为什么故意这么设计"></a>3.1 为什么故意这么设计</h3><p>这不是偷懒，而是刻意的取舍：</p>
+<ol>
+<li><strong>中间设备要简单</strong>：路由器每秒要转发几百万个包，如果每个包都要确认、重传、排序，成本会爆炸</li>
+<li><strong>可靠性放在两端更划算</strong>：真正需要可靠的是”应用数据”，只有两端才知道哪些数据重要，中间设备没有这个信息</li>
+<li><strong>简单才容易扩展</strong>：互联网从几台机器长到几十亿设备，靠的就是中间层足够”笨”</li>
+</ol>
+<p>这就是著名的<strong>端到端原则</strong>：复杂功能放在通信的两端，网络中间只做最简单的转发。</p>
+<h2 id="四、IP-头里的关键字段"><a href="#四、IP-头里的关键字段" class="headerlink" title="四、IP 头里的关键字段"></a>四、IP 头里的关键字段</h2><p>上一篇列过字段表，这里挑四个真正需要理解的。</p>
+<h3 id="4-1-目的-IP：转发的唯一依据"><a href="#4-1-目的-IP：转发的唯一依据" class="headerlink" title="4.1 目的 IP：转发的唯一依据"></a>4.1 目的 IP：转发的唯一依据</h3><p>路由器转发时<strong>只看目的 IP</strong>。源 IP 不参与转发决策（除了少数策略路由场景）。</p>
+<p>这也解释了为什么 NAT 能让私网设备上网：路由器改写源 IP，让回包能找回来。</p>
+<h3 id="4-2-TTL：防止包永远转圈"><a href="#4-2-TTL：防止包永远转圈" class="headerlink" title="4.2 TTL：防止包永远转圈"></a>4.2 TTL：防止包永远转圈</h3><p>TTL（Time To Live）是个计数器，初始值常见 64 或 128，<strong>每经过一台路由器减 1，减到 0 就丢弃</strong>，并回一个 ICMP 超时报文。</p>
+<p>为什么需要它？因为路由表可能配错，形成环路。如果没有 TTL，一个包会在两台路由器之间来回弹，直到把带宽吃满。</p>
+<pre><code class="mermaid">flowchart LR
+    A[TTL=64] --&gt; B[路由器1&lt;br/&gt;TTL=63]
+    B --&gt; C[路由器2&lt;br/&gt;TTL=62]
+    C --&gt; D[...]
+    D --&gt; E[TTL=0&lt;br/&gt;丢弃 + 回 ICMP]
+</code></pre>
+<p><code>traceroute</code> 就是利用这个机制工作的：故意发 TTL&#x3D;1、2、3 的包，让每一跳都回一个”我超时了”，从而把路径上的路由器全问出来。</p>
+<h3 id="4-3-协议字段：告诉对端交给谁"><a href="#4-3-协议字段：告诉对端交给谁" class="headerlink" title="4.3 协议字段：告诉对端交给谁"></a>4.3 协议字段：告诉对端交给谁</h3><table>
+<thead>
+<tr>
+<th>值</th>
+<th>上层协议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>ICMP</td>
+</tr>
+<tr>
+<td>6</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>17</td>
+<td>UDP</td>
+</tr>
+</tbody></table>
+<p>接收方靠这个字节决定把剥掉 IP 头的数据交给哪个模块处理。</p>
+<h3 id="4-4-总长度：这个包有多长"><a href="#4-4-总长度：这个包有多长" class="headerlink" title="4.4 总长度：这个包有多长"></a>4.4 总长度：这个包有多长</h3><p>16 位，最大 65535 字节。但受 MTU 限制，实际一个包很少超过 1500。</p>
+<p><strong>注意</strong>：IP 头里的”总长度”包含头部，而以太网帧里的”数据”字段只装 IP 包。这些边界容易算错，抓包时对着看就清楚了。</p>
+<h2 id="五、IP-不保证的事，谁来兜底"><a href="#五、IP-不保证的事，谁来兜底" class="headerlink" title="五、IP 不保证的事，谁来兜底"></a>五、IP 不保证的事，谁来兜底</h2><table>
+<thead>
+<tr>
+<th>IP 不管的事</th>
+<th>谁管</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>丢包重传</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>乱序重排</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>重复去重</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>流量控制</td>
+<td>TCP 窗口</td>
+</tr>
+<tr>
+<td>拥塞控制</td>
+<td>TCP 拥塞窗口</td>
+</tr>
+<tr>
+<td>数据完整性校验</td>
+<td>TCP&#x2F;UDP 校验和</td>
+</tr>
+</tbody></table>
+<p><strong>UDP 则选择什么都不管</strong>，直接把 IP 的”不靠谱”透传给应用，由应用自己决定怎么办（比如 DNS 自己重试、视频丢掉一帧也无所谓）。</p>
+<h2 id="六、IPv4-和-IPv6-的核心差异"><a href="#六、IPv4-和-IPv6-的核心差异" class="headerlink" title="六、IPv4 和 IPv6 的核心差异"></a>六、IPv4 和 IPv6 的核心差异</h2><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地址长度</td>
+<td>32 位（约 43 亿）</td>
+<td>128 位（几乎用不完）</td>
+</tr>
+<tr>
+<td>头部</td>
+<td>20 字节起，含校验和</td>
+<td>40 字节固定，<strong>取消校验和</strong></td>
+</tr>
+<tr>
+<td>分片</td>
+<td>路由器可分片</td>
+<td>只能由源主机分片</td>
+</tr>
+<tr>
+<td>地址配置</td>
+<td>手动或 DHCP</td>
+<td>支持无状态自动配置</td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>普遍使用</td>
+<td>设计上不需要</td>
+</tr>
+</tbody></table>
+<p>IPv6 取消头部校验和是个有意思的取舍：链路层和传输层都已经有校验了，网络层再校验一遍属于重复劳动，还会拖慢路由器。<strong>这就是”能砍就砍”的思路。</strong></p>
+<h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：IP-协议是无连接的，那-TCP-的连接建立在哪？"><a href="#Q1：IP-协议是无连接的，那-TCP-的连接建立在哪？" class="headerlink" title="Q1：IP 协议是无连接的，那 TCP 的连接建立在哪？"></a>Q1：IP 协议是无连接的，那 TCP 的连接建立在哪？</h3><p><strong>答</strong>：建立在两端主机的内存里。双方各自维护一份状态（序号、窗口、拥塞窗口等），中间路由器不保存任何连接状态。所以 TCP 是”端到端的逻辑连接”，物理网络始终是无连接的分组交换。</p>
+<h3 id="Q2：为什么-IP-只保证尽力而为，不做可靠传输？"><a href="#Q2：为什么-IP-只保证尽力而为，不做可靠传输？" class="headerlink" title="Q2：为什么 IP 只保证尽力而为，不做可靠传输？"></a>Q2：为什么 IP 只保证尽力而为，不做可靠传输？</h3><p><strong>答</strong>：一是中间设备必须足够简单才能撑住海量转发；二是可靠性需要”知道哪些数据重要、要等多久”，这些信息只有两端才有。把可靠性放到 TCP，既保证了灵活（UDP 可以不要），也避免了全网重复建设。</p>
+<h3 id="Q3：TTL-有什么用？为什么不叫”生存时间”更准确？"><a href="#Q3：TTL-有什么用？为什么不叫”生存时间”更准确？" class="headerlink" title="Q3：TTL 有什么用？为什么不叫”生存时间”更准确？"></a>Q3：TTL 有什么用？为什么不叫”生存时间”更准确？</h3><p><strong>答</strong>：作用是防止路由环路导致数据包无限转发，同时也限制了包的传播范围。它本质是”还能经过几跳”而不是”还能活几秒”，所以叫跳数限制（Hop Limit，IPv6 就是这个叫法）更准确。</p>
+<h3 id="Q4：两台主机通信，源-IP-和目的-IP-会变吗？"><a href="#Q4：两台主机通信，源-IP-和目的-IP-会变吗？" class="headerlink" title="Q4：两台主机通信，源 IP 和目的 IP 会变吗？"></a>Q4：两台主机通信，源 IP 和目的 IP 会变吗？</h3><p><strong>答</strong>：正常情况下全程不变（NAT 场景除外）。变的是链路层的 MAC 地址，每经过一跳都会换成下一跳的地址。这是”IP 端到端、MAC 点到点”的直接体现。</p>
+<h3 id="Q5：既然-IP-不可靠，为什么不用一个可靠的路由协议替代它？"><a href="#Q5：既然-IP-不可靠，为什么不用一个可靠的路由协议替代它？" class="headerlink" title="Q5：既然 IP 不可靠，为什么不用一个可靠的路由协议替代它？"></a>Q5：既然 IP 不可靠，为什么不用一个可靠的路由协议替代它？</h3><p><strong>答</strong>：因为不可靠不等于不能用。把可靠性放在端到端做，网络中间就可以只做无状态转发，这是互联网能扩展到今天规模的根本原因。如果每个路由器都要维护连接和重传，成本和复杂度都不可接受。</p>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
+<li>IP 只做三件事：编址、选路、尽力转发</li>
+<li>无连接意味着包与包无关，可能乱序、丢失、重复</li>
+<li>尽力而为是刻意的取舍，目的是让中间设备足够简单</li>
+<li>TTL 防环路，协议字段负责交给上层，源&#x2F;目的 IP 全程不变</li>
+</ul>
+<p>下一篇解决一个具体问题：<strong>知道了目的 IP，可数据只能在同一根线上传，那怎么把包交到”隔壁”？</strong> 这就是 ARP 和 MAC 地址要干的事。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/IP%E5%9C%B0%E5%9D%80%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E4%B8%8ECIDR/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">IP 地址、子网掩码与 CIDR：怎么算出一个网段</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">封装与解封装：数据是怎么一层层加壳的</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

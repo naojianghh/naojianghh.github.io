@@ -184,8 +184,63 @@
         
 
 <div class="post">
-    <a href="/2025/11/26/MeasureSpec%E5%92%8CLayoutParams%E7%9A%84%E5%85%B3%E7%B3%BB/">
-        <h2 class="post-title">MeasureSpec和LayoutParams的关系</h2>
+    <a href="/2026/07/13/Java%20GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">Java GC机制详解</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                后端
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <blockquote>
+<p>C++ 程序员每天操心 <code>malloc</code> 和 <code>free</code>，Java 程序员只管 <code>new</code>。不是对象不需要释放，而是有人替你干了——它就是 GC。</p>
+</blockquote>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/java/" style="color: #ffa2c4">java</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/JVM/" style="color: #00bcd4">JVM</a>
+        </span>
+        
+    </div>
+    <a href="/2026/07/13/Java%20GC%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">OkHttp原理详解</h2>
     </a>
     <div class="category-and-date">
         
@@ -202,7 +257,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2025/11/26
+            2026/7/13
         </span>
         
         
@@ -210,7 +265,126 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>自定义View的关键属性</p>
+            <blockquote>
+<p>在 <a href="../Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/">Retrofit 那篇</a> 里说过：Retrofit 负责”翻译”请求，OkHttp 负责”执行”请求。这一篇就来拆解 OkHttp 到底怎么执行的——核心就三样东西：拦截器链、连接池、缓存。</p>
+</blockquote>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">网络</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/java/" style="color: #ff7d73">java</a>
+        </span>
+        
+    </div>
+    <a href="/2026/07/13/OkHttp%E5%8E%9F%E7%90%86%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/">
+        <h2 class="post-title">Kotlin协程深入：调度器与挂起恢复原理</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲了协程的基本用法。这篇深入两个核心问题：<strong>调度器到底怎么切换线程</strong>，以及 <strong><code>suspend</code> 函数被编译后到底变成了什么</strong>。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/kotlin/" style="color: #00a596">kotlin</a>
+        </span>
+        
+    </div>
+    <a href="/2026/07/13/Kotlin%E5%8D%8F%E7%A8%8B%E6%B7%B1%E5%85%A5%EF%BC%9A%E8%B0%83%E5%BA%A6%E5%99%A8%E4%B8%8E%E6%8C%82%E8%B5%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">View绘制流程详解</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/Android/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                Android
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/7/13
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>Android 界面上的一切——按钮、文本、图片、列表——归根到底都是画出来的。View 的绘制遵循一条精密的三阶段流水线：<strong>measure（测量）→ layout（布局）→ draw（绘制）</strong>。</p>
+<p>理解它，就理解了为什么自定义 View 要重写 <code>onMeasure</code>、为什么获取 View 宽高需要 <code>post</code>、为什么 <code>requestLayout</code> 和 <code>invalidate</code> 行为不同。</p>
             
         </div>
     </div>
@@ -229,16 +403,16 @@
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
         </span>
         
     </div>
-    <a href="/2025/11/26/MeasureSpec%E5%92%8CLayoutParams%E7%9A%84%E5%85%B3%E7%B3%BB/" class="go-post">阅读全文</a>
+    <a href="/2026/07/13/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2025/11/26/%E8%87%AA%E5%AE%9A%E4%B9%89ViewGroup%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">自定义ViewGroup流程详解</h2>
+    <a href="/2026/07/13/RecyclerView%E8%AF%A6%E8%A7%A3/">
+        <h2 class="post-title">RecyclerView详解</h2>
     </a>
     <div class="category-and-date">
         
@@ -255,7 +429,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2025/11/26
+            2026/7/13
         </span>
         
         
@@ -263,7 +437,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>流式布局自定义示例</p>
+            <blockquote>
+<p>如果把 ListView 比作一个连排座位，那么 RecyclerView 就是一套乐高积木——你可以自由组装出线性列表、网格、瀑布流，甚至可以自定义任何排列方式。</p>
+</blockquote>
             
         </div>
     </div>
@@ -277,180 +453,11 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/kotlin/" style="color: #00a596">kotlin</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
     </div>
-    <a href="/2025/11/26/%E8%87%AA%E5%AE%9A%E4%B9%89ViewGroup%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2025/11/25/%E5%B9%B6%E6%9F%A5%E9%9B%869-9-%E9%81%93%E8%B7%AF/">
-        <h2 class="post-title">并查集9.9_道路</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E7%AE%97%E6%B3%95%E5%BA%94%E7%94%A8/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                算法应用
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2025/11/25
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>并查集的应用</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/c/" style="color: #ff7d73">c++</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%B9%B6%E6%9F%A5%E9%9B%86/" style="color: #00bcd4">并查集</a>
-        </span>
-        
-    </div>
-    <a href="/2025/11/25/%E5%B9%B6%E6%9F%A5%E9%9B%869-9-%E9%81%93%E8%B7%AF/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2025/11/20/Huffuman%E6%A0%91%E9%97%AE%E9%A2%98/">
-        <h2 class="post-title">Huffuman树问题</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E7%AE%97%E6%B3%95%E5%BA%94%E7%94%A8/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                算法应用
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2025/11/20
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>堆的简单应用</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/c/" style="color: #00bcd4">c++</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E4%BA%8C%E5%8F%89%E6%A0%91/" style="color: #ff7d73">二叉树</a>
-        </span>
-        
-    </div>
-    <a href="/2025/11/20/Huffuman%E6%A0%91%E9%97%AE%E9%A2%98/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2025/11/20/%E6%A3%AE%E6%9E%97%E5%86%B0%E7%81%AB%E4%BA%BA/">
-        <h2 class="post-title">森林冰火人</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E7%AE%97%E6%B3%95%E5%BA%94%E7%94%A8/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                算法应用
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2025/11/20
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>堆的简单应用</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/c/" style="color: #00a596">c++</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%A0%86/" style="color: #ffa2c4">堆</a>
-        </span>
-        
-    </div>
-    <a href="/2025/11/20/%E6%A3%AE%E6%9E%97%E5%86%B0%E7%81%AB%E4%BA%BA/" class="go-post">阅读全文</a>
+    <a href="/2026/07/13/RecyclerView%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -475,7 +482,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/22">22</a>
+    <a class="page-num" href="/page/27">27</a>
     
     
     <a class="page-num" href="/page/11/">

@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>IP 地址、子网掩码与 CIDR：怎么算出一个网段 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">IP 地址、子网掩码与 CIDR：怎么算出一个网段</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.7k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你肯定见过 <code>192.168.1.1</code> 和 <code>255.255.255.0</code> 这种数字。它们不是随便写的，而是”网络结构”的编码。</p>
+<p>这一篇讲三件事：IP 地址为什么分成网络号和主机号、掩码怎么参与计算、<code>192.168.1.0/24</code> 这种写法到底表示什么。</p>
+<span id="more"></span>
+
+<h2 id="一、IP-地址本质是一串-32-位二进制"><a href="#一、IP-地址本质是一串-32-位二进制" class="headerlink" title="一、IP 地址本质是一串 32 位二进制"></a>一、IP 地址本质是一串 32 位二进制</h2><p><code>192.168.1.1</code> 只是给人看的写法。真实的 IP 地址是 32 位二进制：</p>
+<pre><code>11000000 10101000 00000001 00000001
+   192      168       1        1
+</code></pre>
+<p>每 8 位一组，转成十进制，中间用点隔开，就是点分十进制。所以每个数字的范围是 0~255。</p>
+<p><strong>记住这个事实</strong>：IP 地址是 32 个比特，不是”四段数字”。所有子网计算，本质都是在这 32 位上做文章。</p>
+<h2 id="二、为什么要有网络号和主机号"><a href="#二、为什么要有网络号和主机号" class="headerlink" title="二、为什么要有网络号和主机号"></a>二、为什么要有网络号和主机号</h2><p>全球有几十亿台设备。如果每台设备一个独立编号，路由器就得记住几十亿条记录——根本存不下。</p>
+<p>所以 IP 地址被拆成两半：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>作用</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网络号</td>
+<td>标识”在哪个网络”</td>
+<td>小区的名字</td>
+</tr>
+<tr>
+<td>主机号</td>
+<td>标识”网络里的哪台机器”</td>
+<td>小区里的门牌号</td>
+</tr>
+</tbody></table>
+<p>有了这个划分，路由器只需要记住”哪些网络号往哪个方向走”，而不是每台主机。<strong>这是路由表能保持规模可控的根本原因。</strong></p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;IP 地址 32 位&quot;] --&gt; B[&quot;网络号&lt;br/&gt;标识在哪个网络&quot;]
+    A --&gt; C[&quot;主机号&lt;br/&gt;标识网络里的哪台设备&quot;]
+    B --&gt; D[&quot;路由器只需要记网络号&quot;]
+    C --&gt; E[&quot;网络内部自己分配&quot;]
+</code></pre>
+<h2 id="三、掩码：从哪一位开始分"><a href="#三、掩码：从哪一位开始分" class="headerlink" title="三、掩码：从哪一位开始分"></a>三、掩码：从哪一位开始分</h2><p>问题来了：一个 IP 地址，哪几位是网络号，哪几位是主机号？<strong>必须有个标记，否则没法解析。</strong></p>
+<p>这就是子网掩码。</p>
+<h3 id="3-1-掩码的规则"><a href="#3-1-掩码的规则" class="headerlink" title="3.1 掩码的规则"></a>3.1 掩码的规则</h3><p>掩码也是 32 位，规则很简单：</p>
+<ul>
+<li><strong>连续的 1</strong> 表示网络号部分</li>
+<li><strong>连续的 0</strong> 表示主机号部分</li>
+</ul>
+<pre><code>IP:   192.168.1.100   → 11000000 10101000 00000001 01100100
+掩码: 255.255.255.0   → 11111111 11111111 11111111 00000000
+</code></pre>
+<p>前 24 位是 1，所以前 24 位是网络号，后 8 位是主机号。</p>
+<h3 id="3-2-怎么算出网络地址"><a href="#3-2-怎么算出网络地址" class="headerlink" title="3.2 怎么算出网络地址"></a>3.2 怎么算出网络地址</h3><p><strong>IP 和掩码做按位与运算</strong>，得到的就是网络地址。</p>
+<pre><code>11000000 10101000 00000001 01100100   (192.168.1.100)
+11111111 11111111 11111111 00000000   (255.255.255.0)
+-------------------------------------
+11000000 10101000 00000001 00000000   (192.168.1.0)  ← 网络地址
+</code></pre>
+<p>按位与的口诀：<strong>两个都是 1 才是 1，否则是 0</strong>。所以掩码为 1 的位置保留 IP 原值，为 0 的位置全部清零。</p>
+<p><strong>判断两台机器是否在同一网段</strong>：分别和掩码做与运算，结果相同就在同一网段，可以直接通信；不同就必须经过网关。</p>
+<h2 id="四、CIDR：用斜杠代替掩码"><a href="#四、CIDR：用斜杠代替掩码" class="headerlink" title="四、CIDR：用斜杠代替掩码"></a>四、CIDR：用斜杠代替掩码</h2><p><code>255.255.255.0</code> 写起来太啰嗦，于是有了 CIDR 写法：<strong>直接写 1 的个数</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>掩码</th>
+<th>CIDR</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>255.0.0.0</td>
+<td>&#x2F;8</td>
+<td>前 8 位是网络号</td>
+</tr>
+<tr>
+<td>255.255.0.0</td>
+<td>&#x2F;16</td>
+<td>前 16 位是网络号</td>
+</tr>
+<tr>
+<td>255.255.255.0</td>
+<td>&#x2F;24</td>
+<td>前 24 位是网络号</td>
+</tr>
+<tr>
+<td>255.255.255.128</td>
+<td>&#x2F;25</td>
+<td>前 25 位是网络号</td>
+</tr>
+</tbody></table>
+<p>所以 <code>192.168.1.0/24</code> 读作：网络地址是 192.168.1.0，前 24 位是网络号。</p>
+<p><strong>斜杠后面的数字 &#x3D; 网络号的位数 &#x3D; 掩码里 1 的个数。</strong></p>
+<h2 id="五、一个网段里有多少个可用地址"><a href="#五、一个网段里有多少个可用地址" class="headerlink" title="五、一个网段里有多少个可用地址"></a>五、一个网段里有多少个可用地址</h2><p>以 <code>/24</code> 为例，主机号有 8 位，能表示 2^8 &#x3D; 256 个地址。</p>
+<p>但<strong>不是 256 个都能用</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>用途</th>
+<th>能否分配给设备</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>192.168.1.0</code></td>
+<td>网络地址（主机号全 0），代表”这个网络本身”</td>
+<td>不能</td>
+</tr>
+<tr>
+<td><code>192.168.1.1 ~ 192.168.1.254</code></td>
+<td>普通主机</td>
+<td>能</td>
+</tr>
+<tr>
+<td><code>192.168.1.255</code></td>
+<td>广播地址（主机号全 1），发给网段内所有人</td>
+<td>不能</td>
+</tr>
+</tbody></table>
+<p>所以 <code>/24</code> 的实际可用主机数是 <strong>254</strong>。</p>
+<p>通用公式：</p>
+<pre><code>可用主机数 = 2^(32 - 掩码位数) - 2
+</code></pre>
+<p>多减的那个 2，就是网络地址和广播地址。</p>
+<h3 id="5-1-快速估算表"><a href="#5-1-快速估算表" class="headerlink" title="5.1 快速估算表"></a>5.1 快速估算表</h3><table>
+<thead>
+<tr>
+<th>CIDR</th>
+<th>主机位数</th>
+<th>总地址数</th>
+<th>可用主机数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&#x2F;24</td>
+<td>8</td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td>&#x2F;25</td>
+<td>7</td>
+<td>128</td>
+<td>126</td>
+</tr>
+<tr>
+<td>&#x2F;26</td>
+<td>6</td>
+<td>64</td>
+<td>62</td>
+</tr>
+<tr>
+<td>&#x2F;27</td>
+<td>5</td>
+<td>32</td>
+<td>30</td>
+</tr>
+<tr>
+<td>&#x2F;28</td>
+<td>4</td>
+<td>16</td>
+<td>14</td>
+</tr>
+<tr>
+<td>&#x2F;30</td>
+<td>2</td>
+<td>4</td>
+<td>2</td>
+</tr>
+</tbody></table>
+<p>&#x2F;30 特别常见——<strong>点对点链路只需要两个地址</strong>，用它最省。</p>
+<h2 id="六、划分子网：把一个大网段切成小网段"><a href="#六、划分子网：把一个大网段切成小网段" class="headerlink" title="六、划分子网：把一个大网段切成小网段"></a>六、划分子网：把一个大网段切成小网段</h2><h3 id="6-1-为什么要切"><a href="#6-1-为什么要切" class="headerlink" title="6.1 为什么要切"></a>6.1 为什么要切</h3><p>一个公司拿到 <code>192.168.0.0/16</code>，如果直接全用，所有部门在一个广播域里，一个人发广播全网都收到，安全和性能都受不了。</p>
+<p>解决办法：<strong>从主机位借几位当子网位</strong>，把一个大网段切成多个小网段。</p>
+<h3 id="6-2-举个例子"><a href="#6-2-举个例子" class="headerlink" title="6.2 举个例子"></a>6.2 举个例子</h3><p><code>192.168.1.0/24</code> 要切成 4 个部门，怎么分？</p>
+<p>需要 4 个子网 → 借 2 位（2^2 &#x3D; 4）→ 掩码从 &#x2F;24 变成 &#x2F;26。</p>
+<table>
+<thead>
+<tr>
+<th>子网</th>
+<th>网络地址</th>
+<th>可用范围</th>
+<th>广播地址</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>192.168.1.0&#x2F;26</td>
+<td>.1 ~ .62</td>
+<td>.63</td>
+</tr>
+<tr>
+<td>2</td>
+<td>192.168.1.64&#x2F;26</td>
+<td>.65 ~ .126</td>
+<td>.127</td>
+</tr>
+<tr>
+<td>3</td>
+<td>192.168.1.128&#x2F;26</td>
+<td>.129 ~ .190</td>
+<td>.191</td>
+</tr>
+<tr>
+<td>4</td>
+<td>192.168.1.192&#x2F;26</td>
+<td>.193 ~ .254</td>
+<td>.255</td>
+</tr>
+</tbody></table>
+<p>每个子网 64 个地址，可用 62 个。</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;192.168.1.0/24&lt;br/&gt;256 个地址&quot;] --&gt; B[&quot;部门1&lt;br/&gt;192.168.1.0/26&quot;]
+    A --&gt; C[&quot;部门2&lt;br/&gt;192.168.1.64/26&quot;]
+    A --&gt; D[&quot;部门3&lt;br/&gt;192.168.1.128/26&quot;]
+    A --&gt; E[&quot;部门4&lt;br/&gt;192.168.1.192/26&quot;]
+</code></pre>
+<h2 id="七、默认网关是什么"><a href="#七、默认网关是什么" class="headerlink" title="七、默认网关是什么"></a>七、默认网关是什么</h2><p>网关就是”这个网段的出口”。</p>
+<p>当主机发现目的 IP <strong>不在自己网段</strong>时，它不会傻乎乎地直接发，而是把包交给默认网关，由网关继续转发。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;我要发给 8.8.8.8&quot;] --&gt; B&#123;&quot;和我同网段吗&quot;&#125;
+    B --&gt;|是| C[&quot;直接发&quot;]
+    B --&gt;|否| D[&quot;交给默认网关&lt;br/&gt;通常是 .1 或 .254&quot;]
+    D --&gt; E[网关继续路由]
+</code></pre>
+<p>家用路由器一般把 <code>192.168.1.1</code> 作为网关。这也解释了为什么网关通常占用网段的第一个可用地址——约定俗成。</p>
+<h2 id="八、私网地址：为什么家里都用-192-168"><a href="#八、私网地址：为什么家里都用-192-168" class="headerlink" title="八、私网地址：为什么家里都用 192.168"></a>八、私网地址：为什么家里都用 192.168</h2><p>有三段地址被规定为<strong>私有地址</strong>，只能在局域网内使用，不能直接出现在公网上：</p>
+<table>
+<thead>
+<tr>
+<th>网段</th>
+<th>范围</th>
+<th>常见场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10.0.0.0&#x2F;8</td>
+<td>10.0.0.0 ~ 10.255.255.255</td>
+<td>大型企业内网</td>
+</tr>
+<tr>
+<td>172.16.0.0&#x2F;12</td>
+<td>172.16.0.0 ~ 172.31.255.255</td>
+<td>中型网络</td>
+</tr>
+<tr>
+<td>192.168.0.0&#x2F;16</td>
+<td>192.168.0.0 ~ 192.168.255.255</td>
+<td>家庭、小型办公</td>
+</tr>
+</tbody></table>
+<p><strong>好处</strong>：全世界无数个家庭可以同时用 <code>192.168.1.x</code>，互不冲突。出门时由 NAT 统一转换成公网 IP（下一篇细讲）。</p>
+<p><strong>代价</strong>：私网地址在外面不可见，所以外网无法主动连到你家设备——这就是为什么家里电脑不能直接当服务器。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：192-168-1-100-26-属于哪个网段？可用地址范围是多少？"><a href="#Q1：192-168-1-100-26-属于哪个网段？可用地址范围是多少？" class="headerlink" title="Q1：192.168.1.100&#x2F;26 属于哪个网段？可用地址范围是多少？"></a>Q1：192.168.1.100&#x2F;26 属于哪个网段？可用地址范围是多少？</h3><p><strong>答</strong>：&#x2F;26 表示前 26 位是网络号，主机位 6 位，每段 64 个地址。100 ÷ 64 &#x3D; 1（取整），所以网络地址是 <code>192.168.1.64</code>，范围 <code>192.168.1.65 ~ 192.168.1.126</code>，广播地址 <code>192.168.1.127</code>。</p>
+<h3 id="Q2：两台主机-192-168-1-10-24-和-192-168-2-10-24-能直接通信吗？"><a href="#Q2：两台主机-192-168-1-10-24-和-192-168-2-10-24-能直接通信吗？" class="headerlink" title="Q2：两台主机 192.168.1.10&#x2F;24 和 192.168.2.10&#x2F;24 能直接通信吗？"></a>Q2：两台主机 192.168.1.10&#x2F;24 和 192.168.2.10&#x2F;24 能直接通信吗？</h3><p><strong>答</strong>：不能。前 24 位不同（1 和 2），不在同一网段，必须通过路由器转发。如果两台机器都没配正确的网关，就完全通不了。</p>
+<h3 id="Q3：为什么-24-只有-254-个可用地址？"><a href="#Q3：为什么-24-只有-254-个可用地址？" class="headerlink" title="Q3：为什么 &#x2F;24 只有 254 个可用地址？"></a>Q3：为什么 &#x2F;24 只有 254 个可用地址？</h3><p><strong>答</strong>：主机位 8 位共 256 个组合，其中主机号全 0 的是网络地址（代表网段本身），全 1 的是广播地址（发给网段内所有设备），这两个不能分配给具体设备，所以剩 254 个。</p>
+<h3 id="Q4：子网掩码的作用是什么？"><a href="#Q4：子网掩码的作用是什么？" class="headerlink" title="Q4：子网掩码的作用是什么？"></a>Q4：子网掩码的作用是什么？</h3><p><strong>答</strong>：用来区分 IP 地址中的网络号和主机号。它和 IP 做按位与得到网络地址，从而判断目标是否在同一网段。掩码必须是连续的 1，不能出现 <code>255.0.255.0</code> 这种。</p>
+<h3 id="Q5：什么是-CIDR？它解决了什么问题？"><a href="#Q5：什么是-CIDR？它解决了什么问题？" class="headerlink" title="Q5：什么是 CIDR？它解决了什么问题？"></a>Q5：什么是 CIDR？它解决了什么问题？</h3><p><strong>答</strong>：CIDR（无类域间路由）用”IP&#x2F;前缀长度”表示网段，取消了 A&#x2F;B&#x2F;C 类的固定划分，允许任意长度的前缀。它解决了地址浪费问题（按需分配大小），并支持路由聚合（把多个小网段合并成一条路由记录），大幅减小路由表规模。</p>
+<h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
+<li>IP 是 32 位二进制，网络号 + 主机号</li>
+<li>掩码连续的 1 表示网络号，和 IP 按位与得到网络地址</li>
+<li><code>/24</code> 就是掩码前 24 位为 1，可用主机 254 个</li>
+<li>划分子网是从主机位借位，切出多个小网段</li>
+<li>私网地址让全世界可以重复使用，代价是外网访问不到</li>
+</ul>
+<p>下一篇回答一个上一篇留下的问题：<strong>既然有了 IP 地址，为什么还需要 MAC 地址？</strong> 以及数据到底是怎么交到”隔壁那台设备”的。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">ARP 与 MAC：同一局域网内怎么找到对方</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">IP 协议：无连接、尽力而为到底意味着什么</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

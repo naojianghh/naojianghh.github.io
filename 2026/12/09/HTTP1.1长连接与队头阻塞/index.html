@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>打开一个网页，往往要请求几十个资源：HTML、CSS、JS、图片、字体……</p>
+<p>每个请求都要走一遍 TCP 握手吗？如果没有优化，一个网页加载要好几秒。</p>
+<p>这一篇讲 HTTP&#x2F;1.1 为了解决这个问题做了哪些努力、这些努力为什么又带来了新问题。</p>
+<span id="more"></span>
+
+<h2 id="一、HTTP-1-0-的原始状态：一次请求一个连接"><a href="#一、HTTP-1-0-的原始状态：一次请求一个连接" class="headerlink" title="一、HTTP&#x2F;1.0 的原始状态：一次请求一个连接"></a>一、HTTP&#x2F;1.0 的原始状态：一次请求一个连接</h2><p>最早的 HTTP&#x2F;1.0，默认是<strong>短连接</strong>：</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant S as 服务器
+    B-&gt;&gt;S: TCP 三次握手
+    B-&gt;&gt;S: GET /index.html
+    S--&gt;&gt;B: 响应
+    B-&gt;&gt;S: TCP 四次挥手
+    B-&gt;&gt;S: TCP 三次握手（下一个资源）
+    B-&gt;&gt;S: GET /style.css
+    S--&gt;&gt;B: 响应
+    B-&gt;&gt;S: TCP 四次挥手
+</code></pre>
+<p>一个 20 个资源的页面，就要：</p>
+<table>
+<thead>
+<tr>
+<th>开销</th>
+<th>次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TCP 握手</td>
+<td>20 次</td>
+</tr>
+<tr>
+<td>TCP 挥手</td>
+<td>20 次</td>
+</tr>
+<tr>
+<td>慢启动</td>
+<td>20 次</td>
+</tr>
+</tbody></table>
+<p>这还没算 HTTPS 的 TLS 握手。<strong>光是建连接就能把加载时间拖到几秒。</strong></p>
+<h2 id="二、keep-alive：复用连接"><a href="#二、keep-alive：复用连接" class="headerlink" title="二、keep-alive：复用连接"></a>二、keep-alive：复用连接</h2><p>HTTP&#x2F;1.1 默认开启长连接（<code>Connection: keep-alive</code>）：</p>
+<p><strong>一个 TCP 连接上可以连续发多个请求，不用每次重新握手。</strong></p>
+<pre><code class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant S as 服务器
+    B-&gt;&gt;S: TCP 握手（一次）
+    B-&gt;&gt;S: GET /index.html
+    S--&gt;&gt;B: 响应
+    B-&gt;&gt;S: GET /style.css
+    S--&gt;&gt;B: 响应
+    B-&gt;&gt;S: GET /app.js
+    S--&gt;&gt;B: 响应
+    Note over B,S: 空闲一段时间后关闭
+</code></pre>
+<p>好处很直接：</p>
+<table>
+<thead>
+<tr>
+<th>省掉的</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重复三次握手</td>
+<td>省 1 个 RTT × N</td>
+</tr>
+<tr>
+<td>重复四次挥手</td>
+<td>减少服务端 TIME_WAIT</td>
+</tr>
+<tr>
+<td>重复慢启动</td>
+<td>拥塞窗口可以继续增长</td>
+</tr>
+</tbody></table>
+<p><strong>这是 HTTP&#x2F;1.1 最重要的改进之一。</strong></p>
+<h2 id="三、队头阻塞：新的瓶颈"><a href="#三、队头阻塞：新的瓶颈" class="headerlink" title="三、队头阻塞：新的瓶颈"></a>三、队头阻塞：新的瓶颈</h2><p>长连接解决了握手开销，但带来了另一个问题。</p>
+<h3 id="3-1-什么是队头阻塞"><a href="#3-1-什么是队头阻塞" class="headerlink" title="3.1 什么是队头阻塞"></a>3.1 什么是队头阻塞</h3><p>HTTP&#x2F;1.1 规定：<strong>同一个连接上，请求必须按顺序处理，响应也必须按顺序返回。</strong></p>
+<p>如果第一个请求很慢，后面的请求即使早就处理完了，也只能排队等着。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant S as 服务器
+    B-&gt;&gt;S: 请求1（慢接口，2秒）
+    B-&gt;&gt;S: 请求2（很快）
+    B-&gt;&gt;S: 请求3（很快）
+    Note over S: 请求2、3 早就处理完了
+    S--&gt;&gt;B: 响应1（2秒后）
+    S--&gt;&gt;B: 响应2
+    S--&gt;&gt;B: 响应3
+    Note over B: 2、3 白等了两秒
+</code></pre>
+<p>这就是<strong>队头阻塞（Head-of-Line Blocking，HOL Blocking）</strong>。</p>
+<p>注意这里有两层含义：</p>
+<table>
+<thead>
+<tr>
+<th>层面</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP 层</td>
+<td>响应必须按请求顺序返回，前面的慢会堵住后面</td>
+</tr>
+<tr>
+<td>TCP 层</td>
+<td>一个包丢了，后面所有数据都得等重传（这个在 HTTP&#x2F;2 也没解决）</td>
+</tr>
+</tbody></table>
+<h2 id="四、管线化：一个失败的尝试"><a href="#四、管线化：一个失败的尝试" class="headerlink" title="四、管线化：一个失败的尝试"></a>四、管线化：一个失败的尝试</h2><p>HTTP&#x2F;1.1 曾提出<strong>管线化（Pipelining）</strong>：一次性把多个请求发出去，不用等前一个响应。</p>
+<p>理论上能减少等待。但实际几乎没人用，原因有三：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>响应仍要按序返回</td>
+<td>队头阻塞根本没解决，只是把请求提前发了</td>
+</tr>
+<tr>
+<td>中间设备兼容差</td>
+<td>很多代理和服务器不支持，会出错</td>
+</tr>
+<tr>
+<td>无法区分响应</td>
+<td>出问题时很难排查</td>
+</tr>
+</tbody></table>
+<p><strong>结论：管线化是个失败的设计，现代浏览器默认关闭。</strong></p>
+<h2 id="五、浏览器的妥协：多开连接"><a href="#五、浏览器的妥协：多开连接" class="headerlink" title="五、浏览器的妥协：多开连接"></a>五、浏览器的妥协：多开连接</h2><p>既然一个连接会堵，那就多开几个。</p>
+<p>主流浏览器对<strong>同一个域名</strong>最多开 <strong>6 个并发连接</strong>（不同浏览器略有差异）。</p>
+<table>
+<thead>
+<tr>
+<th>域名</th>
+<th>并发连接数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>a.example.com</td>
+<td>6</td>
+</tr>
+<tr>
+<td>b.example.com</td>
+<td>6</td>
+</tr>
+<tr>
+<td>c.example.com</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>于是就有了<strong>域名分片（Domain Sharding）</strong> 这种优化手段：</p>
+<p>把静态资源分散到多个子域名下，突破单域名 6 个连接的限制。</p>
+<pre><code>img1.example.com
+img2.example.com
+img3.example.com
+</code></pre>
+<p><strong>代价</strong>：每个域名都要重新 DNS 解析、重新握手，收益不一定划算。而且 HTTP&#x2F;2 的多路复用让这招彻底过时了。</p>
+<h2 id="六、被放大的问题"><a href="#六、被放大的问题" class="headerlink" title="六、被放大的问题"></a>六、被放大的问题</h2><p>这些优化手段背后，其实是几个问题在互相纠缠：</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;HTTP/1.1 队头阻塞&quot;] --&gt; B[&quot;浏览器开 6 个连接&quot;]
+    A --&gt; C[&quot;域名分片&quot;]
+    B --&gt; D[&quot;服务端连接数暴涨&quot;]
+    C --&gt; D
+    D --&gt; E[&quot;握手和慢启动开销增加&quot;]
+    E --&gt; F[&quot;延迟反而上升&quot;]
+</code></pre>
+<h3 id="6-1-对服务端的影响"><a href="#6-1-对服务端的影响" class="headerlink" title="6.1 对服务端的影响"></a>6.1 对服务端的影响</h3><p>一个用户 6 个连接，一万个用户就是 6 万个连接。每个连接都占内存和 fd。</p>
+<p>这也是为什么后来有了 Nginx 的 <code>keepalive_timeout</code> 调优、连接复用、连接池等等一系列工程实践。</p>
+<h2 id="七、还能怎么优化"><a href="#七、还能怎么优化" class="headerlink" title="七、还能怎么优化"></a>七、还能怎么优化</h2><p>在 HTTP&#x2F;2 普及之前，前端做了大量优化，本质上都是在”绕过协议的缺陷”：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>雪碧图（CSS Sprite）</td>
+<td>多张小图合成一张，减少请求数</td>
+</tr>
+<tr>
+<td>合并 JS&#x2F;CSS</td>
+<td>减少请求数</td>
+</tr>
+<tr>
+<td>内联小资源</td>
+<td>直接写进 HTML，省一次请求</td>
+</tr>
+<tr>
+<td>域名分片</td>
+<td>突破并发限制</td>
+</tr>
+<tr>
+<td>预加载 <code>preload</code></td>
+<td>提前发起请求</td>
+</tr>
+<tr>
+<td>CDN</td>
+<td>缩短物理距离，降低 RTT</td>
+</tr>
+</tbody></table>
+<p><strong>注意这些手段的共同点：都是为了减少”请求数”。</strong> 因为 HTTP&#x2F;1.1 的瓶颈就是”连接上的串行等待”。</p>
+<p><strong>而 HTTP&#x2F;2 的多路复用从根上解决这个问题后，雪碧图、合并文件这些优化反而变成了负优化</strong>——因为合并后无法按需加载，缓存粒度也变粗了。</p>
+<h2 id="八、HTTP-1-1-的其他重要改进"><a href="#八、HTTP-1-1-的其他重要改进" class="headerlink" title="八、HTTP&#x2F;1.1 的其他重要改进"></a>八、HTTP&#x2F;1.1 的其他重要改进</h2><p>顺便列一下 1.1 相对 1.0 的关键变化：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认长连接</td>
+<td><code>Connection: keep-alive</code></td>
+</tr>
+<tr>
+<td>支持 Host 头</td>
+<td>一个 IP 可以托管多个网站（虚拟主机）</td>
+</tr>
+<tr>
+<td>分块传输</td>
+<td><code>Transfer-Encoding: chunked</code>，不用知道总长度也能传</td>
+</tr>
+<tr>
+<td>范围请求</td>
+<td><code>Range</code> 头，支持断点续传</td>
+</tr>
+<tr>
+<td>更强的缓存控制</td>
+<td><code>Cache-Control</code>、<code>ETag</code></td>
+</tr>
+<tr>
+<td>新增方法</td>
+<td>PUT、DELETE、OPTIONS、PATCH</td>
+</tr>
+</tbody></table>
+<p><strong>Host 头特别重要</strong>：它让一台服务器能区分”用户访问的是哪个网站”，这是共享主机和 CDN 的基础。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：HTTP-1-1-的-keep-alive-解决了什么问题？"><a href="#Q1：HTTP-1-1-的-keep-alive-解决了什么问题？" class="headerlink" title="Q1：HTTP&#x2F;1.1 的 keep-alive 解决了什么问题？"></a>Q1：HTTP&#x2F;1.1 的 keep-alive 解决了什么问题？</h3><p><strong>答</strong>：解决了短连接反复握手挥手的开销。复用同一个 TCP 连接发送多个请求，省掉重复的三次握手和四次挥手，也避免了每次请求都从慢启动开始，显著降低延迟和服务端连接数。</p>
+<h3 id="Q2：什么是队头阻塞？"><a href="#Q2：什么是队头阻塞？" class="headerlink" title="Q2：什么是队头阻塞？"></a>Q2：什么是队头阻塞？</h3><p><strong>答</strong>：HTTP&#x2F;1.1 中同一连接上的响应必须按请求顺序返回，如果前一个请求处理很慢，后面已经完成的请求也只能排队等待，形成阻塞。TCP 层也有类似的队头阻塞——一个包丢失会导致后续所有数据等待重传。</p>
+<h3 id="Q3：为什么-HTTP-1-1-的管线化没有被广泛使用？"><a href="#Q3：为什么-HTTP-1-1-的管线化没有被广泛使用？" class="headerlink" title="Q3：为什么 HTTP&#x2F;1.1 的管线化没有被广泛使用？"></a>Q3：为什么 HTTP&#x2F;1.1 的管线化没有被广泛使用？</h3><p><strong>答</strong>：因为它只提前发送请求，但响应仍必须按顺序返回，队头阻塞没有解决；同时中间代理和服务器兼容性差，出错后难以定位。收益低、风险高，浏览器最终默认关闭。</p>
+<h3 id="Q4：为什么浏览器限制同域名-6-个连接？"><a href="#Q4：为什么浏览器限制同域名-6-个连接？" class="headerlink" title="Q4：为什么浏览器限制同域名 6 个连接？"></a>Q4：为什么浏览器限制同域名 6 个连接？</h3><p><strong>答</strong>：这是客户端并发和服务器负载之间的折中。连接太少会被队头阻塞拖慢，连接太多会让服务端连接数暴涨、握手开销增加，还可能造成对单一站点的过度占用。6 是实践中较平衡的值。</p>
+<h3 id="Q5：域名分片是什么？为什么现在不推荐了？"><a href="#Q5：域名分片是什么？为什么现在不推荐了？" class="headerlink" title="Q5：域名分片是什么？为什么现在不推荐了？"></a>Q5：域名分片是什么？为什么现在不推荐了？</h3><p><strong>答</strong>：把静态资源放到多个子域名下，利用浏览器”每个域名 6 个连接”的规则提升并发数。但每个新域名都要额外 DNS 解析和握手，且 HTTP&#x2F;2 单连接多路复用已消除该限制，分片反而增加开销，因此不再推荐。</p>
+<h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
+<li>HTTP&#x2F;1.0 短连接，每个资源都要重新握手，开销巨大</li>
+<li>keep-alive 复用连接，是 1.1 最重要的改进</li>
+<li>响应必须按序返回，造成队头阻塞</li>
+<li>管线化失败，浏览器改用多开连接 + 域名分片绕过</li>
+<li>HTTP&#x2F;2 的多路复用才从根上解决这个问题</li>
+</ul>
+<p>下一篇进入安全领域：<strong>HTTPS 到底是怎么加密的？</strong> 为什么既要用对称加密又要用非对称加密，证书又是干什么的？</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/HTTPS%E4%B8%8ETLS%E6%8F%A1%E6%89%8B/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">HTTPS 与 TLS 握手：加密到底是怎么加密的</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">HTTP 报文与无状态设计：Cookie、Session 为什么被发明</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

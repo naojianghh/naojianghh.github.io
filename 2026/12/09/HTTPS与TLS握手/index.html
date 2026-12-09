@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>HTTPS 与 TLS 握手：加密到底是怎么加密的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">HTTPS 与 TLS 握手：加密到底是怎么加密的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>HTTP 是明文传输。你在咖啡厅连 WiFi，抓包工具一开，你发的密码、Cookie、聊天内容全都看得见。</p>
+<p>HTTPS 就是给 HTTP 加了一层加密。但”加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
+<span id="more"></span>
+
+<h2 id="一、没有-HTTPS-的三个致命问题"><a href="#一、没有-HTTPS-的三个致命问题" class="headerlink" title="一、没有 HTTPS 的三个致命问题"></a>一、没有 HTTPS 的三个致命问题</h2><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>窃听</strong></td>
+<td>链路上的任何设备都能看到明文内容</td>
+</tr>
+<tr>
+<td><strong>篡改</strong></td>
+<td>中间人可以修改内容，比如把转账账号改掉</td>
+</tr>
+<tr>
+<td><strong>冒充</strong></td>
+<td>你连的可能是假冒的服务器（钓鱼网站）</td>
+</tr>
+</tbody></table>
+<p>加密解决窃听和篡改，<strong>证书</strong>解决冒充。两者缺一不可。</p>
+<h2 id="二、两种加密方式的取舍"><a href="#二、两种加密方式的取舍" class="headerlink" title="二、两种加密方式的取舍"></a>二、两种加密方式的取舍</h2><h3 id="2-1-对称加密：一把钥匙"><a href="#2-1-对称加密：一把钥匙" class="headerlink" title="2.1 对称加密：一把钥匙"></a>2.1 对称加密：一把钥匙</h3><p>加密和解密用同一个密钥。</p>
+<pre><code>明文 + 密钥 → 密文
+密文 + 密钥 → 明文
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>速度极快，适合大量数据</td>
+<td><strong>密钥怎么安全地给对方？</strong></td>
+</tr>
+</tbody></table>
+<p>这就是死结：要在不安全的信道上传递密钥，本身就不安全。</p>
+<h3 id="2-2-非对称加密：一对钥匙"><a href="#2-2-非对称加密：一对钥匙" class="headerlink" title="2.2 非对称加密：一对钥匙"></a>2.2 非对称加密：一对钥匙</h3><p>一把公钥、一把私钥：</p>
+<ul>
+<li>公钥加密的数据，只有私钥能解</li>
+<li>私钥签名的数据，公钥能验证</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公钥可以公开，解决密钥分发问题</td>
+<td><strong>速度慢，大约是 1000 倍开销</strong></td>
+</tr>
+</tbody></table>
+<p>用 RSA 全程加密网页数据，性能根本无法接受。</p>
+<h2 id="三、混合加密：各取所长"><a href="#三、混合加密：各取所长" class="headerlink" title="三、混合加密：各取所长"></a>三、混合加密：各取所长</h2><p>HTTPS 的方案是把两者结合：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;用非对称加密&lt;br/&gt;安全地协商出一个密钥&quot;] --&gt; B[&quot;用这个密钥&lt;br/&gt;做对称加密传数据&quot;]
+    B --&gt; C[&quot;既安全，又快&quot;]
+</code></pre>
+<p>具体分工：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>用的算法</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>握手阶段</td>
+<td>非对称加密（或密钥交换算法）</td>
+<td>安全地协商出会话密钥</td>
+</tr>
+<tr>
+<td>数据传输</td>
+<td>对称加密（AES 等）</td>
+<td>速度快，扛得住大量数据</td>
+</tr>
+</tbody></table>
+<p><strong>一句话：非对称加密只用来”传钥匙”，真正搬数据用对称加密。</strong></p>
+<h2 id="四、证书：怎么确认对方不是假冒的"><a href="#四、证书：怎么确认对方不是假冒的" class="headerlink" title="四、证书：怎么确认对方不是假冒的"></a>四、证书：怎么确认对方不是假冒的</h2><p>到这里还有个漏洞：<strong>你怎么知道对方的公钥真的是它的？</strong></p>
+<p>中间人完全可以自己生成一对密钥，把公钥发给你，你用它加密的东西就全被中间人解开了。</p>
+<p>解决靠 <strong>CA（证书颁发机构）</strong>。</p>
+<h3 id="4-1-证书里有什么"><a href="#4-1-证书里有什么" class="headerlink" title="4.1 证书里有什么"></a>4.1 证书里有什么</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>域名</td>
+<td>这个证书是给谁的</td>
+</tr>
+<tr>
+<td>公钥</td>
+<td>对方的公钥</td>
+</tr>
+<tr>
+<td>有效期</td>
+<td>什么时候失效</td>
+</tr>
+<tr>
+<td>签发者</td>
+<td>哪个 CA 签的</td>
+</tr>
+<tr>
+<td>数字签名</td>
+<td>CA 用自己的私钥对以上内容的签名</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-证书链"><a href="#4-2-证书链" class="headerlink" title="4.2 证书链"></a>4.2 证书链</h3><p>浏览器不直接信任每个网站的证书，而是信任一组<strong>根证书</strong>（内置在系统里）。</p>
+<p>验证过程是逐级往上查：</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;服务器证书&lt;br/&gt;example.com&quot;] --&gt; B[&quot;中间 CA 证书&quot;]
+    B --&gt; C[&quot;根 CA 证书&lt;br/&gt;内置在系统/浏览器&quot;]
+    C --&gt; D[&quot;信任链成立&lt;br/&gt;证书有效&quot;]
+</code></pre>
+<p>每一级都用上一级的公钥验证下一级的签名，直到根证书。根证书是信任的起点。</p>
+<h3 id="4-3-为什么伪造不了"><a href="#4-3-为什么伪造不了" class="headerlink" title="4.3 为什么伪造不了"></a>4.3 为什么伪造不了</h3><p>中间人想伪造 <code>example.com</code> 的证书，需要 CA 的私钥签名——<strong>拿不到</strong>。</p>
+<p>如果中间人用自己的证书冒充，浏览器会发现域名不匹配或者根证书不在信任列表里，直接报警。</p>
+<p><strong>这就是证书能防冒充的原理：不是加密难，而是”签名”难伪造。</strong></p>
+<h2 id="五、TLS-1-2-握手流程"><a href="#五、TLS-1-2-握手流程" class="headerlink" title="五、TLS 1.2 握手流程"></a>五、TLS 1.2 握手流程</h2><p>简化版（RSA 密钥交换）：</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant S as 服务器
+    C-&gt;&gt;S: ClientHello&lt;br/&gt;支持的版本、加密套件、随机数1
+    S--&gt;&gt;C: ServerHello&lt;br/&gt;选定的套件、随机数2
+    S--&gt;&gt;C: Certificate&lt;br/&gt;服务器证书
+    S--&gt;&gt;C: ServerHelloDone
+    C-&gt;&gt;C: 验证证书链
+    C-&gt;&gt;S: 用公钥加密的&lt;br/&gt;预主密钥
+    C-&gt;&gt;S: ChangeCipherSpec + Finished
+    S-&gt;&gt;S: 用私钥解密，算出会话密钥
+    S--&gt;&gt;C: ChangeCipherSpec + Finished
+    Note over C,S: 之后全部用对称加密
+</code></pre>
+<p>几个关键点：</p>
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>随机数</td>
+<td>双方各出一个，加上预主密钥，一起算出会话密钥</td>
+</tr>
+<tr>
+<td>为什么需要随机数</td>
+<td>保证每次连接的密钥都不同，防止重放攻击</td>
+</tr>
+<tr>
+<td>为什么需要预主密钥</td>
+<td>只有它能被安全传输（用服务器公钥加密）</td>
+</tr>
+<tr>
+<td>Finished</td>
+<td>验证握手过程没被篡改</td>
+</tr>
+</tbody></table>
+<p><strong>TLS 1.2 完整握手需要 2 个 RTT。</strong></p>
+<h2 id="六、TLS-1-3-的改进"><a href="#六、TLS-1-3-的改进" class="headerlink" title="六、TLS 1.3 的改进"></a>六、TLS 1.3 的改进</h2><table>
+<thead>
+<tr>
+<th>改进</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>握手压缩到 1-RTT</td>
+<td>少一个往返</td>
+</tr>
+<tr>
+<td>支持 0-RTT（会话恢复）</td>
+<td>重连时可以直接带数据，零往返</td>
+</tr>
+<tr>
+<td>只保留安全的算法</td>
+<td>删掉了 RC4、SHA-1、RSA 密钥交换等弱算法</td>
+</tr>
+<tr>
+<td>强制前向安全</td>
+<td>用 ECDHE，即使私钥泄露也解不开历史流量</td>
+</tr>
+<tr>
+<td>加密更多握手内容</td>
+<td>证书也是加密传输的，减少信息泄露</td>
+</tr>
+</tbody></table>
+<p><strong>0-RTT 的代价</strong>：有重放攻击风险。所以 0-RTT 只适合幂等请求（比如 GET），不能用于支付这类操作。</p>
+<h2 id="七、HTTPS-能防住什么，防不住什么"><a href="#七、HTTPS-能防住什么，防不住什么" class="headerlink" title="七、HTTPS 能防住什么，防不住什么"></a>七、HTTPS 能防住什么，防不住什么</h2><p>这是很多人误解的地方。</p>
+<table>
+<thead>
+<tr>
+<th>能防</th>
+<th>不能防</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>链路窃听内容</td>
+<td>知道你访问了哪个域名（SNI 明文，除非 ECH）</td>
+</tr>
+<tr>
+<td>内容篡改</td>
+<td>目标服务器本身作恶</td>
+</tr>
+<tr>
+<td>中间人冒充</td>
+<td>你手机被装了恶意根证书</td>
+</tr>
+<tr>
+<td>密码明文泄露</td>
+<td>你自己把密码告诉了钓鱼网站</td>
+</tr>
+</tbody></table>
+<p><strong>特别注意”恶意根证书”<strong>：某些抓包工具（如 Charles、Fiddler）就是通过让你安装自己的根证书来实现 HTTPS 解密的。</strong>能装证书就能解密</strong>——这是设计使然，不是漏洞。</p>
+<h2 id="八、HTTPS-对性能的影响"><a href="#八、HTTPS-对性能的影响" class="headerlink" title="八、HTTPS 对性能的影响"></a>八、HTTPS 对性能的影响</h2><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>开销</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>握手</td>
+<td>多 1~2 个 RTT</td>
+</tr>
+<tr>
+<td>加解密</td>
+<td>CPU 开销，但有硬件加速（AES-NI）后很小</td>
+</tr>
+<tr>
+<td>证书验证</td>
+<td>需要检查吊销列表，可以缓存</td>
+</tr>
+</tbody></table>
+<p><strong>优化手段</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TLS 1.3</td>
+<td>握手降到 1-RTT</td>
+</tr>
+<tr>
+<td>会话复用（Session Ticket）</td>
+<td>重连免握手</td>
+</tr>
+<tr>
+<td>OCSP Stapling</td>
+<td>服务器代为查询证书状态，减少客户端请求</td>
+</tr>
+<tr>
+<td>HTTP&#x2F;2 多路复用</td>
+<td>一次握手服务所有请求</td>
+</tr>
+</tbody></table>
+<p>现代实践里，<strong>HTTPS 的性能开销已经很小</strong>，而且有 HTTP&#x2F;2、HTTP&#x2F;3 的配合，整体体验往往比 HTTP&#x2F;1.1 更好。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：HTTPS-为什么同时用对称加密和非对称加密？"><a href="#Q1：HTTPS-为什么同时用对称加密和非对称加密？" class="headerlink" title="Q1：HTTPS 为什么同时用对称加密和非对称加密？"></a>Q1：HTTPS 为什么同时用对称加密和非对称加密？</h3><p><strong>答</strong>：非对称加密解决了密钥安全分发的问题，但速度慢，不适合加密大量数据；对称加密速度快，但密钥无法在不安全信道上安全传递。所以用非对称加密（或 ECDHE 密钥交换）协商出会话密钥，之后用对称加密传输数据，兼顾安全和性能。</p>
+<h3 id="Q2：证书是怎么防止中间人攻击的？"><a href="#Q2：证书是怎么防止中间人攻击的？" class="headerlink" title="Q2：证书是怎么防止中间人攻击的？"></a>Q2：证书是怎么防止中间人攻击的？</h3><p><strong>答</strong>：证书由可信 CA 用私钥签名，包含域名和公钥。客户端用内置的根证书逐级验证签名链，确认证书确实由可信 CA 签发、域名匹配且未过期。中间人没有 CA 私钥，无法伪造合法证书；使用自己的证书则无法通过信任链验证。</p>
+<h3 id="Q3：TLS-握手为什么需要随机数？"><a href="#Q3：TLS-握手为什么需要随机数？" class="headerlink" title="Q3：TLS 握手为什么需要随机数？"></a>Q3：TLS 握手为什么需要随机数？</h3><p><strong>答</strong>：双方各生成一个随机数，与预主密钥一起计算出本次会话的密钥。随机的目的是保证每次连接的密钥都不同，防止攻击者重放之前截获的加密数据，也避免长期使用同一密钥带来的风险。</p>
+<h3 id="Q4：TLS-1-3-相比-1-2-有哪些改进？"><a href="#Q4：TLS-1-3-相比-1-2-有哪些改进？" class="headerlink" title="Q4：TLS 1.3 相比 1.2 有哪些改进？"></a>Q4：TLS 1.3 相比 1.2 有哪些改进？</h3><p><strong>答</strong>：握手从 2-RTT 降到 1-RTT，支持 0-RTT 会话恢复；删除了不安全的算法（RSA 密钥交换、RC4、SHA-1 等）；强制使用提供前向安全的 ECDHE；加密了更多握手内容（包括证书），减少信息暴露。</p>
+<h3 id="Q5：安装抓包工具的证书后能看到-HTTPS-内容，是不是-HTTPS-不安全？"><a href="#Q5：安装抓包工具的证书后能看到-HTTPS-内容，是不是-HTTPS-不安全？" class="headerlink" title="Q5：安装抓包工具的证书后能看到 HTTPS 内容，是不是 HTTPS 不安全？"></a>Q5：安装抓包工具的证书后能看到 HTTPS 内容，是不是 HTTPS 不安全？</h3><p><strong>答</strong>：不是。HTTPS 的信任模型基于根证书，你主动安装了抓包工具的根证书，就等于主动信任了它，它自然能解密。这是设计使然而非漏洞。真正的风险是设备被恶意安装根证书，因此不要随意信任来源不明的证书。</p>
+<h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
+<li>HTTP 明文有窃听、篡改、冒充三个问题</li>
+<li>对称加密快但密钥难分发，非对称加密能分发密钥但慢</li>
+<li>HTTPS 用非对称协商密钥，用对称加密传数据</li>
+<li>证书靠 CA 签名和信任链防止冒充</li>
+<li>TLS 1.3 把握手降到 1-RTT，删掉弱算法，强制前向安全</li>
+</ul>
+<p>下一篇讲 HTTP 的两次重大升级：<strong>HTTP&#x2F;2 的多路复用是怎么做到的</strong>，以及 HTTP&#x2F;3 为什么干脆抛弃了 TCP。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/HTTP2%E4%B8%8EHTTP3/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">HTTP/2 与 HTTP/3：多路复用和抛弃 TCP 的理由</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>DNS：域名是怎么变成 IP 的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">DNS：域名是怎么变成 IP 的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你输入 <code>www.example.com</code>，浏览器就能打开网页。但网络只认 IP 地址，不认域名。</p>
+<p>这中间必须有一次”翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
+<p>这一篇讲清楚 DNS 的完整解析链路、递归和迭代的区别，以及为什么它这么设计。</p>
+<span id="more"></span>
+
+<h2 id="一、为什么需要-DNS"><a href="#一、为什么需要-DNS" class="headerlink" title="一、为什么需要 DNS"></a>一、为什么需要 DNS</h2><p>IP 地址难记（<code>93.184.216.34</code>），而且可能变化（服务器换机房、CDN 调度）。</p>
+<p>所以需要一层”名字到地址”的映射。这就是 DNS（Domain Name System）。</p>
+<p><strong>但它不是一个”服务器”，而是一个分布式的数据库系统</strong>，全球几百万台服务器协作提供服务。</p>
+<h2 id="二、域名的层级结构"><a href="#二、域名的层级结构" class="headerlink" title="二、域名的层级结构"></a>二、域名的层级结构</h2><p>域名是从右往左读的：</p>
+<pre><code>www.example.com.
+ ↑    ↑      ↑  ↑
+ |    |      |  └── 根域（通常省略不写）
+ |    |      └───── 顶级域 TLD（com）
+ |    └──────────── 二级域（example）
+ └───────────────── 主机名 / 子域（www）
+</code></pre>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;根域 .&quot;] --&gt; B[&quot;com&quot;]
+    A --&gt; C[&quot;cn&quot;]
+    A --&gt; D[&quot;org&quot;]
+    B --&gt; E[&quot;example.com&quot;]
+    E --&gt; F[&quot;www.example.com&quot;]
+    E --&gt; G[&quot;api.example.com&quot;]
+</code></pre>
+<p>这个树状结构决定了查询方式：<strong>从根往下，逐级定位</strong>。</p>
+<h2 id="三、解析的完整流程"><a href="#三、解析的完整流程" class="headerlink" title="三、解析的完整流程"></a>三、解析的完整流程</h2><p>输入网址后，浏览器并不是直接去问根服务器。它有一个层层缓存的查找顺序。</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;浏览器输入 www.example.com&quot;] --&gt; B&#123;&quot;浏览器 DNS 缓存&quot;&#125;
+    B --&gt;|命中| Z[&quot;直接用&quot;]
+    B --&gt;|未命中| C&#123;&quot;操作系统 DNS 缓存&quot;&#125;
+    C --&gt;|命中| Z
+    C --&gt;|未命中| D&#123;&quot;hosts 文件&quot;&#125;
+    D --&gt;|命中| Z
+    D --&gt;|未命中| E[&quot;本地 DNS 服务器&lt;br/&gt;通常是运营商或 8.8.8.8&quot;]
+    E --&gt; F&#123;&quot;本地 DNS 缓存&quot;&#125;
+    F --&gt;|命中| Z
+    F --&gt;|未命中| G[&quot;向根服务器查询&quot;]
+    G --&gt; H[&quot;向顶级域服务器查询&quot;]
+    H --&gt; I[&quot;向权威服务器查询&quot;]
+    I --&gt; J[&quot;拿到 IP，逐级缓存&quot;]
+    J --&gt; Z
+</code></pre>
+<h3 id="3-1-各级缓存"><a href="#3-1-各级缓存" class="headerlink" title="3.1 各级缓存"></a>3.1 各级缓存</h3><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>位置</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>浏览器缓存</td>
+<td>浏览器进程内</td>
+<td>最快，通常几分钟</td>
+</tr>
+<tr>
+<td>系统缓存</td>
+<td>操作系统</td>
+<td>各系统实现不同</td>
+</tr>
+<tr>
+<td>hosts 文件</td>
+<td>本地文件</td>
+<td>手动配置，优先级高，调试常用</td>
+</tr>
+<tr>
+<td>本地 DNS 缓存</td>
+<td>运营商&#x2F;公共 DNS</td>
+<td>覆盖面广，影响大</td>
+</tr>
+</tbody></table>
+<p><strong>缓存的意义</strong>：绝大多数请求在本地 DNS 就解决了，只有少数才会走到根服务器。没有缓存，全球 DNS 系统会被瞬间压垮。</p>
+<h2 id="四、递归查询与迭代查询"><a href="#四、递归查询与迭代查询" class="headerlink" title="四、递归查询与迭代查询"></a>四、递归查询与迭代查询</h2><p>这是最容易混淆的一对概念。</p>
+<h3 id="4-1-递归查询：你帮我查到底"><a href="#4-1-递归查询：你帮我查到底" class="headerlink" title="4.1 递归查询：你帮我查到底"></a>4.1 递归查询：你帮我查到底</h3><p>客户端对本地 DNS 服务器说：”<code>www.example.com</code> 的 IP 是多少？”</p>
+<p>本地 DNS 服务器负责<strong>查到底</strong>，最终直接返回结果。客户端只问一次。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant L as 本地 DNS
+    C-&gt;&gt;L: www.example.com 的 IP？
+    Note over L: 自己去跑一圈
+    L--&gt;&gt;C: 93.184.216.34
+</code></pre>
+<p><strong>“递归”是指责任转移：我把任务交给你，你负责给出最终答案。</strong></p>
+<h3 id="4-2-迭代查询：告诉我下一步去问谁"><a href="#4-2-迭代查询：告诉我下一步去问谁" class="headerlink" title="4.2 迭代查询：告诉我下一步去问谁"></a>4.2 迭代查询：告诉我下一步去问谁</h3><p>本地 DNS 服务器向根、顶级域查询时，用的是迭代方式：</p>
+<pre><code>本地 DNS → 根服务器：www.example.com 的 IP？
+根服务器 → 本地 DNS：我不知道，但 .com 的服务器地址是 xxx，你去问它
+本地 DNS → .com 服务器：www.example.com 的 IP？
+.com 服务器 → 本地 DNS：我不知道，但 example.com 的权威服务器是 yyy，你去问它
+本地 DNS → 权威服务器：www.example.com 的 IP？
+权威服务器 → 本地 DNS：93.184.216.34
+</code></pre>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;本地 DNS&quot;] --&gt;|&quot;1. 问根&quot;| B[&quot;根服务器&quot;]
+    B --&gt;|&quot;去问 .com&quot;| A
+    A --&gt;|&quot;2. 问 .com&quot;| C[&quot;顶级域服务器&quot;]
+    C --&gt;|&quot;去问权威&quot;| A
+    A --&gt;|&quot;3. 问权威&quot;| D[&quot;权威服务器&quot;]
+    D --&gt;|&quot;93.184.216.34&quot;| A
+</code></pre>
+<p><strong>“迭代”是指每次只给你下一步的线索，让你自己去问。</strong></p>
+<h3 id="4-3-为什么这样设计"><a href="#4-3-为什么这样设计" class="headerlink" title="4.3 为什么这样设计"></a>4.3 为什么这样设计</h3><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>方式</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端 → 本地 DNS</td>
+<td>递归</td>
+<td>客户端简单，不需要懂 DNS 结构</td>
+</tr>
+<tr>
+<td>本地 DNS → 各级服务器</td>
+<td>迭代</td>
+<td>根服务器负载极大，不能替每个客户端跑完整流程</td>
+</tr>
+</tbody></table>
+<p><strong>根服务器全球只有 13 组（通过任播部署了上千个实例），如果每个查询都要它递归，早就崩了。</strong> 迭代让根服务器只回答”下一步找谁”，负载最小。</p>
+<h2 id="五、常见记录类型"><a href="#五、常见记录类型" class="headerlink" title="五、常见记录类型"></a>五、常见记录类型</h2><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>作用</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>域名 → IPv4</td>
+<td><code>example.com → 93.184.216.34</code></td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td>域名 → IPv6</td>
+<td><code>example.com → 2606:2800:...</code></td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>别名 → 真名</td>
+<td><code>www.example.com → example.com</code></td>
+</tr>
+<tr>
+<td>MX</td>
+<td>邮件服务器</td>
+<td><code>example.com → mail.example.com</code></td>
+</tr>
+<tr>
+<td>NS</td>
+<td>该域由哪台服务器解析</td>
+<td><code>example.com → ns1.example.com</code></td>
+</tr>
+<tr>
+<td>TXT</td>
+<td>文本记录</td>
+<td>域名验证、SPF 反垃圾邮件</td>
+</tr>
+</tbody></table>
+<p>CNAME 的作用是”别名”：<code>www.example.com</code> 指向 <code>example.com</code>，改 IP 只需要改一处。</p>
+<h2 id="六、TTL：缓存多久"><a href="#六、TTL：缓存多久" class="headerlink" title="六、TTL：缓存多久"></a>六、TTL：缓存多久</h2><p>每条 DNS 记录都带一个 TTL（生存时间），单位是秒。</p>
+<table>
+<thead>
+<tr>
+<th>TTL 设置</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>很短（如 60 秒）</td>
+<td>变更生效快，但查询压力大</td>
+</tr>
+<tr>
+<td>很长（如 24 小时）</td>
+<td>查询压力小，但变更后要等很久才生效</td>
+</tr>
+</tbody></table>
+<p><strong>这就是”改 DNS 后要等一会儿才生效”的原因</strong>——各地缓存还没过期。</p>
+<p>做服务器迁移时，标准操作是：<strong>先把 TTL 调小，等旧 TTL 过期，再切 IP，最后调回大值。</strong> 这样能把切换窗口压到最短。</p>
+<h2 id="七、为什么-DNS-用-UDP"><a href="#七、为什么-DNS-用-UDP" class="headerlink" title="七、为什么 DNS 用 UDP"></a>七、为什么 DNS 用 UDP</h2><p>前面讲过 UDP 的优势，DNS 是典型案例：</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一问一答</td>
+<td>一个请求一个响应，不需要连接</td>
+</tr>
+<tr>
+<td>省 RTT</td>
+<td>不用三次握手，快一个往返</td>
+</tr>
+<tr>
+<td>数据小</td>
+<td>通常几百字节，一个包能装下</td>
+</tr>
+<tr>
+<td>自带重试</td>
+<td>超时后客户端重发即可</td>
+</tr>
+</tbody></table>
+<p><strong>什么时候用 TCP？</strong></p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>响应超过 512 字节</td>
+<td>UDP 报文限制（EDNS0 后可扩到 4096）</td>
+</tr>
+<tr>
+<td>区域传送（主从同步）</td>
+<td>数据量大，需要可靠传输</td>
+</tr>
+<tr>
+<td>DoT&#x2F;DoH 等加密 DNS</td>
+<td>需要 TCP 或 TLS</td>
+</tr>
+</tbody></table>
+<h2 id="八、DNS-的安全问题"><a href="#八、DNS-的安全问题" class="headerlink" title="八、DNS 的安全问题"></a>八、DNS 的安全问题</h2><h3 id="8-1-DNS-劫持"><a href="#8-1-DNS-劫持" class="headerlink" title="8.1 DNS 劫持"></a>8.1 DNS 劫持</h3><p>攻击者在链路上拦截 DNS 查询，返回伪造的 IP，把你导向钓鱼网站。</p>
+<p><strong>防御</strong>：使用加密 DNS（DoH&#x2F;DoT）、DNSSEC 签名验证。</p>
+<h3 id="8-2-DNS-污染"><a href="#8-2-DNS-污染" class="headerlink" title="8.2 DNS 污染"></a>8.2 DNS 污染</h3><p>在 UDP 53 端口上返回伪造响应，比真实响应更早到达。这是 UDP 无连接、无认证的直接后果。</p>
+<p><strong>防御</strong>：加密 DNS（把查询藏在 HTTPS 里，中间设备看不到内容）。</p>
+<h3 id="8-3-DDoS-攻击"><a href="#8-3-DDoS-攻击" class="headerlink" title="8.3 DDoS 攻击"></a>8.3 DDoS 攻击</h3><p>攻击者伪造大量源 IP 向 DNS 服务器发查询，或者利用 DNS 放大攻击（小请求换大响应）。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：DNS-解析的完整过程？"><a href="#Q1：DNS-解析的完整过程？" class="headerlink" title="Q1：DNS 解析的完整过程？"></a>Q1：DNS 解析的完整过程？</h3><p><strong>答</strong>：先查浏览器缓存、系统缓存、hosts 文件，未命中则请求本地 DNS 服务器；本地 DNS 先查自身缓存，未命中则依次向根服务器、顶级域服务器、权威服务器发起查询，拿到结果后逐级缓存并返回给客户端。</p>
+<h3 id="Q2：递归查询和迭代查询的区别？"><a href="#Q2：递归查询和迭代查询的区别？" class="headerlink" title="Q2：递归查询和迭代查询的区别？"></a>Q2：递归查询和迭代查询的区别？</h3><p><strong>答</strong>：递归是”我把任务交给你，你负责给出最终结果”，客户端对本地 DNS 就是这样；迭代是”你告诉我下一步去问谁，我自己去问”，本地 DNS 对根和顶级域服务器就是这样。这样设计是为了减轻根服务器的负载。</p>
+<h3 id="Q3：为什么-DNS-主要用-UDP？"><a href="#Q3：为什么-DNS-主要用-UDP？" class="headerlink" title="Q3：为什么 DNS 主要用 UDP？"></a>Q3：为什么 DNS 主要用 UDP？</h3><p><strong>答</strong>：DNS 通常是一问一答的小数据量查询，UDP 无需握手，能省 1 个 RTT，且客户端自己超时重试的成本很低。当响应超过报文限制或做区域传送时改用 TCP。</p>
+<h3 id="Q4：修改-DNS-记录后为什么不立即生效？"><a href="#Q4：修改-DNS-记录后为什么不立即生效？" class="headerlink" title="Q4：修改 DNS 记录后为什么不立即生效？"></a>Q4：修改 DNS 记录后为什么不立即生效？</h3><p><strong>答</strong>：因为各级缓存会保留记录直到 TTL 过期。旧记录在各地缓存中的剩余时间不同，所以要等最长的那个 TTL 过去才全球生效。迁移服务的标准做法是提前调小 TTL。</p>
+<h3 id="Q5：DNS-劫持和-DNS-污染的区别？"><a href="#Q5：DNS-劫持和-DNS-污染的区别？" class="headerlink" title="Q5：DNS 劫持和 DNS 污染的区别？"></a>Q5：DNS 劫持和 DNS 污染的区别？</h3><p><strong>答</strong>：劫持通常是攻击者控制了链路上的设备或本地配置，主动返回伪造结果；污染是在查询路径上抢先返回伪造响应，利用 UDP 无认证的特点。两者都靠加密 DNS 和 DNSSEC 防御。</p>
+<h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
+<li>域名是树状结构，从右往左逐级定位</li>
+<li>解析会先过浏览器、系统、hosts、本地 DNS 四层缓存</li>
+<li>客户端到本地 DNS 是递归，本地 DNS 到各级服务器是迭代</li>
+<li>TTL 决定缓存时长，也是”改 DNS 要等”的原因</li>
+<li>DNS 用 UDP 是为了省 RTT，大响应才走 TCP</li>
+</ul>
+<p>域名解析完，拿到 IP，接下来就是发 HTTP 请求了。下一篇讲 HTTP 报文的结构，以及”无状态”这个设计到底意味着什么。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">HTTP 报文与无状态设计：Cookie、Session 为什么被发明</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/TCP%E7%B2%98%E5%8C%85%E4%B8%8E%E6%8B%86%E5%8C%85/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">TCP 粘包与拆包：TCP 是字节流，不是消息流</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

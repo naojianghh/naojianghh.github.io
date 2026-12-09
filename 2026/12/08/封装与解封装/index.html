@@ -1,0 +1,676 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>封装与解封装：数据是怎么一层层加壳的 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">封装与解封装：数据是怎么一层层加壳的</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.8k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲了网络分四层，每层干一件事。但有个问题没解决：<strong>四层怎么协作？</strong></p>
+<p>答案藏在”加壳”这件事里。你在聊天框里发一句”在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
+<span id="more"></span>
+
+<h2 id="一、先看一句话的完整形态"><a href="#一、先看一句话的完整形态" class="headerlink" title="一、先看一句话的完整形态"></a>一、先看一句话的完整形态</h2><p>假设你在 App 里请求 <code>http://example.com/login</code>，实际发出去的字节长这样（简化）：</p>
+<pre><code class="mermaid">flowchart TB
+    A[&quot;以太网帧头&lt;br/&gt;目的MAC + 源MAC + 类型&quot;] --&gt; B[&quot;IP 头&lt;br/&gt;源IP + 目的IP + TTL + 协议&quot;]
+    B --&gt; C[&quot;TCP 头&lt;br/&gt;源端口 + 目的端口 + 序号 + 确认号&quot;]
+    C --&gt; D[&quot;应用数据&lt;br/&gt;GET /login HTTP/1.1 ...&quot;]
+    D --&gt; E[&quot;以太网帧尾&lt;br/&gt;FCS 校验&quot;]
+</code></pre>
+<p>从右往左看：应用数据是”本体”，其余全是”壳”。</p>
+<p><strong>封装（Encapsulation）</strong>：发送时，每一层在自己的数据前面加上本层的头部，然后整体交给下一层。</p>
+<p><strong>解封装（Decapsulation）</strong>：接收时反过来，每层剥掉自己的头部，把剩下的内容交给上一层。</p>
+<h2 id="二、为什么要加头"><a href="#二、为什么要加头" class="headerlink" title="二、为什么要加头"></a>二、为什么要加头</h2><p>因为每一层都需要”自己那一份信息”，而这些信息只有本层关心。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>头部里必须有的信息</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用层</td>
+<td>请求行、Host、Cookie 等</td>
+<td>对端程序要读懂你要干什么</td>
+</tr>
+<tr>
+<td>传输层</td>
+<td>端口号、序号、窗口</td>
+<td>找到正确的程序；判断有没有丢、要不要等</td>
+</tr>
+<tr>
+<td>网络层</td>
+<td>源 IP、目的 IP、TTL</td>
+<td>让全网的设备知道往哪送、能活多久</td>
+</tr>
+<tr>
+<td>链路层</td>
+<td>源 MAC、目的 MAC</td>
+<td>让同一根线上的设备知道这一帧给谁</td>
+</tr>
+</tbody></table>
+<p>上层的信息在下面几层是”看不懂也不需要懂”的。所以每层只加自己那份，加完就走。</p>
+<h2 id="三、逐层拆开看头部"><a href="#三、逐层拆开看头部" class="headerlink" title="三、逐层拆开看头部"></a>三、逐层拆开看头部</h2><h3 id="3-1-应用层：没有固定格式"><a href="#3-1-应用层：没有固定格式" class="headerlink" title="3.1 应用层：没有固定格式"></a>3.1 应用层：没有固定格式</h3><p>应用层头部长什么样，完全由协议决定。HTTP 就是文本：</p>
+<pre><code>GET /login HTTP/1.1
+Host: example.com
+User-Agent: ...
+</code></pre>
+<p>DNS 是二进制格式，WebSocket 帧有自己的一套头。<strong>应用层是”自定义”的，下面三层是”标准化”的</strong>——这个区别很重要，考试常考。</p>
+<h3 id="3-2-传输层：TCP-头-20-字节起步"><a href="#3-2-传输层：TCP-头-20-字节起步" class="headerlink" title="3.2 传输层：TCP 头 20 字节起步"></a>3.2 传输层：TCP 头 20 字节起步</h3><p>TCP 头部固定部分 20 字节，关键字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>长度</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>源端口</td>
+<td>16 位</td>
+<td>谁发的</td>
+</tr>
+<tr>
+<td>目的端口</td>
+<td>16 位</td>
+<td>给哪个程序</td>
+</tr>
+<tr>
+<td>序号（seq）</td>
+<td>32 位</td>
+<td>这是第几个字节</td>
+</tr>
+<tr>
+<td>确认号（ack）</td>
+<td>32 位</td>
+<td>我期待你下次发第几个字节</td>
+</tr>
+<tr>
+<td>数据偏移</td>
+<td>4 位</td>
+<td>TCP 头有多长（因为可能有选项）</td>
+</tr>
+<tr>
+<td>标志位</td>
+<td>6 位</td>
+<td>SYN&#x2F;ACK&#x2F;FIN&#x2F;RST&#x2F;PSH&#x2F;URG</td>
+</tr>
+<tr>
+<td>窗口</td>
+<td>16 位</td>
+<td>我还能收多少（流量控制）</td>
+</tr>
+<tr>
+<td>校验和</td>
+<td>16 位</td>
+<td>数据有没有损坏</td>
+</tr>
+</tbody></table>
+<p>不用背。记住一件事：<strong>传输层的头解决的是”进程之间”的问题</strong>——端口定位进程，序号和确认号解决丢包判断，窗口解决”别发太快我处理不过来”。</p>
+<h3 id="3-3-网络层：IP-头-20-字节"><a href="#3-3-网络层：IP-头-20-字节" class="headerlink" title="3.3 网络层：IP 头 20 字节"></a>3.3 网络层：IP 头 20 字节</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>长度</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版本</td>
+<td>4 位</td>
+<td>IPv4 还是 IPv6</td>
+</tr>
+<tr>
+<td>首部长度</td>
+<td>4 位</td>
+<td>20~60 字节</td>
+</tr>
+<tr>
+<td>总长度</td>
+<td>16 位</td>
+<td>整个 IP 包多长（头 + 数据）</td>
+</tr>
+<tr>
+<td>标识 &#x2F; 标志 &#x2F; 片偏移</td>
+<td>16 &#x2F; 3 &#x2F; 13 位</td>
+<td>分片相关（后面单独讲）</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>8 位</td>
+<td>还能经过几台路由器，每跳减 1，减到 0 丢弃</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>8 位</td>
+<td>上层是 TCP(6) 还是 UDP(17) 还是 ICMP(1)</td>
+</tr>
+<tr>
+<td>校验和</td>
+<td>16 位</td>
+<td>只校验 IP 头，不校验数据</td>
+</tr>
+<tr>
+<td>源 IP &#x2F; 目的 IP</td>
+<td>32 + 32 位</td>
+<td>从哪来、到哪去</td>
+</tr>
+</tbody></table>
+<p><strong>注意”协议”字段</strong>：这是解封装的关键。接收方收到一个 IP 包，靠这个字段知道该交给 TCP 还是 UDP 处理。</p>
+<h3 id="3-4-链路层：以太网帧"><a href="#3-4-链路层：以太网帧" class="headerlink" title="3.4 链路层：以太网帧"></a>3.4 链路层：以太网帧</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>长度</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目的 MAC</td>
+<td>6 字节</td>
+<td>这一帧给哪块网卡</td>
+</tr>
+<tr>
+<td>源 MAC</td>
+<td>6 字节</td>
+<td>从哪块网卡发出的</td>
+</tr>
+<tr>
+<td>类型</td>
+<td>2 字节</td>
+<td>里面装的是 IP(0x0800) 还是 ARP(0x0806)</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>46~1500 字节</td>
+<td>上层（IP 包）内容</td>
+</tr>
+<tr>
+<td>FCS</td>
+<td>4 字节</td>
+<td>帧校验，出错就丢</td>
+</tr>
+</tbody></table>
+<p>链路层同样有一个”类型”字段告诉接收方：里面的东西交给谁处理。</p>
+<p><strong>发现了规律没有？每一层都有个字段专门用来告诉对端”我里面装的是谁”。</strong> 这就是解封装能一层层对上的原因。</p>
+<h2 id="四、一个具体的字节账"><a href="#四、一个具体的字节账" class="headerlink" title="四、一个具体的字节账"></a>四、一个具体的字节账</h2><p>以常见的网页请求为例，算一下开销：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用数据（HTTP 请求）</td>
+<td>假设 500 字节</td>
+</tr>
+<tr>
+<td>+ TCP 头</td>
+<td>20 字节</td>
+</tr>
+<tr>
+<td>+ IP 头</td>
+<td>20 字节</td>
+</tr>
+<tr>
+<td>+ 以太网帧头 + 帧尾</td>
+<td>14 + 4 &#x3D; 18 字节</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>558 字节</td>
+</tr>
+</tbody></table>
+<p>500 字节的有效内容，实际要发 558 字节，**额外开销约 11.6%**。这在带宽宝贵的移动网络里是要认真算的，也是后来 HTTP&#x2F;2 做头部压缩、HTTP&#x2F;3 精简握手的动机之一。</p>
+<h2 id="五、MTU-和-MSS：一层装不下怎么办"><a href="#五、MTU-和-MSS：一层装不下怎么办" class="headerlink" title="五、MTU 和 MSS：一层装不下怎么办"></a>五、MTU 和 MSS：一层装不下怎么办</h2><h3 id="5-1-MTU-是链路层的限制"><a href="#5-1-MTU-是链路层的限制" class="headerlink" title="5.1 MTU 是链路层的限制"></a>5.1 MTU 是链路层的限制</h3><p>以太网帧的数据区最多 1500 字节，这个上限叫 <strong>MTU（最大传输单元）</strong>。</p>
+<p>所以一个 IP 包最大 1500 字节（含 IP 头）。</p>
+<h3 id="5-2-MSS-是-TCP-的自我约束"><a href="#5-2-MSS-是-TCP-的自我约束" class="headerlink" title="5.2 MSS 是 TCP 的自我约束"></a>5.2 MSS 是 TCP 的自我约束</h3><p>TCP 很聪明，它会主动把每个报文段的数据量控制在：</p>
+<pre><code>MSS = MTU - IP 头 20 字节 - TCP 头 20 字节 = 1460 字节
+</code></pre>
+<p>这样每个 TCP 段封装成 IP 包后正好塞进一个以太网帧，<strong>避免被分片</strong>。</p>
+<h3 id="5-3-超过-MTU-会怎样"><a href="#5-3-超过-MTU-会怎样" class="headerlink" title="5.3 超过 MTU 会怎样"></a>5.3 超过 MTU 会怎样</h3><p>IP 层有两种选择：</p>
+<ul>
+<li><strong>分片</strong>：把一个大数据包切成多个小包分别发（IPv4 允许，细节在 ICMP&#x2F;MTU 那篇讲）</li>
+<li><strong>丢弃并通知</strong>：IPv6 不再允许路由器分片，直接回一个”包太大了”的消息</li>
+</ul>
+<p>分片是很讨厌的事——只要丢一片，整个包都得重传。所以现代协议都尽量在源头就控制好大小（这就是 TCP 的 MSS 协商存在的原因）。</p>
+<h2 id="六、解封装：接收方怎么一层层剥"><a href="#六、解封装：接收方怎么一层层剥" class="headerlink" title="六、解封装：接收方怎么一层层剥"></a>六、解封装：接收方怎么一层层剥</h2><pre><code class="mermaid">sequenceDiagram
+    participant N as 网卡
+    participant L as 链路层
+    participant I as 网络层
+    participant T as 传输层
+    participant A as 应用程序
+    N-&gt;&gt;L: 收到电信号，还原成帧
+    L-&gt;&gt;L: 校验 FCS，看目的 MAC 是不是我
+    L-&gt;&gt;I: 剥掉帧头帧尾，交给类型字段指定的协议
+    I-&gt;&gt;I: 校验 IP 头，看目的 IP 是不是我
+    I-&gt;&gt;T: 剥掉 IP 头，按协议字段交给 TCP
+    T-&gt;&gt;T: 按端口找到对应连接，检查序号
+    T-&gt;&gt;A: 剥掉 TCP 头，把数据交给应用
+</code></pre>
+<p>每一步的判断都很简单：<strong>校验 → 看头部字段 → 剥掉交给下一个</strong>。这也是网络设备能做得很快的原因。</p>
+<h2 id="七、中间设备只拆到它需要的层"><a href="#七、中间设备只拆到它需要的层" class="headerlink" title="七、中间设备只拆到它需要的层"></a>七、中间设备只拆到它需要的层</h2><p>这是上一篇”同层对话”的延续，也是容易搞混的地方。</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>拆到哪层</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>集线器</td>
+<td>物理层</td>
+<td>只放大信号，什么都不看</td>
+</tr>
+<tr>
+<td>交换机</td>
+<td>链路层</td>
+<td>看目的 MAC，决定从哪个口发出去</td>
+</tr>
+<tr>
+<td>路由器</td>
+<td>网络层</td>
+<td>看目的 IP，决定下一跳</td>
+</tr>
+<tr>
+<td>防火墙&#x2F;代理</td>
+<td>传输层或应用层</td>
+<td>要看端口甚至 URL，才能做拦截</td>
+</tr>
+</tbody></table>
+<pre><code class="mermaid">flowchart LR
+    A[数据] --&gt; B[交换机&lt;br/&gt;拆到链路层]
+    B --&gt; C[路由器&lt;br/&gt;拆到网络层]
+    C --&gt; D[服务器&lt;br/&gt;拆到应用层]
+</code></pre>
+<p>注意每次转发时，<strong>链路层的头会被换掉</strong>（因为下一跳的 MAC 变了），但<strong>IP 头基本不变</strong>（源 IP 和目的 IP 全程不变）。这个细节在 ARP 和路由那两篇会反复用到。</p>
+<h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：什么是封装和解封装？"><a href="#Q1：什么是封装和解封装？" class="headerlink" title="Q1：什么是封装和解封装？"></a>Q1：什么是封装和解封装？</h3><p><strong>答</strong>：发送方每层在自己的数据前加上本层头部，逐层交给下层，最终变成物理信号；接收方反向逐层剥掉头部，交给上层。封装的本质是”每层携带自己需要的信息”，解封装靠每层头部的类型&#x2F;协议字段决定交给谁。</p>
+<h3 id="Q2：为什么-TCP-要有端口，IP-有-IP-地址不就够了吗？"><a href="#Q2：为什么-TCP-要有端口，IP-有-IP-地址不就够了吗？" class="headerlink" title="Q2：为什么 TCP 要有端口，IP 有 IP 地址不就够了吗？"></a>Q2：为什么 TCP 要有端口，IP 有 IP 地址不就够了吗？</h3><p><strong>答</strong>：IP 地址定位的是”哪台机器”，端口定位的是”这台机器上的哪个进程”。一台服务器同时跑网站、数据库、SSH，只有 IP 无法区分数据该给谁，必须再加一层端口做进程级寻址。</p>
+<h3 id="Q3：为什么每层都要有自己的头部，不能合并成一个头吗？"><a href="#Q3：为什么每层都要有自己的头部，不能合并成一个头吗？" class="headerlink" title="Q3：为什么每层都要有自己的头部，不能合并成一个头吗？"></a>Q3：为什么每层都要有自己的头部，不能合并成一个头吗？</h3><p><strong>答</strong>：因为每层的头部只对”同层”有意义，而且中间设备只处理它需要的那层。如果合并，交换机转发时就得解析应用层信息，路由器的转发效率会崩掉。分开正是为了”各层独立、中间设备只做最少的事”。</p>
+<h3 id="Q4：MTU-和-MSS-什么关系？"><a href="#Q4：MTU-和-MSS-什么关系？" class="headerlink" title="Q4：MTU 和 MSS 什么关系？"></a>Q4：MTU 和 MSS 什么关系？</h3><p><strong>答</strong>：MTU 是链路层能承载的最大数据量（以太网 1500 字节），是硬限制；MSS 是 TCP 为避免分片主动协商的每段数据上限，通常等于 MTU 减去 IP 头和 TCP 头（1460）。MSS 是在 MTU 约束下算出来的，不是同一个概念。</p>
+<h3 id="Q5：一个-500-字节的-HTTP-请求，经过四层封装后实际发多少字节？"><a href="#Q5：一个-500-字节的-HTTP-请求，经过四层封装后实际发多少字节？" class="headerlink" title="Q5：一个 500 字节的 HTTP 请求，经过四层封装后实际发多少字节？"></a>Q5：一个 500 字节的 HTTP 请求，经过四层封装后实际发多少字节？</h3><p><strong>答</strong>：500 + 20（TCP 头）+ 20（IP 头）+ 14（以太网帧头）+ 4（FCS）&#x3D; 558 字节，开销约 11.6%。如果算上链路的帧间隙和物理层前导码，实际占用还会更多。</p>
+<h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
+<li>封装就是每层加自己的头，解封装就是每层剥掉自己的头</li>
+<li>每层都有一个”我里面装的是谁”的字段，这是解封装能对上的关键</li>
+<li>MTU 是链路层的硬上限，MSS 是 TCP 为避免分片算出来的软上限</li>
+<li>中间设备只拆到它需要的那层，所以转发时链路层头会换、IP 头不变</li>
+</ul>
+<p>下一篇进入网络层的第一个主角：<strong>IP 协议</strong>。重点讲清楚”无连接、尽力而为”到底意味着什么，以及为什么互联网敢用这么”不靠谱”的设计。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">IP 协议：无连接、尽力而为到底意味着什么</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/08/%E7%BD%91%E7%BB%9C%E5%88%86%E5%B1%82%E4%B8%8E%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF%E7%9A%84%E6%97%85%E7%A8%8B/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">网络分层：一条消息的旅程</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>网络分层：一条消息的旅程 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">计算机网络</a>
+            </div>
+            
+            <h1 class="post-title">网络分层：一条消息的旅程</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-08
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.1k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你在手机上点了一下”登录”，大概半秒后，页面提示”登录成功”。</p>
+<p>这半秒里，你的账号密码穿越了家里的 WiFi、路由器、光猫、运营商的骨干网、机房里的交换机，最后落到了一台你可能永远不知道在哪的服务器上，再原路返回一个结果。</p>
+<p><strong>中间要经过几十台设备，它们由不同厂商生产、跑着不同的系统，凭什么能配合得这么默契？</strong></p>
+<p>答案是：它们遵守同一套”分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
+<span id="more"></span>
+
+<h2 id="一、先看这条消息到底走了哪些路"><a href="#一、先看这条消息到底走了哪些路" class="headerlink" title="一、先看这条消息到底走了哪些路"></a>一、先看这条消息到底走了哪些路</h2><p>简化一下，一次”登录”要经过这些环节：</p>
+<pre><code class="mermaid">flowchart LR
+    A[手机 App] --&gt; B[家里的 WiFi 路由器]
+    B --&gt; C[光猫]
+    C --&gt; D[运营商网络]
+    D --&gt; E[骨干路由器]
+    E --&gt; F[多台中间路由器]
+    F --&gt; G[机房入口]
+    G --&gt; H[服务器]
+</code></pre>
+<p>看起来是一条线，实际上每一段用的技术都不一样：</p>
+<table>
+<thead>
+<tr>
+<th>这一段</th>
+<th>用的是什么技术</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手机 ↔ WiFi 路由器</td>
+<td>无线电波（WiFi）</td>
+</tr>
+<tr>
+<td>路由器 ↔ 光猫</td>
+<td>网线里的电信号</td>
+</tr>
+<tr>
+<td>光猫 ↔ 运营商</td>
+<td>光纤里的光信号</td>
+</tr>
+<tr>
+<td>机房内部</td>
+<td>高速网线或光纤</td>
+</tr>
+</tbody></table>
+<p>信号不同、设备不同、地址格式不同。如果让写 App 的人自己去关心”这段路是光纤还是网线”，那软件开发就没法做了。</p>
+<p>所以工程上做了一个决定：<strong>把整件事切成长条，每一条只负责一小块，互相之间用固定的接口对接。</strong></p>
+<p>这就是分层。</p>
+<h2 id="二、分层到底在分什么"><a href="#二、分层到底在分什么" class="headerlink" title="二、分层到底在分什么"></a>二、分层到底在分什么</h2><h3 id="2-1-一个快递的类比"><a href="#2-1-一个快递的类比" class="headerlink" title="2.1 一个快递的类比"></a>2.1 一个快递的类比</h3><p>你在网上下单，只需要做三件事：填地址、付款、等收货。</p>
+<p>你不需要知道：</p>
+<ul>
+<li>快递员骑的是电动车还是三轮车</li>
+<li>包裹在分拣中心怎么被扫描</li>
+<li>走的是高速还是国道</li>
+</ul>
+<p>这些是快递公司内部的事。<strong>你只和”快递”这个接口打交道</strong>。</p>
+<p>网络也是这样：</p>
+<table>
+<thead>
+<tr>
+<th>快递</th>
+<th>网络</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>你填地址下单</td>
+<td>程序发出一次 HTTP 请求</td>
+</tr>
+<tr>
+<td>快递员负责取件运输</td>
+<td>下层负责把数据真正搬过去</td>
+</tr>
+<tr>
+<td>你不需要管路线</td>
+<td>程序不需要管信号和路由</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-一开始其实没分层"><a href="#2-2-一开始其实没分层" class="headerlink" title="2.2 一开始其实没分层"></a>2.2 一开始其实没分层</h3><p>最早的计算机网络是”两台机器拉一根线”。这时候确实不需要分层，直接用就行。</p>
+<p>但设备一多，问题就炸了：</p>
+<ol>
+<li><strong>介质不一样</strong>：有的是网线，有的是无线电，有的是光纤</li>
+<li><strong>要跨网络</strong>：你的局域网怎么找到另一个城市的局域网</li>
+<li><strong>会出错</strong>：数据在路上可能丢失、重复、乱序</li>
+</ol>
+<p>如果这些问题混在一起处理，代码会变成一团乱麻——改一个地方，全盘崩。</p>
+<h3 id="2-3-分层的做法：每层只回答一个问题"><a href="#2-3-分层的做法：每层只回答一个问题" class="headerlink" title="2.3 分层的做法：每层只回答一个问题"></a>2.3 分层的做法：每层只回答一个问题</h3><p>工程上的办法很朴素：<strong>把大问题拆成几个小问题，每个小问题交给一层去解决，层与层之间只约定接口。</strong></p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;应用层：程序之间的规则是什么？&lt;br/&gt;比如 HTTP 请求长什么样&quot;] --&gt; B[&quot;传输层：数据要交给哪个程序？&lt;br/&gt;丢了怎么办？&quot;]
+    B --&gt; C[&quot;网络层：目标机器在哪个网络？&lt;br/&gt;怎么一跳跳找过去？&quot;]
+    C --&gt; D[&quot;链路层：相邻的两台设备&lt;br/&gt;怎么把数据递过去？&quot;]
+    D --&gt; E[&quot;物理层：0 和 1 变成&lt;br/&gt;电信号、光信号、无线电波&quot;]
+</code></pre>
+<p>每一层都<strong>只依赖下一层提供的能力</strong>，不关心下一层内部怎么实现。</p>
+<h2 id="三、两种模型：七层和四层"><a href="#三、两种模型：七层和四层" class="headerlink" title="三、两种模型：七层和四层"></a>三、两种模型：七层和四层</h2><p>学网络一定会遇到两套模型，先分清它们。</p>
+<h3 id="3-1-OSI-七层模型（理论参考）"><a href="#3-1-OSI-七层模型（理论参考）" class="headerlink" title="3.1 OSI 七层模型（理论参考）"></a>3.1 OSI 七层模型（理论参考）</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>名字</th>
+<th>一句话职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>应用层</td>
+<td>给程序用的规则，如 HTTP</td>
+</tr>
+<tr>
+<td>6</td>
+<td>表示层</td>
+<td>数据格式转换、加密、压缩</td>
+</tr>
+<tr>
+<td>5</td>
+<td>会话层</td>
+<td>管理”对话”的建立与保持</td>
+</tr>
+<tr>
+<td>4</td>
+<td>传输层</td>
+<td>端到端的可靠传输、端口寻址</td>
+</tr>
+<tr>
+<td>3</td>
+<td>网络层</td>
+<td>跨网络的寻址与路由</td>
+</tr>
+<tr>
+<td>2</td>
+<td>数据链路层</td>
+<td>相邻设备之间的传输</td>
+</tr>
+<tr>
+<td>1</td>
+<td>物理层</td>
+<td>把比特变成信号</td>
+</tr>
+</tbody></table>
+<p>OSI 是国际标准化组织提出的<strong>理论模型</strong>，用来教学和描述问题非常好用，但实际软件很少严格按七层去实现。</p>
+<h3 id="3-2-TCP-IP-四层模型（实际在用的）"><a href="#3-2-TCP-IP-四层模型（实际在用的）" class="headerlink" title="3.2 TCP&#x2F;IP 四层模型（实际在用的）"></a>3.2 TCP&#x2F;IP 四层模型（实际在用的）</h3><table>
+<thead>
+<tr>
+<th>四层</th>
+<th>包含</th>
+<th>典型协议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用层</td>
+<td>对应 OSI 的应用 + 表示 + 会话</td>
+<td>HTTP、DNS、WebSocket</td>
+</tr>
+<tr>
+<td>传输层</td>
+<td>对应 OSI 的传输层</td>
+<td>TCP、UDP</td>
+</tr>
+<tr>
+<td>网络层</td>
+<td>对应 OSI 的网络层</td>
+<td>IP、ICMP</td>
+</tr>
+<tr>
+<td>网络接口层（链路 + 物理）</td>
+<td>对应 OSI 的链路 + 物理</td>
+<td>以太网、WiFi、ARP</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-怎么对应"><a href="#3-3-怎么对应" class="headerlink" title="3.3 怎么对应"></a>3.3 怎么对应</h3><pre><code class="mermaid">flowchart LR
+    subgraph OSI[&quot;OSI 七层（理论）&quot;]
+        O7[应用层] --&gt; O6[表示层] --&gt; O5[会话层] --&gt; O4[传输层] --&gt; O3[网络层] --&gt; O2[链路层] --&gt; O1[物理层]
+    end
+    subgraph TCPIP[&quot;TCP/IP 四层（实际）&quot;]
+        T4[应用层] --&gt; T3[传输层] --&gt; T2[网络层] --&gt; T1[网络接口层]
+    end
+    O7 -.-&gt; T4
+    O6 -.-&gt; T4
+    O5 -.-&gt; T4
+    O4 -.-&gt; T3
+    O3 -.-&gt; T2
+    O2 -.-&gt; T1
+    O1 -.-&gt; T1
+</code></pre>
+<p><strong>为什么会话层、表示层被合并了？</strong> 因为实际写程序时，这两件事本来就是应用自己做的：加密用 HTTPS 库、数据格式用 JSON、连接管理由业务代码控制。单独抽出来反而多此一举。</p>
+<p>所以后面这一整个合集，都用<strong>四层</strong>来讲，需要细说时再借用 OSI 的词汇。</p>
+<h2 id="四、一层一句话，配一个真实例子"><a href="#四、一层一句话，配一个真实例子" class="headerlink" title="四、一层一句话，配一个真实例子"></a>四、一层一句话，配一个真实例子</h2><p>别急着记表格，先把每层”干什么活”记住。</p>
+<h3 id="4-1-应用层：程序之间的约定"><a href="#4-1-应用层：程序之间的约定" class="headerlink" title="4.1 应用层：程序之间的约定"></a>4.1 应用层：程序之间的约定</h3><p>你和服务器都得讲同一套”黑话”，比如：</p>
+<pre><code>GET /login HTTP/1.1
+Host: example.com
+</code></pre>
+<p>这就是 HTTP 的格式。应用层协议的本质是——<strong>双方事先约定好：我说这句话时，你要这样理解</strong>。</p>
+<h3 id="4-2-传输层：把数据交给正确的程序"><a href="#4-2-传输层：把数据交给正确的程序" class="headerlink" title="4.2 传输层：把数据交给正确的程序"></a>4.2 传输层：把数据交给正确的程序</h3><p>一台服务器上同时跑着网站、数据库、消息队列。数据到了服务器，<strong>究竟该交给哪个程序？</strong></p>
+<p>靠端口号区分。传输层负责两件事：</p>
+<ul>
+<li><strong>找到对的应用</strong>（端口）</li>
+<li><strong>判断要不要补发</strong>（可靠性，TCP 做，UDP 不做）</li>
+</ul>
+<h3 id="4-3-网络层：找到目标机器"><a href="#4-3-网络层：找到目标机器" class="headerlink" title="4.3 网络层：找到目标机器"></a>4.3 网络层：找到目标机器</h3><p>传输层只知道”端口 443”，但不知道这台机器在哪。网络层负责：</p>
+<ul>
+<li>给每台机器一个<strong>全网唯一的地址</strong>（IP 地址）</li>
+<li>决定这个数据包<strong>下一跳交给谁</strong>（路由）</li>
+</ul>
+<h3 id="4-4-链路层：把数据交给隔壁"><a href="#4-4-链路层：把数据交给隔壁" class="headerlink" title="4.4 链路层：把数据交给隔壁"></a>4.4 链路层：把数据交给隔壁</h3><p>IP 地址是逻辑地址，真正的信号只能在同一根线、同一个 WiFi 里传。链路层负责：</p>
+<ul>
+<li>相邻两台设备之间怎么寻址（MAC 地址）</li>
+<li>一个数据帧怎么完整地送达对端</li>
+</ul>
+<h3 id="4-5-物理层：0-和-1-变成信号"><a href="#4-5-物理层：0-和-1-变成信号" class="headerlink" title="4.5 物理层：0 和 1 变成信号"></a>4.5 物理层：0 和 1 变成信号</h3><p>网线里是电压高低，光纤里是光的明暗，WiFi 是电磁波。物理层不管数据含义，只管<strong>把 0 和 1 变成物理信号发出去</strong>。</p>
+<h2 id="五、分层的两条铁律"><a href="#五、分层的两条铁律" class="headerlink" title="五、分层的两条铁律"></a>五、分层的两条铁律</h2><p>这两条是理解所有网络协议的关键，比背表格重要得多。</p>
+<h3 id="5-1-铁律一：只有同层才能”对话”"><a href="#5-1-铁律一：只有同层才能”对话”" class="headerlink" title="5.1 铁律一：只有同层才能”对话”"></a>5.1 铁律一：只有同层才能”对话”</h3><p>你手机上的 HTTP，只和服务器上的 HTTP 对话；手机的 TCP 只和服务器的 TCP 对话。</p>
+<pre><code class="mermaid">flowchart TB
+    subgraph 手机
+        A1[HTTP] --&gt; A2[TCP] --&gt; A3[IP] --&gt; A4[以太网]
+    end
+    subgraph 路由器
+        B3[IP] --&gt; B4[以太网]
+    end
+    subgraph 服务器
+        C1[HTTP] --&gt; C2[TCP] --&gt; C3[IP] --&gt; C4[以太网]
+    end
+    A1 -.逻辑上直接对话.-&gt; C1
+    A2 -.逻辑上直接对话.-&gt; C2
+    A3 -.逻辑上直接对话.-&gt; C3
+    A4 &lt;-.物理上实际传递.-&gt; B4
+</code></pre>
+<p>注意中间那个路由器：<strong>它只拆到 IP 层，根本不看 HTTP 是什么内容</strong>。</p>
+<p>这解释了一个很常见的困惑：为什么路由器不需要知道你传的是网页还是视频？因为它压根不用管，它只负责看 IP 头、决定往哪转发。</p>
+<h3 id="5-2-铁律二：跨层只做”提供服务”，不做”越权插手”"><a href="#5-2-铁律二：跨层只做”提供服务”，不做”越权插手”" class="headerlink" title="5.2 铁律二：跨层只做”提供服务”，不做”越权插手”"></a>5.2 铁律二：跨层只做”提供服务”，不做”越权插手”</h3><ul>
+<li>上层<strong>使用</strong>下层的能力，但不知道下层怎么实现的</li>
+<li>下层<strong>不关心</strong>上层传的内容（不解析，只搬运）</li>
+</ul>
+<p>这两个方向合起来，就是”高内聚、低耦合”在网络世界的版本。</p>
+<h2 id="六、分层带来的四个实际好处"><a href="#六、分层带来的四个实际好处" class="headerlink" title="六、分层带来的四个实际好处"></a>六、分层带来的四个实际好处</h2><table>
+<thead>
+<tr>
+<th>好处</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>可以替换</strong></td>
+<td>手机从 WiFi 换成 5G，HTTP 请求代码一行都不用改，因为下面几层换了，接口没变</td>
+</tr>
+<tr>
+<td><strong>可以独立演进</strong></td>
+<td>HTTP&#x2F;1.1 → HTTP&#x2F;2 → HTTP&#x2F;3，应用层在变，底层 IP 不用动</td>
+</tr>
+<tr>
+<td><strong>便于排障</strong></td>
+<td>分层定位：<code>ping</code> 不通是网络层的事，端口连不上是传输层的事，返回 404 是应用层的事</td>
+</tr>
+<tr>
+<td><strong>标准化</strong></td>
+<td>不同厂商的设备只要遵守同一层协议就能互通，这是互联网能全球连通的前提</td>
+</tr>
+</tbody></table>
+<p>反过来想：如果没分层，换个网络类型就得重写所有程序，每次升级协议全世界设备全得换——互联网根本不可能长成今天这个样子。</p>
+<h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：为什么要分层？不分层行不行？"><a href="#Q1：为什么要分层？不分层行不行？" class="headerlink" title="Q1：为什么要分层？不分层行不行？"></a>Q1：为什么要分层？不分层行不行？</h3><p><strong>答</strong>：技术上行，工程上不可行。不分层意味着把介质差异、寻址、可靠性、应用语义全部混在一起，任何一处改动都要波及全部；而且无法让不同厂商独立开发设备。分层把复杂问题拆成可独立解决的子问题，靠”接口稳定”换取”实现自由”。</p>
+<h3 id="Q2：OSI-七层和-TCP-IP-四层怎么对应？为什么实际用四层？"><a href="#Q2：OSI-七层和-TCP-IP-四层怎么对应？为什么实际用四层？" class="headerlink" title="Q2：OSI 七层和 TCP&#x2F;IP 四层怎么对应？为什么实际用四层？"></a>Q2：OSI 七层和 TCP&#x2F;IP 四层怎么对应？为什么实际用四层？</h3><p><strong>答</strong>：应用层对应 OSI 的应用 + 表示 + 会话；传输层、网络层一一对应；网络接口层对应链路 + 物理。实际用四层是因为会话管理和表示层功能（连接保持、加密、编码）在实现上本来就由应用自己完成，单独分层收益低、成本高。</p>
+<h3 id="Q3：两台机器之间，真正”对话”的是同一层吗？"><a href="#Q3：两台机器之间，真正”对话”的是同一层吗？" class="headerlink" title="Q3：两台机器之间，真正”对话”的是同一层吗？"></a>Q3：两台机器之间，真正”对话”的是同一层吗？</h3><p><strong>答</strong>：逻辑上是同层对话，物理上是逐层下传。发送方的 HTTP 数据被 TCP 切分、被 IP 加地址、被以太网封装成帧；到了对端再逐层拆开，最终交回给对端的 HTTP。<strong>从协议语义看是同层对话，从比特流动看是逐层封装与解封装。</strong></p>
+<h3 id="Q4：路由器为什么不处理到传输层？"><a href="#Q4：路由器为什么不处理到传输层？" class="headerlink" title="Q4：路由器为什么不处理到传输层？"></a>Q4：路由器为什么不处理到传输层？</h3><p><strong>答</strong>：路由器只负责转发，转发只需要目的 IP。向上处理（比如看端口）意味着更多解析、更多状态、更慢；而网络的核心设计原则是”端到端”——复杂性放在两端主机，中间节点尽量简单。这也让网络更容易扩展。</p>
+<h3 id="Q5：什么叫”端到端”和”点到点”？"><a href="#Q5：什么叫”端到端”和”点到点”？" class="headerlink" title="Q5：什么叫”端到端”和”点到点”？"></a>Q5：什么叫”端到端”和”点到点”？</h3><p><strong>答</strong>：传输层是端到端的，关心的是”两个进程之间”的通信，中间网络怎么绕它不管；链路层是点到点的，只负责”相邻两个设备”之间这一跳。一条连接可以经过很多个点对点的链路，但只有一对端到端的进程。</p>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><p>这一篇只讲了一件事：<strong>网络用分层来对抗复杂度。</strong></p>
+<ul>
+<li>每层只回答一个问题：介质、寻址、进程交付、应用语义</li>
+<li>层与层之间靠固定接口对接，上层不知道下层细节</li>
+<li>只有同层逻辑上对话，中间设备只拆到它需要的那层</li>
+</ul>
+<p>有了这个骨架，后面每一篇都是在往某个格子里填细节：IP 怎么寻址、TCP 怎么保证不丢、HTTP 怎么写请求。</p>
+<p>下一篇从这个骨架出发，讲<strong>数据是怎么一层层”加壳”再”脱壳”的</strong>——也就是封装与解封装，那是理解抓包和排障的地基。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">封装与解封装：数据是怎么一层层加壳的</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/06/Flow%E5%8E%9F%E7%90%86/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Flow 原理：为什么&#34;不 collect 就不执行&#34;</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>134</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
