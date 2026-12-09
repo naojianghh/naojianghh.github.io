@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -230,7 +228,7 @@
     C --&gt; D[&quot;应用数据&lt;br/&gt;GET /login HTTP/1.1 ...&quot;]
     D --&gt; E[&quot;以太网帧尾&lt;br/&gt;FCS 校验&quot;]
 </code></pre>
-<p>从右往左看：应用数据是”本体”，其余全是”壳”。</p>
+<p>从上往下看：应用数据是”本体”，其余全是”壳”。</p>
 <p><strong>封装（Encapsulation）</strong>：发送时，每一层在自己的数据前面加上本层的头部，然后整体交给下一层。</p>
 <p><strong>解封装（Decapsulation）</strong>：接收时反过来，每层剥掉自己的头部，把剩下的内容交给上一层。</p>
 <h2 id="二、为什么要加头"><a href="#二、为什么要加头" class="headerlink" title="二、为什么要加头"></a>二、为什么要加头</h2><p>因为每一层都需要”自己那一份信息”，而这些信息只有本层关心。</p>
@@ -306,8 +304,8 @@ User-Agent: ...
 </tr>
 <tr>
 <td>标志位</td>
-<td>6 位</td>
-<td>SYN&#x2F;ACK&#x2F;FIN&#x2F;RST&#x2F;PSH&#x2F;URG</td>
+<td>8 位</td>
+<td>SYN&#x2F;ACK&#x2F;FIN&#x2F;RST&#x2F;PSH&#x2F;URG&#x2F;CWR&#x2F;ECE（经典教材常只列前 6 位）</td>
 </tr>
 <tr>
 <td>窗口</td>

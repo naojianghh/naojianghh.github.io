@@ -199,7 +199,7 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -301,7 +299,7 @@
 <td>恰好一条</td>
 </tr>
 </tbody></table>
-<p><strong>代价</strong>：UDP 报文有大小限制（受 MTU 影响，通常不超过 64KB），超了就必须自己拆分。</p>
+<p><strong>代价</strong>：UDP 单个数据报受 16 位长度字段限制，最大约 64KB；超过链路 MTU 时由 IP 层分片。</p>
 <h2 id="五、三种解决方案"><a href="#五、三种解决方案" class="headerlink" title="五、三种解决方案"></a>五、三种解决方案</h2><p>既然边界需要应用层自己维护，就要在协议里加”如何切分”的规则。</p>
 <h3 id="5-1-方案一：固定长度"><a href="#5-1-方案一：固定长度" class="headerlink" title="5.1 方案一：固定长度"></a>5.1 方案一：固定长度</h3><p>每条消息长度固定，比如都是 100 字节。</p>
 <pre><code>[100 字节][100 字节][100 字节]
@@ -334,7 +332,7 @@
 <td>消息内容里不能出现分隔符，必须转义；需要逐字节扫描，效率一般</td>
 </tr>
 </tbody></table>
-<p><strong>HTTP 头、Redis 协议（RESP）、SMTP 都用这种方式。</strong> 注意 HTTP 的 body 部分改用 Content-Length，因为 body 里可能有任意字节。</p>
+<p><strong>HTTP 头、SMTP 用行分隔；Redis 的 RESP 协议则是混合方案——用 <code>\r\n</code> 分隔行，用 <code>$5\r\nhello\r\n</code> 这样的长度前缀描述内容长度。</strong> HTTP 的 body 部分也改用 Content-Length 或 chunked，因为 body 里可能有任意字节。</p>
 <h3 id="5-3-方案三：长度字段（最通用）"><a href="#5-3-方案三：长度字段（最通用）" class="headerlink" title="5.3 方案三：长度字段（最通用）"></a>5.3 方案三：长度字段（最通用）</h3><p>在消息前面加一个固定长度的字段，写明后面有多少字节。</p>
 <pre><code>[4 字节长度=5][hello][4 字节长度=5][world]
 </code></pre>

@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    3k 字
+                    3.1k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -267,7 +265,7 @@ Content-Length: 42
 </code></pre>
 <p>状态行三要素：<strong>版本、状态码、原因短语</strong>。</p>
 <h3 id="1-3-空行的作用"><a href="#1-3-空行的作用" class="headerlink" title="1.3 空行的作用"></a>1.3 空行的作用</h3><p>那个空行不是摆设。它是<strong>头部和 body 的分界线</strong>——因为头部长度不固定，必须有个明确的终止标记。</p>
-<p>头部里如果出现 <code>Content-Length</code>，就按长度读 body；没有的话（比如 GET），读到空行就结束。</p>
+<p>头部里如果出现 <code>Content-Length</code>，就按长度读 body；请求本身没有 body 时（比如 GET），读到空行就结束；而响应如果既没有 <code>Content-Length</code> 也没有 <code>Transfer-Encoding: chunked</code>，就只能靠<strong>连接关闭</strong>来定界——这也是早期 HTTP 必须依赖短连接的原因之一。</p>
 <h2 id="二、方法：不只是-GET-和-POST"><a href="#二、方法：不只是-GET-和-POST" class="headerlink" title="二、方法：不只是 GET 和 POST"></a>二、方法：不只是 GET 和 POST</h2><table>
 <thead>
 <tr>

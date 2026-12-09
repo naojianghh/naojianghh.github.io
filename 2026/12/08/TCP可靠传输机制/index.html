@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -288,7 +286,7 @@
 <pre><code>收到 seq=1, len=400    → 回 ack=401
 收到 seq=401, len=400  → 回 ack=801
 </code></pre>
-<p>如果第 2 段丢了，接收方连续收到第 3、4 段，它回的 ack 仍然是 401（因为 401 还没到）。</p>
+<p>如果第 2 段丢了，接收方连续收到第 3 段及之后的段，它回的 ack 仍然是 401（因为 401 还没到）。</p>
 <p>这叫<strong>累计确认</strong>：一个 ACK 表示”这个编号之前的所有字节我都收到了”。</p>
 <table>
 <thead>
@@ -383,7 +381,7 @@ RTO = RTT 估计值 + 4 × RTT 偏差
 </tr>
 </tbody></table>
 <p>这也解释了一个现象：**<code>write()</code> 返回成功，不代表对方收到了**，只代表数据进了本机发送缓冲区。</p>
-<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：TCP-是怎么保证可靠传输的？"><a href="#Q1：TCP-是怎么保证可靠传输的？" class="headerlink" title="Q1：TCP 是怎么保证可靠传输的？"></a>Q1：TCP 是怎么保证可靠传输的？</h3><p><strong>答</strong>：靠四套机制配合。校验和检测数据损坏；序号给每个字节编号，用于定位丢失、识别重复和乱序；确认机制（累计确认 + SACK）让发送方知道进度；重传机制（超时重传 + 快速重传）补回丢失的数据。三者结合，对应用呈现出一条无丢失、无重复、有序的字节流。</p>
+<h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：TCP-是怎么保证可靠传输的？"><a href="#Q1：TCP-是怎么保证可靠传输的？" class="headerlink" title="Q1：TCP 是怎么保证可靠传输的？"></a>Q1：TCP 是怎么保证可靠传输的？</h3><p><strong>答</strong>：靠四套机制配合。校验和检测数据损坏；序号给每个字节编号，用于定位丢失、识别重复和乱序；确认机制（累计确认 + SACK）让发送方知道进度；重传机制（超时重传 + 快速重传）补回丢失的数据。四者结合，对应用呈现出一条无丢失、无重复、有序的字节流。</p>
 <h3 id="Q2：超时重传的时间怎么确定？"><a href="#Q2：超时重传的时间怎么确定？" class="headerlink" title="Q2：超时重传的时间怎么确定？"></a>Q2：超时重传的时间怎么确定？</h3><p><strong>答</strong>：动态估算。根据历史 RTT 计算加权平均值和偏差，RTO &#x3D; 平滑 RTT + 4 倍偏差，以覆盖网络抖动。超时后采用指数退避，每次翻倍，避免加剧拥塞。重传过的段不参与 RTT 采样（Karn 算法）。</p>
 <h3 id="Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？"><a href="#Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？" class="headerlink" title="Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？"></a>Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？</h3><p><strong>答</strong>：接收方收到序号不连续的段时，会重复发送当前期望的 ACK。发送方连续收到 3 个相同的重复 ACK，就判定中间那段丢失并立即重传，不必等超时。取 3 是为了在”确实丢失”和”只是乱序”之间取得平衡，1~2 个重复 ACK 可能只是乱序造成的。</p>
 <h3 id="Q4：SACK-解决了什么问题？"><a href="#Q4：SACK-解决了什么问题？" class="headerlink" title="Q4：SACK 解决了什么问题？"></a>Q4：SACK 解决了什么问题？</h3><p><strong>答</strong>：累计确认只能表达”某编号之前全收到”，一次丢多个段时发送方无法知道后面哪些已经到达，会重复重传。SACK 让接收方明确告知已收到的区间，发送方只补真正的空洞，显著提升重传效率。</p>

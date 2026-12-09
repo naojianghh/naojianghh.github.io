@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -249,7 +247,7 @@
     C --&gt; D[&quot;窗口外&lt;br/&gt;不可发&quot;]
 </code></pre>
 <p>发送方维护一个”窗口”，窗口左边界之前的已经确认，窗口内的是可以发的，窗口右边界之外的必须等窗口前移。</p>
-<p><strong>每收到一个 ACK，窗口就向前滑动一格</strong>，新的数据就可以发了。这就是”滑动”窗口的名字来源。</p>
+<p><strong>每收到一个 ACK，窗口左边界就按被确认的字节数向前移动</strong>，新的数据就可以发了。这就是”滑动”窗口的名字来源。</p>
 <h3 id="2-2-一个具体例子"><a href="#2-2-一个具体例子" class="headerlink" title="2.2 一个具体例子"></a>2.2 一个具体例子</h3><p>假设窗口是 4000 字节，MSS 是 1000：</p>
 <table>
 <thead>

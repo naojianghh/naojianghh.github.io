@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.5k 字
+                    2.7k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -261,6 +259,7 @@
     E --&gt; C
 </code></pre>
 <h3 id="3-1-慢启动：从-1-开始指数增长"><a href="#3-1-慢启动：从-1-开始指数增长" class="headerlink" title="3.1 慢启动：从 1 开始指数增长"></a>3.1 慢启动：从 1 开始指数增长</h3><p>连接刚建立时，发送方完全不知道网络能承受多少，所以从最小的窗口开始：<strong>cwnd &#x3D; 1 个 MSS</strong>。</p>
+<p>（这是经典教材的讲法。现代 Linux 的初始窗口为 10 个 MSS，见 RFC 6928，所以真实抓包里第一波会看到多个段同时发出。）</p>
 <p>每收到一个 ACK，cwnd 加 1 个 MSS。效果是<strong>每个 RTT 翻一倍</strong>：</p>
 <table>
 <thead>
@@ -389,7 +388,8 @@
 </tbody></table>
 <p>理论最优吞吐 &#x3D; 瓶颈带宽，理论最优 RTT &#x3D; 最小 RTT。</p>
 <p><strong>BBR 持续测量这两个值，把发送速率控制在这条”管道”的容量上。</strong></p>
-<h3 id="5-2-和传统算法的对比"><a href="#5-2-和传统算法的对比" class="headerlink" title="5.2 和传统算法的对比"></a>5.2 和传统算法的对比</h3><table>
+<h3 id="5-2-和传统算法的对比"><a href="#5-2-和传统算法的对比" class="headerlink" title="5.2 和传统算法的对比"></a>5.2 和传统算法的对比</h3><p>（表里的 Reno 是最早的”慢启动 + 拥塞避免 + 快恢复”实现；CUBIC 是 Linux 的默认算法，把窗口增长改成了三次函数曲线，在高带宽长距离链路上恢复更快。）</p>
+<table>
 <thead>
 <tr>
 <th>对比</th>

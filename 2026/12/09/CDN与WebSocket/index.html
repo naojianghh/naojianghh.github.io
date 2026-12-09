@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -445,8 +443,8 @@
 <pre><code class="mermaid">sequenceDiagram
     participant C as 客户端
     participant S as 服务器
-    C-&gt;&gt;S: GET /chat HTTP/1.1&lt;br/&gt;Upgrade: websocket&lt;br/&gt;Sec-WebSocket-Key: xxx
-    S--&gt;&gt;C: HTTP/1.1 101 Switching Protocols&lt;br/&gt;Sec-WebSocket-Accept: yyy
+    C-&gt;&gt;S: GET /chat（请求头含 Upgrade=websocket、Sec-WebSocket-Key=xxx）
+    S--&gt;&gt;C: 101 Switching Protocols（含 Sec-WebSocket-Accept=yyy）
     Note over C,S: 之后不再走 HTTP，改用 WebSocket 帧
     C-&gt;&gt;S: 数据帧（双向随时可发）
     S--&gt;&gt;C: 数据帧

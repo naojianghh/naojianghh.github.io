@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -347,7 +345,7 @@
     B[&quot;B 在 NAT 后&quot;] --&gt; S
     S --&gt; A
     S --&gt; B
-    A -.同时向对方公网地址发包&lt;br/&gt;在 NAT 上打出洞.-&gt; B
+    A -.-&gt;|同时向对方公网地址发包，在 NAT 上打出洞| B
 </code></pre>
 <p>原理是：双方先通过公网服务器知道自己被映射成了什么地址，然后同时向对方的公网地址发一个包，各自在 NAT 上”打出洞”，之后就能直连。这也是 WebRTC 能工作的基础。</p>
 <p>如果打洞失败（比如遇到对称型 NAT），就只能走 TURN 中继服务器转发，也就是”退化为经服务器转发”。</p>

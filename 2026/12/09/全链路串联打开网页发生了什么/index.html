@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.3k 字
+                    2.4k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -238,10 +236,7 @@
     J --&gt; K[&quot;9. 页面可交互&quot;]
 </code></pre>
 <p>下面逐步拆开，并标注对应前面哪一篇。</p>
-<h2 id="二、第一步：解析-URL"><a href="#二、第一步：解析-URL" class="headerlink" title="二、第一步：解析 URL"></a>二、第一步：解析 URL</h2><pre><code>https://www.example.com:443/user/profile?id=1#top
-  ↑          ↑              ↑     ↑          ↑    ↑
-协议        域名           端口   路径      查询参数  锚点
-</code></pre>
+<h2 id="二、第一步：解析-URL"><a href="#二、第一步：解析-URL" class="headerlink" title="二、第一步：解析 URL"></a>二、第一步：解析 URL</h2><p>以 <code>https://www.example.com:443/user/profile?id=1#top</code> 为例：</p>
 <table>
 <thead>
 <tr>
@@ -291,7 +286,7 @@
     C-&gt;&gt;S: ACK, ack=y+1
     Note over C,S: 连接建立，耗时约 1 RTT
 </code></pre>
-<p><strong>这一步在做什么</strong>（详见 <a href="../TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/">三次握手那篇</a>）：</p>
+<p><strong>这一步在做什么</strong>（详见 <a href="../../08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/">三次握手那篇</a>）：</p>
 <ul>
 <li>交换初始序号</li>
 <li>确认双向可达</li>
@@ -326,7 +321,7 @@ Cookie: session_id=abc123
 <pre><code class="mermaid">flowchart LR
     A[&quot;应用层 HTTP&quot;] --&gt; B[&quot;传输层 TCP&lt;br/&gt;加端口&quot;] --&gt; C[&quot;网络层 IP&lt;br/&gt;加地址&quot;] --&gt; D[&quot;链路层&lt;br/&gt;加 MAC&quot;] --&gt; E[&quot;物理层&lt;br/&gt;发信号&quot;]
 </code></pre>
-<p>这就是<strong>封装</strong>（详见 <a href="../%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">封装与解封装那篇</a>）。</p>
+<p>这就是<strong>封装</strong>（详见 <a href="../../08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">封装与解封装那篇</a>）。</p>
 <h2 id="七、第六步：数据包穿越网络"><a href="#七、第六步：数据包穿越网络" class="headerlink" title="七、第六步：数据包穿越网络"></a>七、第六步：数据包穿越网络</h2><pre><code class="mermaid">flowchart LR
     A[&quot;电脑&quot;] --&gt; B[&quot;家用路由器&lt;br/&gt;NAT 转换&quot;]
     B --&gt; C[&quot;运营商网络&quot;]

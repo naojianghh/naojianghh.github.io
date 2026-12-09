@@ -209,9 +209,7 @@
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -296,7 +294,7 @@
 </tbody></table>
 <p><strong>这是 HTTP&#x2F;1.1 最重要的改进之一。</strong></p>
 <h2 id="三、队头阻塞：新的瓶颈"><a href="#三、队头阻塞：新的瓶颈" class="headerlink" title="三、队头阻塞：新的瓶颈"></a>三、队头阻塞：新的瓶颈</h2><p>长连接解决了握手开销，但带来了另一个问题。</p>
-<h3 id="3-1-什么是队头阻塞"><a href="#3-1-什么是队头阻塞" class="headerlink" title="3.1 什么是队头阻塞"></a>3.1 什么是队头阻塞</h3><p>HTTP&#x2F;1.1 规定：<strong>同一个连接上，请求必须按顺序处理，响应也必须按顺序返回。</strong></p>
+<h3 id="3-1-什么是队头阻塞"><a href="#3-1-什么是队头阻塞" class="headerlink" title="3.1 什么是队头阻塞"></a>3.1 什么是队头阻塞</h3><p>HTTP&#x2F;1.1 规定：<strong>同一个连接上，响应必须按请求的顺序返回</strong>（服务器可以并行处理请求，但回包必须排队）。</p>
 <p>如果第一个请求很慢，后面的请求即使早就处理完了，也只能排队等着。</p>
 <pre><code class="mermaid">sequenceDiagram
     participant B as 浏览器
@@ -456,7 +454,7 @@ img3.example.com
 </tr>
 <tr>
 <td>新增方法</td>
-<td>PUT、DELETE、OPTIONS、PATCH</td>
+<td>PUT、DELETE、OPTIONS（PATCH 是后来 RFC 5789 的扩展，不属于 1.1 原始规范）</td>
 </tr>
 </tbody></table>
 <p><strong>Host 头特别重要</strong>：它让一台服务器能区分”用户访问的是哪个网站”，这是共享主机和 CDN 的基础。</p>

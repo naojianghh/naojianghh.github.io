@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.5k 字
+                    2.6k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -252,7 +250,7 @@
 </code></pre>
 <ul>
 <li><code>SYN=1</code>：这是一个连接请求</li>
-<li><code>seq=x</code>：我的初始序号是 x（x 是随机数）</li>
+<li><code>seq=x</code>：我的初始序号是 x（x 是一个不可预测的随机数，不从 1 开始）</li>
 <li>同时<strong>不能携带数据</strong>（SYN 包不传业务数据）</li>
 </ul>
 <p>客户端进入 <code>SYN_SENT</code> 状态。</p>
@@ -337,9 +335,9 @@
 <td>长时间运行的连接序号会绕回，随机起点能拉开差异</td>
 </tr>
 </tbody></table>
-<p>ISN 不是纯随机，而是基于时钟递增的（每 4 微秒加 1），这样既能保证不可预测，又不会因为随机导致序号跳变过大。</p>
+<p>ISN 不是简单的随机数。现代实现（RFC 6528）用四元组加一个密钥做哈希，保证攻击者无法预测；而”基于时钟、每 4 微秒加 1”是早期 RFC 793 的经典描述，考试和教材里仍然常见。</p>
 <h3 id="4-2-第三次握手能带数据吗"><a href="#4-2-第三次握手能带数据吗" class="headerlink" title="4.2 第三次握手能带数据吗"></a>4.2 第三次握手能带数据吗</h3><p><strong>能。</strong> 前两次不能，第三次可以。</p>
-<p>但实际中很少这么做，因为 HTTP 等协议是”请求-响应”模型，客户端本来就要等请求发出后才处理。而 <strong>TCP Fast Open</strong> 就是专门优化这一点：在 SYN 包里携带数据，省掉一个 RTT。</p>
+<p>但实际中很少这么做：客户端收到 SYN-ACK 后本来就要立刻发请求，把数据塞进第三个 ACK 的收益有限。而 <strong>TCP Fast Open</strong> 就是专门优化这一点：在 SYN 包里携带数据，省掉一个 RTT。</p>
 <h3 id="4-3-半连接队列和全连接队列"><a href="#4-3-半连接队列和全连接队列" class="headerlink" title="4.3 半连接队列和全连接队列"></a>4.3 半连接队列和全连接队列</h3><p>服务端在握手过程中维护两个队列：</p>
 <table>
 <thead>

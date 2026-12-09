@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.7k 字
+                    2.8k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -351,9 +349,9 @@
 <td>需谨慎，NAT 环境可能出问题</td>
 </tr>
 <tr>
-<td>调小 <code>tcp_fin_timeout</code></td>
-<td>缩短等待时间</td>
-<td>降低可靠性</td>
+<td>调整 <code>tcp_fin_timeout</code></td>
+<td>它只控制 FIN_WAIT_2 的停留时间，<strong>不能缩短 TIME_WAIT</strong></td>
+<td>对 TIME_WAIT 无效</td>
 </tr>
 <tr>
 <td>扩大端口范围</td>
@@ -457,7 +455,7 @@
 <h3 id="Q2：TIME-WAIT-的作用是什么？"><a href="#Q2：TIME-WAIT-的作用是什么？" class="headerlink" title="Q2：TIME_WAIT 的作用是什么？"></a>Q2：TIME_WAIT 的作用是什么？</h3><p><strong>答</strong>：一是保证最后一个 ACK 能到达对方——如果 ACK 丢失，对方会重发 FIN，处于 TIME_WAIT 的一方还能重新应答；二是让旧连接的所有报文在网络中自然消亡，避免相同四元组的新连接收到历史残留数据。</p>
 <h3 id="Q3：为什么是-2MSL？"><a href="#Q3：为什么是-2MSL？" class="headerlink" title="Q3：为什么是 2MSL？"></a>Q3：为什么是 2MSL？</h3><p><strong>答</strong>：MSL 是报文最大生存时间。需要覆盖两个方向的最坏情况：自己发出的 ACK 最多存活 1 个 MSL，对方因未收到 ACK 而重发的 FIN 又需要 1 个 MSL，所以等待 2MSL 才能确保旧报文全部消失。</p>
 <h3 id="Q4：服务器出现大量-CLOSE-WAIT-是什么原因？"><a href="#Q4：服务器出现大量-CLOSE-WAIT-是什么原因？" class="headerlink" title="Q4：服务器出现大量 CLOSE_WAIT 是什么原因？"></a>Q4：服务器出现大量 CLOSE_WAIT 是什么原因？</h3><p><strong>答</strong>：说明对方已关闭连接，本端内核回了 ACK，但应用程序没有调用 close() 释放套接字。常见原因是代码漏关、异常分支未释放、连接池未归还或线程阻塞。这是应用层问题，需要改代码，调内核参数无效。</p>
-<h3 id="Q5：大量-TIME-WAIT-怎么优化？"><a href="#Q5：大量-TIME-WAIT-怎么优化？" class="headerlink" title="Q5：大量 TIME_WAIT 怎么优化？"></a>Q5：大量 TIME_WAIT 怎么优化？</h3><p><strong>答</strong>：优先改用长连接减少连接创建；服务端可让客户端主动关闭，把 TIME_WAIT 转移出去；必要时开启 tcp_tw_reuse 复用端口（注意 NAT 环境风险）；扩大本地端口范围缓解耗尽。不建议调小 fin_timeout，会降低可靠性。</p>
+<h3 id="Q5：大量-TIME-WAIT-怎么优化？"><a href="#Q5：大量-TIME-WAIT-怎么优化？" class="headerlink" title="Q5：大量 TIME_WAIT 怎么优化？"></a>Q5：大量 TIME_WAIT 怎么优化？</h3><p><strong>答</strong>：优先改用长连接减少连接创建；服务端可让客户端主动关闭，把 TIME_WAIT 转移出去；必要时开启 tcp_tw_reuse 复用端口（注意 NAT 环境风险）；扩大本地端口范围缓解耗尽。注意 <code>tcp_fin_timeout</code> 控制的是 FIN_WAIT_2 的超时，无法缩短 TIME_WAIT——后者由内核的 2MSL 固定，不可配置。</p>
 <h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
 <li>挥手四次是因为全双工，两条通道要分别关闭</li>
 <li>TIME_WAIT 有两个作用：保证最后 ACK 送达、让旧报文消亡</li>

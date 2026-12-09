@@ -203,15 +203,13 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.3k 字
+                    2.4k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -237,7 +235,7 @@
     D --&gt; E[&quot;重新封装链路层帧&quot;]
     E --&gt; F[&quot;从对应接口发出&quot;]
 </code></pre>
-<h2 id="二、路由表里有什么"><a href="#二、路由表里有什么" class="headerlink" title="二、路由表里有什么"></a>二、路由表里有什么</h2><p>一条典型的路由表项包含四个要素：</p>
+<h2 id="二、路由表里有什么"><a href="#二、路由表里有什么" class="headerlink" title="二、路由表里有什么"></a>二、路由表里有什么</h2><p>一条典型的路由表项包含五个要素：</p>
 <table>
 <thead>
 <tr>
@@ -319,7 +317,7 @@ netstat -rn          # 通用
     D --&gt;|否| F[&quot;继续往前缀更短的找&quot;]
     F --&gt; G[&quot;最后兜底 0.0.0.0/0&quot;]
 </code></pre>
-<p>实际实现不是”一条条试”，而是用 <strong>TCAM 硬件</strong>或<strong>前缀树（Trie）</strong>做的，一次查表就能出结果，跟表的大小几乎无关。这是路由器能做到线速转发的关键。</p>
+<p>实际实现不是”一条条试”，而是用 <strong>TCAM 硬件</strong>（一种专门做并行匹配的存储器，一次比较所有表项）或<strong>前缀树（Trie）</strong>实现的，一次查表就能出结果，跟表的大小几乎无关。这是路由器能做到线速转发的关键。</p>
 <h3 id="3-3-默认路由：0-0-0-0-0"><a href="#3-3-默认路由：0-0-0-0-0" class="headerlink" title="3.3 默认路由：0.0.0.0&#x2F;0"></a>3.3 默认路由：0.0.0.0&#x2F;0</h3><p>前缀长度为 0，意味着”任何地址都匹配”。它是所有路由表里的最后一道兜底。</p>
 <p>家用路由器里那条 <code>0.0.0.0 → 192.168.1.1</code> 就是默认路由：<strong>凡是不知道怎么走的，全丢给光猫&#x2F;上级路由器</strong>。</p>
 <h2 id="四、路由是怎么来的"><a href="#四、路由是怎么来的" class="headerlink" title="四、路由是怎么来的"></a>四、路由是怎么来的</h2><p>路由表不是天上掉下来的，有两种来源。</p>

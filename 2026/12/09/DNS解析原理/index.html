@@ -199,19 +199,17 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.4k 字
+                    2.6k 字
                 </span>
                 
                 
                 <span class="post-meta-tags">
                     
-                    <a class="post-meta-tag" href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#网络</a>
-                    
-                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">#计算机网络</a>
+                    <a class="post-meta-tag" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">#计算机网络</a>
                     
                 </span>
                 
@@ -227,14 +225,37 @@
 <h2 id="一、为什么需要-DNS"><a href="#一、为什么需要-DNS" class="headerlink" title="一、为什么需要 DNS"></a>一、为什么需要 DNS</h2><p>IP 地址难记（<code>93.184.216.34</code>），而且可能变化（服务器换机房、CDN 调度）。</p>
 <p>所以需要一层”名字到地址”的映射。这就是 DNS（Domain Name System）。</p>
 <p><strong>但它不是一个”服务器”，而是一个分布式的数据库系统</strong>，全球几百万台服务器协作提供服务。</p>
-<h2 id="二、域名的层级结构"><a href="#二、域名的层级结构" class="headerlink" title="二、域名的层级结构"></a>二、域名的层级结构</h2><p>域名是从右往左读的：</p>
-<pre><code>www.example.com.
- ↑    ↑      ↑  ↑
- |    |      |  └── 根域（通常省略不写）
- |    |      └───── 顶级域 TLD（com）
- |    └──────────── 二级域（example）
- └───────────────── 主机名 / 子域（www）
-</code></pre>
+<h2 id="二、域名的层级结构"><a href="#二、域名的层级结构" class="headerlink" title="二、域名的层级结构"></a>二、域名的层级结构</h2><p>域名要从右往左读，每一级只负责它下面那一级：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>例子</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>根域</td>
+<td><code>.</code></td>
+<td>最顶层，书写时通常省略</td>
+</tr>
+<tr>
+<td>顶级域（TLD）</td>
+<td><code>com</code></td>
+<td>由 ICANN 统一管理</td>
+</tr>
+<tr>
+<td>二级域</td>
+<td><code>example</code></td>
+<td>由注册者申请，如 example.com</td>
+</tr>
+<tr>
+<td>主机名 &#x2F; 子域</td>
+<td><code>www</code></td>
+<td>域名持有者自行分配</td>
+</tr>
+</tbody></table>
+<p>所以 <code>www.example.com</code> 的读法是：先找到根，再找 <code>com</code>，再找 <code>example</code>，最后找 <code>www</code>。</p>
 <pre><code class="mermaid">flowchart TB
     A[&quot;根域 .&quot;] --&gt; B[&quot;com&quot;]
     A --&gt; C[&quot;cn&quot;]
@@ -338,7 +359,7 @@
 <td>根服务器负载极大，不能替每个客户端跑完整流程</td>
 </tr>
 </tbody></table>
-<p><strong>根服务器全球只有 13 组（通过任播部署了上千个实例），如果每个查询都要它递归，早就崩了。</strong> 迭代让根服务器只回答”下一步找谁”，负载最小。</p>
+<p><strong>根服务器全球只有 13 组逻辑地址，靠任播（anycast：多台服务器共用同一个 IP，路由自动把请求送到最近的一台）部署了上千个实例。如果每个查询都要它递归，早就崩了。</strong> 迭代让根服务器只回答”下一步找谁”，负载最小。</p>
 <h2 id="五、常见记录类型"><a href="#五、常见记录类型" class="headerlink" title="五、常见记录类型"></a>五、常见记录类型</h2><table>
 <thead>
 <tr>
@@ -433,7 +454,7 @@
 </thead>
 <tbody><tr>
 <td>响应超过 512 字节</td>
-<td>UDP 报文限制（EDNS0 后可扩到 4096）</td>
+<td>UDP 报文限制（EDNS0 扩展机制允许声明更大的报文，通常可到 4096 字节）</td>
 </tr>
 <tr>
 <td>区域传送（主从同步）</td>
