@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/">
-        <h2 class="post-title">Binder 驱动做了什么：从进程隔离到跨进程传对象</h2>
+    <a href="/2026/12/09/HTTPS%E4%B8%8ETLS%E6%8F%A1%E6%89%8B/">
+        <h2 class="post-title">HTTPS 与 TLS 握手：加密到底是怎么加密的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/2
+            2026/12/9
         </span>
         
         
@@ -210,8 +210,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>前面写过两篇 Binder 的文章：《Binder 初步理解》讲了整体架构和 AIDL 用法，《Binder数据结构流转》讲了 Parcel 到内核事务的数据结构。这一篇换个视角，只回答一个问题：<strong>内核里的那个 binder 驱动，到底替我们做了什么？</strong></p>
-<p>把这个问题答清楚，Binder 和 Socket、管道这些传统 IPC 的区别，也就一并说清了。</p>
+            <p>HTTP 是明文传输。你在咖啡厅连 WiFi，抓包工具一开，你发的密码、Cookie、聊天内容全都看得见。</p>
+<p>HTTPS 就是给 HTTP 加了一层加密。但”加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
             
         </div>
     </div>
@@ -225,30 +225,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/12/02/Binder%E9%A9%B1%E5%8A%A8%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/HTTPS%E4%B8%8ETLS%E6%8F%A1%E6%89%8B/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Service详解：启动方式、生命周期与后台限制</h2>
+    <a href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/">
+        <h2 class="post-title">HTTP/1.1 长连接与队头阻塞：为什么浏览器只开 6 个连接</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -256,7 +251,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/9/7
+            2026/12/9
         </span>
         
         
@@ -264,7 +259,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Service（服务）是 Android 四大组件之一，负责在后台执行不依赖界面的任务。很多初学者对它有两个根深蒂固的误解：以为 Service 会自动开线程、以为它的生命周期里也有 <code>onStart</code>&#x2F;<code>onStop</code>。这篇文章会用最简单的方式把 Service 讲透：它是什么、为什么需要它、怎么正确使用它，以及那些让人踩坑的版本限制。</p>
+            <p>打开一个网页，往往要请求几十个资源：HTML、CSS、JS、图片、字体……</p>
+<p>每个请求都要走一遍 TCP 握手吗？如果没有优化，一个网页加载要好几秒。</p>
+<p>这一篇讲 HTTP&#x2F;1.1 为了解决这个问题做了哪些努力、这些努力为什么又带来了新问题。</p>
             
         </div>
     </div>
@@ -278,30 +275,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #ff7d73">组件</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/09/07/Service%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/HTTP1.1%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">广播详解：注册方式、版本限制与应用内通信</h2>
+    <a href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/">
+        <h2 class="post-title">HTTP 报文与无状态设计：Cookie、Session 为什么被发明</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -309,7 +301,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/9/7
+            2026/12/9
         </span>
         
         
@@ -317,7 +309,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>广播（Broadcast）是 Android 四大组件里最”轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播”失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
+            <p>HTTP 有一个非常鲜明的设计：<strong>无状态</strong>。</p>
+<p>服务器处理完一个请求，就把你忘得一干二净。下一个请求来了，它完全不认识你。</p>
+<p>听起来很糟糕——那登录状态怎么保持？购物车怎么记住？</p>
+<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被”逼”出来的。</p>
             
         </div>
     </div>
@@ -331,30 +326,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E7%BB%84%E4%BB%B6/" style="color: #ffa2c4">组件</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/09/07/%E5%B9%BF%E6%92%AD%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/HTTP%E6%8A%A5%E6%96%87%E4%B8%8E%E6%97%A0%E7%8A%B6%E6%80%81/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">触摸事件分发详解</h2>
+    <a href="/2026/12/09/DNS%E8%A7%A3%E6%9E%90%E5%8E%9F%E7%90%86/">
+        <h2 class="post-title">DNS：域名是怎么变成 IP 的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -362,7 +352,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/8/21
+            2026/12/9
         </span>
         
         
@@ -370,7 +360,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你按下屏幕，Android 怎么知道该让哪个控件响应？同一个滑动，为什么有时是列表在滚、有时是图片在滑？这一切都由<strong>触摸事件分发</strong>决定。这篇文章把两个最核心、也是面试最常考的点讲透：<strong>DOWN 事件如何决定整个事件序列的归属</strong>，以及<strong>滑动冲突怎么解决</strong>。</p>
+            <p>你输入 <code>www.example.com</code>，浏览器就能打开网页。但网络只认 IP 地址，不认域名。</p>
+<p>这中间必须有一次”翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
+<p>这一篇讲清楚 DNS 的完整解析链路、递归和迭代的区别，以及为什么它这么设计。</p>
             
         </div>
     </div>
@@ -384,30 +376,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ffa2c4">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/08/21/%E8%A7%A6%E6%91%B8%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/DNS%E8%A7%A3%E6%9E%90%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/">
-        <h2 class="post-title">Android KV持久化存储</h2>
+    <a href="/2026/12/09/TCP%E7%B2%98%E5%8C%85%E4%B8%8E%E6%8B%86%E5%8C%85/">
+        <h2 class="post-title">TCP 粘包与拆包：TCP 是字节流，不是消息流</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -415,7 +402,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/8/21
+            2026/12/9
         </span>
         
         
@@ -423,7 +410,13 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
+            <p>写 Socket 程序的人几乎都遇到过这个怪现象：</p>
+<ul>
+<li>客户端发了两次 “hello” 和 “world”，服务端一次读到了 “helloworld”</li>
+<li>客户端发了一次长消息，服务端分两次才读完</li>
+</ul>
+<p>这就是所谓的”粘包”和”拆包”。</p>
+<p>但先说结论：<strong>这不是 TCP 的 bug，是使用者的误解。</strong> 理解这一点，问题就解决了一半。</p>
             
         </div>
     </div>
@@ -437,16 +430,11 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%AD%98%E5%82%A8/" style="color: #00a596">存储</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/08/21/Android%20KV%E6%8C%81%E4%B9%85%E5%8C%96%E5%AD%98%E5%82%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/TCP%E7%B2%98%E5%8C%85%E4%B8%8E%E6%8B%86%E5%8C%85/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -471,7 +459,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/9/">

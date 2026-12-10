@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/12/08/%E7%AB%AF%E5%8F%A3%E4%B8%8ESocket/">
-        <h2 class="post-title">端口与 Socket：一台主机怎么区分几十个连接</h2>
+    <a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/">
+        <h2 class="post-title">进程调度：调度方式与经典算法</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/14
         </span>
         
         
@@ -210,9 +210,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>数据包到了服务器，IP 头里只有一个目的 IP。但这台服务器上同时跑着网站、数据库、SSH、消息队列……</p>
-<p><strong>包该交给谁？</strong></p>
-<p>答案你肯定听过：端口。但”端口”到底是什么、为什么一个 80 端口能同时服务几万个客户端，这两个问题很多人说不清。</p>
+            <p>作业调度把作业搬进了内存，变成了进程。但从这一刻起，真正的忙碌才开始：内存里一堆进程都举着手说”我要 CPU”，而 CPU 只有一个。</p>
+<p>这一级调度每秒要做几百次决定，直接决定你的手机卡不卡、音乐断不断、点击有没有延迟。</p>
             
         </div>
     </div>
@@ -226,25 +225,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/%E7%AB%AF%E5%8F%A3%E4%B8%8ESocket/" class="go-post">阅读全文</a>
+    <a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/ICMP%E4%B8%8EMTU%E5%88%86%E7%89%87/">
-        <h2 class="post-title">ICMP 与 MTU 分片：ping 和 traceroute 是怎么实现的</h2>
+    <a href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/">
+        <h2 class="post-title">作业调度：作业状态与作业调度算法</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -252,7 +261,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/13
         </span>
         
         
@@ -260,8 +269,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p><code>ping</code> 谁都会用，<code>traceroute</code> 很多人用过但说不清原理。它们俩都不传业务数据，却能把网络的”体检报告”给你。</p>
-<p>这一篇讲三个方面：ICMP 是什么、ping 和 traceroute 靠什么工作、以及 MTU 分片为什么会成为一个麻烦事。</p>
+            <p>上一篇把三级调度的框架搭好了：高级调度决定谁进内存。这一篇专门拆开这一级，看它到底在挑什么、挑的时候有哪些套路。</p>
+<p>别急着觉得”作业调度”是老古董。你在服务器上跑一个批量任务、手机深夜自动备份相册，背后都是同一套取舍：先来的先干，还是短的先干？</p>
             
         </div>
     </div>
@@ -275,25 +284,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/ICMP%E4%B8%8EMTU%E5%88%86%E7%89%87/" class="go-post">阅读全文</a>
+    <a href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/NAT%E4%B8%8E%E7%A7%81%E7%BD%91%E5%9C%B0%E5%9D%80/">
-        <h2 class="post-title">NAT 与私网地址：几十台设备怎么共用一个公网 IP</h2>
+    <a href="/2026/12/13/%E8%B0%83%E5%BA%A6%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%89%E7%BA%A7%E8%B0%83%E5%BA%A6%E4%B8%8E%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/">
+        <h2 class="post-title">调度是什么：三级调度与性能指标</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -301,7 +320,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/13
         </span>
         
         
@@ -309,9 +328,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>家里手机、电脑、电视、扫地机器人全都连着 WiFi，但运营商只给了你一个公网 IP。</p>
-<p>一个 IP 怎么同时服务几十台设备？数据回来的时候，又怎么知道该给哪一台？</p>
-<p>这就是 NAT 要解决的问题。它不算优雅，但撑起了整个 IPv4 互联网。</p>
+            <p>前面几篇我们认识了进程：程序跑起来就有了进程，进程有状态、有队列。可问题来了——就绪队列里排着一堆进程，CPU 只有一个，到底让谁先跑？</p>
+<p>这个”谁先跑”的决定，就是<strong>调度</strong>。这一篇先把框架搭起来：调度在决定什么，为什么分三级，以及怎么判断调度做得好不好。</p>
             
         </div>
     </div>
@@ -325,25 +343,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/NAT%E4%B8%8E%E7%A7%81%E7%BD%91%E5%9C%B0%E5%9D%80/" class="go-post">阅读全文</a>
+    <a href="/2026/12/13/%E8%B0%83%E5%BA%A6%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%89%E7%BA%A7%E8%B0%83%E5%BA%A6%E4%B8%8E%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/%E8%B7%AF%E7%94%B1%E8%A1%A8%E4%B8%8E%E6%9C%80%E9%95%BF%E5%89%8D%E7%BC%80%E5%8C%B9%E9%85%8D/">
-        <h2 class="post-title">路由表与最长前缀匹配：路由器怎么决定下一跳</h2>
+    <a href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/">
+        <h2 class="post-title">线程：为什么进程里还要分线程</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -351,7 +379,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/13
         </span>
         
         
@@ -359,9 +387,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>数据包到了路由器，路由器要做一个决定：<strong>从哪个口发出去，交给谁。</strong></p>
-<p>这个决定全靠路由表。但路由表里通常有几万甚至几十万条记录，匹配规则如果靠”逐条比对”，转发性能根本撑不住。</p>
-<p>这一篇讲清楚路由表长什么样、”最长前缀匹配”怎么算、以及 RIP&#x2F;OSPF&#x2F;BGP 各自在什么位置。</p>
+            <p>上一篇讲进程通信，你会发现一个规律：进程之间传个数据，要么靠共享内存自己管同步，要么走内核复制一遍，都不轻松。</p>
+<p>那如果我就是想在一个程序里”同时干三件事”呢？开三个进程？代价太大了——每个都要独立内存、独立地址空间，切换一次还得换页表。</p>
+<p>有没有更轻量的”执行流”，能共享同一份数据，又不需要那么重的切换？有，这就是<strong>线程</strong>。</p>
             
         </div>
     </div>
@@ -375,25 +403,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/%E8%B7%AF%E7%94%B1%E8%A1%A8%E4%B8%8E%E6%9C%80%E9%95%BF%E5%89%8D%E7%BC%80%E5%8C%B9%E9%85%8D/" class="go-post">阅读全文</a>
+    <a href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/">
-        <h2 class="post-title">ARP 与 MAC：同一局域网内怎么找到对方</h2>
+    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E3%80%81%E6%B6%88%E6%81%AF%E7%BC%93%E5%86%B2%E4%B8%8E%E4%BF%A1%E7%AE%B1/">
+        <h2 class="post-title">进程通信：共享内存、消息缓冲与信箱</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -401,7 +439,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/12
         </span>
         
         
@@ -409,8 +447,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇算出了”目标在哪个网段”。但知道网段没用，数据总得真的从网卡发出去。</p>
-<p>问题来了：网卡只能把帧发给<strong>同一根线、同一个 WiFi 里的邻居</strong>，它不认识 IP 地址。这一篇讲清楚：IP 怎么找到隔壁设备的物理地址，以及为什么跨网段时目的 MAC 根本不是最终目标。</p>
+            <p>上一篇讲信号量，进程之间终于能”打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
+<p>但信号量只能表达”有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
+<p>更根本的障碍是：<strong>每个进程的内存空间是隔开的，谁也看不见谁的数据。</strong></p>
+<p>这一篇讲进程之间怎么真正把数据搬过去。</p>
             
         </div>
     </div>
@@ -424,11 +464,21 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/" class="go-post">阅读全文</a>
+    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E3%80%81%E6%B6%88%E6%81%AF%E7%BC%93%E5%86%B2%E4%B8%8E%E4%BF%A1%E7%AE%B1/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -453,7 +503,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/5/">

@@ -1,0 +1,647 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>文件系统概述：文件、分类与逻辑结构 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">文件系统概述：文件、分类与逻辑结构</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-16
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.1k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>前面几章我们一直在内存里折腾：进程怎么排队上 CPU，内存怎么分块，页面怎么换进换出。</p>
+<p>但内存有个致命毛病——断电就没了。真正要长期留下来的东西，得放到磁盘上。</p>
+<p>可磁盘本身很笨，它只认块号，不认名字。你没法跟它说”把那个报告给我”，只能说”读第 1024 块”。</p>
+<p>中间的翻译工作，就是<strong>文件系统</strong>干的。这一篇先讲清楚最基本的问题：文件是什么，文件系统替我们做了什么。</p>
+<span id="more"></span>
+
+<h2 id="一、为什么需要文件系统"><a href="#一、为什么需要文件系统" class="headerlink" title="一、为什么需要文件系统"></a>一、为什么需要文件系统</h2><h3 id="1-1-磁盘只是一堆格子"><a href="#1-1-磁盘只是一堆格子" class="headerlink" title="1.1 磁盘只是一堆格子"></a>1.1 磁盘只是一堆格子</h3><p>在文件系统眼里，磁盘就是被切成一个个大小相同的小格子，这叫<strong>磁盘块</strong>（block），常见大小是 4KB。</p>
+<p>每块有个编号，从 0 排到最后。裸盘能提供的操作只有两个：读第 N 块、写第 N 块。</p>
+<p>没有”文件”，也没有”名字”。</p>
+<h3 id="1-2-用户想要的是”按名字”"><a href="#1-2-用户想要的是”按名字”" class="headerlink" title="1.2 用户想要的是”按名字”"></a>1.2 用户想要的是”按名字”</h3><p>用户想干的事，和裸盘能提供的能力，中间差着十万八千里：</p>
+<table>
+<thead>
+<tr>
+<th>用户想说的</th>
+<th>裸盘听到的是</th>
+<th>麻烦在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>打开 report.txt</td>
+<td>读第几块？</td>
+<td>没人知道这文件在哪</td>
+</tr>
+<tr>
+<td>这个文件多大</td>
+<td>读多少块？</td>
+<td>长度信息没地方存</td>
+</tr>
+<tr>
+<td>只有我能改它</td>
+<td>——</td>
+<td>磁盘不认识”谁”</td>
+</tr>
+<tr>
+<td>删掉这个文件</td>
+<td>标记哪些块为空？</td>
+<td>不知道该释放哪几块</td>
+</tr>
+</tbody></table>
+<p>如果每个程序都自己记一套”我的文件在第几块到第几块”，用不了多久磁盘就乱成一锅粥：A 以为第 100 块是空的，B 正往里写，两边互相覆盖。</p>
+<h3 id="1-3-文件系统就是中间那一层"><a href="#1-3-文件系统就是中间那一层" class="headerlink" title="1.3 文件系统就是中间那一层"></a>1.3 文件系统就是中间那一层</h3><blockquote>
+<p>文件系统：操作系统里负责管理磁盘上数据的那一层，它把”一堆块”包装成”一堆有名字的文件”。</p>
+</blockquote>
+<p>打个比方：仓库里堆满货架格子，格子本身没有名字。文件系统就是那个管理员，手里有一本账，记着”3 号货架第 2 层放的是张三的行李箱，占 3 格”。你报名字，他查账，然后带你去取。</p>
+<p>有了这一层，用户再也不用关心块号。</p>
+<h2 id="二、文件到底是什么"><a href="#二、文件到底是什么" class="headerlink" title="二、文件到底是什么"></a>二、文件到底是什么</h2><h3 id="2-1-一句话定义"><a href="#2-1-一句话定义" class="headerlink" title="2.1 一句话定义"></a>2.1 一句话定义</h3><blockquote>
+<p>文件：具有文件名的一组相关信息的集合。</p>
+</blockquote>
+<p>两个关键词：<strong>一组相关信息</strong>（可以是一段文字、一张照片、一段代码，本质都是字节）、<strong>具有文件名</strong>（能被叫出来，而不是一堆匿名块）。</p>
+<p>生活里的类比：文件就是一个贴着标签的收纳箱。箱子里的东西是数据，标签是文件名，放在哪个位置由管理员记账。</p>
+<h3 id="2-2-文件有哪些属性"><a href="#2-2-文件有哪些属性" class="headerlink" title="2.2 文件有哪些属性"></a>2.2 文件有哪些属性</h3><p>光有名字不够，系统还要在内部记一堆信息，统称<strong>文件属性</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>说明</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>名字</td>
+<td>给人看的字符串</td>
+<td>report.txt</td>
+</tr>
+<tr>
+<td>标识符</td>
+<td>给系统看的唯一编号</td>
+<td>Linux 的 inode 号</td>
+</tr>
+<tr>
+<td>类型</td>
+<td>目录、普通文件、设备文件</td>
+<td>-、d、c</td>
+</tr>
+<tr>
+<td>位置</td>
+<td>数据存放在哪些磁盘块</td>
+<td>块 100、101、102</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>当前占多少字节</td>
+<td>20480 字节</td>
+</tr>
+<tr>
+<td>保护</td>
+<td>谁能读、谁能写、谁能执行</td>
+<td>rwxr-xr–</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>创建、修改、访问时间</td>
+<td>三个时间戳</td>
+</tr>
+<tr>
+<td>所有者</td>
+<td>这个文件归谁</td>
+<td>用户 tom</td>
+</tr>
+</tbody></table>
+<p>这些属性不放在文件数据里，而是单独存在一个结构中。后面讲目录会看到，那就是<strong>文件控制块（FCB）</strong>。</p>
+<h3 id="2-3-名字和扩展名"><a href="#2-3-名字和扩展名" class="headerlink" title="2.3 名字和扩展名"></a>2.3 名字和扩展名</h3><p>别把”扩展名”当成文件类型本身，它只是个提示：</p>
+<ul>
+<li>Windows 主要靠扩展名判断类型，把 .exe 改名会”打不开”</li>
+<li>Linux 主要看文件内容里的魔数，改扩展名不影响执行</li>
+<li>Android 上层按后缀猜 MIME 类型，再决定用哪个 App 打开</li>
+</ul>
+<h2 id="三、文件怎么分类"><a href="#三、文件怎么分类" class="headerlink" title="三、文件怎么分类"></a>三、文件怎么分类</h2><p>分类不是为了背概念，而是理解”不同类型的文件待遇不同”。</p>
+<p><strong>按用途分：</strong></p>
+<ul>
+<li><strong>系统文件</strong>：操作系统自己用的，内核镜像、驱动模块、系统库</li>
+<li><strong>用户文件</strong>：用户创建、自己负责的，文档、照片、代码</li>
+<li><strong>库文件</strong>：给程序调用的现成功能，.so、.dll、.a</li>
+</ul>
+<p><strong>按数据形式分：</strong></p>
+<ul>
+<li><strong>源文件</strong>：人写的代码，还没翻译，如 main.c</li>
+<li><strong>目标文件</strong>：编译完但没链接的机器码，如 main.o</li>
+<li><strong>可执行文件</strong>：链接完成、能直接跑的，如 a.out、dex</li>
+</ul>
+<p>这三个其实是一条流水线：源文件 → 目标文件 → 可执行文件。</p>
+<p><strong>按存取控制分：</strong></p>
+<ul>
+<li><strong>只读文件</strong>：只能读，如配置、证书</li>
+<li><strong>读写文件</strong>：能读能改，如用户文档</li>
+<li><strong>可执行文件</strong>：能加载运行，如程序</li>
+</ul>
+<p>注意”可执行”和”只读”不冲突：程序文件通常既只读又可执行，改了就不安全了。</p>
+<h2 id="四、文件系统管哪五件事"><a href="#四、文件系统管哪五件事" class="headerlink" title="四、文件系统管哪五件事"></a>四、文件系统管哪五件事</h2><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>要解决的问题</th>
+<th>通俗说法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组织</td>
+<td>文件怎么放、目录怎么建</td>
+<td>建仓库、划货架</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>数据块怎么分配、怎么回收</td>
+<td>分配格子、收回格子</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>按名字怎么快速找到文件</td>
+<td>查账本</td>
+</tr>
+<tr>
+<td>共享</td>
+<td>多个程序怎么用同一个文件</td>
+<td>一把钥匙配多把</td>
+</tr>
+<tr>
+<td>保护</td>
+<td>谁可以读、谁可以写</td>
+<td>门禁</td>
+</tr>
+</tbody></table>
+<p>这五件事正好对应本章后面几篇：组织和检索归目录管，存储归空闲空间管理管，共享和保护归文件使用与安全管。</p>
+<h2 id="五、文件的逻辑结构"><a href="#五、文件的逻辑结构" class="headerlink" title="五、文件的逻辑结构"></a>五、文件的逻辑结构</h2><h3 id="5-1-什么叫逻辑结构"><a href="#5-1-什么叫逻辑结构" class="headerlink" title="5.1 什么叫逻辑结构"></a>5.1 什么叫逻辑结构</h3><p>逻辑结构回答的是：<strong>站在用户角度，文件内部是怎么组织的？</strong></p>
+<p>注意是用户角度。用户不关心数据落在哪块磁盘，只关心”能不能方便地找到我要的那条记录”。</p>
+<h3 id="5-2-无结构流式文件"><a href="#5-2-无结构流式文件" class="headerlink" title="5.2 无结构流式文件"></a>5.2 无结构流式文件</h3><p>文件就是一串连续字节，内部没有任何划分。</p>
+<ul>
+<li>优点：极其灵活，想怎么解释都行</li>
+<li>缺点：系统不知道里面有什么，检索全靠自己</li>
+<li>典型：文本、图片、可执行文件，以及 Linux 里几乎所有文件</li>
+</ul>
+<p>你用记事本打开 txt，系统并不会告诉你”第 3 行是什么”，它只是把字节交给你，怎么分行是你自己的事。</p>
+<h3 id="5-3-顺序文件"><a href="#5-3-顺序文件" class="headerlink" title="5.3 顺序文件"></a>5.3 顺序文件</h3><p>把内容切成一条条<strong>记录</strong>，按顺序一个接一个排。比如成绩文件：第 0 条”张三 90”，第 1 条”李四 85”。</p>
+<ul>
+<li>定长记录：每条一样长，想读第 5 条直接算偏移量跳过去，很快</li>
+<li>变长记录：每条长度不同，只能从头一条条数，很慢</li>
+<li>适合：批量从头处理一遍，比如统计全班成绩</li>
+<li>不适合：按关键字随机查某个人</li>
+</ul>
+<h3 id="5-4-索引文件"><a href="#5-4-索引文件" class="headerlink" title="5.4 索引文件"></a>5.4 索引文件</h3><p>顺序文件按内容查太慢，于是<strong>另外建一张索引表</strong>，存”关键字 → 记录位置”，并按关键字排好序。</p>
+<p>查”李四”，先在索引表里翻到李四，直接跳到对应记录，不用从头数。</p>
+<ul>
+<li>优点：按关键字查很快，索引表还能二分查</li>
+<li>缺点：索引表占空间，增删记录时它也得跟着改</li>
+<li>适合：记录多、经常随机查的场景，比如数据库索引</li>
+</ul>
+<h3 id="5-5-索引顺序文件"><a href="#5-5-索引顺序文件" class="headerlink" title="5.5 索引顺序文件"></a>5.5 索引顺序文件</h3><p>索引表太大会不好管：一百万条记录就有一百万个索引项。</p>
+<p>折中办法是<strong>分组，每组只给第一条建索引</strong>。比如每 100 条一组，索引项立刻缩到一万个。查的时候先定位到”大概在哪一组”，再在组内顺序扫。</p>
+<p>这就是”分块查找”：比纯顺序快得多，索引又比纯索引小得多。</p>
+<h3 id="5-6-四种结构对比"><a href="#5-6-四种结构对比" class="headerlink" title="5.6 四种结构对比"></a>5.6 四种结构对比</h3><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>内部有划分吗</th>
+<th>随机查某条</th>
+<th>索引开销</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>流式文件</td>
+<td>没有，纯字节</td>
+<td>只能自己解析</td>
+<td>无</td>
+<td>文本、图片、程序</td>
+</tr>
+<tr>
+<td>顺序文件</td>
+<td>有，按记录排</td>
+<td>定长可以，变长不行</td>
+<td>无</td>
+<td>日志、批量处理</td>
+</tr>
+<tr>
+<td>索引文件</td>
+<td>有，另建索引</td>
+<td>很快</td>
+<td>大</td>
+<td>数据库表</td>
+</tr>
+<tr>
+<td>索引顺序文件</td>
+<td>有，分组加索引</td>
+<td>中等</td>
+<td>中等</td>
+<td>大型主文件</td>
+</tr>
+</tbody></table>
+<h2 id="六、逻辑结构和物理结构不是一回事"><a href="#六、逻辑结构和物理结构不是一回事" class="headerlink" title="六、逻辑结构和物理结构不是一回事"></a>六、逻辑结构和物理结构不是一回事</h2><p>同一个文件为什么有两套结构？因为看的人不一样。</p>
+<ul>
+<li><strong>逻辑结构</strong>：用户和程序看到的，关心”文件里怎么排”</li>
+<li><strong>物理结构</strong>：磁盘关心的，关心”数据块落在哪”</li>
+</ul>
+<p>一个 10KB 的文本文件，用户看到的是一段连续字符流；磁盘上它可能被拆成 3 个不连续的块，散落各处。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;用户：打开 report.txt，读第 3 行&quot;] --&gt; B[&quot;文件系统：按名字去目录里查&quot;]
+    B --&gt; C[&quot;目录里找到这个文件的记录 FCB&quot;]
+    C --&gt; D[&quot;记录里写着：数据在磁盘第 100、105、230 块&quot;]
+    D --&gt; E[&quot;磁盘驱动：分别读这三块&quot;]
+    E --&gt; F[&quot;文件系统把三块拼成一段连续字节流&quot;]
+    F --&gt; G[&quot;用户：看到一个完整文件&quot;]
+</code></pre>
+<p>这张图说明一件事：<strong>逻辑结构是文件系统表演给用户看的，物理结构才是磁盘上的真相。</strong> 用户永远看不到那些零散的块号。</p>
+<h2 id="七、Android-和-Linux-里的影子"><a href="#七、Android-和-Linux-里的影子" class="headerlink" title="七、Android 和 Linux 里的影子"></a>七、Android 和 Linux 里的影子</h2><p>概念不是纸上谈兵，你手里的设备每天都在用：</p>
+<ul>
+<li>Linux 里”一切皆文件”，连 &#x2F;dev 下的设备也能 read&#x2F;write</li>
+<li>&#x2F;proc&#x2F;cpuinfo 读出来是文本，内容其实由内核临时生成</li>
+<li>手机 &#x2F;data&#x2F;data&#x2F;包名&#x2F;files 下的文件只有本 App 能读，这是文件保护</li>
+<li>相册 App 能读到相机 App 拍的照片，这是文件共享</li>
+<li>手机设置里显示”已用 87GB”，这是文件系统在统计已分配块</li>
+</ul>
+<p>Linux 用 ext4，Android 数据分区常见 ext4 或 f2fs。它们的逻辑结构都是流式文件，物理结构各有安排——这正是下一篇的内容。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>磁盘只是一堆带编号的块，<strong>文件系统把它包装成有名字的文件</strong></li>
+<li>文件是一组相关信息的集合，除名字外还要记位置、大小、权限、时间等属性</li>
+<li>分类看角度：按用途、按数据形式、按存取控制，各有各的管理策略</li>
+<li>五大功能：<strong>组织、存储、检索、共享、保护</strong></li>
+<li>逻辑结构有四类：<strong>流式、顺序、索引、索引顺序</strong>，本质是检索速度与空间开销的取舍</li>
+<li>逻辑结构面向用户，物理结构面向磁盘，两者可以完全不同</li>
+</ol>
+<p>下一篇钻进磁盘内部，看看文件的数据块到底是怎么摆放的。</p>
+<p>下一篇：<a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%9A%84%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%88%86%E9%85%8D/" title="文件的物理结构：连续、链接与索引分配">文件的物理结构：连续、链接与索引分配</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%9A%84%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%88%86%E9%85%8D/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">文件的物理结构：连续、链接与索引分配</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/16/%E5%88%86%E6%AE%B5%E4%B8%8E%E6%AE%B5%E9%A1%B5%E5%BC%8F%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">分段与段页式：两种切分方式的区别</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

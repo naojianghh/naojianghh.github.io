@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>进程通信：共享内存、消息缓冲与信箱 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">进程通信：共享内存、消息缓冲与信箱</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-12
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.8k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲信号量，进程之间终于能”打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
+<p>但信号量只能表达”有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
+<p>更根本的障碍是：<strong>每个进程的内存空间是隔开的，谁也看不见谁的数据。</strong></p>
+<p>这一篇讲进程之间怎么真正把数据搬过去。</p>
+<span id="more"></span>
+
+<h2 id="一、进程通信要解决什么问题"><a href="#一、进程通信要解决什么问题" class="headerlink" title="一、进程通信要解决什么问题"></a>一、进程通信要解决什么问题</h2><p>这里有两条前提。</p>
+<p>第一，<strong>进程之间确实需要交换数据</strong>。浏览器把网址传给网络进程，输入法把选好的字传给聊天应用，都是这个需求。</p>
+<p>第二，<strong>进程的地址空间是隔离的</strong>。这是操作系统有意设计的：A 不能直接读 B 的内存，否则一个程序写错地址就能毁掉别人。隔离保证了安全，但带来一个问题：<strong>想传数据，没有合法通道。</strong> 好比两户人家住同一栋楼，门都锁着，墙是实心的：想说话可以隔墙喊，但只能喊”开饭了”这种简短信息；想送东西，得走楼道，或者提前在墙上开个口子。</p>
+<h3 id="1-1-三类方案"><a href="#1-1-三类方案" class="headerlink" title="1.1 三类方案"></a>1.1 三类方案</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>思路</th>
+<th>速度</th>
+<th>同步责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共享存储</td>
+<td>划出一块大家都看得见的内存</td>
+<td>最快</td>
+<td>使用者自己管</td>
+</tr>
+<tr>
+<td>消息传递</td>
+<td>系统当邮局，帮忙送</td>
+<td>较慢</td>
+<td>系统管</td>
+</tr>
+<tr>
+<td>管道</td>
+<td>一条单向的数据流</td>
+<td>中等</td>
+<td>系统管</td>
+</tr>
+</tbody></table>
+<h2 id="二、共享存储：最快的办法"><a href="#二、共享存储：最快的办法" class="headerlink" title="二、共享存储：最快的办法"></a>二、共享存储：最快的办法</h2><p>既然大家看不见彼此的内存，那就<strong>由操作系统划出一块公共区域</strong>，允许指定的进程把它映射进自己的地址空间。</p>
+<p>这块区域不属于谁，谁都能读写，所以叫<strong>共享存储区</strong>。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;进程 A 的地址空间&quot;] --&gt; M[&quot;共享存储区&lt;br/&gt;同一块物理内存&quot;]
+    B[&quot;进程 B 的地址空间&quot;] --&gt; M
+    M --&gt; D[&quot;数据不复制&lt;br/&gt;双方直接读写&quot;]
+</code></pre>
+<p><strong>为什么最快？因为根本没有搬运数据。</strong> A 往共享区写一个字节，B 立刻就能读到同一个字节，没有复制、没有内核中转。</p>
+<p>对比消息传递：要先把数据从 A 拷进内核缓冲区，再从内核拷到 B，<strong>两次复制、两次陷入内核</strong>。所以共享存储适合大量、高频的数据交换。</p>
+<p><strong>代价是同步得自己管。</strong> 公共区域没人维持秩序，两个进程同时读写就出错。这时候前面讲的东西派上用场：用信号量保证同时只有一个人写，用读写锁允许多读一写，用条件变量通知”数据准备好了”。</p>
+<p><strong>一句话：共享存储是”性能换复杂度”。</strong></p>
+<p>Linux 里的做法有 <code>shmget</code> &#x2F; <code>shmat</code>（System V 那套），也有 <code>/dev/shm</code> 加 mmap。Android 里大量用 <code>mmap</code>：图形缓冲区就是 App 和系统合成进程共享同一块内存，避免每帧都拷一张大图。</p>
+<h2 id="三、消息传递：让系统当邮局"><a href="#三、消息传递：让系统当邮局" class="headerlink" title="三、消息传递：让系统当邮局"></a>三、消息传递：让系统当邮局</h2><p>消息传递有两条路线：</p>
+<ul>
+<li><strong>消息缓冲</strong>：直接把消息挂到对方的消息队列上，消息是一次性的</li>
+<li><strong>信箱</strong>：建一个长期存在的信箱，双方往里放、往外取</li>
+</ul>
+<p>前者像”发快递”，后者像”设一个公共邮箱”。</p>
+<h3 id="3-1-消息缓冲的四个步骤"><a href="#3-1-消息缓冲的四个步骤" class="headerlink" title="3.1 消息缓冲的四个步骤"></a>3.1 消息缓冲的四个步骤</h3><pre><code class="mermaid">sequenceDiagram
+    participant S as 发送进程
+    participant K as 内核
+    participant Q as 接收方队列
+    participant R as 接收进程
+    S-&gt;&gt;K: 申请一个消息缓冲区
+    K--&gt;&gt;S: 返回空闲缓冲区
+    S-&gt;&gt;S: 把数据写进缓冲区
+    S-&gt;&gt;K: 发送，挂到 R 的队列
+    K-&gt;&gt;Q: 入队
+    R-&gt;&gt;K: 接收消息
+    K-&gt;&gt;Q: 从队头取一个
+    K--&gt;&gt;R: 拷贝到 R 的空间，释放缓冲区
+</code></pre>
+<ol>
+<li><strong>申请缓冲区</strong>：发送方从系统的空闲池里拿一块</li>
+<li><strong>写入数据</strong>：把要发的内容填进去</li>
+<li><strong>挂到队列</strong>：接到接收方消息队列的尾部</li>
+<li><strong>接收方取走</strong>：从队头取，数据拷进自己的空间，缓冲区还回去</li>
+</ol>
+<h3 id="3-2-这里也需要同步"><a href="#3-2-这里也需要同步" class="headerlink" title="3.2 这里也需要同步"></a>3.2 这里也需要同步</h3><p>消息队列本身是<strong>共享数据结构</strong>，多个进程可能同时往里挂、同时往外取。</p>
+<p>所以队列的入队和出队<strong>必须是原语</strong>，否则两个发送方同时挂消息，指针就乱了。</p>
+<p><strong>这就是那条铁律：只要有多方同时操作一份数据结构，就得有互斥。</strong></p>
+<h3 id="3-3-消息传递的好处"><a href="#3-3-消息传递的好处" class="headerlink" title="3.3 消息传递的好处"></a>3.3 消息传递的好处</h3><p>天然同步（队列空了接收方阻塞，满了发送方阻塞）；数据是复制过去的，发送方改自己那份不影响已发出的消息；可以跨机器。代价是复制开销和每次陷入内核。</p>
+<h3 id="3-4-阻塞还是不阻塞"><a href="#3-4-阻塞还是不阻塞" class="headerlink" title="3.4 阻塞还是不阻塞"></a>3.4 阻塞还是不阻塞</h3><p>发送和接收都有两种模式，这个细节很实用：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>阻塞发送</td>
+<td>信箱满了就等着，直到有空位</td>
+</tr>
+<tr>
+<td>非阻塞发送</td>
+<td>信箱满了立刻返回失败，发送方继续干别的</td>
+</tr>
+<tr>
+<td>阻塞接收</td>
+<td>信箱空了就等着，直到有消息</td>
+</tr>
+<tr>
+<td>非阻塞接收</td>
+<td>信箱空了立刻返回”没有”</td>
+</tr>
+</tbody></table>
+<p>选哪种看业务：不能丢消息就用阻塞，不能卡住就用非阻塞。</p>
+<h3 id="3-5-信箱通信"><a href="#3-5-信箱通信" class="headerlink" title="3.5 信箱通信"></a>3.5 信箱通信</h3><p>信箱可以理解成一个带编号的收件箱，结构分两部分：</p>
+<ul>
+<li><strong>信箱头</strong>：信箱标识、容量、当前消息数、队首队尾指针、拥有者</li>
+<li><strong>信箱体</strong>：一格一格的槽位，真正放消息的地方</li>
+</ul>
+<p>操作有四个：<strong>创建</strong>（申请信箱、设定容量）、<strong>发送</strong>（往指定信箱放一条）、<strong>接收</strong>（从指定信箱取一条）、<strong>撤销</strong>（收回资源，处理剩下没取的消息）。</p>
+<h2 id="四、管道：一条单向的水管"><a href="#四、管道：一条单向的水管" class="headerlink" title="四、管道：一条单向的水管"></a>四、管道：一条单向的水管</h2><p>管道就是一个<strong>由内核维护的缓冲区</strong>，一端写、一端读，先进先出。</p>
+<p>生活类比：一根水管，一头接水龙头，一头接水桶。水只能单向流，先灌进去的先流出来。</p>
+<p>它的几个特点：</p>
+<ul>
+<li><strong>单向</strong>：要么读端要么写端，要双向通常得两根</li>
+<li><strong>字节流</strong>：没有消息边界，读的人得自己判断”一条数据到哪儿结束”</li>
+<li><strong>有容量</strong>：写满了写进程阻塞，读空了读进程阻塞</li>
+<li><strong>多在亲缘进程之间</strong>：匿名管道通常只用于父子进程</li>
+</ul>
+<p>命令行里你天天在用：</p>
+<pre><code>ps aux | grep chrome
+</code></pre>
+<p><code>ps aux</code> 把结果写进管道，<code>grep chrome</code> 从管道里读，边读边过滤。<strong>两个独立进程，就这样把数据流串起来了。</strong></p>
+<p>Android 里 <code>Runtime.exec()</code> 启动子进程后，拿到的 <code>InputStream</code> 就是子进程输出管道的读端。</p>
+<h2 id="五、几种方式怎么选"><a href="#五、几种方式怎么选" class="headerlink" title="五、几种方式怎么选"></a>五、几种方式怎么选</h2><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>速度</th>
+<th>跨机器</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共享存储</td>
+<td>最快</td>
+<td>不能</td>
+<td>大量数据、高频交换，如图形缓冲区</td>
+</tr>
+<tr>
+<td>消息队列</td>
+<td>中等</td>
+<td>可以</td>
+<td>结构化消息、需要解耦</td>
+</tr>
+<tr>
+<td>信箱</td>
+<td>中等</td>
+<td>可以</td>
+<td>收发关系明确、需要多个信箱分流</td>
+</tr>
+<tr>
+<td>管道</td>
+<td>中等偏快</td>
+<td>不能</td>
+<td>父子进程间流式数据，如命令串联</td>
+</tr>
+<tr>
+<td>信号</td>
+<td>极快</td>
+<td>不能</td>
+<td>只通知”发生了某件事”，不传数据</td>
+</tr>
+</tbody></table>
+<p>关于信号要提醒一句：严格说<strong>它不算进程通信</strong>，因为它不传数据，只表示”发生了某件事”，比如 <code>SIGTERM</code> 让进程退出。记住它的定位：<strong>只传事件，不传内容。</strong></p>
+<h2 id="六、Android-里的两种典型实现"><a href="#六、Android-里的两种典型实现" class="headerlink" title="六、Android 里的两种典型实现"></a>六、Android 里的两种典型实现</h2><h3 id="6-1-Binder：消息传递思想的工程化"><a href="#6-1-Binder：消息传递思想的工程化" class="headerlink" title="6.1 Binder：消息传递思想的工程化"></a>6.1 Binder：消息传递思想的工程化</h3><p>Android 进程之间大量通信都走 Binder。比如你的应用要获取位置，就是通过 Binder 调用到系统服务里的。</p>
+<p>它本质还是消息传递，但做了不少工程优化：</p>
+<table>
+<thead>
+<tr>
+<th>Binder 的做法</th>
+<th>对应本篇的概念</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一次拷贝</td>
+<td>数据只拷一次进内核，接收方靠内存映射看见，省掉一次复制</td>
+</tr>
+<tr>
+<td>内核驱动统一转发</td>
+<td>内核当邮局，天然起到同步和保护作用</td>
+</tr>
+<tr>
+<td>用事务 ID 区分接口</td>
+<td>相当于消息里的”类型”，接收方据此分发</td>
+</tr>
+<tr>
+<td>以同步调用为主</td>
+<td>调用方阻塞等结果，就是阻塞式发送加阻塞式接收</td>
+</tr>
+</tbody></table>
+<p>所以 Binder 不是凭空冒出来的，它是”消息传递 + 共享内存优化”的组合体。</p>
+<h3 id="6-2-Handler：进程内的消息队列"><a href="#6-2-Handler：进程内的消息队列" class="headerlink" title="6.2 Handler：进程内的消息队列"></a>6.2 Handler：进程内的消息队列</h3><p>同一个应用里不同线程之间通常不走 Binder，而是用 Handler：<code>MessageQueue</code> 是一条消息链表，<code>sendMessage</code> 挂到队尾，<code>Looper.loop()</code> 循环从队头取，<code>handleMessage</code> 分发到业务代码。</p>
+<p><strong>你写 Android 时天天用的东西，底层就是课本上这个”消息缓冲队列”。</strong></p>
+<h2 id="七、一张图对比三种方式"><a href="#七、一张图对比三种方式" class="headerlink" title="七、一张图对比三种方式"></a>七、一张图对比三种方式</h2><pre><code class="mermaid">flowchart TD
+    subgraph SM[&quot;共享存储&quot;]
+        A1[&quot;进程 A&quot;] --&gt; R1[&quot;共享内存区&quot;]
+        B1[&quot;进程 B&quot;] --&gt; R1
+    end
+    subgraph MSG[&quot;消息传递&quot;]
+        A2[&quot;进程 A&quot;] --&gt; K2[&quot;内核缓冲区&quot;]
+        K2 --&gt; B2[&quot;进程 B&quot;]
+    end
+    subgraph PIPE[&quot;管道&quot;]
+        A3[&quot;进程 A 写端&quot;] --&gt; P3[&quot;内核环形缓冲区&quot;]
+        P3 --&gt; B3[&quot;进程 B 读端&quot;]
+    end
+</code></pre>
+<p>三者最本质的区别只有一句话：共享存储是<strong>数据不动，人过去看</strong>；消息传递是<strong>数据由系统搬过去</strong>；管道是<strong>数据顺着一条固定管道流过去</strong>。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>进程通信的障碍是<strong>地址空间隔离</strong>，通道必须由操作系统开</li>
+<li><strong>共享存储</strong>最快，因为没有复制；代价是同步要自己写</li>
+<li><strong>消息传递</strong>由内核当邮局：申请缓冲区 → 写入 → 挂队列 → 对方取走</li>
+<li>消息队列是共享结构，<strong>入队出队必须是原语</strong></li>
+<li><strong>信箱</strong> &#x3D; 信箱头 + 信箱体，有创建、发送、接收、撤销四个操作</li>
+<li><strong>管道</strong>是内核维护的单向字节流，写满或读空都会阻塞</li>
+<li>Android 里，<strong>Binder</strong> 是消息传递的工程化，<strong>Handler</strong> 是进程内消息队列</li>
+</ol>
+<p>到这儿，进程部分的主体内容就齐了：是什么、怎么管、怎么协作、怎么通信。</p>
+<p>但还有个大问题：<strong>同一个进程里想同时干好几件事怎么办？</strong> 多开进程太笨重，切换一次开销很大。</p>
+<p>下一篇讲一个更轻量的东西：线程。</p>
+<p>下一篇：<a href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/" title="线程：为什么进程里还要分线程">线程：为什么进程里还要分线程</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">线程：为什么进程里还要分线程</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/12/%E4%BF%A1%E5%8F%B7%E9%87%8F%E6%9C%BA%E5%88%B6%EF%BC%9AP%EF%BC%8FV%20%E6%93%8D%E4%BD%9C%E4%B8%8E%E7%BB%8F%E5%85%B8%E5%90%8C%E6%AD%A5%E9%97%AE%E9%A2%98/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">信号量机制：P/V 操作与经典同步问题</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

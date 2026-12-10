@@ -1,0 +1,731 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>设备驱动与 Android 的 HAL：操作系统怎么和硬件说话 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">设备驱动与 Android 的 HAL：操作系统怎么和硬件说话</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    14 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    5.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲了两件”让设备跑快点”的事：用缓冲抹平速度差，用调度让磁头少跑路。可那些讨论都建立在一个前提上——设备已经能被操作系统指挥了。</p>
+<p>问题是，操作系统怎么指挥一块它从没见过的硬件？同样叫”读一块数据”，硬盘、U 盘、触摸屏的做法完全不一样，谁把这些差异抹平的？</p>
+<p>答案就是<strong>设备驱动</strong>。这一篇先讲驱动在干什么，再看 Linux 怎么把设备伪装成文件，最后看 Android 为什么在驱动之上还要多盖一层 HAL，顺便把整个系列收个尾。</p>
+<span id="more"></span>
+
+<h2 id="一、驱动程序：操作系统和硬件之间的翻译"><a href="#一、驱动程序：操作系统和硬件之间的翻译" class="headerlink" title="一、驱动程序：操作系统和硬件之间的翻译"></a>一、驱动程序：操作系统和硬件之间的翻译</h2><h3 id="1-1-一个让人头大的假设"><a href="#1-1-一个让人头大的假设" class="headerlink" title="1.1 一个让人头大的假设"></a>1.1 一个让人头大的假设</h3><p>假设没有驱动，你想在程序里读硬盘上的一个字节，得自己干这些事：</p>
+<ul>
+<li>查这块硬盘的型号，翻它的手册</li>
+<li>往某个固定的 I&#x2F;O 端口写命令字，告诉它”我要读第几号柱面第几号扇区”</li>
+<li>轮询状态寄存器，看它读完了没有</li>
+<li>从数据寄存器里一个字节一个字节搬出来</li>
+</ul>
+<p>每一步都依赖具体型号。换块硬盘，代码全废。让每个写程序的人都干这个，计算机早就没人用了。</p>
+<p>所以有了驱动：<strong>把”怎么操作这块具体硬件”这件事，从内核里单独抽出来，写成一段专门的代码。</strong></p>
+<h3 id="1-2-驱动的定位"><a href="#1-2-驱动的定位" class="headerlink" title="1.2 驱动的定位"></a>1.2 驱动的定位</h3><p><strong>设备驱动程序</strong>是内核里（或用户空间里）的一段代码，它懂某一种硬件的脾气，对外提供一套<strong>统一的接口</strong>。</p>
+<p>打个比方：操作系统是个不懂外语的老板，硬件是个只会说方言的老师傅，驱动就是中间那个翻译。老板只管说”把这批货搬进仓库”，翻译负责把它转成老师傅听得懂的具体指令。</p>
+<p>这里有个重要的设计原则，叫<strong>策略与机制分离</strong>：操作系统管<strong>策略</strong>，也就是什么时候用设备、给谁用、用完怎么回收，对应设备分配、缓冲管理、磁盘调度、权限检查；驱动只管<strong>机制</strong>，也就是具体怎么让这块硬件动起来，比如写哪个寄存器、等哪个中断、延时多少微秒。</p>
+<p>上一篇讲的缓冲和电梯算法属于”策略”，跟具体是哪块硬盘无关；驱动只管”我说写这个扇区，你就得写进去”。两层分开，换硬件时只换驱动，上层逻辑一行不用改。</p>
+<h3 id="1-3-驱动要干的六件事"><a href="#1-3-驱动要干的六件事" class="headerlink" title="1.3 驱动要干的六件事"></a>1.3 驱动要干的六件事</h3><p>不管什么设备，驱动的活大致就这几样：</p>
+<table>
+<thead>
+<tr>
+<th>要做的事</th>
+<th>具体干什么</th>
+<th>生活类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>探测与初始化</td>
+<td>上电时认出这是什么设备、什么型号、什么参数</td>
+<td>新同事入职先登记信息</td>
+</tr>
+<tr>
+<td>映射寄存器</td>
+<td>把硬件的控制寄存器地址映射到内核能访问的地方</td>
+<td>拿到车间的钥匙</td>
+</tr>
+<tr>
+<td>注册中断</td>
+<td>告诉内核”这个设备出事时请通知我这个函数”</td>
+<td>留个手机号方便联系</td>
+</tr>
+<tr>
+<td>读写寄存器</td>
+<td>按手册规定往控制寄存器写命令、从数据寄存器取数据</td>
+<td>按操作规程按按钮</td>
+</tr>
+<tr>
+<td>响应中断</td>
+<td>中断来了，判断是不是自己的设备、处理完报告结果</td>
+<td>接到电话就干活</td>
+</tr>
+<tr>
+<td>向上提供统一接口</td>
+<td>把上面这些包装成 open&#x2F;read&#x2F;write&#x2F;ioctl</td>
+<td>对外只留一个窗口办事</td>
+</tr>
+</tbody></table>
+<p>外加一件容易被忽略的：<strong>电源管理</strong>。手机休眠时要让设备断电，唤醒时要恢复现场，这些也是驱动负责的。</p>
+<h2 id="二、Linux-的做法：一切皆文件"><a href="#二、Linux-的做法：一切皆文件" class="headerlink" title="二、Linux 的做法：一切皆文件"></a>二、Linux 的做法：一切皆文件</h2><h3 id="2-1-dev-下的那些”文件”"><a href="#2-1-dev-下的那些”文件”" class="headerlink" title="2.1 &#x2F;dev 下的那些”文件”"></a>2.1 &#x2F;dev 下的那些”文件”</h3><p>Linux 有一句名言：<strong>一切皆文件</strong>。设备也不例外。</p>
+<p>打开终端看一眼 <code>/dev</code>：</p>
+<pre><code class="bash">ls -l /dev/null /dev/zero /dev/tty /dev/sda
+</code></pre>
+<p>会看到类似这样的输出：</p>
+<pre><code class="text">crw-rw-rw- 1 root root   1,   3  /dev/null
+crw-rw-rw- 1 root root   1,   5  /dev/zero
+crw-rw-rw- 1 root root   5,   0  /dev/tty
+brw-rw---- 1 root disk   8,   0  /dev/sda
+</code></pre>
+<p>行首那个 <code>c</code> 和 <code>b</code> 很关键：<code>c</code> 是字符设备（character），<code>b</code> 是块设备（block）。中间那两列数字 <code>1, 3</code> 和 <code>8, 0</code>，就是主设备号和次设备号。</p>
+<p>好处非常直接：<strong>操作设备的方法，被退化成了操作文件的四个动作。</strong> 打开设备就是 <code>open(&quot;/dev/tty&quot;)</code>，读数据就是 <code>read(fd, buf, n)</code>，写数据就是 <code>write(fd, buf, n)</code>，用完 <code>close(fd)</code>——跟读写一个普通文件没有半点区别，连参数都一样。</p>
+<p>那设备那些五花八门的特殊操作怎么办？比如设置波特率、查询电池电量、控制闪光灯亮度——这些不是”读”也不是”写”。答案是一个专用系统调用：**<code>ioctl</code>**（I&#x2F;O control），它的作用是”把一条设备专有的命令原样传给驱动”。</p>
+<p>所以设备操作 &#x3D; 四个通用动作 + 一个万能的口子。程序员不用学一百种设备，只要会 open&#x2F;read&#x2F;write&#x2F;close&#x2F;ioctl 就够了。</p>
+<h3 id="2-2-主设备号和次设备号"><a href="#2-2-主设备号和次设备号" class="headerlink" title="2.2 主设备号和次设备号"></a>2.2 主设备号和次设备号</h3><p>那两个数字是驱动世界的”身份证号”：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>主设备号 major</th>
+<th>次设备号 minor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标识什么</td>
+<td>这是<strong>哪一类</strong>设备，对应<strong>哪个驱动</strong></td>
+<td>同类设备里<strong>具体是哪一个</strong></td>
+</tr>
+<tr>
+<td>作用</td>
+<td>内核据此找到对应的驱动程序</td>
+<td>驱动据此区分自己管的第几台设备</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>8 表示 SCSI&#x2F;SATA 磁盘这一类</td>
+<td>8,0 是整块盘，8,1 是第一个分区</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>部门编号</td>
+<td>部门里的工号</td>
+</tr>
+</tbody></table>
+<p>一块硬盘 <code>/dev/sda</code> 是 <code>8, 0</code>，它的第一个分区 <code>/dev/sda1</code> 是 <code>8, 1</code>。同一个驱动（主设备号都是 8），靠次设备号区分自己手里这么多”盘”和”分区”。</p>
+<p>这么多设备节点谁建的？现代 Linux 用 <code>devtmpfs</code> 自动建，内核发现一个设备就在 <code>/dev</code> 下挂一个节点，所以插上 U 盘就多了 <code>/dev/sdb</code>，不用手动 <code>mknod</code>。</p>
+<h3 id="2-3-一次读设备，走了几层"><a href="#2-3-一次读设备，走了几层" class="headerlink" title="2.3 一次读设备，走了几层"></a>2.3 一次读设备，走了几层</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;应用程序&lt;br/&gt;read 一个设备文件&quot;] --&gt; B[&quot;库函数与系统调用&lt;br/&gt;open / read / write / ioctl&quot;]
+    B --&gt; C[&quot;VFS 虚拟文件系统&lt;br/&gt;把设备也当成文件&quot;]
+    C --&gt; D[&quot;设备驱动&lt;br/&gt;file_operations 里登记的函数&quot;]
+    D --&gt; E[&quot;读写寄存器、处理中断&lt;br/&gt;和硬件打交道&quot;]
+    E --&gt; F[&quot;硬件设备&lt;br/&gt;磁盘、触摸屏、摄像头&quot;]
+    F --&gt;|&quot;中断通知&quot;| D
+    D --&gt;|&quot;返回结果&quot;| C
+    C --&gt;|&quot;拷贝数据&quot;| B
+</code></pre>
+<p>几个要点：</p>
+<ul>
+<li>**VFS 是那个”统一门面”**。它不认识具体硬件，只认”文件”这个模型，把 read 转给对应驱动的函数</li>
+<li><strong>驱动里挂着一堆函数指针</strong>。Linux 用 <code>struct file_operations</code> 这个结构体登记 open、read、write、ioctl 该调哪个函数，VFS 照着表调用</li>
+<li><strong>中断是反方向的路</strong>。CPU 不能一直轮询设备，所以设备干完活主动”喊一声”，驱动的中断处理函数被调用</li>
+</ul>
+<h3 id="2-4-字符设备和块设备"><a href="#2-4-字符设备和块设备" class="headerlink" title="2.4 字符设备和块设备"></a>2.4 字符设备和块设备</h3><p>这是设备的两大基本分类，区别在于”数据怎么进出”：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>字符设备</th>
+<th>块设备</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访问单位</td>
+<td>字节流，一个字节一个字节</td>
+<td>数据块，通常 512B &#x2F; 4KB</td>
+</tr>
+<tr>
+<td>能否随机访问</td>
+<td>一般只能顺序来</td>
+<td>可以随便跳到任意块</td>
+</tr>
+<tr>
+<td>有没有缓存</td>
+<td>通常没有，直接透传</td>
+<td>有页缓存和缓冲，可以合并请求</td>
+</tr>
+<tr>
+<td>典型例子</td>
+<td>键盘、鼠标、串口、<code>/dev/null</code>、触摸屏</td>
+<td>硬盘、U 盘、SSD、SD 卡</td>
+</tr>
+<tr>
+<td>行首标识</td>
+<td><code>c</code></td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td>访问方式</td>
+<td>open&#x2F;read&#x2F;write&#x2F;ioctl</td>
+<td>和字符设备一样，只是内核在中间做了缓冲和调度</td>
+</tr>
+</tbody></table>
+<p>关键差别是：<strong>块设备的数据要经过页缓存，所以能被缓冲、被合并、被调度</strong>；字符设备是”来多少走多少”的流水线。</p>
+<p>这也解释了上一篇的位置：缓冲池、电梯算法这些，服务的主要就是块设备。</p>
+<h2 id="三、驱动在内核里长什么样"><a href="#三、驱动在内核里长什么样" class="headerlink" title="三、驱动在内核里长什么样"></a>三、驱动在内核里长什么样</h2><p>不用写驱动，但知道几个名词，看资料时不会发懵。</p>
+<p><strong>驱动是一个内核模块。</strong> 文件名通常以 <code>.ko</code> 结尾（kernel object），可以运行时加载卸载：</p>
+<pre><code class="bash">insmod hello.ko      # 加载
+lsmod                # 看已经加载了哪些
+rmmod hello          # 卸载
+dmesg | tail         # 看内核日志里驱动打印的消息
+</code></pre>
+<p><strong>驱动靠设备树认出硬件。</strong> ARM 平台上，板子上有什么设备、接在哪个地址、用哪个中断号，都写在一个叫<strong>设备树</strong>（Device Tree，<code>.dts</code>&#x2F;<code>.dtb</code>）的文件里。驱动里写一个 <code>compatible</code> 字符串，比如 <code>&quot;vendor,lcd-panel&quot;</code>，内核启动时把设备树里的节点和驱动一一对上号，这就叫”匹配”。这解决了”同一份内核要支持几百种板子”的问题。</p>
+<p><strong>中断处理函数有纪律。</strong> 中断上下文里不能睡眠（不能等 I&#x2F;O、不能申请可能阻塞的内存），因为中断期间系统还有很多事等着。活儿多的驱动会把重活推到”下半部”（softirq、tasklet、工作队列）慢慢做。这是初学者看驱动代码最容易困惑的地方。</p>
+<p><strong>不是所有驱动都在内核里。</strong> 用户空间也能写驱动，比如 UIO、FUSE（把文件系统搬到用户态）、libusb。这样写起来安全（崩了不影响内核）、调试方便，代价是性能差一点、能力受限。**Android 的 HAL，本质上就是”用户空间的驱动”**——记住这句，下一节全靠它。</p>
+<h2 id="四、Android-为什么还要加一层-HAL"><a href="#四、Android-为什么还要加一层-HAL" class="headerlink" title="四、Android 为什么还要加一层 HAL"></a>四、Android 为什么还要加一层 HAL</h2><h3 id="4-1-如果只有驱动，会怎样"><a href="#4-1-如果只有驱动，会怎样" class="headerlink" title="4.1 如果只有驱动，会怎样"></a>4.1 如果只有驱动，会怎样</h3><p>按理说 Linux 有了驱动，Android 直接用就行了，为什么还要发明一个 HAL（Hardware Abstraction Layer，硬件抽象层）？</p>
+<p>因为 Android 面对的是完全不同的现实：<strong>手机厂商既多又各怀心事。</strong></p>
+<p>三个原因，一个比一个现实：</p>
+<p><strong>第一，厂商不愿意开源。</strong> 摄像头 HAL 里有大量厂商调好的画质参数、降噪算法、双摄同步逻辑，这些是核心竞争力。驱动可以给，这些不能给。</p>
+<p><strong>第二，许可证要隔离。</strong> Linux 内核是 GPLv2，内核里的代码一般要开源。而用户空间可以用 Apache 2.0 这类宽松许可。把厂商的实现放在用户空间，就不必被迫公开。</p>
+<p><strong>第三，上层需要一个统一接口。</strong> 不管底下是高通还是联发科的摄像头，App 调的 <code>CameraManager</code> 必须一模一样。差异必须挡在某一层之下。</p>
+<p>HAL 就是答案：<strong>内核里只留”能跑起来”的最小驱动，真正有厂商秘密的逻辑放到用户空间的 HAL 里，用一套标准接口接住。</strong></p>
+<h3 id="4-2-HAL-的三代形态"><a href="#4-2-HAL-的三代形态" class="headerlink" title="4.2 HAL 的三代形态"></a>4.2 HAL 的三代形态</h3><p>HAL 本身也演化了三代，这条线索能帮你看懂为什么现在的 Android 代码里 HAL 调用都长得像 Binder 调用：</p>
+<table>
+<thead>
+<tr>
+<th>时期</th>
+<th>形态</th>
+<th>怎么工作</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android 8 之前</td>
+<td>legacy HAL（hw_module）</td>
+<td>用 <code>hw_get_module</code> 加载一个 <code>.so</code>，直接链进 framework 进程</td>
+<td>和 framework 同一个进程、同一份编译产物，升级框架就必须重编厂商代码</td>
+</tr>
+<tr>
+<td>Android 8 起</td>
+<td>HIDL</td>
+<td>HAL 跑在独立的 vendor 进程里，framework 通过 Binder 风格的 IPC 调用</td>
+<td>需要维护 <code>.hal</code> 接口定义，多一层 IPC 开销</td>
+</tr>
+<tr>
+<td>Android 11 起</td>
+<td>AIDL HAL</td>
+<td>用统一的 AIDL 描述接口，逐步取代 HIDL</td>
+<td>新设备要求用 AIDL，老接口逐步淘汰</td>
+</tr>
+</tbody></table>
+<p>第二代这一步是 <strong>Project Treble</strong> 的核心：把系统分区（system）和厂商分区（vendor）拆开，两边通过稳定的接口通信。于是系统能单独升级，厂商代码不用跟着重编——这也是 Android 版本升级变快的关键原因。</p>
+<p>HAL 还有两种运行模式：<strong>binderized</strong>（跑在独立进程里，通过 Binder 通信）和 <strong>passthrough</strong>（同进程直连，省开销）。现在的趋势是新 HAL 都用独立进程。</p>
+<h3 id="4-3-一次拍照，走了多远"><a href="#4-3-一次拍照，走了多远" class="headerlink" title="4.3 一次拍照，走了多远"></a>4.3 一次拍照，走了多远</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;App 进程&lt;br/&gt;CameraX 或 Camera2 API&quot;] --&gt; B[&quot;Framework 层&lt;br/&gt;CameraManager&quot;]
+    B --&gt; C[&quot;系统服务&lt;br/&gt;CameraService，native 实现&quot;]
+    C --&gt;|&quot;Binder 跨进程调用&quot;| D[&quot;HAL 接口&lt;br/&gt;ICameraProvider，AIDL 定义&quot;]
+    D --&gt; E[&quot;HAL 实现&lt;br/&gt;厂商 .so，跑在独立 vendor 进程&quot;]
+    E --&gt; F[&quot;内核驱动&lt;br/&gt;V4L2、IIO、input 子系统&quot;]
+    F --&gt; G[&quot;硬件&lt;br/&gt;图像传感器、ISP、闪光灯&quot;]
+    G --&gt;|&quot;数据回传&quot;| E
+    E --&gt;|&quot;图像帧&quot;| C
+    C --&gt;|&quot;回调&quot;| A
+</code></pre>
+<p>逐层说一下每层在干什么：</p>
+<ul>
+<li><strong>App</strong>：调 API、拿照片，应用开发者写的</li>
+<li><strong>Framework（CameraService）</strong>：管理相机资源、协调多个 App 抢相机、把帧分发出去，Google 写的</li>
+<li><strong>HAL 接口</strong>：规定”开相机、配流、出帧”这些动作该怎么描述，Google 写的</li>
+<li><strong>HAL 实现</strong>：真正按住硬件干活、处理画质算法，手机厂商或芯片厂商写的，可以闭源</li>
+<li><strong>内核驱动</strong>：读写寄存器、搬 DMA 数据、处理中断，芯片厂商写的，通常要开源</li>
+<li><strong>硬件</strong>：感光、成像</li>
+</ul>
+<p>再换两个更简单的例子对照一下：</p>
+<ul>
+<li><strong>手电筒</strong>：<code>CameraManager.setTorchMode()</code> → CameraService → 相机 HAL → 内核的 LED 驱动 → 闪光灯亮</li>
+<li><strong>传感器</strong>：<code>SensorManager</code> → SensorService → Sensor HAL → 内核 IIO 驱动 → 加速度计&#x2F;陀螺仪出数</li>
+</ul>
+<p>规律完全一样：<strong>每一层只跟相邻的一层说话，每层都只暴露一个稳定接口。</strong></p>
+<h3 id="4-4-这层”多余”的抽象值不值"><a href="#4-4-这层”多余”的抽象值不值" class="headerlink" title="4.4 这层”多余”的抽象值不值"></a>4.4 这层”多余”的抽象值不值</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>只有驱动，没有 HAL</th>
+<th>加了 HAL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>厂商要公开什么</td>
+<td>几乎全部实现</td>
+<td>只公开接口，实现可闭源</td>
+</tr>
+<tr>
+<td>换硬件要改哪</td>
+<td>内核和框架都要动</td>
+<td>只换 vendor 分区的 HAL</td>
+</tr>
+<tr>
+<td>框架能统一吗</td>
+<td>不能，每家一套</td>
+<td>能，App 看到的 API 一样</td>
+</tr>
+<tr>
+<td>系统升级</td>
+<td>要等厂商重编</td>
+<td>system 与 vendor 可独立升级</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>简单直接</td>
+<td>多一层 IPC，多一点延迟</td>
+</tr>
+</tbody></table>
+<p>这就是操作系统的老套路：<strong>多加一层抽象，用一点性能换巨大的灵活性。</strong> 前面讲的虚拟内存、文件系统，用的都是同一招。</p>
+<h2 id="五、把整个系列串起来"><a href="#五、把整个系列串起来" class="headerlink" title="五、把整个系列串起来"></a>五、把整个系列串起来</h2><p>绕了一大圈，回到最开始那个问题：操作系统到底在干什么？</p>
+<p>一句话：<strong>它在资源有限、硬件千奇百怪的前提下，把复杂性藏起来，让上面的人觉得一切都很简单。</strong></p>
+<h3 id="5-1-六件事"><a href="#5-1-六件事" class="headerlink" title="5.1 六件事"></a>5.1 六件事</h3><table>
+<thead>
+<tr>
+<th>事</th>
+<th>要解决的矛盾</th>
+<th>关键手段</th>
+<th>你身上的例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>资源管理</td>
+<td>资源有限，需求无限</td>
+<td>记账、分配、回收、保护</td>
+<td>后台 App 抢不到 CPU 就卡</td>
+</tr>
+<tr>
+<td>接口</td>
+<td>人不会直接指挥硬件</td>
+<td>命令接口、系统调用、图形界面</td>
+<td>点图标启动 App</td>
+</tr>
+<tr>
+<td>调度</td>
+<td>大家都想马上跑</td>
+<td>时间片轮转、优先级、多级队列</td>
+<td>前台 App 优先响应</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>程序多，内存少</td>
+<td>虚拟地址、分页、置换、回收</td>
+<td>每个 App 都以为自己有一大片内存</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>数据要长期保存还要好找</td>
+<td>目录树、inode、空闲块管理、权限</td>
+<td>照片存在 <code>/sdcard/DCIM</code></td>
+</tr>
+<tr>
+<td>设备</td>
+<td>硬件各说各话</td>
+<td>中断、缓冲、磁盘调度、驱动、HAL</td>
+<td>拍照、触摸、充电</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-一张图看全"><a href="#5-2-一张图看全" class="headerlink" title="5.2 一张图看全"></a>5.2 一张图看全</h3><pre><code class="mermaid">flowchart TD
+    U[&quot;用户&lt;br/&gt;敲命令、点界面、用 App&quot;] --&gt; I[&quot;接口层&lt;br/&gt;命令接口、系统调用、图形界面&quot;]
+    I --&gt; K[&quot;内核：资源管理者&quot;]
+    K --&gt; P[&quot;处理器管理&lt;br/&gt;进程与线程、同步互斥、调度、死锁&quot;]
+    K --&gt; M[&quot;存储器管理&lt;br/&gt;地址转换、分页分段、虚拟存储、置换&quot;]
+    K --&gt; F[&quot;文件管理&lt;br/&gt;目录与 inode、物理结构、共享与保护&quot;]
+    K --&gt; D[&quot;设备管理&lt;br/&gt;设备分配、缓冲、磁盘调度、驱动与 HAL&quot;]
+    P --&gt; H[&quot;硬件&lt;br/&gt;CPU、内存、磁盘、各类外设&quot;]
+    M --&gt; H
+    F --&gt; H
+    D --&gt; H
+    H --&gt;|&quot;中断与异常&quot;| K
+</code></pre>
+<p>这张图从上往下读，是”我要干活”的路：用户提要求，接口接住，内核分配资源，落到硬件。</p>
+<p>从下往上读，是”硬件出事了”的路：设备发中断，内核处理，通过接口通知回用户。</p>
+<h3 id="5-3-三条贯穿始终的线索"><a href="#5-3-三条贯穿始终的线索" class="headerlink" title="5.3 三条贯穿始终的线索"></a>5.3 三条贯穿始终的线索</h3><p>整个系列讲了几十个概念，但背后反复出现的就是三个思路：</p>
+<p><strong>第一，加一层。</strong> 直接操作硬件太难，就加一层虚拟内存；各家设备太杂，就加一层驱动和 HAL；路径太长不好用，就加一层文件系统。<strong>每加一层，就多一份稳定，少一份耦合。</strong></p>
+<p><strong>第二，留个把手。</strong> 打开文件留下 fd，创建进程留下 pid，申请设备留下设备号。复杂的东西一次性处理完，后面只靠一个小整数指代。这是操作系统最漂亮的工程习惯。</p>
+<p><strong>第三，谁慢等谁，谁快别等。</strong> 缓冲、双缓冲、缓冲池、异步 I&#x2F;O、中断代替轮询，全是在干这件事——<strong>让快的部件不被慢的拖住，让慢的部件慢慢干自己的活。</strong></p>
+<h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><ol>
+<li><strong>驱动</strong>是操作系统和硬件之间的翻译，把”怎么操作这块具体硬件”隔离出来，对外只给统一接口</li>
+<li>驱动要干的活：<strong>探测初始化、映射寄存器、注册中断、读写寄存器、响应中断、向上提供接口</strong>，外加电源管理</li>
+<li>Linux <strong>一切皆文件</strong>：设备变成 <code>/dev</code> 下的文件，操作退化成 <code>open/read/write/close</code>，特殊操作交给 <code>ioctl</code></li>
+<li><strong>主设备号</strong>找驱动，<strong>次设备号</strong>找具体设备</li>
+<li>访问链路：<strong>应用 → 系统调用 → VFS → 设备驱动 → 硬件</strong>，中断走反方向</li>
+<li><strong>字符设备</strong>按字节流水，<strong>块设备</strong>按块访问、有缓存、能被调度</li>
+<li>Android 加 <strong>HAL</strong>，是为了让厂商闭源实现、隔离 GPL、给上层统一接口；从 legacy HAL 到 HIDL 再到 AIDL HAL，核心都是”稳定接口 + 独立进程”</li>
+<li>Android 完整链路：<strong>App → Framework → HAL 接口 → HAL 实现 → 内核驱动 → 硬件</strong>，每一层只跟邻居说话</li>
+</ol>
+<p>从”操作系统是什么”，到进程、调度、内存、文件、设备，这一路走下来，你应该能对着手机屏幕上的一次点击，在脑子里还原出底下那几百层配合。</p>
+<p><strong>本系列到此结束。</strong></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/%E7%BC%93%E5%86%B2%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A3%81%E7%9B%98%E9%A9%B1%E5%8A%A8%E8%B0%83%E5%BA%A6/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">缓冲技术与磁盘驱动调度</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

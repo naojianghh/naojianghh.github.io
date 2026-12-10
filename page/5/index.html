@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/12/08/IP%E5%9C%B0%E5%9D%80%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E4%B8%8ECIDR/">
-        <h2 class="post-title">IP 地址、子网掩码与 CIDR：怎么算出一个网段</h2>
+    <a href="/2026/12/12/%E4%BF%A1%E5%8F%B7%E9%87%8F%E6%9C%BA%E5%88%B6%EF%BC%9AP%EF%BC%8FV%20%E6%93%8D%E4%BD%9C%E4%B8%8E%E7%BB%8F%E5%85%B8%E5%90%8C%E6%AD%A5%E9%97%AE%E9%A2%98/">
+        <h2 class="post-title">信号量机制：P/V 操作与经典同步问题</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/12
         </span>
         
         
@@ -210,208 +210,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你肯定见过 <code>192.168.1.1</code> 和 <code>255.255.255.0</code> 这种数字。它们不是随便写的，而是”网络结构”的编码。</p>
-<p>这一篇讲三件事：IP 地址为什么分成网络号和主机号、掩码怎么参与计算、<code>192.168.1.0/24</code> 这种写法到底表示什么。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/08/IP%E5%9C%B0%E5%9D%80%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E4%B8%8ECIDR/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/">
-        <h2 class="post-title">IP 协议：无连接、尽力而为到底意味着什么</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                计算机网络
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/8
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>网络世界里最反直觉的一件事是：<strong>IP 协议不保证数据能送到。</strong></p>
-<p>它不建立连接、不确认、不重传、不排序，丢了就丢了。可互联网就是建在这么”不靠谱”的协议上的，而且跑得挺好。</p>
-<p>这一篇讲清楚 IP 到底做了什么、故意不做什么，以及为什么这种”摆烂”式设计反而是它成功的原因。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">
-        <h2 class="post-title">封装与解封装：数据是怎么一层层加壳的</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                计算机网络
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/8
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲了网络分四层，每层干一件事。但有个问题没解决：<strong>四层怎么协作？</strong></p>
-<p>答案藏在”加壳”这件事里。你在聊天框里发一句”在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/08/%E7%BD%91%E7%BB%9C%E5%88%86%E5%B1%82%E4%B8%8E%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF%E7%9A%84%E6%97%85%E7%A8%8B/">
-        <h2 class="post-title">网络分层：一条消息的旅程</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                计算机网络
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/8
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>你在手机上点了一下”登录”，大概半秒后，页面提示”登录成功”。</p>
-<p>这半秒里，你的账号密码穿越了家里的 WiFi、路由器、光猫、运营商的骨干网、机房里的交换机，最后落到了一台你可能永远不知道在哪的服务器上，再原路返回一个结果。</p>
-<p><strong>中间要经过几十台设备，它们由不同厂商生产、跑着不同的系统，凭什么能配合得这么默契？</strong></p>
-<p>答案是：它们遵守同一套”分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/08/%E7%BD%91%E7%BB%9C%E5%88%86%E5%B1%82%E4%B8%8E%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF%E7%9A%84%E6%97%85%E7%A8%8B/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/06/Flow%E5%8E%9F%E7%90%86/">
-        <h2 class="post-title">Flow 原理：为什么&#34;不 collect 就不执行&#34;</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/Android/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                Android
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/6
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么”流”到 UI 层？答案通常是 <code>Flow</code>。</p>
-<p>但 Flow 的写法一开始很反直觉：你写了 <code>flow &#123; emit(1) &#125;</code>，它居然什么都不做；必须有人 <code>collect</code>，代码才开始跑。</p>
-<p>这一篇从”数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
+            <p>上一篇的加锁能保证互斥，但用起来有两个不舒服的地方：等的时候在空转，想表达”先后关系”还得自己想办法。</p>
+<p>能不能有个工具，既能做互斥，又能做同步，等的时候还乖乖去睡觉？</p>
+<p>有，它叫<strong>信号量</strong>。这是操作系统里最经典、最耐用的同步工具，至今还活在你手机内核里。</p>
             
         </div>
     </div>
@@ -430,16 +231,256 @@
         
         <span class="tag">
             
-            <a href="/tags/kotlin/" style="color: #ffa2c4">kotlin</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Jetpack/" style="color: #00bcd4">Jetpack</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/06/Flow%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
+    <a href="/2026/12/12/%E4%BF%A1%E5%8F%B7%E9%87%8F%E6%9C%BA%E5%88%B6%EF%BC%9AP%EF%BC%8FV%20%E6%93%8D%E4%BD%9C%E4%B8%8E%E7%BB%8F%E5%85%B8%E5%90%8C%E6%AD%A5%E9%97%AE%E9%A2%98/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5%EF%BC%9A%E4%BA%92%E6%96%A5%E5%85%B3%E7%B3%BB%E3%80%81%E5%90%8C%E6%AD%A5%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%8A%A0%E9%94%81%E6%9C%BA%E5%88%B6/">
+        <h2 class="post-title">进程同步：互斥关系、同步关系与加锁机制</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/12
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲原语。原语保证的是”单个操作不被打断”，但两个进程各自都完整地做完了加一，结果依然是错的。</p>
+<p>为什么？因为它们之间<strong>没有配合</strong>。你家门锁再好，也管不了隔壁那个人有没有敲门。</p>
+<p>这一篇开始处理”多个进程怎么配合”：先分清两种关系，再看最朴素的办法——加锁。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5%EF%BC%9A%E4%BA%92%E6%96%A5%E5%85%B3%E7%B3%BB%E3%80%81%E5%90%8C%E6%AD%A5%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%8A%A0%E9%94%81%E6%9C%BA%E5%88%B6/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/11/%E8%BF%9B%E7%A8%8B%E6%8E%A7%E5%88%B6%E5%8E%9F%E8%AF%AD%EF%BC%9A%E5%88%9B%E5%BB%BA%E3%80%81%E6%92%A4%E9%94%80%E3%80%81%E9%98%BB%E5%A1%9E%E4%B8%8E%E5%94%A4%E9%86%92/">
+        <h2 class="post-title">进程控制原语：创建、撤销、阻塞与唤醒</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/11
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇最后留了一句：进程状态的修改和 PCB 的挪动，必须一次做完，中间不能被打断。</p>
+<p>这句话听起来像是一种要求，其实背后有个硬机制在保证。这一篇就讲这个机制——原语，以及围绕它的四个基本操作。</p>
+<p>搞懂之后你会发现，<code>fork</code>、<code>exit</code>、<code>wait</code> 这些天天用的东西，本质上都是原语的对外接口。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/11/%E8%BF%9B%E7%A8%8B%E6%8E%A7%E5%88%B6%E5%8E%9F%E8%AF%AD%EF%BC%9A%E5%88%9B%E5%BB%BA%E3%80%81%E6%92%A4%E9%94%80%E3%80%81%E9%98%BB%E5%A1%9E%E4%B8%8E%E5%94%A4%E9%86%92/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/11/PCB%20%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E9%9D%A0%E4%BB%80%E4%B9%88%E8%AE%B0%E4%BD%8F%E6%AF%8F%E4%B8%AA%E8%BF%9B%E7%A8%8B/">
+        <h2 class="post-title">PCB 与进程管理：操作系统靠什么记住每个进程</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/11
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇说进程有三种状态，随时会变。那操作系统是怎么”知道”某个进程现在是就绪还是阻塞的？</p>
+<p>它不可能每次都去翻程序代码，也不可能靠猜。真实的做法很朴素：<strong>给每个进程建一份档案，把该记的全记在里面。</strong></p>
+<p>这份档案就是本篇的主角——进程控制块，简称 PCB。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/11/PCB%20%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E9%9D%A0%E4%BB%80%E4%B9%88%E8%AE%B0%E4%BD%8F%E6%AF%8F%E4%B8%AA%E8%BF%9B%E7%A8%8B/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/11/%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%AE%9A%E4%B9%89%E3%80%81%E7%89%B9%E5%BE%81%E4%B8%8E%E5%9F%BA%E6%9C%AC%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2/">
+        <h2 class="post-title">进程：定义、特征与基本状态转换</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/11
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇的结论是：并发会带来一堆麻烦，操作系统必须能”看住”每一个正在运行的程序。</p>
+<p>可程序只是磁盘上的一个文件，躺在那儿不会动。操作系统要靠什么来”看住”它？</p>
+<p>于是操作系统造了一个新东西，专门代表”一个正在跑的程序”。这东西叫<strong>进程</strong>。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/11/%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%AE%9A%E4%B9%89%E3%80%81%E7%89%B9%E5%BE%81%E4%B8%8E%E5%9F%BA%E6%9C%AC%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -464,7 +505,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/6/">

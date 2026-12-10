@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Android AMS详解</h2>
+    <a href="/2026/12/09/TCP%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/">
+        <h2 class="post-title">TCP 拥塞控制：慢启动、拥塞避免与 BBR</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/28
+            2026/12/9
         </span>
         
         
@@ -210,7 +210,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Android 四大组件中，除了 ContentProvider 可以靠自身做数据共享之外，Activity、Service、BroadcastReceiver 都离不开同一个幕后角色，这就是 AMS（ActivityManagerService）。它不直接与你写的代码打交道，但你的每一次 <code>startActivity</code>、每一次 <code>bindService</code>、每一次 <code>sendBroadcast</code>，最终都会落到它手里。</p>
+            <p>流量控制解决的是”别把接收方撑死”。但还有一个更麻烦的问题：</p>
+<p><strong>中间的路由器也会撑死。</strong></p>
+<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠”试探”——发得快一点，看看会不会出问题。</p>
+<p>这一篇讲清楚这套试探机制：慢启动、拥塞避免、快重传、快恢复，以及为什么后来出现了 BBR。</p>
             
         </div>
     </div>
@@ -224,30 +227,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/28/AMS%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/09/TCP%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/24/Java%20%E7%BA%BF%E7%A8%8B%E6%B1%A0/">
-        <h2 class="post-title">Java 线程池</h2>
+    <a href="/2026/12/08/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E4%B8%8E%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6/">
+        <h2 class="post-title">滑动窗口与流量控制：别把我撑死</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                计算机网络
             </a>
         </span>
         
@@ -255,7 +253,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/24
+            2026/12/8
         </span>
         
         
@@ -263,7 +261,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你写过多线程，可能也会 <code>new Thread().start()</code>。但每次新建一个线程就跑一下、跑完就丢了，这真的是对的吗？等你被生产环境的 OOM 教训过之后，就会明白：<strong>线程不是一次性的，得用池来管。</strong></p>
+            <p>如果 TCP 每发一个包都要等确认再发下一个，会怎样？</p>
+<p>假设往返 50ms，每个包 1460 字节，那每秒只能传 1460 ÷ 0.05 ≈ 29KB——比 3G 还慢。<strong>带宽再多也没用，瓶颈在”等”。</strong></p>
+<p>滑动窗口就是解决这个问题的：<strong>允许连续发多个包，不用一个个等确认。</strong></p>
             
         </div>
     </div>
@@ -277,30 +277,25 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #ff7d73">并发</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/24/Java%20%E7%BA%BF%E7%A8%8B%E6%B1%A0/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E4%B8%8E%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/24/JVM%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">JVM内存模型详解</h2>
+    <a href="/2026/12/08/TCP%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6/">
+        <h2 class="post-title">TCP 可靠传输：序号、确认与重传是怎么配合的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                计算机网络
             </a>
         </span>
         
@@ -308,7 +303,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/24
+            2026/12/8
         </span>
         
         
@@ -316,10 +311,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你写了一段 Java 代码，点下运行，它就执行了。但在这个过程中，你 <code>new</code> 出来的对象放在哪里？方法里的局部变量又在哪里？为什么递归太深会报 <code>StackOverflowError</code>？答案都在 <strong>JVM 内存模型</strong> 里。</p>
-<blockquote>
-<p>先澄清一个容易混淆的概念：本文说的”JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
-</blockquote>
+            <p>IP 层是”尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供”看起来完全可靠”的字节流。</p>
+<p>它是怎么做到的？</p>
+<p>这一篇讲可靠传输的四个支柱，以及”超时重传”和”快速重传”两套机制。</p>
             
         </div>
     </div>
@@ -333,30 +327,25 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/JVM/" style="color: #ff7d73">JVM</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/24/JVM%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/TCP%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/">
-        <h2 class="post-title">Binder数据结构流转：Parcel → flat_binder_object → binder_transaction_data → binder_transaction</h2>
+    <a href="/2026/12/08/TCP%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B%E4%B8%8ETIME_WAIT/">
+        <h2 class="post-title">TCP 四次挥手：TIME_WAIT 为什么必须等 2MSL</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -364,7 +353,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/21
+            2026/12/8
         </span>
         
         
@@ -372,7 +361,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Binder IPC 的本质是<strong>数据结构在用户空间和内核空间之间的流转</strong>。从 Client 的 Parcel 序列化开始，经过 flat_binder_object 的扁平化转换，封装成 binder_transaction_data 交给驱动，驱动创建 binder_transaction 完成跨进程传递。</p>
+            <p>服务器上跑一条命令，经常看到一堆 <code>TIME_WAIT</code> 状态；有时又看到一堆 <code>CLOSE_WAIT</code>，程序看起来还活着但连接全废了。</p>
+<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要”等一会儿”？</p>
+<p>这一篇把挥手过程和两个高频状态讲清楚。</p>
             
         </div>
     </div>
@@ -386,30 +377,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/21/Binder%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E6%B5%81%E8%BD%AC/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/TCP%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B%E4%B8%8ETIME_WAIT/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/15/Jetpack-Compose%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%8E%9F%E7%90%86/">
-        <h2 class="post-title">Jetpack Compose 基础与原理</h2>
+    <a href="/2026/12/08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/">
+        <h2 class="post-title">TCP 三次握手：为什么必须是三次</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -417,7 +403,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/15
+            2026/12/8
         </span>
         
         
@@ -425,7 +411,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Jetpack Compose 是 Google 推出的 Android 声明式 UI 框架。听起来很玄乎？其实核心思想就一句话：<strong>你告诉系统”UI 应该长什么样”，系统自己搞定怎么画。</strong></p>
+            <p>“TCP 三次握手”大概是面试里被问得最多的网络问题。</p>
+<p>但很多人只会背”SYN、SYN-ACK、ACK”，一问”为什么不能两次”就开始含糊。</p>
+<p>这一篇不只讲流程，重点讲清楚<strong>握手到底在解决什么问题</strong>——理解了这个，两次为什么不行就自然明白了。</p>
             
         </div>
     </div>
@@ -439,21 +427,11 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/kotlin/" style="color: #ff7d73">kotlin</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Jetpack/" style="color: #00a596">Jetpack</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/15/Jetpack-Compose%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%8E%9F%E7%90%86/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -478,7 +456,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/10/">

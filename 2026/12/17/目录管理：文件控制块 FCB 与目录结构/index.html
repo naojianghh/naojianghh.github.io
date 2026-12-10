@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>目录管理：文件控制块 FCB 与目录结构 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">目录管理：文件控制块 FCB 与目录结构</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-17
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲了数据块怎么摆放。可这里有个前提没交代：<strong>系统凭什么知道文件的数据块藏在哪？</strong></p>
+<p>你只给了一个名字，比如 report.txt。系统手上没有索引，怎么从名字跳到块号？</p>
+<p>靠目录。这一篇讲目录这本”电话簿”是怎么建起来的，以及它为什么从一张平表，慢慢长成了一棵树。</p>
+<span id="more"></span>
+
+<h2 id="一、目录解决什么问题"><a href="#一、目录解决什么问题" class="headerlink" title="一、目录解决什么问题"></a>一、目录解决什么问题</h2><h3 id="1-1-名字到位置的翻译"><a href="#1-1-名字到位置的翻译" class="headerlink" title="1.1 名字到位置的翻译"></a>1.1 名字到位置的翻译</h3><blockquote>
+<p>目录：一种记录”文件名 → 文件物理位置”对应关系的数据结构。</p>
+</blockquote>
+<p>生活里的类比很贴切：目录就是电话簿。你想找张三，不用挨家挨户敲门，翻本子查”张三 → 138xxxx”就行。</p>
+<p>目录也一样：用户报名字，目录告诉他”这个文件的信息在哪”。</p>
+<h3 id="1-2-目录本身也是文件"><a href="#1-2-目录本身也是文件" class="headerlink" title="1.2 目录本身也是文件"></a>1.2 目录本身也是文件</h3><p>这是最容易卡住的一点：<strong>目录在系统里也是一个文件</strong>。</p>
+<p>它有名字、有大小、有权限，也能被打开（普通程序只能读，改它得用专门的系统调用）。</p>
+<p>区别只在内容：普通文件里存数据，目录文件里存<strong>一串目录项</strong>。每个目录项描述的，就是”我这个目录下的一个文件”。</p>
+<p>所以一个目录项至少要有两样东西：一个是文件名（给人查的），一个是文件位置信息（给系统找数据用的）。</p>
+<h2 id="二、文件控制块-FCB"><a href="#二、文件控制块-FCB" class="headerlink" title="二、文件控制块 FCB"></a>二、文件控制块 FCB</h2><h3 id="2-1-什么是-FCB"><a href="#2-1-什么是-FCB" class="headerlink" title="2.1 什么是 FCB"></a>2.1 什么是 FCB</h3><blockquote>
+<p>文件控制块（FCB，File Control Block）：操作系统为每个文件建立的数据结构，存放这个文件的全部说明信息。</p>
+</blockquote>
+<p>说白了，FCB 就是文件的<strong>身份证 + 档案袋</strong>。文件的一切元信息都在里面，唯独不存文件内容本身。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>具体字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基本信息</td>
+<td>文件名、物理位置、文件结构</td>
+<td>怎么叫它、在哪、怎么组织</td>
+</tr>
+<tr>
+<td>存取控制</td>
+<td>所有者、权限位、口令</td>
+<td>谁能读、谁能写</td>
+</tr>
+<tr>
+<td>使用信息</td>
+<td>创建、修改、访问时间</td>
+<td>什么时候发生的事</td>
+</tr>
+<tr>
+<td>管理信息</td>
+<td>大小、块数、引用计数</td>
+<td>占多少空间、多少人在用</td>
+</tr>
+</tbody></table>
+<p>“物理位置”这一项是核心。讲连续分配时它是”起始块号 + 块数”，讲索引分配时它变成”索引块号”。<strong>物理结构变了，FCB 里这一项就跟着变。</strong></p>
+<h3 id="2-2-一个目录就是一张-FCB-表"><a href="#2-2-一个目录就是一张-FCB-表" class="headerlink" title="2.2 一个目录就是一张 FCB 表"></a>2.2 一个目录就是一张 FCB 表</h3><p>如果目录项就是 FCB 本身，那目录文件的内容大概长这样：a.txt 在块 100、2KB、rw-r–r–；b.jpg 占块 101~130、120KB；notes 在块 140、4KB。一行一个文件。</p>
+<p>这就是最朴素的目录。但它有个明显毛病：<strong>FCB 太大了</strong>。</p>
+<p>一个目录里放几十个文件，目录文件本身就要占好多块。查找时只想要”比对一下文件名”，却要把几百字节的 FCB 整个读进来，非常浪费。</p>
+<p>于是有了关键改良：<strong>把文件名和其余信息分开存。</strong> 目录项里只放”文件名 + 一个编号”，剩下的信息按编号索引。Linux 就是这么干的，那个编号叫 inode 号。</p>
+<h2 id="三、目录结构怎么演进的"><a href="#三、目录结构怎么演进的" class="headerlink" title="三、目录结构怎么演进的"></a>三、目录结构怎么演进的</h2><h3 id="3-1-单级目录：全系统一张表"><a href="#3-1-单级目录：全系统一张表" class="headerlink" title="3.1 单级目录：全系统一张表"></a>3.1 单级目录：全系统一张表</h3><p>最早的方案最直接：整个系统只有一张目录表，所有文件都登记在里面。</p>
+<p>问题立刻暴露：</p>
+<ul>
+<li><strong>重名</strong>：张三建了 a.txt，李四也想建 a.txt，冲突</li>
+<li><strong>查找慢</strong>：文件多时每次都要从头扫全表</li>
+<li><strong>不隔离</strong>：谁都能看到别人的文件名，隐私为零</li>
+<li><strong>无法分类</strong>：所有文件挤在一层，没有层次</li>
+</ul>
+<p>多用户系统一出现，单级目录就不能用了。</p>
+<h3 id="3-2-两级目录：按用户分开"><a href="#3-2-两级目录：按用户分开" class="headerlink" title="3.2 两级目录：按用户分开"></a>3.2 两级目录：按用户分开</h3><p>改进办法是加一层：系统有一张<strong>主文件目录（MFD）</strong>，每个用户在里面有一项，指向自己的<strong>用户文件目录（UFD）</strong>。</p>
+<p>张三的文件全在张三的 UFD 里，李四的在李四那里，两个人可以各有一个 a.txt，互不干扰。查找时先定位用户，再在用户目录里找，也快了不少。</p>
+<p>但两级只能按”用户”分。一个人有一千个文件，还是全挤在一层；用户之间想共享文件也很别扭。</p>
+<h3 id="3-3-树形目录：能分层，才有路径"><a href="#3-3-树形目录：能分层，才有路径" class="headerlink" title="3.3 树形目录：能分层，才有路径"></a>3.3 树形目录：能分层，才有路径</h3><p>最自然的想法：<strong>目录里可以放文件，也可以放目录</strong>，于是一层层往下分。</p>
+<pre><code class="mermaid">flowchart TD
+    R[&quot;/ 根目录&quot;] --&gt; U[&quot;usr&quot;]
+    R --&gt; H[&quot;home&quot;]
+    R --&gt; E[&quot;etc&quot;]
+    H --&gt; T[&quot;tom&quot;]
+    H --&gt; J[&quot;jerry&quot;]
+    T --&gt; A[&quot;a.txt&quot;]
+    T --&gt; P[&quot;proj&quot;]
+    P --&gt; S[&quot;main.c&quot;]
+    E --&gt; C[&quot;passwd&quot;]
+</code></pre>
+<p>今天的 Windows、Linux、Android 全都是这个结构。好处是层次清晰、允许重名（不同路径下同名互不影响）、查找时逐层缩小范围。</p>
+<p>短板是<strong>不便于共享</strong>：树里每个节点只有一个父节点，一个文件只能属于一个目录。两个部门要共用一份文件，就得复制两份，改一份另一份不会变。</p>
+<h3 id="3-4-图形目录：一个文件多个入口"><a href="#3-4-图形目录：一个文件多个入口" class="headerlink" title="3.4 图形目录：一个文件多个入口"></a>3.4 图形目录：一个文件多个入口</h3><p>为了支持共享，人们让目录从”树”松绑成”<strong>有向无环图（DAG）</strong>“。</p>
+<p>关键变化是：<strong>同一个文件可以被多个目录项指向。</strong> 比如 &#x2F;home&#x2F;tom&#x2F;proj&#x2F;main.c 和 &#x2F;work&#x2F;main.c 指向同一份数据，改一处两处都变。这就是后面要讲的硬链接。</p>
+<p>为什么非要”无环”？因为一旦成环，遍历目录就会死循环。允许共享但禁止环路，这个约束是有代价的，需要额外检查。</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>重名</th>
+<th>查找效率</th>
+<th>共享</th>
+<th>主要问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单级目录</td>
+<td>不允许</td>
+<td>低，要扫全表</td>
+<td>不支持</td>
+<td>多用户根本没法用</td>
+</tr>
+<tr>
+<td>两级目录</td>
+<td>用户内唯一</td>
+<td>中</td>
+<td>很弱</td>
+<td>用户内还是平铺</td>
+</tr>
+<tr>
+<td>树形目录</td>
+<td>不同路径可重名</td>
+<td>高，逐层缩小</td>
+<td>弱，只能复制</td>
+<td>共享不方便</td>
+</tr>
+<tr>
+<td>图形目录</td>
+<td>不同路径可重名</td>
+<td>高</td>
+<td>强</td>
+<td>要防止成环</td>
+</tr>
+</tbody></table>
+<h2 id="四、路径和当前目录"><a href="#四、路径和当前目录" class="headerlink" title="四、路径和当前目录"></a>四、路径和当前目录</h2><p>树一旦长起来，描述一个文件就得说清”从哪走”。这就是路径。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>从哪开始</th>
+<th>例子</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>绝对路径</td>
+<td>从根目录开始</td>
+<td>&#x2F;home&#x2F;tom&#x2F;proj&#x2F;main.c</td>
+<td>唯一确定，但写起来长</td>
+</tr>
+<tr>
+<td>相对路径</td>
+<td>从当前目录开始</td>
+<td>.&#x2F;proj&#x2F;main.c</td>
+<td>短，但依赖你在哪</td>
+</tr>
+</tbody></table>
+<p>Windows 的 <code>C:\Users\tom\a.txt</code>、Android 的 <code>/data/data/com.example.app/files/cache.dat</code>，都是绝对路径。</p>
+<p>如果每次都从根写起，命令行会难用到没法用。所以每个进程都有一个<strong>当前目录</strong>（工作目录），有了它，写 <code>main.c</code> 就够用了。</p>
+<p><code>.</code> 表示当前目录本身，<code>..</code> 表示上一级。所以 <code>cd ..</code> 是回上一级，<code>./a.out</code> 是运行当前目录下的程序。</p>
+<h2 id="五、系统怎么一层层找到文件"><a href="#五、系统怎么一层层找到文件" class="headerlink" title="五、系统怎么一层层找到文件"></a>五、系统怎么一层层找到文件</h2><h3 id="5-1-拆路径，逐级查"><a href="#5-1-拆路径，逐级查" class="headerlink" title="5.1 拆路径，逐级查"></a>5.1 拆路径，逐级查</h3><p>要找 &#x2F;home&#x2F;tom&#x2F;a.txt，系统干的事是这样的：</p>
+<ol>
+<li>从根目录开始（根的位置在系统启动时就记住了）</li>
+<li>在根目录里找 <code>home</code>，拿到它的位置</li>
+<li>读 home 目录内容，找 <code>tom</code>，拿到位置</li>
+<li>读 tom 目录内容找到 <code>a.txt</code>，再读 inode 拿到数据块号</li>
+</ol>
+<pre><code class="mermaid">sequenceDiagram
+    participant U as 用户程序
+    participant FS as 文件系统
+    participant D as 磁盘
+    U-&gt;&gt;FS: open(&quot;/home/tom/a.txt&quot;)
+    FS-&gt;&gt;D: 读根目录内容，找 home
+    D--&gt;&gt;FS: 返回 home 的位置
+    FS-&gt;&gt;D: 读 home 目录内容，找 tom
+    D--&gt;&gt;FS: 返回 tom 的位置
+    FS-&gt;&gt;D: 读 tom 目录内容，找 a.txt
+    D--&gt;&gt;FS: 返回 a.txt 的 inode 位置
+    FS-&gt;&gt;D: 读 inode，拿到数据块号
+    FS--&gt;&gt;U: 返回文件描述符
+</code></pre>
+<p>最要命的成本在这里：<strong>每下一层都要读一次磁盘</strong>。路径四层，就是四次磁盘访问。磁盘访问是毫秒级，比内存的纳秒级差好几个数量级。</p>
+<h3 id="5-2-目录项的大小也影响成本"><a href="#5-2-目录项的大小也影响成本" class="headerlink" title="5.2 目录项的大小也影响成本"></a>5.2 目录项的大小也影响成本</h3><p>如果目录项就是完整 FCB，那在 tom 目录里找 a.txt 时，得把一堆几百字节的 FCB 全读进来，只为比对开头那十几个字节的文件名。</p>
+<p>目录里文件越多，浪费越严重。这就是为什么要把”文件名”和”其余信息”拆开：目录项变小，一个块能装更多目录项，查找时读的数据量就小。</p>
+<h2 id="六、Linux-的做法：目录项和-inode-分开"><a href="#六、Linux-的做法：目录项和-inode-分开" class="headerlink" title="六、Linux 的做法：目录项和 inode 分开"></a>六、Linux 的做法：目录项和 inode 分开</h2><h3 id="6-1-inode-是什么"><a href="#6-1-inode-是什么" class="headerlink" title="6.1 inode 是什么"></a>6.1 inode 是什么</h3><p>Linux 里，文件的所有属性（大小、权限、时间、数据块位置）都放在一个叫 <strong>inode（索引节点）</strong> 的结构里，它有一个全盘唯一的编号。</p>
+<p>那目录里存什么？<strong>只存两样：文件名 + inode 号。</strong> 这个结构叫<strong>目录项（dentry）</strong>，非常小。</p>
+<p>分开存的好处：</p>
+<ul>
+<li><strong>目录项小</strong>：一个 4KB 块能装几百个目录项，查找快</li>
+<li><strong>改名便宜</strong>：改的只是目录项里的名字，inode 不动</li>
+<li><strong>天然支持硬链接</strong>：多个目录项写同一个 inode 号，就是同一个文件</li>
+<li><strong>好缓存</strong>：目录项和 inode 可以分别缓存，各管各的</li>
+</ul>
+<h3 id="6-2-dentry-缓存"><a href="#6-2-dentry-缓存" class="headerlink" title="6.2 dentry 缓存"></a>6.2 dentry 缓存</h3><p>还记得”每层都要读磁盘”的问题吗？Linux 用 <strong>dentry 缓存</strong>（目录项高速缓存）来解决。</p>
+<p>第一次查 &#x2F;home&#x2F;tom&#x2F;a.txt，老老实实读四次磁盘。查完之后，这条路径上的目录项都留在内存里。下次再访问同一路径，<strong>一次磁盘都不用读</strong>。</p>
+<p>这也解释了一个日常现象：一个目录第一次 <code>ls</code> 会稍慢，再 <code>ls</code> 就飞快——缓存热了。</p>
+<p>想亲眼验证，执行 <code>ls -i</code>：对同一个文件建硬链接，两个名字会显示同一个 inode 号。</p>
+<h2 id="七、Android-上的目录长什么样"><a href="#七、Android-上的目录长什么样" class="headerlink" title="七、Android 上的目录长什么样"></a>七、Android 上的目录长什么样</h2><p>Android 基于 Linux，目录也是一棵树，只是根目录下多了些自家的东西：</p>
+<ul>
+<li>&#x2F;system：系统文件，只读</li>
+<li>&#x2F;data：用户数据，包括所有 App 的私有目录</li>
+<li>&#x2F;data&#x2F;data&#x2F;包名：单个 App 的私有目录，别的 App 进不去</li>
+<li>&#x2F;storage&#x2F;emulated&#x2F;0：共享存储，所有 App 有权限就能读</li>
+<li>&#x2F;proc、&#x2F;sys：虚拟目录，内容是内核临时生成的</li>
+</ul>
+<p>App 里常写的 <code>context.getFilesDir()</code>，返回的就是 &#x2F;data&#x2F;data&#x2F;包名&#x2F;files。这个路径的每一层，都是靠目录逐级解析出来的。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>目录的作用是把<strong>文件名翻译成物理位置</strong>，它本身也是一个文件</li>
+<li><strong>FCB</strong> 是文件的身份证，装着名字、位置、大小、权限、时间等全部属性</li>
+<li>目录结构从<strong>单级 → 两级 → 树形 → 图形</strong>演进，每一步都在解决前一步的痛点：重名、隔离、分类、共享</li>
+<li><strong>绝对路径</strong>从根写起，<strong>相对路径</strong>从当前目录写起，当前目录省的是人的力气</li>
+<li>路径查找是<strong>逐级解析</strong>，每下一层都可能读一次磁盘，所以缓存非常关键</li>
+<li>Linux 把<strong>目录项（文件名 + inode 号）和 inode 分开存</strong>，目录项小、改名便宜、天然支持硬链接</li>
+</ol>
+<p>下一篇讲一个容易被忽略但很实在的问题：磁盘上那么多块，系统怎么记住哪些是空的？</p>
+<p>下一篇：<a href="/2026/12/17/%E5%AD%98%E5%82%A8%E7%A9%BA%E9%97%B4%E7%AE%A1%E7%90%86%EF%BC%9A%E7%A9%BA%E9%97%B2%E5%9D%97%E6%88%90%E7%BB%84%E9%93%BE%E6%8E%A5%E6%B3%95/" title="存储空间管理：空闲块成组链接法">存储空间管理：空闲块成组链接法</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/17/%E5%AD%98%E5%82%A8%E7%A9%BA%E9%97%B4%E7%AE%A1%E7%90%86%EF%BC%9A%E7%A9%BA%E9%97%B2%E5%9D%97%E6%88%90%E7%BB%84%E9%93%BE%E6%8E%A5%E6%B3%95/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">存储空间管理：空闲块成组链接法</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%9A%84%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%88%86%E9%85%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">文件的物理结构：连续、链接与索引分配</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

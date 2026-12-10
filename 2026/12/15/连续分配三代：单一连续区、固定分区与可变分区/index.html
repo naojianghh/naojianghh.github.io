@@ -1,0 +1,745 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>连续分配三代：单一连续区、固定分区与可变分区 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">连续分配三代：单一连续区、固定分区与可变分区</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-15
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看”具体怎么分内存”。</p>
+<p>最早的思路很朴素：<strong>一个程序占一整块连续的内存</strong>。听起来合理，但一路走下来，人们被碎片折磨了三代。</p>
+<p>这三代是单一连续区、固定分区、可变分区，今天一次讲完，也讲清楚它们为什么最终被分页取代。</p>
+<span id="more"></span>
+
+<h2 id="一、第一代：单一连续区"><a href="#一、第一代：单一连续区" class="headerlink" title="一、第一代：单一连续区"></a>一、第一代：单一连续区</h2><p>内存简单粗暴地切成两块：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>放什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统区</td>
+<td>操作系统自己的代码和数据</td>
+<td>位置固定，通常在低地址</td>
+</tr>
+<tr>
+<td>用户区</td>
+<td>当前运行的那道程序</td>
+<td>剩下的空间全归它</td>
+</tr>
+</tbody></table>
+<p>程序被装到用户区起始位置，运行时独占整块用户区。</p>
+<p>好处很直接：实现极简单，不用记什么空闲区表；一个程序独占，没有碎片问题；早期靠静态重定位就够，不需要复杂转换。</p>
+<p>坏处更明显：<strong>一次只能跑一道程序</strong>，CPU 等 I&#x2F;O 时整台机器干等；<strong>内存浪费严重</strong>，程序只用 50KB，剩下 500KB 也只能空着；没有保护，程序写错地址能把操作系统覆盖掉。</p>
+<p>这种浪费不是”碎片”，是<strong>整块闲置</strong>。所以它只适合单用户单任务场景，比如早期 DOS、单片机和嵌入式设备。一句话评价：它解决了”程序能跑”，完全没解决”内存不够用”和”CPU 闲着”。</p>
+<h2 id="二、第二代：固定分区"><a href="#二、第二代：固定分区" class="headerlink" title="二、第二代：固定分区"></a>二、第二代：固定分区</h2><h3 id="2-1-开机就把内存切好"><a href="#2-1-开机就把内存切好" class="headerlink" title="2.1 开机就把内存切好"></a>2.1 开机就把内存切好</h3><p>为了同时放多道程序，人们想了个办法：<strong>在系统启动时把用户区预先切成若干个固定大小的分区</strong>，每个分区放一道程序，大小和边界在整个运行期都不再改变。</p>
+<p>操作系统需要一张分区说明表来记账：</p>
+<table>
+<thead>
+<tr>
+<th>分区号</th>
+<th>起始地址</th>
+<th>大小</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>20K</td>
+<td>12K</td>
+<td>已分配</td>
+</tr>
+<tr>
+<td>2</td>
+<td>32K</td>
+<td>32K</td>
+<td>空闲</td>
+</tr>
+<tr>
+<td>3</td>
+<td>64K</td>
+<td>64K</td>
+<td>已分配</td>
+</tr>
+<tr>
+<td>4</td>
+<td>128K</td>
+<td>128K</td>
+<td>空闲</td>
+</tr>
+</tbody></table>
+<p>分配时扫这张表，找一块状态空闲、容量够大的分区给它。</p>
+<h3 id="2-2-内部碎片：切了就得整块给"><a href="#2-2-内部碎片：切了就得整块给" class="headerlink" title="2.2 内部碎片：切了就得整块给"></a>2.2 内部碎片：切了就得整块给</h3><p>假设 2 号分区有 32KB，来了一个只要 20KB 的程序，系统会把整个 32KB 都划给它，多出来的 12KB <strong>在分区内部被浪费了</strong>，别的程序也用不上。</p>
+<blockquote>
+<p>内部碎片：已经分配给某个程序、但这个程序用不完的那部分空间。</p>
+</blockquote>
+<p>它和外部碎片的区别是：内部碎片是”给了你但你用不完”，外部碎片是”没给任何人、但太小了谁也用不上”。</p>
+<h3 id="2-3-分区大小根本定不准"><a href="#2-3-分区大小根本定不准" class="headerlink" title="2.3 分区大小根本定不准"></a>2.3 分区大小根本定不准</h3><p>第二个难题是：<strong>开机时凭什么决定每块多大？</strong></p>
+<p>切小了，大程序放不进去只能干等；切大了，小作业占着大分区，浪费得心疼；分区多了表变长，分区少了又同时跑不了几道程序。而且负载每天在变，固定的划分怎么都不合适。</p>
+<p>固定分区比单一连续区进了一步——能跑多道程序了，但它把划分权交给了”开机那一刻的猜测”，从此再也不会变。</p>
+<h2 id="三、第三代：可变分区"><a href="#三、第三代：可变分区" class="headerlink" title="三、第三代：可变分区"></a>三、第三代：可变分区</h2><h3 id="3-1-按需分配，边界是活的"><a href="#3-1-按需分配，边界是活的" class="headerlink" title="3.1 按需分配，边界是活的"></a>3.1 按需分配，边界是活的</h3><p>不预先切，程序来了多大就给多大：来一个 100KB 的作业就切 100KB，程序结束就还回去变成新的空闲区。空闲区和已分配区交错排列，边界一直在变。</p>
+<p>这样就消灭了内部碎片：<strong>分出去多少就是程序要多少，不多给一个字节。</strong></p>
+<h3 id="3-2-怎么记录空闲区"><a href="#3-2-怎么记录空闲区" class="headerlink" title="3.2 怎么记录空闲区"></a>3.2 怎么记录空闲区</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空闲分区表</td>
+<td>用表记录每块空闲区的起始地址和长度</td>
+<td>查表直观</td>
+<td>表长固定，空闲区太多装不下</td>
+</tr>
+<tr>
+<td>空闲分区链</td>
+<td>把空闲区串成链表，头部存长度和指针</td>
+<td>数量不受限，增删方便</td>
+<td>只能顺序找，速度慢</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-分配过程：一个会翻车的例子"><a href="#3-3-分配过程：一个会翻车的例子" class="headerlink" title="3.3 分配过程：一个会翻车的例子"></a>3.3 分配过程：一个会翻车的例子</h3><p>内存 640KB，操作系统占低端 100KB，剩下 540KB 是用户区。</p>
+<ol>
+<li>作业 A 申请 200KB：切 200KB，剩 340KB</li>
+<li>作业 B 申请 100KB：切 100KB，剩 240KB</li>
+<li>作业 C 申请 150KB：切 150KB，剩 90KB</li>
+<li>作业 A 结束：中间空出 200KB，现在有两块空闲区（200KB 和 90KB）</li>
+<li>作业 D 要 180KB：总空闲有 290KB，但<strong>没有一块连续的空闲区够 180KB</strong></li>
+</ol>
+<p>第 5 步就是可变分区的致命问题。</p>
+<h3 id="3-4-回收：四种相邻情况"><a href="#3-4-回收：四种相邻情况" class="headerlink" title="3.4 回收：四种相邻情况"></a>3.4 回收：四种相邻情况</h3><p>程序结束时要把分区还回去，还的时候必须检查左右邻居是不是空闲，能合并就合并，否则空闲区会越来越碎。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;作业结束&lt;br/&gt;释放分区 P&quot;] --&gt; B&#123;&quot;P 的上邻&lt;br/&gt;是空闲区吗？&quot;&#125;
+    B --&gt;|&quot;是&quot;| C&#123;&quot;P 的下邻&lt;br/&gt;是空闲区吗？&quot;&#125;
+    B --&gt;|&quot;否&quot;| D&#123;&quot;P 的下邻&lt;br/&gt;是空闲区吗？&quot;&#125;
+    C --&gt;|&quot;是&quot;| R1[&quot;上下都空闲&lt;br/&gt;三块合并成一块&lt;br/&gt;删掉两个空闲表项&quot;]
+    C --&gt;|&quot;否&quot;| R2[&quot;只有上邻空闲&lt;br/&gt;并入上邻&lt;br/&gt;起始地址不变，长度相加&quot;]
+    D --&gt;|&quot;是&quot;| R3[&quot;只有下邻空闲&lt;br/&gt;并入下邻&lt;br/&gt;起始地址仍为 P 的，长度相加&quot;]
+    D --&gt;|&quot;否&quot;| R4[&quot;上下都不空闲&lt;br/&gt;为 P 新建一个空闲表项&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>处理</th>
+<th>空闲区表的变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上邻空闲</td>
+<td>和上邻合并</td>
+<td>上邻那一项长度变大</td>
+</tr>
+<tr>
+<td>下邻空闲</td>
+<td>和下邻合并</td>
+<td>下邻那一项地址前移，长度变大</td>
+</tr>
+<tr>
+<td>上下都空闲</td>
+<td>三块合成一块</td>
+<td>删掉两个表项</td>
+</tr>
+<tr>
+<td>都不空闲</td>
+<td>单独成一块</td>
+<td>新增一个表项</td>
+</tr>
+</tbody></table>
+<p><strong>合并是必须做的</strong>，否则连续的小空闲区越积越多，最后加起来明明不少，却没有一块能装下程序。</p>
+<p>而合并只能合并”紧挨着”的空闲区。如果两块空闲区中间夹着一个还在运行的作业，就没法合并。</p>
+<blockquote>
+<p>外部碎片：不属于任何程序、但因为太小太零散而无法被使用的空闲空间。</p>
+</blockquote>
+<p>这正是 3.3 里第 5 步的困境：总空闲 290KB，要 180KB 却装不下。</p>
+<h2 id="四、四种放置算法：有那么多空闲区，挑哪块"><a href="#四、四种放置算法：有那么多空闲区，挑哪块" class="headerlink" title="四、四种放置算法：有那么多空闲区，挑哪块"></a>四、四种放置算法：有那么多空闲区，挑哪块</h2><h3 id="4-1-四种思路"><a href="#4-1-四种思路" class="headerlink" title="4.1 四种思路"></a>4.1 四种思路</h3><p><strong>首次适应</strong>：从空闲区表开头顺序找，第一块够大的就给。简单快，但低地址被反复切割，留下越来越多小碎片。</p>
+<p><strong>循环首次适应</strong>：从<strong>上次分配结束的位置</strong>继续往后找。空闲区分布更均匀，但大空闲区更容易被拆散。</p>
+<p><strong>最佳适应</strong>：扫全表，选<strong>能满足要求里最小的那一块</strong>。听名字像”最优”，其实是”最抠”——总把将将够用的那块切走，剩下极小的边角料，几乎不可能再用上。</p>
+<p><strong>最坏适应</strong>：反过来挑<strong>最大</strong>的那块。切完剩下的还很大、还能用，小碎片少，但大空闲区很快被消耗光，后面来个大作业就没地方。</p>
+<h3 id="4-2-一个具体例子"><a href="#4-2-一个具体例子" class="headerlink" title="4.2 一个具体例子"></a>4.2 一个具体例子</h3><p>四块空闲区：100KB、500KB、200KB、700KB（按地址顺序），来了一个 180KB 的申请。</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>选中哪块</th>
+<th>分完后剩下</th>
+<th>结果分析</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次适应</td>
+<td>500KB</td>
+<td>320KB</td>
+<td>跳过 100KB，从第一块够大的开始切</td>
+</tr>
+<tr>
+<td>循环首次适应</td>
+<td>从上次停下的位置往后找</td>
+<td>视起点而定</td>
+<td>起点靠后时可能切到 200KB 或 700KB</td>
+</tr>
+<tr>
+<td>最佳适应</td>
+<td>200KB</td>
+<td>20KB</td>
+<td>20KB 基本等于废了，谁也放不下</td>
+</tr>
+<tr>
+<td>最坏适应</td>
+<td>700KB</td>
+<td>520KB</td>
+<td>剩余块还够大，但大块被消耗</td>
+</tr>
+</tbody></table>
+<h3 id="4-3-四种算法对比"><a href="#4-3-四种算法对比" class="headerlink" title="4.3 四种算法对比"></a>4.3 四种算法对比</h3><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>找哪块</th>
+<th>查找速度</th>
+<th>碎片特点</th>
+<th>实践评价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次适应</td>
+<td>第一块够大的</td>
+<td>快</td>
+<td>低地址碎片多</td>
+<td>综合表现最好，最常用</td>
+</tr>
+<tr>
+<td>循环首次适应</td>
+<td>从上次位置往后找</td>
+<td>快</td>
+<td>分布均匀，大块易被拆</td>
+<td>适合负载较均匀的场景</td>
+</tr>
+<tr>
+<td>最佳适应</td>
+<td>最小的够用块</td>
+<td>慢，要扫全表</td>
+<td>小碎片最多</td>
+<td>名字好，效果差</td>
+</tr>
+<tr>
+<td>最坏适应</td>
+<td>最大的空闲块</td>
+<td>慢，要扫全表</td>
+<td>大块很快用光</td>
+<td>很少单独使用</td>
+</tr>
+</tbody></table>
+<p>**”最佳适应为什么不一定最好”**，原因就在这：它只优化了”这一次分配浪费多少”，没考虑”剩下的碎片还能不能用”。</p>
+<p>内存管理的目标是<strong>长期能装下更多程序</strong>，不是一个回合省几个字节。这就是典型的局部最优不等于全局最优。</p>
+<h2 id="五、紧凑：把碎片挤到一起"><a href="#五、紧凑：把碎片挤到一起" class="headerlink" title="五、紧凑：把碎片挤到一起"></a>五、紧凑：把碎片挤到一起</h2><p>外部碎片的另一种解法是<strong>紧凑</strong>（也叫拼接、压缩）：把已分配的分区往一端挪，让空闲区连成一整块。</p>
+<p>前提是必须支持<strong>动态重定位</strong>，否则程序一挪就崩；代价是要拷贝大量数据，非常慢，通常要停顿几十毫秒；还不能随便挪正在做 I&#x2F;O 的进程，因为设备可能正按物理地址写数据。</p>
+<p>紧凑是”事后补救”而不是根治，真实系统更多是尽量避免产生碎片。</p>
+<h2 id="六、对换与覆盖：内存不够的两条老路"><a href="#六、对换与覆盖：内存不够的两条老路" class="headerlink" title="六、对换与覆盖：内存不够的两条老路"></a>六、对换与覆盖：内存不够的两条老路</h2><p><strong>覆盖</strong>：把程序按逻辑拆成若干段，让<strong>互相不会同时执行</strong>的段共用同一块内存。比如”初始化段”和”计算段”不会同时跑，就共用 20KB。单位是<strong>程序段</strong>，由<strong>程序员手工安排</strong>，程序结构被内存布局绑死，非常麻烦。</p>
+<p><strong>对换</strong>：把<strong>整个进程</strong>从内存搬到磁盘的对换区，需要时再搬回来。单位是<strong>进程</strong>，由<strong>操作系统自动完成</strong>，程序无感，但一次搬一整个进程，数据量大、速度慢。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>覆盖</th>
+<th>对换</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>交换单位</td>
+<td>程序段</td>
+<td>整个进程</td>
+</tr>
+<tr>
+<td>谁安排</td>
+<td>程序员手工</td>
+<td>操作系统自动</td>
+</tr>
+<tr>
+<td>对程序的要求</td>
+<td>必须能拆成互斥的段</td>
+<td>无</td>
+</tr>
+<tr>
+<td>主要用途</td>
+<td>早期小内存跑大程序</td>
+<td>多道程序间调节内存压力</td>
+</tr>
+<tr>
+<td>今天的影子</td>
+<td>基本消失</td>
+<td>Linux 的 swap 分区</td>
+</tr>
+</tbody></table>
+<h2 id="七、三代连续分配放在一起比"><a href="#七、三代连续分配放在一起比" class="headerlink" title="七、三代连续分配放在一起比"></a>七、三代连续分配放在一起比</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>单一连续区</th>
+<th>固定分区</th>
+<th>可变分区</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同时能放几道程序</td>
+<td>1 道</td>
+<td>多道</td>
+<td>多道</td>
+</tr>
+<tr>
+<td>分区怎么来</td>
+<td>系统区 + 用户区</td>
+<td>开机时预先切好</td>
+<td>按需切分</td>
+</tr>
+<tr>
+<td>内部碎片</td>
+<td>有（用户区剩余）</td>
+<td>有（分区大于作业）</td>
+<td><strong>没有</strong></td>
+</tr>
+<tr>
+<td>外部碎片</td>
+<td>没有</td>
+<td>没有</td>
+<td><strong>有</strong></td>
+</tr>
+<tr>
+<td>需要空闲区表</td>
+<td>不需要</td>
+<td>需要（分区说明表）</td>
+<td>需要</td>
+</tr>
+<tr>
+<td>能否移动程序</td>
+<td>不能</td>
+<td>不能</td>
+<td>可以（靠紧凑）</td>
+</tr>
+<tr>
+<td>主要问题</td>
+<td>浪费、CPU 闲</td>
+<td>分区大小定不准</td>
+<td>外部碎片</td>
+</tr>
+</tbody></table>
+<p>三代一路走来，问题从”整块浪费”变成”分区大小猜不准”，再变成”碎片”。<strong>根子都在同一件事：要求程序占用连续的内存。</strong></p>
+<p>只要还要求连续，碎片就永远躲不掉。要彻底解决，只能放弃”连续”这个前提，这就走到了分页。</p>
+<h2 id="八、Android-和-Linux-里的影子"><a href="#八、Android-和-Linux-里的影子" class="headerlink" title="八、Android 和 Linux 里的影子"></a>八、Android 和 Linux 里的影子</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>对应的老概念</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进程的虚拟地址空间是连续的一大片</td>
+<td>连续分配的”一整块”思想</td>
+</tr>
+<tr>
+<td>内核用伙伴系统（buddy）分配物理页</td>
+<td>合并相邻空闲块，防止外部碎片</td>
+</tr>
+<tr>
+<td>内核用 slab 缓存分配小对象</td>
+<td>用固定大小的”分区”减少内部碎片</td>
+</tr>
+<tr>
+<td>swap &#x2F; zram</td>
+<td>对换技术的现代版本</td>
+</tr>
+</tbody></table>
+<p>这里有个关键转变：<strong>连续性被挪到了虚拟地址空间里</strong>。程序员看到的还是”一整块连续内存”，底下物理页可以散落在任何地方。这就是分页干的事。</p>
+<h2 id="九、本篇小结"><a href="#九、本篇小结" class="headerlink" title="九、本篇小结"></a>九、本篇小结</h2><ol>
+<li><strong>单一连续区</strong>：内存分系统区和用户区，一次只跑一道程序，简单但浪费</li>
+<li><strong>固定分区</strong>：开机预先切块，产生<strong>内部碎片</strong>，分区大小根本定不准</li>
+<li><strong>可变分区</strong>：按需切分，用空闲区表&#x2F;链记账，回收时要处理<strong>上下邻四种情况</strong>并合并</li>
+<li>四种放置算法：<strong>首次适应最实用，最佳适应反而最容易造碎片</strong></li>
+<li>可变分区的病是<strong>外部碎片</strong>，补救靠<strong>紧凑</strong>，但代价大</li>
+<li><strong>覆盖</strong>以程序段为单位、程序员手工安排；<strong>对换</strong>以进程为单位、系统自动完成</li>
+</ol>
+<p>所有麻烦都来自”程序必须连续存放”这一个前提。下一篇就把这个前提拆掉。</p>
+<p>下一篇：<a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/" title="分页存储管理与虚拟存储器思想">分页存储管理与虚拟存储器思想</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">分页存储管理与虚拟存储器思想</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">存储管理概述：虚拟地址、物理地址与重定位</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

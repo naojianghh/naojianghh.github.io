@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/03/05/flutter-hive%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/">
-        <h2 class="post-title">Flutter Hive 封装使用</h2>
+    <a href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/">
+        <h2 class="post-title">epoll 与阻塞：Looper 在&#34;等&#34;消息时到底在干什么</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                操作系统
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/5
+            2026/12/3
         </span>
         
         
@@ -210,7 +210,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Hive 是 Flutter 中一个轻量级的 NoSQL 数据库，专为移动应用和桌面应用设计。</p>
+            <p>每个 Android 开发者都背过一句话：<code>Looper.loop()</code> 是一个死循环，不断从 <code>MessageQueue</code> 里取消息。</p>
+<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。**它显然不是”傻转”**。</p>
+<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个”睡 - 醒”机制。</p>
             
         </div>
     </div>
@@ -224,30 +226,35 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #ff7d73">flutter</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #00bcd4">工具</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/03/05/flutter-hive%E5%B0%81%E8%A3%85%E4%BD%BF%E7%94%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux-epoll%E4%B8%8ELooper/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/03/flutter-eventBus%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">Flutter EventBus 使用指南</h2>
+    <a href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/">
+        <h2 class="post-title">OOM Killer 与 cgroup：你的后台 App 为什么总是被杀</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                操作系统
             </a>
         </span>
         
@@ -255,7 +262,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/3
+            2026/12/3
         </span>
         
         
@@ -263,7 +270,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>EventBus 是一个发布&#x2F;订阅模式的事件总线库，它允许 Flutter 应用中的不同组件之间进行松耦合的通信。通过 EventBus，我们可以实现跨页面、跨组件的事件传递，而无需直接依赖对方的实例。</p>
+            <p>你有没有这样的经历：切到别的 App 逛了两分钟，切回来时发现原来的页面被重置了，进度全没了。</p>
+<p>这不是 App bug，是系统<strong>主动杀掉了你的进程</strong>。这一篇讲清楚：内存不够时，Linux 和 Android 是怎么决定”杀谁”的。</p>
             
         </div>
     </div>
@@ -277,25 +285,35 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #00a596">flutter</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/03/03/flutter-eventBus%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E5%86%85%E5%AD%98%E5%9B%9E%E6%94%B6%E4%B8%8Ecgroup/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/03/03/flutter%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">Flutter 代码生成工具实战指南</h2>
+    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/">
+        <h2 class="post-title">虚拟内存与 mmap：Binder 的一次拷贝、MMKV 的&#34;写完即存&#34;</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                操作系统
             </a>
         </span>
         
@@ -303,7 +321,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/3/3
+            2026/12/3
         </span>
         
         
@@ -311,7 +329,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>json_serializable，riverpod_generator，freezed</p>
+            <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称”写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
+<p>同一个机制，撑起了 Android 里两个最重要的组件。这一篇把它讲透。</p>
             
         </div>
     </div>
@@ -325,30 +344,35 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #ffa2c4">flutter</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B7%A5%E5%85%B7/" style="color: #03a9f4">工具</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/03/03/flutter%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E4%B8%8Emmap/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/02/27/ai-skills-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">AI 技能库配置指南：解锁 Cursor/Trae 的完全体工作流</h2>
+    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/">
+        <h2 class="post-title">系统调用：IPC 为什么天生就比本地调用慢</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%BC%80%E5%8F%91/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                开发
+                操作系统
             </a>
         </span>
         
@@ -356,7 +380,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/2/27
+            2026/12/3
         </span>
         
         
@@ -364,7 +388,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>skills配置指南。</p>
+            <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
+<p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
             
         </div>
     </div>
@@ -378,25 +403,35 @@
         
         <span class="tag">
             
-            <a href="/tags/ai/" style="color: #00bcd4">ai</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/02/27/ai-skills-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E4%B8%8EIPC%E5%BC%80%E9%94%80/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/02/27/flutter-%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/">
-        <h2 class="post-title">Flutter 入门指南</h2>
+    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/">
+        <h2 class="post-title">一切皆文件：为什么 Binder 是一个&#34;驱动&#34;</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E7%A7%BB%E5%8A%A8%E7%AB%AF%E5%BC%80%E5%8F%91/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                移动端开发
+                操作系统
             </a>
         </span>
         
@@ -404,7 +439,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/2/27
+            2026/12/3
         </span>
         
         
@@ -412,7 +447,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <h1 id="Flutter-入门指南"><a href="#Flutter-入门指南" class="headerlink" title="Flutter 入门指南"></a>Flutter 入门指南</h1><p>快来入坑Flutter！！！</p>
+            <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
+<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
             
         </div>
     </div>
@@ -426,11 +462,21 @@
         
         <span class="tag">
             
-            <a href="/tags/flutter/" style="color: #03a9f4">flutter</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/02/27/flutter-%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" class="go-post">阅读全文</a>
+    <a href="/2026/12/03/Linux%E4%B8%80%E5%88%87%E7%9A%86%E6%96%87%E4%BB%B6%E4%B8%8EBinder%E9%A9%B1%E5%8A%A8/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -455,7 +501,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/14/">

@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>多道程序设计与操作系统的形成 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">多道程序设计与操作系统的形成</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    5 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说操作系统是资源管家。但管家不是一开始就有的。</p>
+<p>早期计算机根本没有操作系统，人们要亲自装卸纸带、手动启动程序。操作系统是被一个很现实的问题逼出来的：<strong>机器太贵，闲着太浪费。</strong></p>
+<p>这一篇讲清楚：多道程序设计这个想法，为什么能同时催生操作系统和后面所有的并发问题。</p>
+<span id="more"></span>
+
+<h2 id="一、没有操作系统的年代：人伺候机器"><a href="#一、没有操作系统的年代：人伺候机器" class="headerlink" title="一、没有操作系统的年代：人伺候机器"></a>一、没有操作系统的年代：人伺候机器</h2><h3 id="1-1-手工操作方式"><a href="#1-1-手工操作方式" class="headerlink" title="1.1 手工操作方式"></a>1.1 手工操作方式</h3><p>最早的用法非常原始：</p>
+<ol>
+<li>程序员把程序写在纸带或卡片上</li>
+<li>亲自把纸带装进机器</li>
+<li>手动拨开关、按按钮，启动程序</li>
+<li>等程序跑完，取走结果，再换下一个人的程序</li>
+</ol>
+<p>这个阶段，机器是”大爷”，人是”仆人”。</p>
+<h3 id="1-2-三个明显的浪费"><a href="#1-2-三个明显的浪费" class="headerlink" title="1.2 三个明显的浪费"></a>1.2 三个明显的浪费</h3><table>
+<thead>
+<tr>
+<th>浪费</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人的时间</td>
+<td>装卸、调试全靠人工，一个人用机器时其他人干等</td>
+</tr>
+<tr>
+<td>CPU 的时间</td>
+<td>人操作的那些分钟里，CPU 什么都没干</td>
+</tr>
+<tr>
+<td>出错代价高</td>
+<td>程序写错一个地方，整批结果都白跑</td>
+</tr>
+</tbody></table>
+<p>当时计算机极其昂贵，让 CPU 空转就是在烧钱。于是第一个改进出现了：<strong>让程序自己排队，别让人插手。</strong></p>
+<h2 id="二、单道批处理：机器自己管自己"><a href="#二、单道批处理：机器自己管自己" class="headerlink" title="二、单道批处理：机器自己管自己"></a>二、单道批处理：机器自己管自己</h2><h3 id="2-1-监控程序"><a href="#2-1-监控程序" class="headerlink" title="2.1 监控程序"></a>2.1 监控程序</h3><p>人们写了一个常驻内存的小程序，叫<strong>监控程序</strong>（resident monitor）。它的工作很简单：</p>
+<ul>
+<li>一批作业提前排好队</li>
+<li>一个作业结束后，监控程序自动装入下一个</li>
+<li>作业之间不需要人操作</li>
+</ul>
+<p>这就是<strong>单道批处理系统</strong>：”单道”指内存里同时只有一道程序，”批处理”指作业成批处理。</p>
+<h3 id="2-2-单道的问题：CPU-还在等"><a href="#2-2-单道的问题：CPU-还在等" class="headerlink" title="2.2 单道的问题：CPU 还在等"></a>2.2 单道的问题：CPU 还在等</h3><p>单道程序运行时，流程是这样的：</p>
+<ol>
+<li>CPU 计算一会儿</li>
+<li>需要读磁盘或等用户输入</li>
+<li>CPU 停下来等 I&#x2F;O 完成</li>
+<li>I&#x2F;O 完成后，CPU 继续算</li>
+</ol>
+<p>问题在于第 3 步：<strong>I&#x2F;O 的速度比 CPU 慢几个数量级</strong>，CPU 只能干等。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant CPU
+    participant IO as I/O 设备
+    CPU-&gt;&gt;CPU: 计算（忙）
+    CPU-&gt;&gt;IO: 发起读磁盘
+    Note over CPU: 空等（闲着）
+    IO--&gt;&gt;CPU: 数据到达
+    CPU-&gt;&gt;CPU: 继续计算（忙）
+</code></pre>
+<p>一块磁盘读一次可能要几毫秒，而 CPU 在这几毫秒里本可以执行几百万条指令。这些时间全浪费了。</p>
+<h2 id="三、多道程序设计：让-CPU-不闲着"><a href="#三、多道程序设计：让-CPU-不闲着" class="headerlink" title="三、多道程序设计：让 CPU 不闲着"></a>三、多道程序设计：让 CPU 不闲着</h2><h3 id="3-1-核心想法"><a href="#3-1-核心想法" class="headerlink" title="3.1 核心想法"></a>3.1 核心想法</h3><p>既然一道程序等 I&#x2F;O 时 CPU 闲着，那就<strong>在内存里多放几道程序</strong>：A 等 I&#x2F;O 时，让 B 上 CPU 跑；B 等 I&#x2F;O 时，再让 C 跑。</p>
+<blockquote>
+<p>多道程序设计：在内存中同时存放多道相互独立的程序，让它们交替使用 CPU，使 CPU 和 I&#x2F;O 设备尽量并行工作。</p>
+</blockquote>
+<h3 id="3-2-时间线对比"><a href="#3-2-时间线对比" class="headerlink" title="3.2 时间线对比"></a>3.2 时间线对比</h3><pre><code class="mermaid">gantt
+    title 单道 vs 多道（同一段时间内）
+    dateFormat X
+    axisFormat %s
+    section 单道
+    A 计算      :a1, 0, 3
+    A 等 I/O    :a2, 3, 7
+    A 计算      :a3, 7, 10
+    section 多道
+    A 计算      :b1, 0, 3
+    B 计算      :b2, 3, 6
+    C 计算      :b3, 6, 9
+    A 计算      :b4, 9, 12
+</code></pre>
+<p>同样的时间里，单道只完成了一道程序的部分计算，多道完成了三道程序的工作。</p>
+<h3 id="3-3-多道带来的好处"><a href="#3-3-多道带来的好处" class="headerlink" title="3.3 多道带来的好处"></a>3.3 多道带来的好处</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>变化</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 利用率</td>
+<td>明显提高</td>
+<td>I&#x2F;O 等待时间被其他程序利用起来</td>
+</tr>
+<tr>
+<td>吞吐量</td>
+<td>提高</td>
+<td>单位时间完成的作业更多</td>
+</tr>
+<tr>
+<td>设备利用率</td>
+<td>提高</td>
+<td>多道程序可以同时使用不同设备</td>
+</tr>
+</tbody></table>
+<h3 id="3-4-多道不是”免费的午餐”"><a href="#3-4-多道不是”免费的午餐”" class="headerlink" title="3.4 多道不是”免费的午餐”"></a>3.4 多道不是”免费的午餐”</h3><p>内存里同时放多道程序，立刻带来四个新问题：</p>
+<table>
+<thead>
+<tr>
+<th>新问题</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存怎么分</td>
+<td>每道程序该占哪块内存，互不重叠</td>
+</tr>
+<tr>
+<td>程序怎么隔离</td>
+<td>A 程序不能读写 B 程序的数据</td>
+</tr>
+<tr>
+<td>谁先上 CPU</td>
+<td>多道程序都就绪时，该选谁</td>
+</tr>
+<tr>
+<td>同时改数据怎么办</td>
+<td>两个程序同时修改同一个变量，结果不可预测</td>
+</tr>
+</tbody></table>
+<p>这四个问题，正好对应操作系统后面几章的核心内容。<strong>可以说，多道程序设计是操作系统一切复杂机制的源头。</strong></p>
+<h2 id="四、从多道批处理到分时系统"><a href="#四、从多道批处理到分时系统" class="headerlink" title="四、从多道批处理到分时系统"></a>四、从多道批处理到分时系统</h2><h3 id="4-1-多道批处理仍然不友好"><a href="#4-1-多道批处理仍然不友好" class="headerlink" title="4.1 多道批处理仍然不友好"></a>4.1 多道批处理仍然不友好</h3><p>多道批处理解决了 CPU 浪费问题，但对用户仍然不友好：</p>
+<ul>
+<li>用户提交作业后只能等，不能中途调整</li>
+<li>一个死循环程序可能让整批作业卡住</li>
+<li>调试非常困难，改一个字符要重新排队</li>
+</ul>
+<h3 id="4-2-分时系统：把时间切碎分给每个人"><a href="#4-2-分时系统：把时间切碎分给每个人" class="headerlink" title="4.2 分时系统：把时间切碎分给每个人"></a>4.2 分时系统：把时间切碎分给每个人</h3><p>分时系统的思路是：<strong>CPU 的时间切成很短的时间片，轮流分给每个用户。</strong></p>
+<ul>
+<li>每个用户感觉自己独占一台机器</li>
+<li>用户随时可以输入命令、看到结果</li>
+<li>系统响应时间通常在秒级以内</li>
+</ul>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;时间片 1&lt;br/&gt;用户 A&quot;] --&gt; B[&quot;时间片 2&lt;br/&gt;用户 B&quot;]
+    B --&gt; C[&quot;时间片 3&lt;br/&gt;用户 C&quot;]
+    C --&gt; D[&quot;时间片 4&lt;br/&gt;用户 A&quot;]
+    D --&gt; E[&quot;不断循环&quot;]
+</code></pre>
+<p>分时系统让”交互”成为可能，也是今天所有 PC、手机操作系统的直接祖先。</p>
+<h2 id="五、并发与并行：两个容易混淆的词"><a href="#五、并发与并行：两个容易混淆的词" class="headerlink" title="五、并发与并行：两个容易混淆的词"></a>五、并发与并行：两个容易混淆的词</h2><p>多道程序带来了一个新概念：<strong>并发</strong>。它和<strong>并行</strong>经常被混用，但含义不同。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>并发</th>
+<th>并行</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定义</td>
+<td>多个任务在<strong>同一时间段</strong>内交替推进</td>
+<td>多个任务在<strong>同一时刻</strong>真正同时执行</td>
+</tr>
+<tr>
+<td>硬件要求</td>
+<td>单核 CPU 就能做到</td>
+<td>需要多核或多个处理器</td>
+</tr>
+<tr>
+<td>生活类比</td>
+<td>一个人一边回消息一边看锅</td>
+<td>两个人，一个回消息一个看锅</td>
+</tr>
+<tr>
+<td>本质</td>
+<td>快速切换造成的”同时”假象</td>
+<td>物理上真的同时</td>
+</tr>
+</tbody></table>
+<p><strong>并发是操作系统的核心概念</strong>，因为操作系统要在一颗 CPU 上”制造”出多个程序同时运行的错觉。后面讲的进程、线程、调度、同步，全都建立在并发之上。</p>
+<h2 id="六、Android-里能看到的多道"><a href="#六、Android-里能看到的多道" class="headerlink" title="六、Android 里能看到的多道"></a>六、Android 里能看到的多道</h2><p>多道程序设计不是历史课本里的东西，你手机里每天都在发生：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>背后的多道机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一边听歌一边刷微博</td>
+<td>两个进程交替使用 CPU，音频线程按实时优先级抢占</td>
+</tr>
+<tr>
+<td>App 切到后台还能收消息</td>
+<td>后台进程仍驻留内存，等待被调度</td>
+</tr>
+<tr>
+<td>内存不够时后台 App 被杀</td>
+<td>系统回收内存，给前台让路</td>
+</tr>
+<tr>
+<td>一个 App 卡死，其他 App 照常用</td>
+<td>进程隔离 + 调度器不会把 CPU 全给一个进程</td>
+</tr>
+</tbody></table>
+<p>所以理解多道，不只是为了考试，而是理解”手机为什么能同时干很多事”的起点。</p>
+<h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
+<li>早期计算机<strong>手工操作</strong>，CPU 大量空转，催生了监控程序和批处理</li>
+<li><strong>单道批处理</strong>解决了”人要插手”的问题，但解决不了”CPU 等 I&#x2F;O”</li>
+<li><strong>多道程序设计</strong>让多道程序交替使用 CPU，大幅提高利用率，也带来了内存分配、隔离、调度、同步四大新问题</li>
+<li><strong>分时系统</strong>把时间片分给多个用户，让交互成为可能</li>
+<li><strong>并发</strong>是交替推进的假象，<strong>并行</strong>是真正同时，单核只能并发</li>
+</ol>
+<p>下一篇进入第 2 章，先看操作系统和硬件之间的那条分界线：用户态与内核态。</p>
+<p>下一篇：<a href="/2026/12/09/%E5%86%85%E6%A0%B8%E4%B8%8E%E5%A4%84%E7%90%86%E5%99%A8%E5%B7%A5%E4%BD%9C%E6%A8%A1%E5%BC%8F%EF%BC%9A%E7%94%A8%E6%88%B7%E6%80%81%E5%92%8C%E5%86%85%E6%A0%B8%E6%80%81%E7%9A%84%E5%88%86%E7%95%8C%E7%BA%BF/" title="内核与处理器工作模式：用户态和内核态的分界线">内核与处理器工作模式：用户态和内核态的分界线</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/%E5%86%85%E6%A0%B8%E4%B8%8E%E5%A4%84%E7%90%86%E5%99%A8%E5%B7%A5%E4%BD%9C%E6%A8%A1%E5%BC%8F%EF%BC%9A%E7%94%A8%E6%88%B7%E6%80%81%E5%92%8C%E5%86%85%E6%A0%B8%E6%80%81%E7%9A%84%E5%88%86%E7%95%8C%E7%BA%BF/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">内核与处理器工作模式：用户态和内核态的分界线</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/%E6%8A%93%E5%8C%85%E4%B8%8E%E7%BD%91%E7%BB%9C%E6%8E%92%E6%9F%A5/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">抓包与排查：亲手验证网络原理</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

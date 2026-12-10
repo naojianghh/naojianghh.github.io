@@ -1,0 +1,676 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>分页存储管理与虚拟存储器思想 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">分页存储管理与虚拟存储器思想</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-15
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    10 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.8k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲到可变分区：内存明明还有 290KB 空闲，一个 180KB 的作业却装不进去，因为空闲的地方不挨着。</p>
+<p>问题不在于”空间不够”，而在于”必须连续”。那能不能干脆不要求连续？</p>
+<p>这一篇讲分页——把内存切碎来用的办法，以及它顺手带来的大礼包：虚拟存储器。</p>
+<span id="more"></span>
+
+<h2 id="一、分页要解决的两个死结"><a href="#一、分页要解决的两个死结" class="headerlink" title="一、分页要解决的两个死结"></a>一、分页要解决的两个死结</h2><p><strong>死结一：外部碎片。</strong> 连续分配切出来的块大小不规则，大的、小的、极小的混在一起，最后谁也装不下。如果所有块<strong>大小完全一样</strong>，这个问题就消失了：一块装不下就找下一块，任何一块都能顶上任何一块。</p>
+<p><strong>死结二：程序必须连续。</strong> 程序一直要求”这一整坨必须放在一起”，所以哪怕内存里有一百个小空洞、加起来够用，也没法用。如果程序也能被切成<strong>大小相同的片</strong>，每一片就能随便塞进任意空洞。</p>
+<p>于是有了新思路：<strong>把程序的地址空间切成固定大小的小块，物理内存也切成同样大小的小块，然后一块一块对应。</strong> 程序的小块叫<strong>页</strong>，内存的小块叫<strong>页框</strong>。</p>
+<h2 id="二、页与页框：必须分清的两个概念"><a href="#二、页与页框：必须分清的两个概念" class="headerlink" title="二、页与页框：必须分清的两个概念"></a>二、页与页框：必须分清的两个概念</h2><p><strong>页</strong>是程序被切出来的片，大小固定（比如 4KB）。一个 20KB 的程序被切成 5 页：第 0 页到第 4 页。页是<strong>逻辑</strong>划分，只存在于程序自己的地址空间里。</p>
+<p><strong>页框</strong>是物理内存被切出来的格子，同样大小。它是<strong>物理</strong>存在的，内存条上有多少空间就切出多少格子。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>页</th>
+<th>页框</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>属于谁</td>
+<td>程序的逻辑地址空间</td>
+<td>物理内存</td>
+</tr>
+<tr>
+<td>是否存在实物</td>
+<td>不存在，是划分出来的概念</td>
+<td>存在，就是内存里的一段</td>
+</tr>
+<tr>
+<td>编号是否连续</td>
+<td>页号连续</td>
+<td>页框号可以任意分配</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>必须与页框完全一致</td>
+<td>必须与页完全一致</td>
+</tr>
+</tbody></table>
+<p>页太小，页表项太多，页表占的内存爆炸；页太大，页内碎片变多。4KB 是个折中：既让页表规模可控，又让最后一页的浪费不太离谱。x86 常见 4KB，ARM64 支持 4KB、16KB、64KB。</p>
+<h2 id="三、地址结构：把地址劈成两半"><a href="#三、地址结构：把地址劈成两半" class="headerlink" title="三、地址结构：把地址劈成两半"></a>三、地址结构：把地址劈成两半</h2><h3 id="3-1-32-位地址-4KB-页-20-位页号-12-位偏移"><a href="#3-1-32-位地址-4KB-页-20-位页号-12-位偏移" class="headerlink" title="3.1 32 位地址 + 4KB 页 &#x3D; 20 位页号 + 12 位偏移"></a>3.1 32 位地址 + 4KB 页 &#x3D; 20 位页号 + 12 位偏移</h3><p>先算位数。页大小 4KB &#x3D; 4096 字节 &#x3D; 2 的 12 次方，所以<strong>页内偏移需要 12 位</strong>。32 位地址减去 12 位偏移，剩下 <strong>20 位给页号</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>占多少位</th>
+<th>能表示的范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>页号 P</td>
+<td>20 位</td>
+<td>0 到 2²⁰-1，约 104 万个页</td>
+</tr>
+<tr>
+<td>页内偏移 W</td>
+<td>12 位</td>
+<td>0 到 2¹²-1，即 0 到 4095</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>32 位</td>
+<td>4GB 地址空间</td>
+</tr>
+</tbody></table>
+<p>验算：20 位页号 × 4KB 页大小 &#x3D; 4GB，正好是 32 位地址能寻址的总量。</p>
+<h3 id="3-2-拿一个真实地址算一遍"><a href="#3-2-拿一个真实地址算一遍" class="headerlink" title="3.2 拿一个真实地址算一遍"></a>3.2 拿一个真实地址算一遍</h3><p>假设程序访问虚拟地址 <code>0x00403ABC</code>。</p>
+<p>第一步，拆地址：高 20 位是页号 <code>0x00403</code>（十进制 <strong>1027</strong>），低 12 位是偏移 <code>0xABC</code>（十进制 <strong>2748</strong>）。</p>
+<p>验算一下：1027 × 4096 + 2748 &#x3D; 4209340，而 <code>0x00403ABC</code> 正是 4209340。</p>
+<p>第二步，拿页号 1027 查页表，发现对应页框号是 <code>0x1A2</code>。</p>
+<p>第三步，拼出物理地址：</p>
+<pre><code>物理地址 = 页框号 × 页大小 + 页内偏移
+        = 0x1A2 × 0x1000 + 0xABC
+        = 0x1A2000 + 0xABC
+        = 0x1A2ABC
+</code></pre>
+<p>关键点：<strong>偏移量原封不动带过去</strong>。页在内存里换了位置，但页内部的相对位置没变。</p>
+<p>顺便说一句为什么这么切：硬件算这个几乎不花时间，取页号 &#x3D; 地址右移 12 位，取偏移 &#x3D; 地址和 <code>0xFFF</code> 做与运算。移位和与运算是 CPU 最快的操作，这也解释了为什么页大小必须是 2 的整数次幂。</p>
+<h2 id="四、页表：页号到页框号的对照表"><a href="#四、页表：页号到页框号的对照表" class="headerlink" title="四、页表：页号到页框号的对照表"></a>四、页表：页号到页框号的对照表</h2><p>每个进程有一张自己的页表，可以理解成一个数组：<strong>下标是页号，内容是这个页放在哪个页框里</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>页号</th>
+<th>页框号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0x1A2</td>
+<td>第 0 页在物理页框 418 号</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0x0F3</td>
+<td>第 1 页在物理页框 243 号</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0x2C8</td>
+<td>第 2 页在物理页框 712 号</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0x015</td>
+<td>第 3 页在物理页框 21 号</td>
+</tr>
+</tbody></table>
+<p>注意：页号是 0、1、2、3 连续的，页框号却是乱的。这就是”逻辑连续、物理离散”。</p>
+<p>一个页表项通常占 4 字节，里面除了页框号，还塞了标志位：<strong>存在位</strong>（这一页在不在内存）、<strong>修改位</strong>（有没有被写过，决定换出时要不要写回磁盘）、<strong>访问位</strong>（最近有没有被访问，置换算法要用）、<strong>保护位</strong>（可读可写可执行）、<strong>外存地址</strong>（不在内存时去哪找）。</p>
+<p>页表本身也是数据，所以<strong>页表就放在内存里</strong>。CPU 里有个页表基址寄存器（x86 上是 CR3）存着当前进程页表的起始地址，进程切换时换个值，地址空间就换了一套。这就是”每个进程独立地址空间”的硬件实现。</p>
+<h2 id="五、地址转换：分页最核心的一步"><a href="#五、地址转换：分页最核心的一步" class="headerlink" title="五、地址转换：分页最核心的一步"></a>五、地址转换：分页最核心的一步</h2><pre><code class="mermaid">flowchart TD
+    A[&quot;CPU 发出虚拟地址&lt;br/&gt;0x00403ABC&quot;] --&gt; B[&quot;拆分地址&quot;]
+    B --&gt; C[&quot;页号 P = 0x00403&lt;br/&gt;偏移 W = 0xABC&quot;]
+    C --&gt; D[&quot;用页表基址寄存器&lt;br/&gt;找到本进程页表&quot;]
+    D --&gt; E[&quot;用 P 作下标查页表项&quot;]
+    E --&gt; F&#123;&quot;存在位为 1？&quot;&#125;
+    F --&gt;|&quot;是&quot;| G[&quot;取出页框号 0x1A2&quot;]
+    G --&gt; H[&quot;物理地址 = 0x1A2 × 0x1000 + 0xABC&lt;br/&gt;= 0x1A2ABC&quot;]
+    H --&gt; I[&quot;访问物理内存&quot;]
+    F --&gt;|&quot;否&quot;| J[&quot;触发缺页异常&lt;br/&gt;操作系统调入该页&quot;]
+    J --&gt; A
+</code></pre>
+<p>三个必须记住的点：</p>
+<ol>
+<li><strong>页号换，偏移不换</strong>。偏移是页内相对位置，进了物理页框还是那个位置</li>
+<li><strong>页表由操作系统维护，转换由硬件执行</strong>，分工很清楚</li>
+<li><strong>查页表本身也要访问内存</strong>，这是分页的性能代价</li>
+</ol>
+<p>第 3 点是硬伤：一次访存变成两次（第一次读页表项，第二次读数据），性能直接砍半。</p>
+<h2 id="六、快表-TLB：把常用页表项放到手边"><a href="#六、快表-TLB：把常用页表项放到手边" class="headerlink" title="六、快表 TLB：把常用页表项放到手边"></a>六、快表 TLB：把常用页表项放到手边</h2><p>程序访问内存有很强的<strong>局部性</strong>：一段时间内反复访问的就那么几页。所以没必要每次都去内存翻页表，把最近用过的页表项缓存在 CPU 内部就行。</p>
+<p>这个缓存叫<strong>快表</strong>（TLB，Translation Lookaside Buffer），是 MMU 里的一个小硬件表，通常只有几十到几百项。</p>
+<p>每次转换先查 TLB：命中就直接拿到页框号，不用访存；未命中就去内存查页表，同时把结果塞进 TLB。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;虚拟地址&quot;] --&gt; B&#123;&quot;查 TLB&lt;br/&gt;有这一项吗&quot;&#125;
+    B --&gt;|&quot;命中&quot;| C[&quot;直接得到页框号&quot;]
+    B --&gt;|&quot;未命中&quot;| D[&quot;访问内存中的页表&quot;]
+    D --&gt; E[&quot;得到页框号并写入 TLB&quot;]
+    C --&gt; F[&quot;拼出物理地址&quot;]
+    E --&gt; F
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>访问内存的次数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>没有 TLB，单级页表</td>
+<td>2 次</td>
+<td>1 次查页表 + 1 次取数据</td>
+</tr>
+<tr>
+<td>没有 TLB，两级页表</td>
+<td>3 次</td>
+<td>2 次查页表 + 1 次取数据</td>
+</tr>
+<tr>
+<td>有 TLB 且命中</td>
+<td>1 次</td>
+<td>只有取数据那一次</td>
+</tr>
+<tr>
+<td>TLB 命中率 98%</td>
+<td>约 1.02 次</td>
+<td>和不用分页差不多快</td>
+</tr>
+</tbody></table>
+<p>TLB 命中率通常能到 98% 以上，所以分页在真实系统里几乎不损失性能。但进程切换时要<strong>刷 TLB</strong>（或给表项打上进程标识）：不同进程的页表不一样，同一个虚拟地址对应的物理页也不同，继续用旧缓存会翻译错。这也是进程切换开销大的原因之一。</p>
+<h2 id="七、多级页表：页表本身也太大了"><a href="#七、多级页表：页表本身也太大了" class="headerlink" title="七、多级页表：页表本身也太大了"></a>七、多级页表：页表本身也太大了</h2><p>32 位系统、页大小 4KB、页表项 4 字节，一共 2²⁰ 个页：</p>
+<pre><code>页表大小 = 2²⁰ × 4 字节 = 4MB
+</code></pre>
+<p><strong>每个进程都要 4MB 页表</strong>，开 100 个进程就是 400MB，光记地址就吃掉这么多。而且这 4MB 里绝大部分是空的——大多数进程根本用不到 4GB 地址空间。</p>
+<p>办法是把 20 位页号再拆两半：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>位数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>页目录号</td>
+<td>10 位</td>
+<td>索引一级页表（页目录）</td>
+</tr>
+<tr>
+<td>页表号</td>
+<td>10 位</td>
+<td>索引二级页表</td>
+</tr>
+<tr>
+<td>页内偏移</td>
+<td>12 位</td>
+<td>不变</td>
+</tr>
+</tbody></table>
+<p>页目录 1024 项、每项 4 字节，共 4KB；每个二级页表也是 1024 项、4KB。</p>
+<p>关键在”按需创建”：<strong>只有用到某块地址，才为它建一个二级页表。</strong> 一个进程如果只用了 4MB 地址空间，就只需要 1 个页目录 + 1 个二级页表，共 8KB，而不是 4MB。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>一个进程的页表开销</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单级页表</td>
+<td>固定 4MB</td>
+<td>不管用不用都得占</td>
+</tr>
+<tr>
+<td>两级页表</td>
+<td>8KB 起，按用到的范围增长</td>
+<td>没用到的部分根本不建</td>
+</tr>
+</tbody></table>
+<p>代价是查表从 1 次变 2 次、访存从 2 次变 3 次。这个代价又被 TLB 吃掉了：常用地址的翻译结果都在 TLB 里。64 位系统地址空间更大，需要 4 级甚至 5 级页表（x86-64 现在是 4 级），思路完全一样：<strong>分层，按需建</strong>。</p>
+<h2 id="八、虚拟存储器：分页顺手送的大礼包"><a href="#八、虚拟存储器：分页顺手送的大礼包" class="headerlink" title="八、虚拟存储器：分页顺手送的大礼包"></a>八、虚拟存储器：分页顺手送的大礼包</h2><p>页表里有个”存在位”，它允许一页不在内存里。那就意味着：<strong>程序不需要全部装进内存，也能开始运行。</strong></p>
+<p>凭什么敢这么干？靠<strong>局部性原理</strong>：<strong>时间局部性</strong>指刚用过的数据和指令很可能马上还要用（比如循环体），<strong>空间局部性</strong>指用了这个地址很可能接着用旁边的地址（比如数组）。所以任何一小段时间里，程序真正在用的只是很小一部分页，其余的页装进来也是浪费。</p>
+<p>于是有了<strong>请求分页</strong>：程序启动时只装少量必须的页，其余留在磁盘，访问到不在内存的页时再临时调进来。</p>
+<p>结果就是：500MB 的游戏可以只装 20MB 就先跑起来；手机 8GB 内存、十几个 App 加起来要 30GB 也能同时”开着”；程序完全不用考虑”我比内存大”。在用户眼里，<strong>内存看起来比物理内存大得多</strong>——这就是虚拟存储器。</p>
+<p>它需要三个支撑：<strong>一定容量的外存</strong>（放暂时不用的页，通常是 swap 区）、<strong>页表加状态位</strong>（记录每页在哪）、<strong>缺页中断机构</strong>（访问到不在内存的页时让操作系统介入）。</p>
+<h2 id="九、分页的优缺点"><a href="#九、分页的优缺点" class="headerlink" title="九、分页的优缺点"></a>九、分页的优缺点</h2><table>
+<thead>
+<tr>
+<th>优点</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>没有外部碎片</td>
+<td>所有块大小一致，任何空闲页框都能用</td>
+</tr>
+<tr>
+<td>分配简单</td>
+<td>找空闲页框就行，不用找”连续的一片”</td>
+</tr>
+<tr>
+<td>便于共享</td>
+<td>两个进程的页表指向同一页框，就共享同一份代码</td>
+</tr>
+<tr>
+<td>便于虚拟存储</td>
+<td>以页为单位调进调出，粒度合适</td>
+</tr>
+<tr>
+<td>便于保护</td>
+<td>每页可单独设读&#x2F;写&#x2F;执行权限</td>
+</tr>
+</tbody></table>
+<p>缺点也同样明显：<strong>页内碎片</strong>（最后不满一页的部分浪费，平均浪费半页）、<strong>页表占内存</strong>（进程越多越明显）、<strong>转换有开销</strong>（靠 TLB 缓解）、<strong>破坏逻辑结构</strong>（一页里可能同时装着代码和数据，共享和保护都不够灵活）。</p>
+<p>最后一条是分页的软肋：页是”机械切割”，切的时候根本不知道切到了什么。这个遗憾要靠分段来补。</p>
+<h2 id="十、Android-和-Linux-里的分页"><a href="#十、Android-和-Linux-里的分页" class="headerlink" title="十、Android 和 Linux 里的分页"></a>十、Android 和 Linux 里的分页</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>背后的分页机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 装了几百 MB，启动却很快</td>
+<td>只有用到的页被调入，其余还在闪存里</td>
+</tr>
+<tr>
+<td>两个 App 用同一个系统库不重复占内存</td>
+<td>页表指向同一批物理页（共享页）</td>
+</tr>
+<tr>
+<td><code>fork</code> 出子进程几乎不花时间</td>
+<td>页表复制一份，物理页先共享，写时才复制（COW）</td>
+</tr>
+<tr>
+<td>手机内存紧张时开始卡顿</td>
+<td>缺页变多，系统在疯狂换页</td>
+</tr>
+</tbody></table>
+<p>具体数字：绝大多数 Android 设备页大小是 <strong>4KB</strong>，较新设备开始支持 16KB 页；Linux 的页表是<strong>四级</strong>（PGD → PUD → PMD → PTE），和这里的两级页表是一个思路的延伸；2MB 的透明大页（THP）就是为了减少页表项、提高 TLB 命中率。</p>
+<h2 id="十一、本篇小结"><a href="#十一、本篇小结" class="headerlink" title="十一、本篇小结"></a>十一、本篇小结</h2><ol>
+<li>分页的出发点是**放弃”程序必须连续”**：程序切成固定大小的页，物理内存切成同样大的页框，一块一块对应</li>
+<li>32 位地址 + 4KB 页 &#x3D; <strong>20 位页号 + 12 位偏移</strong>，页号查页表得页框号，偏移原样保留</li>
+<li>页表每进程一张、放在内存里，基址由页表基址寄存器指向；查页表让访存次数翻倍</li>
+<li><strong>快表 TLB</strong> 缓存页表项，命中时访存次数回到 1 次；<strong>多级页表</strong>只给用到的范围建下级表</li>
+<li>分页撑起了<strong>虚拟存储器</strong>：程序只需装入一部分就能跑，内存看起来比实际大得多</li>
+</ol>
+<p>但还有问题没回答：页不在内存时，缺页中断具体怎么处理？内存满了该换掉谁？这是下一篇的主题。</p>
+<p>下一篇：<a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/" title="请求分页：缺页处理与页面置换算法">请求分页：缺页处理与页面置换算法</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">请求分页：缺页处理与页面置换算法</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">连续分配三代：单一连续区、固定分区与可变分区</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

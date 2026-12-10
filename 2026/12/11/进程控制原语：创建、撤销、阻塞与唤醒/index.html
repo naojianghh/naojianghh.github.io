@@ -1,0 +1,586 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>进程控制原语：创建、撤销、阻塞与唤醒 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">进程控制原语：创建、撤销、阻塞与唤醒</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-11
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.8k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇最后留了一句：进程状态的修改和 PCB 的挪动，必须一次做完，中间不能被打断。</p>
+<p>这句话听起来像是一种要求，其实背后有个硬机制在保证。这一篇就讲这个机制——原语，以及围绕它的四个基本操作。</p>
+<p>搞懂之后你会发现，<code>fork</code>、<code>exit</code>、<code>wait</code> 这些天天用的东西，本质上都是原语的对外接口。</p>
+<span id="more"></span>
+
+<h2 id="一、原语是什么"><a href="#一、原语是什么" class="headerlink" title="一、原语是什么"></a>一、原语是什么</h2><p><strong>原语是一段执行时不可被中断的内核代码，要么全做完，要么一点都没做。</strong></p>
+<p>它是最小的、不可分割的操作单位。这种”不可分割”的特性，计算机里有个专门说法叫<strong>原子性</strong>。</p>
+<p>生活类比：银行转账，本质是”从 A 扣钱”和”往 B 加钱”两步。如果在这两步之间系统宕机了，钱就凭空消失。所以银行的做法是把它们捆成一个不可打断的动作。</p>
+<p>原语就是这个”捆起来的动作”：<strong>不许半途而废，也不许被人插队。</strong></p>
+<h3 id="1-1-靠什么做到不被打断"><a href="#1-1-靠什么做到不被打断" class="headerlink" title="1.1 靠什么做到不被打断"></a>1.1 靠什么做到不被打断</h3><p>程序在 CPU 上跑，随时可能被时钟中断打断。这本来是并发的正常现象，但对原语来说就是灾难。</p>
+<p>解决办法很直接：<strong>执行期间把中断关掉。</strong> 关中断后，CPU 不响应时钟中断和大部分外部中断，没人能抢走 CPU。</p>
+<p>代价是系统的响应性变差，所以原语只用于<strong>极短、必须完整执行</strong>的代码，绝不在里面做耗时的事。</p>
+<h2 id="二、为什么进程控制必须是原语"><a href="#二、为什么进程控制必须是原语" class="headerlink" title="二、为什么进程控制必须是原语"></a>二、为什么进程控制必须是原语</h2><h3 id="2-1-设想不关中断"><a href="#2-1-设想不关中断" class="headerlink" title="2.1 设想不关中断"></a>2.1 设想不关中断</h3><p>假设”创建进程”能被随时打断，走一遍最坏情况：</p>
+<ol>
+<li>为进程 P 分配了一个 PCB</li>
+<li>刚填好标识，时钟中断来了，系统切去干别的</li>
+<li>别的事里恰好要遍历所有 PCB，发现了这个<strong>半成品</strong></li>
+<li>于是它看到一个没有状态、没有内存信息的”进程”</li>
+<li>系统要么崩，要么做出错误决策</li>
+</ol>
+<p><strong>问题出在：中间状态被别人看见了。</strong></p>
+<h3 id="2-2-阻塞和唤醒更拆不得"><a href="#2-2-阻塞和唤醒更拆不得" class="headerlink" title="2.2 阻塞和唤醒更拆不得"></a>2.2 阻塞和唤醒更拆不得</h3><p>阻塞要同时做两件事：把状态从”运行”改成”阻塞”，把 PCB 从就绪队列移到等待队列。如果只做了第一件就被打断，调度器扫队列时看到一个”状态是阻塞却还在就绪队列里”的进程，可能把它选中，然后它根本跑不了。</p>
+<h3 id="2-3-归纳"><a href="#2-3-归纳" class="headerlink" title="2.3 归纳"></a>2.3 归纳</h3><table>
+<thead>
+<tr>
+<th>如果不用原语</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建到一半被打断</td>
+<td>别人看到没有状态的”半个人”</td>
+</tr>
+<tr>
+<td>改状态和挪队列分离</td>
+<td>状态与队列不一致，调度出错</td>
+</tr>
+<tr>
+<td>撤销只回收一半资源</td>
+<td>内存或文件句柄泄漏</td>
+</tr>
+<tr>
+<td>唤醒和出队分离</td>
+<td>同一进程可能被唤醒两次</td>
+</tr>
+</tbody></table>
+<p>所以这条规则不是讲究，是必需：<strong>进程控制改动的是全局共享的数据结构，任何时候被看到中间态都会出事。</strong></p>
+<h2 id="三、创建原语：让进程诞生"><a href="#三、创建原语：让进程诞生" class="headerlink" title="三、创建原语：让进程诞生"></a>三、创建原语：让进程诞生</h2><pre><code class="mermaid">flowchart TD
+    A[&quot;申请一个空闲 PCB&quot;] --&gt; B&#123;&quot;还有空闲 PCB 吗&quot;&#125;
+    B --&gt;|&quot;没有&quot;| C[&quot;创建失败，返回错误&quot;]
+    B --&gt;|&quot;有&quot;| D[&quot;初始化 PCB&lt;br/&gt;填 PID、状态、优先级&quot;]
+    D --&gt; E[&quot;分配资源&lt;br/&gt;内存、页表、文件表&quot;]
+    E --&gt; F[&quot;设置 CPU 现场&lt;br/&gt;程序入口地址&quot;]
+    F --&gt; G[&quot;状态置为就绪&quot;]
+    G --&gt; H[&quot;插入就绪队列&quot;]
+    H --&gt; I[&quot;返回 PID 给调用者&quot;]
+</code></pre>
+<p>逐条解释：</p>
+<p><strong>申请 PCB</strong>：从 PCB 池里取一个空的。取不到就直接失败，因为<strong>没有 PCB 就没有进程</strong>。</p>
+<p><strong>初始化</strong>：填上 PID、父进程、优先级，状态先设成”创建中”。</p>
+<p><strong>分配资源</strong>：分配内存、建立页表、准备文件描述符表。这一步最耗时，也最容易失败。</p>
+<p><strong>入队</strong>：状态改成就绪，把 PCB 挂进就绪队列。<strong>到这一刻，进程才算真正存在。</strong></p>
+<h3 id="3-1-为什么入队必须最后做"><a href="#3-1-为什么入队必须最后做" class="headerlink" title="3.1 为什么入队必须最后做"></a>3.1 为什么入队必须最后做</h3><p>因为在入队之前，这个 PCB 不会被调度器看见。<strong>只有入了队，它才可能被选中上 CPU。</strong></p>
+<p>如果先入队再初始化，就等于把一个还没准备好的东西摆到了调度器面前。创建也可能失败：内存不够、进程数到上限都会失败，真实代码必须检查返回值。</p>
+<h2 id="四、撤销原语：让进程消失"><a href="#四、撤销原语：让进程消失" class="headerlink" title="四、撤销原语：让进程消失"></a>四、撤销原语：让进程消失</h2><p>顺序是：</p>
+<ol>
+<li><strong>找到 PCB</strong>：按 PID 定位</li>
+<li><strong>检查子进程</strong>：有的话通常先递归撤销，否则子进程会变成孤儿</li>
+<li><strong>改状态</strong>：置为终止态，不再参与调度</li>
+<li><strong>释放资源</strong>：关文件、还设备、释放内存、解除锁</li>
+<li><strong>移出所有队列</strong></li>
+<li><strong>释放 PCB</strong>：把档案还回 PCB 池</li>
+</ol>
+<h3 id="4-1-顺序不能乱"><a href="#4-1-顺序不能乱" class="headerlink" title="4.1 顺序不能乱"></a>4.1 顺序不能乱</h3><p>必须先”不再被调度”，再”释放资源”。反过来做的话，一个正在跑的进程，内存先被回收了，下一次执行就会访问到已经不归它的地址，直接崩溃，或者更糟——读到别人的数据。</p>
+<p><strong>先让它停下，再拆它的房子。</strong></p>
+<h3 id="4-2-僵尸进程就是这样来的"><a href="#4-2-僵尸进程就是这样来的" class="headerlink" title="4.2 僵尸进程就是这样来的"></a>4.2 僵尸进程就是这样来的</h3><p>Linux 里子进程退出后，资源会回收，但 task_struct 不会立刻消失，要等父进程来”收尸”。</p>
+<p>父进程如果一直不收，这个进程就成了<strong>僵尸（Z 状态）</strong>：什么都不干，却一直占着一个 PCB 名额。</p>
+<p>这正好印证了那个说法：<strong>PCB 还在，系统就认为”还有这么个东西”。</strong></p>
+<h2 id="五、阻塞原语与唤醒原语：一对搭档"><a href="#五、阻塞原语与唤醒原语：一对搭档" class="headerlink" title="五、阻塞原语与唤醒原语：一对搭档"></a>五、阻塞原语与唤醒原语：一对搭档</h2><p>这两个必须一起讲，因为它们是<strong>成对出现</strong>的。</p>
+<h3 id="5-1-阻塞：自己把自己放倒"><a href="#5-1-阻塞：自己把自己放倒" class="headerlink" title="5.1 阻塞：自己把自己放倒"></a>5.1 阻塞：自己把自己放倒</h3><p>执行者是<strong>进程自己</strong>：</p>
+<ol>
+<li>保存当前 CPU 现场到自己的 PCB</li>
+<li>状态从”运行”改成”阻塞”</li>
+<li>把自己移入对应事件的等待队列</li>
+<li>转去调度程序，选别人上 CPU</li>
+</ol>
+<p>注意第 4 步：<strong>它主动让出了 CPU</strong>，不是被抢的。</p>
+<h3 id="5-2-唤醒：别人把它叫起来"><a href="#5-2-唤醒：别人把它叫起来" class="headerlink" title="5.2 唤醒：别人把它叫起来"></a>5.2 唤醒：别人把它叫起来</h3><p>执行者是<strong>操作系统，由另一个进程或中断触发</strong>：</p>
+<ol>
+<li>在等待队列里找到目标进程的 PCB</li>
+<li>状态从”阻塞”改成”就绪”</li>
+<li>把它移到就绪队列</li>
+<li>等调度器下次选中它</li>
+</ol>
+<p>注意：<strong>唤醒不等于立刻运行</strong>，它只是重新有了排队资格。</p>
+<h3 id="5-3-为什么必须成对"><a href="#5-3-为什么必须成对" class="headerlink" title="5.3 为什么必须成对"></a>5.3 为什么必须成对</h3><table>
+<thead>
+<tr>
+<th>情况</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有阻塞没有唤醒</td>
+<td>进程永远等下去，资源永不释放</td>
+</tr>
+<tr>
+<td>只有唤醒没有阻塞</td>
+<td>唤醒一个不在等的进程，状态错乱</td>
+</tr>
+<tr>
+<td>唤醒两次</td>
+<td>同一进程被塞进就绪队列两次，可能被跑两遍</td>
+</tr>
+</tbody></table>
+<p>所以每个阻塞点都必须有一个确定的唤醒来源。<strong>写代码时想清楚”谁来叫醒我”，是最基本的要求。</strong></p>
+<h3 id="5-4-用图看整个过程"><a href="#5-4-用图看整个过程" class="headerlink" title="5.4 用图看整个过程"></a>5.4 用图看整个过程</h3><pre><code class="mermaid">sequenceDiagram
+    participant P as 进程 P
+    participant K as 内核
+    participant D as 磁盘
+    participant S as 调度器
+    P-&gt;&gt;K: 请求读文件
+    K-&gt;&gt;K: 保存现场，状态改为阻塞
+    K-&gt;&gt;K: PCB 移入磁盘等待队列
+    K-&gt;&gt;S: 选别的进程运行
+    Note over P: 此时 P 完全停住
+    D--&gt;&gt;K: I/O 完成，发中断
+    K-&gt;&gt;K: 状态改为就绪
+    K-&gt;&gt;S: PCB 移入就绪队列
+    Note over P: 有了排队资格，但还没上 CPU
+    S-&gt;&gt;P: 轮到它，恢复现场
+</code></pre>
+<p>核心就一句：<strong>阻塞是自己走进去的，唤醒是别人把它拉出来的。</strong></p>
+<h2 id="六、Linux-里对应的四个系统调用"><a href="#六、Linux-里对应的四个系统调用" class="headerlink" title="六、Linux 里对应的四个系统调用"></a>六、Linux 里对应的四个系统调用</h2><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>接口</th>
+<th>一句话说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建</td>
+<td><code>fork()</code></td>
+<td>复制当前进程，造出一个几乎一样的子进程</td>
+</tr>
+<tr>
+<td>加载</td>
+<td><code>exec()</code> 系列</td>
+<td>把当前进程的代码换成另一个程序，PID 不变</td>
+</tr>
+<tr>
+<td>等待</td>
+<td><code>wait()</code> &#x2F; <code>waitpid()</code></td>
+<td>父进程阻塞等子进程结束，顺便收尸</td>
+</tr>
+<tr>
+<td>退出</td>
+<td><code>exit()</code></td>
+<td>结束自己，把资源还给系统</td>
+</tr>
+</tbody></table>
+<h3 id="6-1-fork-的反直觉之处"><a href="#6-1-fork-的反直觉之处" class="headerlink" title="6.1 fork 的反直觉之处"></a>6.1 fork 的反直觉之处</h3><p><code>fork()</code> 调用一次，返回两次：父进程里返回子进程的 PID（大于 0），子进程里返回 0，失败返回 -1。所以经典写法是 <code>if (pid == 0) &#123; 子进程逻辑 &#125; else &#123; 父进程逻辑 &#125;</code>。</p>
+<p><code>fork</code> 负责生出新进程，但新进程跑的还是老代码；<code>exec</code> 负责换掉程序，进程还是那一个，PID 不变。shell 执行一条命令的套路就是：先 fork，子进程里 exec 目标程序，父进程 wait 等它结束。</p>
+<h3 id="6-3-Android-的-Zygote：把-fork-用到极致"><a href="#6-3-Android-的-Zygote：把-fork-用到极致" class="headerlink" title="6.3 Android 的 Zygote：把 fork 用到极致"></a>6.3 Android 的 Zygote：把 fork 用到极致</h3><p>Android 每个 App 进程都不是从零创建的，而是由 <strong>Zygote</strong> fork 出来的。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开机时</td>
+<td>Zygote 预加载 Android 框架类、常用资源，然后等待</td>
+</tr>
+<tr>
+<td>启动 App</td>
+<td>AMS 通知 Zygote，Zygote <strong>fork</strong> 出一个子进程</td>
+</tr>
+<tr>
+<td>子进程</td>
+<td>立刻切换到目标 App 的入口</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>新进程继承了预加载好的一切，启动快得多</td>
+</tr>
+</tbody></table>
+<p>这就是创建原语在工程上的极致优化：<strong>把最贵的准备工作提前做一次，然后靠 fork 共享。</strong> 你也能从现象反推它：App 冷启动慢，是因为要 fork 加加载；一个 App 崩了不影响别人，是因为进程互相独立。</p>
+<h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
+<li><strong>原语是执行期间不可被中断的内核代码</strong>，靠关中断保证原子性</li>
+<li>进程控制必须是原语，因为<strong>中间状态一旦被看见，全局数据结构就不一致</strong></li>
+<li><strong>创建</strong>：申请 PCB → 初始化 → 分配资源 → 入就绪队列，入队必须最后做</li>
+<li><strong>撤销</strong>：先停止调度，再回收资源，最后释放 PCB；漏掉收尾就出僵尸</li>
+<li><strong>阻塞</strong>由进程自己发起，<strong>唤醒</strong>由别人发起，两者必须成对</li>
+<li>Linux 的 <code>fork</code> &#x2F; <code>exec</code> &#x2F; <code>wait</code> &#x2F; <code>exit</code>、Android 的 Zygote，都是这些原语的工程实现</li>
+</ol>
+<p>到这里，进程能出生、能跑、能等、能死，看起来挺完整。但第 1 篇那个”两个程序同时加一”的问题还没解决——原语只保证单个操作完整，<strong>没管多个进程之间的配合</strong>。</p>
+<p>下一篇就进入这个话题：进程同步。</p>
+<p>下一篇：<a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5%EF%BC%9A%E4%BA%92%E6%96%A5%E5%85%B3%E7%B3%BB%E3%80%81%E5%90%8C%E6%AD%A5%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%8A%A0%E9%94%81%E6%9C%BA%E5%88%B6/" title="进程同步：互斥关系、同步关系与加锁机制">进程同步：互斥关系、同步关系与加锁机制</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5%EF%BC%9A%E4%BA%92%E6%96%A5%E5%85%B3%E7%B3%BB%E3%80%81%E5%90%8C%E6%AD%A5%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%8A%A0%E9%94%81%E6%9C%BA%E5%88%B6/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">进程同步：互斥关系、同步关系与加锁机制</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/11/PCB%20%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E9%9D%A0%E4%BB%80%E4%B9%88%E8%AE%B0%E4%BD%8F%E6%AF%8F%E4%B8%AA%E8%BF%9B%E7%A8%8B/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">PCB 与进程管理：操作系统靠什么记住每个进程</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

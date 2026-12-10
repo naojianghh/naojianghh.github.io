@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>分段与段页式：两种切分方式的区别 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">分段与段页式：两种切分方式的区别</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-16
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲完了请求分页：缺页怎么补、内存满了换谁。分页确实解决了碎片和容量两个大问题。</p>
+<p>但它有个说不出口的遗憾：<strong>它按固定大小机械切割，切的时候根本不知道切到了什么。</strong> 一页 4KB 里可能前半截是代码，后半截是数据。</p>
+<p>这一篇看另一种思路——按程序的逻辑结构切，也就是分段，以及分段和分页合体后的段页式。</p>
+<span id="more"></span>
+
+<h2 id="一、分页留下的遗憾"><a href="#一、分页留下的遗憾" class="headerlink" title="一、分页留下的遗憾"></a>一、分页留下的遗憾</h2><p>假设一个程序有 3KB 代码、2KB 数据，页大小 4KB。按分页切：第 0 页是 3KB 代码加 1KB 数据，第 1 页是剩下的 1KB 数据加 3KB 空白。</p>
+<p>于是三件很自然的事都做不了：</p>
+<table>
+<thead>
+<tr>
+<th>想做的事</th>
+<th>分页为什么做不到</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只给代码设”可执行”权限</td>
+<td>代码和数据挤在同一页，权限没法分开设</td>
+</tr>
+<tr>
+<td>两个进程共享代码段</td>
+<td>共享要以整页为单位，会把数据也共享出去</td>
+</tr>
+<tr>
+<td>让栈单独长大</td>
+<td>栈必须连续增长，但下一页可能已被别的数据占了</td>
+</tr>
+</tbody></table>
+<p>其实程序员眼里的程序从来不是”一串连续的字节”，而是几块功能完全不同的东西：</p>
+<table>
+<thead>
+<tr>
+<th>逻辑部分</th>
+<th>放什么</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>代码段</td>
+<td>指令</td>
+<td>只读、可执行、可多进程共享</td>
+</tr>
+<tr>
+<td>数据段</td>
+<td>全局变量、静态变量</td>
+<td>可读可写、每进程一份</td>
+</tr>
+<tr>
+<td>堆</td>
+<td>malloc 出来的内存</td>
+<td>向上增长、大小不固定</td>
+</tr>
+<tr>
+<td>栈</td>
+<td>函数局部变量和返回地址</td>
+<td>向下增长、频繁变化</td>
+</tr>
+</tbody></table>
+<p>它们的大小、权限、增长方向都不一样。<strong>按功能切分，比按 4KB 切分自然得多。</strong></p>
+<h2 id="二、分段的基本思想"><a href="#二、分段的基本思想" class="headerlink" title="二、分段的基本思想"></a>二、分段的基本思想</h2><blockquote>
+<p>分段：把程序的地址空间按逻辑单位（代码段、数据段、栈段等）划分成若干段，每段有段名、段长，每段从 0 开始编址。</p>
+</blockquote>
+<p>注意最后半句：<strong>每段都从 0 开始编址</strong>。所以程序里的地址不再是一个”一维”的数字，而是两部分：</p>
+<pre><code>地址 = (段号, 段内偏移)
+</code></pre>
+<p>段号说”访问哪一段”，段内偏移说”访问这一段里的第几个字节”。</p>
+<p>和分页比，最关键的差别是<strong>段长不固定</strong>：页是硬件切的等大砖头，段是编译器和程序员按内容切的长短不一的木头。举个人话的类比：把程序想成一本书，<strong>分页</strong>是不管内容每 50 页装订一册，翻起来方便但一章常被拆到两册里；<strong>分段</strong>是按章装订，每册长短不一但内容完整。分页追求”装订方便”，分段追求”内容完整”。</p>
+<p>分段带来三个好处：<strong>便于共享</strong>（两个进程的段表指向同一个代码段，不会牵连数据）、<strong>便于保护</strong>（每段单独设权限）、<strong>便于动态增长</strong>（栈段和堆段可以单独变大）。还有个隐性好处：程序的逻辑结构被保留下来了，调试时看到”段 0 越界”比看到”地址 0x7f3a2b1c 非法”好懂得多。代价则是<strong>外部碎片回来了</strong>——段长不固定，内存里就会出现大小不一的空洞，分段的内存分配方式和可变分区非常像。</p>
+<h2 id="三、段表：每段记三件事"><a href="#三、段表：每段记三件事" class="headerlink" title="三、段表：每段记三件事"></a>三、段表：每段记三件事</h2><p>操作系统给每个进程维护一张<strong>段表</strong>，每个段占一项：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>段号</td>
+<td>表的下标，可以省略不存</td>
+</tr>
+<tr>
+<td>段长</td>
+<td>这一段总共多长，用来做越界检查</td>
+</tr>
+<tr>
+<td>基址</td>
+<td>这一段在物理内存里的起始地址</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>可读、可写、可执行、可共享</td>
+</tr>
+</tbody></table>
+<p>对比一下：页表项存的是”页框号”，是个编号；段表项存的是”基址”，是个完整地址。</p>
+<table>
+<thead>
+<tr>
+<th>段号</th>
+<th>段名</th>
+<th>段长</th>
+<th>基址</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>代码段</td>
+<td>0x2000</td>
+<td>0x10000</td>
+<td>只读、可执行</td>
+</tr>
+<tr>
+<td>1</td>
+<td>数据段</td>
+<td>0x0400</td>
+<td>0x18000</td>
+<td>可读写</td>
+</tr>
+<tr>
+<td>2</td>
+<td>栈段</td>
+<td>0x1000</td>
+<td>0x20000</td>
+<td>可读写</td>
+</tr>
+</tbody></table>
+<p>段表长短不固定，取决于程序有几个段。段表的起始地址存在 CPU 的一个寄存器里。</p>
+<h2 id="四、地址转换与越界检查"><a href="#四、地址转换与越界检查" class="headerlink" title="四、地址转换与越界检查"></a>四、地址转换与越界检查</h2><pre><code class="mermaid">flowchart TD
+    A[&quot;程序给出地址&lt;br/&gt;(段号 S, 偏移 D)&quot;] --&gt; B&#123;&quot;S &lt; 段表长度？&quot;&#125;
+    B --&gt;|&quot;否&quot;| E1[&quot;越界中断&lt;br/&gt;段号非法&quot;]
+    B --&gt;|&quot;是&quot;| C[&quot;用 S 查段表项&lt;br/&gt;取出段长 L 和基址 B&quot;]
+    C --&gt; D&#123;&quot;D &lt; 段长 L？&quot;&#125;
+    D --&gt;|&quot;否&quot;| E2[&quot;越界中断&lt;br/&gt;段内偏移越界&quot;]
+    D --&gt;|&quot;是&quot;| F[&quot;物理地址 = 基址 B + 偏移 D&quot;]
+    F --&gt; G[&quot;访问物理内存&quot;]
+</code></pre>
+<p>很多人只记得检查偏移，其实有<strong>两道检查</strong>：一是<strong>段号是否超出段表范围</strong>（程序里写了段号 5，可它只有 3 个段），二是<strong>段内偏移是否小于段长</strong>（段长 0x400，却要访问偏移 0x800）。第二道检查是分段独有的能力，分页做不到，因为每页都是固定 4KB，”这一页有没有越界”在页这一级根本问不出来。</p>
+<p>拿三、里的段表算三个地址（注意后两个：都是”看着有点大”的偏移，一个超了、一个刚好没超）：</p>
+<ul>
+<li><code>(段 0, 偏移 0x1500)</code>：0x1500 &lt; 0x2000 合法，物理地址 &#x3D; 0x10000 + 0x1500 &#x3D; <strong>0x11500</strong></li>
+<li><code>(段 1, 偏移 0x0800)</code>：0x0800 <strong>不小于</strong>段长 0x0400，越界，进程收到段错误</li>
+<li><code>(段 2, 偏移 0x0FFF)</code>：0x0FFF &lt; 0x1000，正好是最后一个字节，物理地址 &#x3D; 0x20000 + 0x0FFF &#x3D; <strong>0x20FFF</strong></li>
+</ul>
+<h2 id="五、分页与分段的完整对比"><a href="#五、分页与分段的完整对比" class="headerlink" title="五、分页与分段的完整对比"></a>五、分页与分段的完整对比</h2><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>分页</th>
+<th>分段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>划分依据</td>
+<td><strong>物理</strong>：为了管理内存，机械切成固定大小</td>
+<td><strong>逻辑</strong>：按程序的功能模块切分</td>
+</tr>
+<tr>
+<td>每块大小</td>
+<td>固定，由硬件决定（如 4KB）</td>
+<td>不固定，由程序结构决定</td>
+</tr>
+<tr>
+<td>地址结构</td>
+<td>本质是一维线性地址，页号加偏移</td>
+<td>二维：段号 + 段内偏移，程序员可见</td>
+</tr>
+<tr>
+<td>对程序员</td>
+<td>透明，看不见</td>
+<td>可见，分段是逻辑概念</td>
+</tr>
+<tr>
+<td>碎片类型</td>
+<td>只有页内碎片（内部碎片）</td>
+<td>只有外部碎片（段间空洞）</td>
+</tr>
+<tr>
+<td>共享与保护</td>
+<td>以页为单位，粒度粗，容易误伤</td>
+<td>以段为单位，粒度合理，语义清晰</td>
+</tr>
+<tr>
+<td>大小能否变化</td>
+<td>页大小固定不变</td>
+<td>段可以动态增长</td>
+</tr>
+<tr>
+<td>地址转换</td>
+<td>页号查页表得页框号，再拼偏移</td>
+<td>段号查段表得基址，再加偏移</td>
+</tr>
+</tbody></table>
+<p>一句话总结：<strong>分页是为了”内存好管”，分段是为了”程序好写”。</strong> 一个站在操作系统角度，一个站在程序员角度。</p>
+<h2 id="六、段页式：两边的好处都想要"><a href="#六、段页式：两边的好处都想要" class="headerlink" title="六、段页式：两边的好处都想要"></a>六、段页式：两边的好处都想要</h2><p>分页没有外部碎片、内存利用率高，但破坏逻辑结构；分段逻辑清晰、共享保护方便，但有外部碎片。那能不能<strong>先按逻辑分段，再把每段内部按固定大小分页</strong>？</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;进程&quot;] --&gt; B[&quot;段 0：代码&quot;]
+    A --&gt; C[&quot;段 1：数据&quot;]
+    A --&gt; D[&quot;段 2：栈&quot;]
+    B --&gt; B1[&quot;页 0 / 页 1 / 页 2&quot;]
+    C --&gt; C1[&quot;页 0 / 页 1&quot;]
+    D --&gt; D1[&quot;页 0 / 页 1 / 页 2 / 页 3&quot;]
+    B1 --&gt; E[&quot;散落到物理内存的各个页框&quot;]
+    C1 --&gt; E
+    D1 --&gt; E
+</code></pre>
+<p>外层还是”段”，保持了逻辑结构；里层是”页”，保证物理内存不产生外部碎片。</p>
+<p>32 位地址下一种典型划分是：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>位数</th>
+<th>能表示的范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>段号</td>
+<td>8 位</td>
+<td>最多 256 个段</td>
+</tr>
+<tr>
+<td>段内页号</td>
+<td>12 位</td>
+<td>每段最多 4096 页</td>
+</tr>
+<tr>
+<td>页内偏移</td>
+<td>12 位</td>
+<td>每页 4KB</td>
+</tr>
+</tbody></table>
+<p>算一下每段最大能有多大：4096 页 × 4KB &#x3D; <strong>16MB</strong>，对单个逻辑段来说足够了。</p>
+<p>段页式有两级表：<strong>段表</strong>每个段一项，记录这一段的<strong>页表在哪</strong>、页表有多长；<strong>页表</strong>每个段一张，记录这个段里每一页放在哪个页框。注意段表里存的不是段在内存的基址，而是<strong>这个段的页表地址</strong>。</p>
+<p>于是地址转换要走三步：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;虚拟地址&lt;br/&gt;段号 S + 页号 P + 偏移 W&quot;] --&gt; B&#123;&quot;S &lt; 段表长度？&quot;&#125;
+    B --&gt;|&quot;否&quot;| X1[&quot;越界中断&quot;]
+    B --&gt;|&quot;是&quot;| C[&quot;查段表&lt;br/&gt;得到该段的页表地址&quot;]
+    C --&gt; D&#123;&quot;P &lt; 该段页数？&quot;&#125;
+    D --&gt;|&quot;否&quot;| X2[&quot;越界中断&quot;]
+    D --&gt;|&quot;是&quot;| E[&quot;查该段的页表&lt;br/&gt;得到页框号 F&quot;]
+    E --&gt; F[&quot;物理地址 = F × 页大小 + W&quot;]
+    F --&gt; G[&quot;访问物理内存&quot;]
+</code></pre>
+<p>访存次数变成三次：查段表 1 次、查页表 1 次、取数据 1 次。性能直接掉到三分之一，这显然不能接受。</p>
+<p>解法和分页一样：<strong>用 TLB 缓存最终的转换结果</strong>。TLB 里存的不是”段表项”或”页表项”，而是”这个（段号, 页号）对应哪个页框号”。命中时依然只访问 1 次内存，未命中才走完整三步。</p>
+<h2 id="七、三种方式的转换路径对比"><a href="#七、三种方式的转换路径对比" class="headerlink" title="七、三种方式的转换路径对比"></a>七、三种方式的转换路径对比</h2><pre><code class="mermaid">flowchart TD
+    subgraph S1[&quot;分页&quot;]
+        A1[&quot;虚拟地址&lt;br/&gt;页号 P + 偏移 W&quot;] --&gt; A2[&quot;查页表&lt;br/&gt;P 变页框号 F&quot;]
+        A2 --&gt; A3[&quot;物理地址&lt;br/&gt;F × 页大小 + W&quot;]
+    end
+    subgraph S2[&quot;分段&quot;]
+        B1[&quot;虚拟地址&lt;br/&gt;(段号 S, 偏移 D)&quot;] --&gt; B2[&quot;查段表&lt;br/&gt;S 变基址 B&quot;]
+        B2 --&gt; B3[&quot;越界检查&lt;br/&gt;D &lt; 段长？&quot;]
+        B3 --&gt; B4[&quot;物理地址&lt;br/&gt;B + D&quot;]
+    end
+    subgraph S3[&quot;段页式&quot;]
+        C1[&quot;虚拟地址&lt;br/&gt;段号 S + 页号 P + 偏移 W&quot;] --&gt; C2[&quot;查段表&lt;br/&gt;得到页表地址&quot;]
+        C2 --&gt; C3[&quot;查页表&lt;br/&gt;P 变页框号 F&quot;]
+        C3 --&gt; C4[&quot;物理地址&lt;br/&gt;F × 页大小 + W&quot;]
+    end
+</code></pre>
+<p>看懂这张图，三种方式的区别就清楚了：分页查<strong>一张表</strong>；分段查<strong>一张表</strong>，但做的是加法，还要查越界；段页式查<strong>两张表</strong>，是前两者的叠加。</p>
+<h2 id="八、Android-和-Linux-里的分段"><a href="#八、Android-和-Linux-里的分段" class="headerlink" title="八、Android 和 Linux 里的分段"></a>八、Android 和 Linux 里的分段</h2><p>这里有个很有意思的事实：<strong>今天的 Linux 和 Android，硬件层面用的是纯分页，但软件层面一直在”按段思考”。</strong></p>
+<p>打开 <code>/proc/&lt;pid&gt;/maps</code>，看到的就是一片一片的映射：代码区（只读可执行）、数据区（可读写）、堆（向上长）、栈（向下长）、mmap 区（动态库和文件映射）。这就是”分段”最原始的样子——<strong>代码、数据、栈、堆各占一片，各自有权限。</strong></p>
+<p>但 x86 的段式硬件被 Linux 关掉了：所有段的基址设成 0、限长设成 4GB，相当于把段叠在一起让段机制不生效，实际生效的只有分页。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>硬件层</th>
+<th>软件层</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>逻辑分段</td>
+<td>现代 Linux 不用硬件段</td>
+<td>用 VMA（虚拟内存区域）描述代码区、数据区、栈</td>
+</tr>
+<tr>
+<td>权限控制</td>
+<td>靠页表项的权限位</td>
+<td>VMA 决定哪些页设成什么权限</td>
+</tr>
+</tbody></table>
+<p><code>mmap</code> 这个系统调用做的事很符合分段的直觉：<strong>在进程地址空间里划出一段，把某个文件的内容映射到这儿</strong>。第一次访问会触发缺页，按需从文件读页进来。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;磁盘上的文件&lt;br/&gt;某个 .so&quot;] --&gt; B[&quot;mmap 建立映射&quot;]
+    B --&gt; C[&quot;进程地址空间里多了一段&lt;br/&gt;可读可执行&quot;]
+    C --&gt; D[&quot;第一次访问触发缺页&lt;br/&gt;按需从文件读页&quot;]
+</code></pre>
+<p>这也是为什么两个 App 用同一个系统库时，内存不会被算两遍：它们的地址空间里各有一段映射，但指向的是同一批物理页。</p>
+<h2 id="九、本篇小结"><a href="#九、本篇小结" class="headerlink" title="九、本篇小结"></a>九、本篇小结</h2><ol>
+<li><strong>分段按逻辑单位切分</strong>：代码段、数据段、栈段，每段从 0 开始编址，长度不固定</li>
+<li>段表记录<strong>段号、段长、基址</strong>，转换时做加法，并且要做<strong>两道越界检查</strong>（段号合法、偏移小于段长）</li>
+<li><strong>分页 vs 分段</strong>：分页为了管理内存、大小固定、有内部碎片、对程序员透明；分段为了表达程序结构、大小不定、有外部碎片、对程序员可见</li>
+<li><strong>段页式</strong>先分段再分页，兼顾逻辑结构与内存利用率，代价是查两张表、访存三次，靠 TLB 弥补</li>
+<li>今天的 Linux 和 Android <strong>硬件上纯分页，软件上用 VMA 表达分段语义</strong>，<code>mmap</code> 就是把文件映射成地址空间里的”一段”</li>
+</ol>
+<p>到这里，第 5 章存储器管理就讲完了。从连续分配到分页、分段、段页式，核心线索只有一条：<strong>怎么用有限的物理内存，服务尽可能多、尽可能大的程序。</strong></p>
+<p>下一篇开始第 6 章，进入文件系统：磁盘上那些数据到底是怎么组织的。</p>
+<p>下一篇：<a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0%EF%BC%9A%E6%96%87%E4%BB%B6%E3%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%BB%E8%BE%91%E7%BB%93%E6%9E%84/" title="文件系统概述：文件、分类与逻辑结构">文件系统概述：文件、分类与逻辑结构</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0%EF%BC%9A%E6%96%87%E4%BB%B6%E3%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%BB%E8%BE%91%E7%BB%93%E6%9E%84/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">文件系统概述：文件、分类与逻辑结构</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">请求分页：缺页处理与页面置换算法</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

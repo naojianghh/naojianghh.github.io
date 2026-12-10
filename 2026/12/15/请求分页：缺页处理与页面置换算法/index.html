@@ -1,0 +1,829 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>请求分页：缺页处理与页面置换算法 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">请求分页：缺页处理与页面置换算法</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-15
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    10 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.7k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说到，分页顺手撑起了虚拟存储器：程序不用全部装进内存就能跑，缺的页用到时再调。</p>
+<p>但”调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
+<p>这一篇把缺页中断和页面置换讲透——它们决定了你的手机会不会卡成 PPT。</p>
+<span id="more"></span>
+
+<h2 id="一、请求分页和静态分页差在哪"><a href="#一、请求分页和静态分页差在哪" class="headerlink" title="一、请求分页和静态分页差在哪"></a>一、请求分页和静态分页差在哪</h2><p>最朴素的做法叫<strong>静态分页</strong>：程序运行前把所有页一次性全装入内存。优点是运行期不会缺页、速度快；缺点是程序多大就要多少内存，比内存大的程序根本跑不了。它只解决了碎片问题，没解决容量问题。<strong>请求分页</strong>只改了一句话：<strong>只装入当前要用的少数几页，其余留在磁盘上，访问到再调。</strong>“请求”两个字很准确——不是系统主动装，而是程序访问到了，才”请求”系统把它装进来。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>静态分页</th>
+<th>请求分页</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>装入时机</td>
+<td>运行前一次性全部装入</td>
+<td>运行时按需逐页装入</td>
+</tr>
+<tr>
+<td>是否需要外存</td>
+<td>不需要（或只用于存放程序文件）</td>
+<td>必须有对换区</td>
+</tr>
+<tr>
+<td>会不会缺页</td>
+<td>不会</td>
+<td>会，这是常态</td>
+</tr>
+<tr>
+<td>能否运行比内存大的程序</td>
+<td>不能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>内存利用率</td>
+<td>低，可能装入后一直不用</td>
+<td>高，只装正在用的</td>
+</tr>
+</tbody></table>
+<h2 id="二、页表项要扩展哪些位"><a href="#二、页表项要扩展哪些位" class="headerlink" title="二、页表项要扩展哪些位"></a>二、页表项要扩展哪些位</h2><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>名字</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存在位</td>
+<td>状态位</td>
+<td>0 表示不在内存，1 表示在。缺页判断就看它</td>
+</tr>
+<tr>
+<td>修改位</td>
+<td>脏位</td>
+<td>这一页被写过了吗？写过就得写回磁盘，没写过直接丢弃</td>
+</tr>
+<tr>
+<td>访问位</td>
+<td>引用位</td>
+<td>最近被访问过吗？置换算法靠它挑受害者</td>
+</tr>
+<tr>
+<td>保护位</td>
+<td>权限位</td>
+<td>可读、可写、可执行，防止越权访问</td>
+</tr>
+<tr>
+<td>外存地址</td>
+<td>磁盘位置</td>
+<td>不在内存时，去对换区哪个位置找它</td>
+</tr>
+</tbody></table>
+<p>其中<strong>修改位和访问位是性能的关键</strong>：修改位能省一次磁盘写，没改过的页换出时直接扔掉，磁盘上的副本还是对的；访问位是 Clock 算法唯一的输入，硬件访问一页就自动置 1，软件定期清零。</p>
+<h2 id="三、缺页中断：不是错误，是通知"><a href="#三、缺页中断：不是错误，是通知" class="headerlink" title="三、缺页中断：不是错误，是通知"></a>三、缺页中断：不是错误，是通知</h2><p>很多初学者以为”缺页”是程序出错了。不是。缺页是一个<strong>正常的、预期内的</strong>事件：CPU 要访问的页不在内存，硬件说”我查不到，操作系统来处理一下”。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;CPU 访问虚拟地址&quot;] --&gt; B[&quot;MMU 查页表&quot;]
+    B --&gt; C&#123;&quot;存在位 = 1？&quot;&#125;
+    C --&gt;|&quot;是&quot;| D[&quot;正常转换，继续执行&quot;]
+    C --&gt;|&quot;否&quot;| E[&quot;产生缺页中断&lt;br/&gt;CPU 陷入内核&quot;]
+    E --&gt; F[&quot;保存现场&lt;br/&gt;进程进入阻塞态&quot;]
+    F --&gt; G&#123;&quot;内存有空闲页框吗？&quot;&#125;
+    G --&gt;|&quot;有&quot;| I[&quot;分配一个空闲页框&quot;]
+    G --&gt;|&quot;没有&quot;| H[&quot;按置换算法选一页作为受害者&quot;]
+    H --&gt; H1&#123;&quot;修改位 = 1？&quot;&#125;
+    H1 --&gt;|&quot;是&quot;| H2[&quot;把这一页写回磁盘&quot;]
+    H1 --&gt;|&quot;否&quot;| H3[&quot;直接丢弃，不用写&quot;]
+    H2 --&gt; I
+    H3 --&gt; I
+    I --&gt; J[&quot;从磁盘读入所需页填入页框&quot;]
+    J --&gt; K[&quot;更新页表&lt;br/&gt;存在位置 1，填页框号&quot;]
+    K --&gt; L[&quot;恢复现场&quot;]
+    L --&gt; M[&quot;重新执行刚才那条指令&quot;]
+    M --&gt; B
+</code></pre>
+<p>有三个容易忽略的细节：</p>
+<ol>
+<li>**重新执行的是”出错的那条指令”**，不是下一条。这条指令刚才因为数据没在内存而失败，现在页调进来了，要原样重跑</li>
+<li><strong>缺页期间进程是阻塞的</strong>。磁盘 I&#x2F;O 要几毫秒，CPU 不会傻等，调度器会切到别的进程，这正是多道程序设计的价值</li>
+<li><strong>一条指令可能触发多次缺页</strong>。比如”把 A 复制到 B”，取指访问代码页、读 A 访问数据页、写 B 又访问另一页</li>
+</ol>
+<h3 id="3-1-一次缺页有多贵"><a href="#3-1-一次缺页有多贵" class="headerlink" title="3.1 一次缺页有多贵"></a>3.1 一次缺页有多贵</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>大约耗时</th>
+<th>相对内存</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读一次内存</td>
+<td>约 100 纳秒</td>
+<td>1 倍</td>
+</tr>
+<tr>
+<td>从 SSD 读一页</td>
+<td>几十到几百微秒</td>
+<td>几百到几千倍</td>
+</tr>
+<tr>
+<td>从机械硬盘读一页</td>
+<td>约 8 毫秒</td>
+<td>约 8 万倍</td>
+</tr>
+</tbody></table>
+<p>有效访问时间 &#x3D; (1 - 缺页率) × 内存访问时间 + 缺页率 × 缺页处理时间。</p>
+<p>代入数字：内存 100ns，缺页处理 8ms，缺页率 0.1%（千分之一），得 0.999 × 100ns + 0.001 × 8ms &#x3D; 100ns + 8000ns ≈ <strong>8.1 微秒</strong>。</p>
+<p>千分之一的缺页率就让访问速度慢了 80 倍。这就是置换算法重要的原因：选错一页，代价是几万条指令的时间。</p>
+<h2 id="四、四种页面置换算法"><a href="#四、四种页面置换算法" class="headerlink" title="四、四种页面置换算法"></a>四、四种页面置换算法</h2><p>内存里的页框就那么多，要调新页进来必须先腾位置。理想目标是”踢掉最长时间内不会再访问的页”，但未来没人知道，所以所有算法都在<strong>猜未来</strong>。</p>
+<h3 id="4-1-最佳置换-OPT：理论天花板"><a href="#4-1-最佳置换-OPT：理论天花板" class="headerlink" title="4.1 最佳置换 OPT：理论天花板"></a>4.1 最佳置换 OPT：理论天花板</h3><p>规则：淘汰<strong>未来最长时间内不会被访问</strong>的页。缺点是<strong>根本没法实现</strong>，因为要预知未来。它的价值在于当”标准答案”：别的算法和它差多远，就说明它有多好。</p>
+<h3 id="4-2-先进先出-FIFO：最直觉，也最坑"><a href="#4-2-先进先出-FIFO：最直觉，也最坑" class="headerlink" title="4.2 先进先出 FIFO：最直觉，也最坑"></a>4.2 先进先出 FIFO：最直觉，也最坑</h3><p>规则：淘汰<strong>最早进入内存</strong>的页。把页框排成队列，进来放队尾，淘汰取队头。实现极简单，不需要硬件支持，但它<strong>完全不管页有多常用</strong>——一个一直在用的页，只要进得早照样被踢。</p>
+<p>它还有个致命毛病，叫 <strong>Belady 异常</strong>：给进程分配的页框变多，缺页次数反而增加。这违反直觉，原因是 FIFO 的淘汰顺序和访问模式无关，加页框会打乱原有的巧合。</p>
+<p>拿序列 <code>1,2,3,4,1,2,5,1,2,3,4,5</code> 试：</p>
+<table>
+<thead>
+<tr>
+<th>分配的页框数</th>
+<th>缺页次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3 个</td>
+<td>9 次</td>
+</tr>
+<tr>
+<td>4 个</td>
+<td>10 次</td>
+</tr>
+</tbody></table>
+<p>页框多了，缺页反而多一次。</p>
+<h3 id="4-3-最近最久未使用-LRU：用过去推测未来"><a href="#4-3-最近最久未使用-LRU：用过去推测未来" class="headerlink" title="4.3 最近最久未使用 LRU：用过去推测未来"></a>4.3 最近最久未使用 LRU：用过去推测未来</h3><p>规则：淘汰<strong>最长时间没有被访问过</strong>的页。思路是”最近很久没用的，将来大概率也不会马上用”，这是对 OPT 的”向后看”近似。</p>
+<p>效果好、不会出现 Belady 异常，但<strong>实现代价高</strong>：要精确记录每一页最后一次访问的时间。要么给每页加时间戳（每次访存都要写和比较），要么维护双向链表（每次访存要改好几个指针，还得关中断）。开销太大，所以真实系统一般不直接用精确 LRU。</p>
+<h3 id="4-4-时钟-Clock：LRU-的廉价近似"><a href="#4-4-时钟-Clock：LRU-的廉价近似" class="headerlink" title="4.4 时钟 Clock：LRU 的廉价近似"></a>4.4 时钟 Clock：LRU 的廉价近似</h3><p>Clock 只用<strong>一个访问位</strong>，就把 LRU 的效果近似出来了。把页框想成一个环形队列，有一根指针像钟表指针那样转圈：</p>
+<ol>
+<li>检查指针指向的页</li>
+<li>访问位是 1：改成 0，指针往后走一格，继续看下一页</li>
+<li>访问位是 0：说明它最近没被用过，<strong>淘汰它</strong>，新页放进来，指针后移</li>
+</ol>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;需要淘汰一页&quot;] --&gt; B[&quot;检查指针指向的页&quot;]
+    B --&gt; C&#123;&quot;访问位 = 1？&quot;&#125;
+    C --&gt;|&quot;是&quot;| D[&quot;把访问位置 0&lt;br/&gt;指针后移一格&quot;]
+    D --&gt; B
+    C --&gt;|&quot;否&quot;| E[&quot;淘汰这一页&lt;br/&gt;新页装入&quot;]
+    E --&gt; F[&quot;新页访问位置 1&lt;br/&gt;指针后移一格&quot;]
+</code></pre>
+<p>为什么能近似 LRU：访问位为 1 说明”这一圈里被用过”，清零后下一圈还没被用过，就说明它确实冷。<strong>它相当于把”最近”模糊成了一定时间窗口。</strong> 开销小、只需一位和一根指针，是真实系统的常用选择。</p>
+<h3 id="4-5-四种算法对比"><a href="#4-5-四种算法对比" class="headerlink" title="4.5 四种算法对比"></a>4.5 四种算法对比</h3><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>淘汰依据</th>
+<th>需要什么</th>
+<th>效果</th>
+<th>Belady 异常</th>
+<th>实用程度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OPT</td>
+<td>未来最久不用</td>
+<td>预知未来</td>
+<td>最好（上限）</td>
+<td>无</td>
+<td>只能当标尺</td>
+</tr>
+<tr>
+<td>FIFO</td>
+<td>最早进入</td>
+<td>不需要硬件</td>
+<td>差</td>
+<td><strong>有</strong></td>
+<td>教学用</td>
+</tr>
+<tr>
+<td>LRU</td>
+<td>最久没访问</td>
+<td>时间戳或栈</td>
+<td>很好</td>
+<td>无</td>
+<td>开销大</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>访问位为 0</td>
+<td>只需 1 位</td>
+<td>接近 LRU</td>
+<td>无</td>
+<td><strong>最常用</strong></td>
+</tr>
+</tbody></table>
+<h2 id="五、拿一个具体例子算一遍"><a href="#五、拿一个具体例子算一遍" class="headerlink" title="五、拿一个具体例子算一遍"></a>五、拿一个具体例子算一遍</h2><p>访问序列 <code>1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5</code>，只给 3 个页框。先用 FIFO 走一遍：</p>
+<table>
+<thead>
+<tr>
+<th>次序</th>
+<th>访问页</th>
+<th>页框 1</th>
+<th>页框 2</th>
+<th>页框 3</th>
+<th>是否缺页</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>-</td>
+<td>-</td>
+<td>缺页</td>
+<td>空框直接放</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>-</td>
+<td>缺页</td>
+<td>空框直接放</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>缺页</td>
+<td>空框直接放</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+<td>3</td>
+<td>缺页</td>
+<td>淘汰最早的 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+<td>3</td>
+<td>缺页</td>
+<td>淘汰 2（比 3 早进来）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>缺页</td>
+<td>淘汰 3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>5</td>
+<td>5</td>
+<td>1</td>
+<td>2</td>
+<td>缺页</td>
+<td>淘汰 4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>2</td>
+<td>命中</td>
+<td>无</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2</td>
+<td>5</td>
+<td>1</td>
+<td>2</td>
+<td>命中</td>
+<td>无</td>
+</tr>
+<tr>
+<td>10</td>
+<td>3</td>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+<td>缺页</td>
+<td>淘汰 1（进得最早）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>缺页</td>
+<td>淘汰 2</td>
+</tr>
+<tr>
+<td>12</td>
+<td>5</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>命中</td>
+<td>无</td>
+</tr>
+</tbody></table>
+<p>FIFO 一共 <strong>9 次缺页</strong>。注意第 10 步：1 在第 8 步刚被访问过，但因为它”进得早”还是被踢了，这就是 FIFO 不合理的地方。</p>
+<p>三种算法在同一个序列上的成绩：</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>缺页次数</th>
+<th>缺页率</th>
+<th>相对 OPT</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OPT</td>
+<td>7</td>
+<td>58.3%</td>
+<td>基准</td>
+</tr>
+<tr>
+<td>FIFO</td>
+<td>9</td>
+<td>75.0%</td>
+<td>多 2 次</td>
+</tr>
+<tr>
+<td>LRU</td>
+<td>10</td>
+<td>83.3%</td>
+<td>多 3 次</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>10</td>
+<td>83.3%</td>
+<td>多 3 次</td>
+</tr>
+</tbody></table>
+<p>有意思的是：这个序列上 <strong>LRU 反而不如 FIFO</strong>。说明没有绝对最好的算法，效果取决于访问序列的特征。实际系统选 Clock，不是因为它在每个序列上最强，而是因为<strong>效果够用、开销极小</strong>。</p>
+<h2 id="六、抖动：置换算法失控的样子"><a href="#六、抖动：置换算法失控的样子" class="headerlink" title="六、抖动：置换算法失控的样子"></a>六、抖动：置换算法失控的样子</h2><blockquote>
+<p>抖动（thrashing）：进程分到的页框太少，刚调入的页马上又被换出，CPU 大部分时间花在换页上而不是执行指令。</p>
+</blockquote>
+<p>就像桌子只能放一本书，你却要同时查三本：放下 A 拿起 B，要看 A 又放下 B 去拿 A，反复搬运，正事一点没干。内存越不够，CPU 利用率不是慢慢下降，而是<strong>断崖式暴跌</strong>。最要命的是中间那个反馈：操作系统看到 CPU 利用率低，以为”并发度不够”，又装进更多程序，结果每道程序分到的页框更少、缺页更多，彻底雪崩。</p>
+<p>解决办法是搞清楚”一个进程眼下真需要多少页”，这就是<strong>工作集</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工作集</td>
+<td>进程在最近一段固定时间窗口 Δ 内访问过的页的集合</td>
+<td>估算进程当前需要多少页框</td>
+</tr>
+<tr>
+<td>缺页率</td>
+<td>缺页次数 &#x2F; 总访问次数</td>
+<td>太高说明页框不够</td>
+</tr>
+<tr>
+<td>抖动</td>
+<td>换页挤占了正常执行</td>
+<td>系统已经过载的信号</td>
+</tr>
+</tbody></table>
+<p>如果所有进程的工作集之和超过物理页框总数，就<strong>不能再增加并发度</strong>了。</p>
+<h2 id="七、Linux-和-Android-的真实做法"><a href="#七、Linux-和-Android-的真实做法" class="headerlink" title="七、Linux 和 Android 的真实做法"></a>七、Linux 和 Android 的真实做法</h2><p>Linux 用的是改进版 LRU——<strong>双链表</strong>：<strong>active 链表</strong>放最近访问过的页，<strong>inactive 链表</strong>放一段时间没访问的页，回收时从 inactive 尾部开始找。页被访问会”升级”到 active，长期不用就”降级”到 inactive。另外还区分<strong>文件页</strong>（来自文件，干净的直接丢掉）和<strong>匿名页</strong>（malloc 出来的，脏的必须写 swap）。后台内核线程 <code>kswapd</code> 负责在内存低于水位线时回收。</p>
+<p>Android 的选择不太一样：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>Linux 服务器</th>
+<th>Android 手机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存不足时</td>
+<td>换出到 swap，进程继续活着</td>
+<td>优先杀掉整个后台进程</td>
+</tr>
+<tr>
+<td>原因</td>
+<td>有磁盘，换页代价可接受</td>
+<td>闪存写入有寿命，反复换页伤硬件</td>
+</tr>
+<tr>
+<td>机制</td>
+<td>kswapd 回收页</td>
+<td>LMK（低内存杀手）按优先级杀进程</td>
+</tr>
+<tr>
+<td>补偿手段</td>
+<td>swap 分区</td>
+<td>zram（内存压缩，不写闪存）</td>
+</tr>
+</tbody></table>
+<p>为什么杀进程比换页划算：手机上的进程大多数是挂起状态，杀掉之后下次可以从保存的状态恢复；而换页要反复读写闪存，又慢又损寿命。现代 Android 还有 zram，把不常用的内存页<strong>压缩</strong>后仍然放在内存里，等于用 CPU 换内存。</p>
+<p>这也解释了一个常见现象：<strong>App 切到后台再回来，有时会重新加载</strong>——它被 LMK 杀了。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li><strong>请求分页</strong>只装入用到的页，靠页表的<strong>存在位</strong>判断缺没缺，缺了就触发缺页中断</li>
+<li>页表项要扩展<strong>存在位、修改位、访问位、外存地址</strong>；修改位决定换出时要不要写磁盘</li>
+<li>缺页处理是：<strong>查页表 → 陷入内核 → 选受害者 → 写回脏页 → 调入新页 → 更新页表 → 重新执行原指令</strong></li>
+<li>置换算法各有取舍：<strong>OPT 是天花板但不可实现，FIFO 有 Belady 异常，LRU 效果好但开销大，Clock 是最常用的折中</strong></li>
+<li><strong>抖动</strong>是页框不够导致的雪崩，靠<strong>工作集</strong>判断进程真正需要多少内存</li>
+<li>Linux 用<strong>双链表 LRU + 页回收</strong>，Android 更倾向<strong>杀进程 + zram</strong>，而不是反复换页</li>
+</ol>
+<p>到这里，页内的地址转换和页面调度都讲完了。但分页有个根本遗憾：它按固定大小机械切割，切的时候不知道切到了什么。下一篇看按逻辑切分的分段，以及两者结合的段页式。</p>
+<p>下一篇：<a href="/2026/12/16/%E5%88%86%E6%AE%B5%E4%B8%8E%E6%AE%B5%E9%A1%B5%E5%BC%8F%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB/" title="分段与段页式：两种切分方式的区别">分段与段页式：两种切分方式的区别</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/16/%E5%88%86%E6%AE%B5%E4%B8%8E%E6%AE%B5%E9%A1%B5%E5%BC%8F%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">分段与段页式：两种切分方式的区别</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">分页存储管理与虚拟存储器思想</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

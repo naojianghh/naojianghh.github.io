@@ -1,0 +1,1026 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>内核与处理器工作模式：用户态和内核态的分界线 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">内核与处理器工作模式：用户态和内核态的分界线</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    23 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    9k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲到多道程序设计，内存里同时躺着好几道程序。这马上冒出一个问题：这些程序凭什么互不干扰？</p>
+<p>如果随便一个程序都能直接改内存、关中断、读写磁盘控制器，那系统一天要崩八百回。所以 CPU 从硬件层面就立了一条规矩：<strong>有些事，普通程序不许干。</strong></p>
+<p>这条规矩落地的方式，就是处理器的工作模式。这一篇把这条”分界线”讲清楚。</p>
+<span id="more"></span>
+
+<h2 id="一、先把”指令”这个词说透"><a href="#一、先把”指令”这个词说透" class="headerlink" title="一、先把”指令”这个词说透"></a>一、先把”指令”这个词说透</h2><h3 id="1-1-指令是什么"><a href="#1-1-指令是什么" class="headerlink" title="1.1 指令是什么"></a>1.1 指令是什么</h3><p>CPU 干活的方式很笨：它只会一条一条地执行<strong>指令</strong>。</p>
+<p>指令就是一句机器能听懂的短命令，比如”把寄存器 A 的数加到寄存器 B”、”跳到内存第 1024 号地址继续执行”。一条程序，本质就是一大堆指令排成的队列。</p>
+<p>打个比方：CPU 像一个只会照着菜谱做菜的厨师，指令就是菜谱上的步骤。菜谱写什么它做什么，不会自己加戏。</p>
+<h3 id="1-2-指令分两类：特权指令和非特权指令"><a href="#1-2-指令分两类：特权指令和非特权指令" class="headerlink" title="1.2 指令分两类：特权指令和非特权指令"></a>1.2 指令分两类：特权指令和非特权指令</h3><p>关键点来了：菜谱上的步骤不是平等的。有些步骤很危险，一旦让外人乱来，整个厨房都得炸。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>特点</th>
+<th>举例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特权指令</td>
+<td>会碰系统全局状态，只许内核用</td>
+<td>开关中断、修改页表基址寄存器、设置时钟、清空缓存、停机指令、I&#x2F;O 指令</td>
+</tr>
+<tr>
+<td>非特权指令</td>
+<td>只动自己那一亩三分地，谁都能用</td>
+<td>加减乘除、读写通用寄存器、压栈出栈、条件跳转、普通访存</td>
+</tr>
+</tbody></table>
+<p>判断标准很朴素：<strong>这条指令会不会影响到别人？</strong></p>
+<p><code>ADD R1, R2</code> 只改自己的寄存器，不影响别人，所以是非特权指令；关中断会让整个系统的时钟都停掉，所有进程都受害，所以是特权指令。</p>
+<p>再补几个容易含糊的边界：</p>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>为什么是这个身份</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读时钟（<code>rdtsc</code>）</td>
+<td>非特权。只读不写，不影响别人，所以谁都能读</td>
+</tr>
+<tr>
+<td>改时钟中断频率</td>
+<td>特权。改的是全局节拍，会拖慢所有人的时间片</td>
+</tr>
+<tr>
+<td>读写自己的页表项</td>
+<td>半特权。改页表在哪（基址寄存器）是特权，改某一项的权限位要看映射权限</td>
+</tr>
+<tr>
+<td>访问 I&#x2F;O 端口（<code>in</code> &#x2F; <code>out</code>）</td>
+<td>特权。能直接碰设备寄存器，绕过了所有检查</td>
+</tr>
+<tr>
+<td>内存屏障、原子加</td>
+<td>非特权。只保证自己的执行顺序和一致性</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-硬件怎么拦住越权"><a href="#1-3-硬件怎么拦住越权" class="headerlink" title="1.3 硬件怎么拦住越权"></a>1.3 硬件怎么拦住越权</h3><p>光在文档里写”不许用”是没用的，得靠硬件动手。</p>
+<p>CPU 内部有一个小开关，通常叫<strong>模式位</strong>（mode bit）：置 0 表示内核态，置 1 表示用户态。用户态下一旦执行特权指令，CPU 不会执行它，而是直接抛一个异常，控制权交给内核去处理，通常结果是——把这个进程干掉。</p>
+<p>这就是硬件的执法方式：不是劝，是抓。</p>
+<h3 id="1-4-这个开关程序自己改得动吗"><a href="#1-4-这个开关程序自己改得动吗" class="headerlink" title="1.4 这个开关程序自己改得动吗"></a>1.4 这个开关程序自己改得动吗</h3><p>改不动。这才是整套机制的地基。</p>
+<p>模式位不是一条普通指令能碰的寄存器。它依附在<strong>程序状态字</strong>（PSW，x86 上叫 RFLAGS + 代码段寄存器 CS 里的特权级字段）身上，只有 CPU 在执行特定入口（中断、异常、陷入）的硬件微码时，才会自己更新它。</p>
+<p>换句话说：<strong>模式位是”结果”，不是”开关”。</strong> 程序不能说”我要变成内核态”，它只能说”我要发起一次陷入”，至于切过去以后是内核态，那是硬件按规矩给的。</p>
+<p>这个细节在排错时很有用。很多人第一次学保护模式会想：”既然用户态是 1、内核态是 0，那我把那个位清掉不就行了？”——不行，你连那个位在哪儿都碰不到。</p>
+<h2 id="二、CPU-的两种工作模式"><a href="#二、CPU-的两种工作模式" class="headerlink" title="二、CPU 的两种工作模式"></a>二、CPU 的两种工作模式</h2><h3 id="2-1-用户态和内核态"><a href="#2-1-用户态和内核态" class="headerlink" title="2.1 用户态和内核态"></a>2.1 用户态和内核态</h3><p>有了模式位，CPU 就有了两种状态：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>别名</th>
+<th>谁在里面跑</th>
+<th>能干什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户态</td>
+<td>目态、用户模式</td>
+<td>普通应用程序、shell、库函数</td>
+<td>只能执行非特权指令，只能访问自己的地址空间</td>
+</tr>
+<tr>
+<td>内核态</td>
+<td>管态、核心态</td>
+<td>操作系统内核代码</td>
+<td>可以执行全部指令，可以访问全部内存和硬件</td>
+</tr>
+</tbody></table>
+<p>“目态 &#x2F; 管态”这两个老名字很形象：<strong>目</strong>是”被管理者”，<strong>管</strong>是”管理者”。老教材里常这么叫，看到别慌，说的是同一件事。</p>
+<p>再补几个同义词，读文档时经常撞见：用户态也叫 user mode、unprivileged mode、ring 3；内核态也叫 supervisor mode、kernel mode、privileged mode、ring 0、EL1。</p>
+<h3 id="2-2-差别不止”能不能用特权指令”"><a href="#2-2-差别不止”能不能用特权指令”" class="headerlink" title="2.2 差别不止”能不能用特权指令”"></a>2.2 差别不止”能不能用特权指令”</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>用户态</th>
+<th>内核态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可执行指令</td>
+<td>只有非特权指令</td>
+<td>全部指令，包括特权指令</td>
+</tr>
+<tr>
+<td>可访问内存</td>
+<td>只有本进程的地址空间</td>
+<td>全部物理内存和内核空间</td>
+</tr>
+<tr>
+<td>可访问硬件</td>
+<td>不可以，只能通过内核代劳</td>
+<td>可以直接操作设备寄存器</td>
+</tr>
+<tr>
+<td>使用的栈</td>
+<td>用户栈（每个线程一个）</td>
+<td>内核栈（每个线程一个，大小固定，通常 8KB~16KB）</td>
+</tr>
+<tr>
+<td>出事的影响范围</td>
+<td>通常只死自己</td>
+<td>整个系统可能崩溃</td>
+</tr>
+</tbody></table>
+<p>最后一行特别重要。这就是为什么 Android 上一个 App 崩了，你只是被弹回桌面；而内核里一个空指针，整台手机直接重启。</p>
+<p>倒数第二行是很多人忽略的：<strong>两种模式用的根本不是同一个栈。</strong> 这点在第六节还会再展开。</p>
+<h3 id="2-3-特权级不止两级：环-0-到环-3"><a href="#2-3-特权级不止两级：环-0-到环-3" class="headerlink" title="2.3 特权级不止两级：环 0 到环 3"></a>2.3 特权级不止两级：环 0 到环 3</h3><p>上面说”两种模式”，那是从<strong>逻辑</strong>上讲。硬件层面的门槛其实更细。</p>
+<p>x86 从 386 开始就设计了四个<strong>特权级</strong>，画成同心圆，习惯叫<strong>环</strong>（ring），编号 0 到 3，数字越小权力越大：</p>
+<table>
+<thead>
+<tr>
+<th>环</th>
+<th>传统上放什么</th>
+<th>今天的实际情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ring 0</td>
+<td>内核核心：调度、内存管理、中断处理</td>
+<td>Linux 内核主体就在这里</td>
+</tr>
+<tr>
+<td>Ring 1</td>
+<td>设备驱动</td>
+<td>基本不用，Linux 把驱动也放进了 ring 0</td>
+</tr>
+<tr>
+<td>Ring 2</td>
+<td>更多驱动、子系统</td>
+<td>基本不用</td>
+</tr>
+<tr>
+<td>Ring 3</td>
+<td>应用程序</td>
+<td>所有 App、shell、浏览器</td>
+</tr>
+</tbody></table>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;Ring 3&lt;br/&gt;应用程序：App、shell、浏览器&quot;] --&gt; B[&quot;Ring 2&lt;br/&gt;历史设计中的驱动层&lt;br/&gt;现代系统基本空置&quot;]
+    B --&gt; C[&quot;Ring 1&lt;br/&gt;历史设计中的驱动层&lt;br/&gt;现代系统基本空置&quot;]
+    C --&gt; D[&quot;Ring 0&lt;br/&gt;内核核心：调度、内存、中断、驱动&quot;]
+    D --&gt; E[&quot;Ring -1&lt;br/&gt;虚拟化层 Hypervisor&lt;br/&gt;只在开虚拟机时存在&quot;]
+</code></pre>
+<p>注意最后那个 <strong>Ring -1</strong>：这不是玩笑，是 Intel VT-x 引入的”根模式”（VMX root operation），专门跑虚拟机监控器。它比 ring 0 还高一层，因为要能”假装”给客户机一个 ring 0。</p>
+<p>实现上有两个关键点：</p>
+<ul>
+<li><strong>当前特权级记在 CS 寄存器里</strong>（低 2 位，叫 CPL）。所以”现在是什么级别”是有个具体位置能查的，不是玄学。</li>
+<li>**想从低级往高级跳，只能通过”门”**。调用门、中断门、陷阱门，都是一张表里的登记项，由内核提前填好。程序不能自己构造一个跳转过去。</li>
+</ul>
+<h3 id="2-4-ARM-上的对应物：EL0-到-EL3"><a href="#2-4-ARM-上的对应物：EL0-到-EL3" class="headerlink" title="2.4 ARM 上的对应物：EL0 到 EL3"></a>2.4 ARM 上的对应物：EL0 到 EL3</h3><p>Android 手机基本都是 ARM，那边不叫 ring，叫<strong>异常级别</strong>（Exception Level，EL）：</p>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>谁在用</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EL0</td>
+<td>普通 App、native 程序</td>
+<td>相当于用户态，权限最低</td>
+</tr>
+<tr>
+<td>EL1</td>
+<td>Linux 内核</td>
+<td>相当于内核态，管页表、管中断</td>
+</tr>
+<tr>
+<td>EL2</td>
+<td>Hypervisor</td>
+<td>跑虚拟化时用，Android 上的 pKVM 就在这层</td>
+</tr>
+<tr>
+<td>EL3</td>
+<td>Secure Monitor</td>
+<td>安全世界的门卫，负责在普通世界和 TEE 之间切换</td>
+</tr>
+</tbody></table>
+<p>你在手机上装个 App 读不到指纹原始数据、读不到支付密钥，原因就在 EL3 和 TrustZone：那部分世界压根不在 App 能寻址的范围里。安全不是靠”检查”，是靠”物理上不在同一个世界”。</p>
+<h3 id="2-5-为什么现在普遍只用两级"><a href="#2-5-为什么现在普遍只用两级" class="headerlink" title="2.5 为什么现在普遍只用两级"></a>2.5 为什么现在普遍只用两级</h3><p>既然硬件给了四级，为什么 Linux、Windows 都只用 0 和 3，把中间两级空着？</p>
+<p>原因是<strong>中间两级没解决实际问题，反而增加复杂度</strong>：</p>
+<ul>
+<li>驱动放在 ring 1，它要访问设备寄存器、要处理中断，这些能力跟 ring 0 差不多，隔了等于没隔</li>
+<li>真正的隔离需求只有两种：**”完全可信”<strong>和</strong>“完全不可信”**</li>
+<li>跨级切换的硬件开销是实打实的，多一级就多一次切换成本</li>
+</ul>
+<p>所以现代设计的选择很干脆：<strong>要么全给你（ring 0），要么什么都不给（ring 3）</strong>。中间地带留给历史。</p>
+<p>不过”两级”不代表只隔一次。真正的隔离靠的是<strong>地址空间 + 页表权限位</strong>：内核映射在用户态页表里通常标成”用户不可访问”，即使某些内核页在地址空间里，用户态一读也会触发缺页异常。</p>
+<h2 id="三、为什么非要分两种模式"><a href="#三、为什么非要分两种模式" class="headerlink" title="三、为什么非要分两种模式"></a>三、为什么非要分两种模式</h2><h3 id="3-1-保护硬件"><a href="#3-1-保护硬件" class="headerlink" title="3.1 保护硬件"></a>3.1 保护硬件</h3><p>硬件资源是共享的，而且很脆弱。</p>
+<p>假设没有任何限制，某个程序想试试写显存，于是往一个错误的地址猛写。轻则花屏，重则把别的程序的数据覆盖掉。</p>
+<p>有了模式划分，用户态程序碰不到设备寄存器，想用打印机、想读磁盘，只能”申请”，由内核检查后替它干。</p>
+<h3 id="3-2-让程序彼此隔离"><a href="#3-2-让程序彼此隔离" class="headerlink" title="3.2 让程序彼此隔离"></a>3.2 让程序彼此隔离</h3><p>多道程序的核心矛盾就是”大家住在同一间屋子里”。如果没有模式隔离，A 程序完全可以算出 B 程序的物理地址，然后把 B 的数据读走。</p>
+<p>模式加上地址映射（第 5 章存储器管理会细讲），才让每个进程都有”我独占整台机器”的错觉。</p>
+<table>
+<thead>
+<tr>
+<th>要保护的东西</th>
+<th>靠什么保护</th>
+<th>模式在其中的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬件设备</td>
+<td>特权指令 + 内核代管</td>
+<td>用户态根本发不出 I&#x2F;O 指令</td>
+</tr>
+<tr>
+<td>其他进程的内存</td>
+<td>地址映射 + 访问检查</td>
+<td>页表基址寄存器只有内核能改</td>
+</tr>
+<tr>
+<td>内核自己的代码和数据</td>
+<td>页表权限位</td>
+<td>用户态访问直接触发异常</td>
+</tr>
+<tr>
+<td>系统的时间基准</td>
+<td>时钟设置属特权指令</td>
+<td>用户态改不了时间片</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-还有一层：防止程序”骗”内核"><a href="#3-3-还有一层：防止程序”骗”内核" class="headerlink" title="3.3 还有一层：防止程序”骗”内核"></a>3.3 还有一层：防止程序”骗”内核</h3><p>前面说的都是”防止程序乱动”。但还有一类攻击更阴：<strong>程序不硬来，而是骗</strong>。</p>
+<p>比如传给 <code>read()</code> 一个缓冲区地址，那个地址其实指向内核空间；或者传一个长度为负数的值，让内核做减法时算出一个巨大值。内核如果直接信了，就会替攻击者把内核数据读出来、或者写坏内核内存。</p>
+<p>所以内核有一条铁律：<strong>用户态传进来的一切都要当作不可信数据。</strong> 每个系统调用入口都要检查：</p>
+<ul>
+<li>指针是不是落在用户地址空间范围内</li>
+<li>长度是不是合法、有没有整数溢出</li>
+<li>这个进程有没有权限碰这个对象</li>
+</ul>
+<p>这就是”参数校验”为什么在系统调用开销里占一大块。不是内核啰嗦，是不敢不啰嗦。</p>
+<h3 id="3-4-一句话总结"><a href="#3-4-一句话总结" class="headerlink" title="3.4 一句话总结"></a>3.4 一句话总结</h3><blockquote>
+<p>分两种模式，是为了让”被管理的程序”没有能力破坏”管理的规则”。</p>
+</blockquote>
+<p>它不是靠程序自觉，而是靠硬件强制执行。</p>
+<h2 id="四、模式是怎么切换的"><a href="#四、模式是怎么切换的" class="headerlink" title="四、模式是怎么切换的"></a>四、模式是怎么切换的</h2><h3 id="4-1-只能单向自由，不能双向自由"><a href="#4-1-只能单向自由，不能双向自由" class="headerlink" title="4.1 只能单向自由，不能双向自由"></a>4.1 只能单向自由，不能双向自由</h3><p>这里有个容易搞混的点：</p>
+<ul>
+<li><strong>用户态 → 内核态</strong>：只能通过特定入口，程序自己不能随便跳</li>
+<li><strong>内核态 → 用户态</strong>：内核主动”降级”，把 CPU 还给程序</li>
+</ul>
+<p>也就是说，进内核必须走正门，出内核由内核自己决定。正门只有两类：<strong>中断</strong>和<strong>陷入（异常）</strong>。</p>
+<pre><code class="mermaid">flowchart TD
+    U[&quot;用户态（目态）&lt;br/&gt;App 只能执行非特权指令&quot;]
+    K[&quot;内核态（管态）&lt;br/&gt;内核可执行全部指令&quot;]
+    U --&gt;|&quot;陷入指令：主动请求系统调用&quot;| K
+    U --&gt;|&quot;异常：除零、缺页、非法指令&quot;| K
+    U --&gt;|&quot;中断：时钟、键盘、网卡&quot;| K
+    K --&gt;|&quot;返回：恢复现场，模式位改回用户态&quot;| U
+</code></pre>
+<h3 id="4-2-入口一：中断"><a href="#4-2-入口一：中断" class="headerlink" title="4.2 入口一：中断"></a>4.2 入口一：中断</h3><p><strong>中断</strong>是硬件或外部设备发来的”打断信号”。比如时钟芯片隔一段时间发一次时钟中断，提醒内核”该换人跑了”；你按一下键盘，键盘控制器发中断；网卡收到数据包，也发中断。</p>
+<p>中断的特点是<strong>被动</strong>：程序正在好好跑着，突然被打断，它自己完全不知情。</p>
+<p>CPU 收到中断后的动作很固定：保存现场 → 切到内核态 → 跳到中断处理程序 → 处理完恢复现场。</p>
+<p>这里补一个实践中的细节：<strong>中断是可以被”关掉”的</strong>。内核在处理某些关键代码时会短暂关中断，防止被打断。但关中断是特权指令——用户态程序想靠关中断来保证自己的”原子性”，想都别想。</p>
+<h3 id="4-3-入口二：陷入与异常"><a href="#4-3-入口二：陷入与异常" class="headerlink" title="4.3 入口二：陷入与异常"></a>4.3 入口二：陷入与异常</h3><p><strong>陷入</strong>（trap）是程序主动触发的一次”求助”，它执行一条专门的指令，CPU 就明白：”哦，你想进内核。”</p>
+<p><strong>异常</strong>（exception）则是程序闯祸或遇到特殊情况，比如除以零、访问不存在的页、执行了非法指令。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>中断</th>
+<th>陷入</th>
+<th>异常</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁来触发</td>
+<td>外部设备、时钟</td>
+<td>程序主动执行陷入指令</td>
+<td>指令执行中出错或特殊情况</td>
+</tr>
+<tr>
+<td>是否自愿</td>
+<td>不自愿，程序不知情</td>
+<td>自愿</td>
+<td>不自愿</td>
+</tr>
+<tr>
+<td>典型例子</td>
+<td>时钟中断、键盘中断</td>
+<td>系统调用</td>
+<td>除零、缺页、越界访问</td>
+</tr>
+<tr>
+<td>处理完回到哪</td>
+<td>回到被打断的那条指令</td>
+<td>回到陷入指令的下一条</td>
+<td>修复后重执行，或终止进程</td>
+</tr>
+</tbody></table>
+<p>看表能发现一个规律：<strong>只有”陷入”是程序主动的。</strong> 中断你控制不了，异常你不想有。</p>
+<h3 id="4-4-异常还能再分三类"><a href="#4-4-异常还能再分三类" class="headerlink" title="4.4 异常还能再分三类"></a>4.4 异常还能再分三类</h3><p>异常内部并不都一样。按”处理完能不能继续”分，经典分法是三种：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>什么时候发生</th>
+<th>返回行为</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>故障（fault）</td>
+<td>指令执行<strong>之前</strong>发现有问题</td>
+<td>处理完<strong>重新执行</strong>这条指令</td>
+<td>缺页（页不在内存里，补上再来一次）</td>
+</tr>
+<tr>
+<td>陷阱（trap）</td>
+<td>指令执行<strong>之后</strong>报告</td>
+<td>返回<strong>下一条</strong>指令</td>
+<td>单步调试、断点</td>
+</tr>
+<tr>
+<td>终止（abort）</td>
+<td>严重错误，无法继续</td>
+<td><strong>不返回</strong>，终止进程</td>
+<td>硬件校验错、访问了压根不存在的地址</td>
+</tr>
+</tbody></table>
+<p>这个区分解释了一件常被误会的事：<strong>缺页不是错误，是正常机制。</strong> 程序第一次访问某块内存时页不在物理内存里，CPU 报缺页异常，内核把数据从磁盘读进来、建好映射、再让那条指令重新执行。整个过程程序毫无感知，也完全合法。</p>
+<p>反过来，如果访问的地址根本不在自己的地址空间里，内核一看补不上，那就不是”故障”而是”终止”了——结果就是你在 Android 上看到的”应用已停止运行”。</p>
+<h2 id="五、陷入指令：用户态进内核的唯一主动通道"><a href="#五、陷入指令：用户态进内核的唯一主动通道" class="headerlink" title="五、陷入指令：用户态进内核的唯一主动通道"></a>五、陷入指令：用户态进内核的唯一主动通道</h2><h3 id="5-1-它特殊在哪"><a href="#5-1-它特殊在哪" class="headerlink" title="5.1 它特殊在哪"></a>5.1 它特殊在哪</h3><p>陷入指令（trap instruction）的性质很特别：</p>
+<ul>
+<li>它是<strong>非特权指令</strong>，用户态可以执行，不然就没法进门了</li>
+<li>它的作用不是”干活”，而是”触发一次模式切换”</li>
+<li>它会把一个编号（系统调用号）带进内核，告诉内核”我要办哪件事”</li>
+</ul>
+<p>不同 CPU 上它的名字不一样：</p>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>陷入指令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x86</td>
+<td><code>int 0x80</code>、<code>sysenter</code>、<code>syscall</code></td>
+<td>早期用软中断，现在多用 <code>syscall</code></td>
+</tr>
+<tr>
+<td>ARM</td>
+<td><code>svc</code>（旧名 <code>swi</code>）</td>
+<td>Android 手机用的就是 ARM，走 <code>svc</code></td>
+</tr>
+<tr>
+<td>RISC-V</td>
+<td><code>ecall</code></td>
+<td>新架构统一叫这个名字</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-为什么从-int-0x80-换到-syscall"><a href="#5-2-为什么从-int-0x80-换到-syscall" class="headerlink" title="5.2 为什么从 int 0x80 换到 syscall"></a>5.2 为什么从 <code>int 0x80</code> 换到 <code>syscall</code></h3><p><code>int 0x80</code> 本质是”软件触发一次中断”。走的是完整的中断处理流程：查中断描述符表、压栈、检查一堆东西。对”每秒几万次”的系统调用来说太贵了。</p>
+<p>后来 Intel 和 AMD 各搞了一套专用指令（<code>sysenter</code> &#x2F; <code>syscall</code>），把入口地址预先存在专门的寄存器里，切入内核不再查表，一路上少走好几个弯。</p>
+<p>代价是：那条快路径上内核能做的事情变少了，所以现代内核入口是一段手写的汇编，进去很快先把该保存的寄存器补存好，再转进 C 代码。慢的原因不在 C 代码，而在这一进一出。</p>
+<h3 id="5-3-这里有个关键推论"><a href="#5-3-这里有个关键推论" class="headerlink" title="5.3 这里有个关键推论"></a>5.3 这里有个关键推论</h3><p>既然进内核只能靠中断、异常、陷入，而前两个又不由程序控制，那么——</p>
+<blockquote>
+<p><strong>程序想主动使用操作系统服务，唯一正规途径就是执行陷入指令，也就是发起系统调用。</strong></p>
+</blockquote>
+<p>这句话是整个第 2 章的地基。后面讲”程序接口”，讲的就是这条路。</p>
+<h2 id="六、一次完整切换长什么样"><a href="#六、一次完整切换长什么样" class="headerlink" title="六、一次完整切换长什么样"></a>六、一次完整切换长什么样</h2><h3 id="6-1-七个步骤"><a href="#6-1-七个步骤" class="headerlink" title="6.1 七个步骤"></a>6.1 七个步骤</h3><p>用户程序调用 <code>read()</code> 读文件，背后大致是这七步：</p>
+<ol>
+<li>用户态：把参数（文件描述符、缓冲区地址、长度）按约定放进寄存器或栈</li>
+<li>用户态：把系统调用号放进指定寄存器</li>
+<li>用户态：执行陷入指令，CPU 切到内核态</li>
+<li>内核态：根据调用号查表，找到对应的内核函数</li>
+<li>内核态：检查参数合法性、检查权限、真正去读磁盘（可能要让当前进程睡一会儿）</li>
+<li>内核态：把结果放回寄存器，执行”返回用户态”的指令</li>
+<li>用户态：程序从陷入指令的下一条继续跑，拿到返回值</li>
+</ol>
+<p>注意第 5 步：内核可能让进程等待。这时 CPU 不会傻等，而是被调度去跑别的进程——正好接上上一篇讲的多道。</p>
+<h3 id="6-2-“现场”到底保存了什么"><a href="#6-2-“现场”到底保存了什么" class="headerlink" title="6.2 “现场”到底保存了什么"></a>6.2 “现场”到底保存了什么</h3><p>“保存现场”这个词听着抽象，其实内容很具体。所谓<strong>现场</strong>（上下文，context），就是<strong>这条执行流此刻全部的可见状态</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>保存什么</th>
+<th>说明</th>
+<th>不保存会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序计数器 PC</td>
+<td>下一条要执行的指令地址</td>
+<td>回不去，不知道从哪儿继续</td>
+</tr>
+<tr>
+<td>程序状态字 PSW &#x2F; RFLAGS</td>
+<td>条件码、中断允许位、当前特权级</td>
+<td>分支判断错乱、特权级错</td>
+</tr>
+<tr>
+<td>通用寄存器</td>
+<td>运算的中间结果、函数参数</td>
+<td>计算结果被内核冲掉</td>
+</tr>
+<tr>
+<td>栈指针 SP</td>
+<td>用户栈的位置</td>
+<td>返回时栈错位，立刻崩</td>
+</tr>
+<tr>
+<td>浮点 &#x2F; SIMD 寄存器</td>
+<td>大块状态，通常<strong>惰性保存</strong></td>
+<td>每次切换都存太贵，所以按需保存</td>
+</tr>
+</tbody></table>
+<p>x86-64 上，中断&#x2F;陷入发生时，<strong>硬件</strong>只帮你压 5 样东西进内核栈：<code>SS</code>、<code>RSP</code>、<code>RFLAGS</code>、<code>CS</code>、<code>RIP</code>（有错误码的异常还会多压一个错误码）。剩下的通用寄存器，需要内核入口的汇编代码自己 <code>push</code>。</p>
+<p>ARM64 上对应的是：硬件把返回地址放 <code>ELR_EL1</code>、状态放 <code>SPSR_EL1</code>、异常原因放 <code>ESR_EL1</code>、出错地址放 <code>FAR_EL1</code>；通用寄存器 <code>x0</code>~&#96;x30<code>由内核软件保存到一块叫</code>pt_regs&#96; 的结构里。</p>
+<h3 id="6-3-为什么要换栈"><a href="#6-3-为什么要换栈" class="headerlink" title="6.3 为什么要换栈"></a>6.3 为什么要换栈</h3><p>这是最容易卡住初学者的一点。</p>
+<p>用户态用的是<strong>用户栈</strong>，在内核栈上是不能继续用的——因为内核不能信任用户给的栈指针。如果内核拿着用户提供的 SP 去压栈，用户只要把 SP 指到一个精心构造的地址，就能让内核往任意位置写数据。</p>
+<p>所以切换时<strong>必须同时换栈</strong>。这一步是硬件配合完成的：</p>
+<ul>
+<li>硬件知道当前特权级从 3 变成 0（或 EL0 变 EL1）</li>
+<li>于是它去一个内核预先登记好的地方取”内核栈指针”</li>
+<li>把旧的 SS&#x2F;RSP 压到<strong>新的内核栈</strong>上，这样返回时才知道该回哪个用户栈</li>
+</ul>
+<p>这就是每个线程都需要一个<strong>独立内核栈</strong>的原因。也解释了内核栈为什么那么小（通常 8KB 或 16KB）：它只在进内核那一小段时间用，用完就空，不需要大。</p>
+<p>一个小推论：<strong>内核栈溢出是致命的。</strong> 用户栈溢出顶多自己崩，内核栈溢出会直接覆盖相邻数据结构，整个系统随机出错。所以内核代码里极度忌讳在栈上放大数组、也忌讳深递归。</p>
+<h3 id="6-4-恢复现场为什么不能偷懒"><a href="#6-4-恢复现场为什么不能偷懒" class="headerlink" title="6.4 恢复现场为什么不能偷懒"></a>6.4 恢复现场为什么不能偷懒</h3><p>返回用户态时，硬件路径是 <code>iret</code>（x86）或 <code>eret</code>（ARM）。它做的事正好是反向的：从内核栈上弹出那 5 样东西，特权级随之降回 3，PC 指向用户代码的下一条。</p>
+<p>为什么不能用普通 <code>ret</code> 假装一下？</p>
+<p>因为 <code>ret</code> 只改 PC，<strong>不改特权级</strong>。用它”返回”用户代码，CPU 还在内核态里跑用户指令——这时候用户程序能干任何事，保护彻底失效。这就是经典的”提权漏洞”形态。所以返回用户态必须走那条能同时恢复特权级的专用指令，一步都不能省。</p>
+<h3 id="6-5-一张图串起来"><a href="#6-5-一张图串起来" class="headerlink" title="6.5 一张图串起来"></a>6.5 一张图串起来</h3><pre><code class="mermaid">sequenceDiagram
+    participant U as 用户程序（用户态）
+    participant C as CPU 硬件
+    participant K as 内核（内核态）
+    U-&gt;&gt;U: 把参数与调用号装入寄存器
+    U-&gt;&gt;C: 执行 svc 或 syscall 陷入指令
+    C-&gt;&gt;C: 硬件保存 PC 与状态字，取出内核栈指针
+    C-&gt;&gt;K: 切到内核态，跳到内核入口
+    K-&gt;&gt;K: 汇编入口保存通用寄存器到 pt_regs
+    K-&gt;&gt;K: 查调用表，校验参数与权限
+    K-&gt;&gt;K: 干活，可能需要睡眠并触发调度
+    K-&gt;&gt;C: 把返回值写入寄存器，执行返回指令
+    C-&gt;&gt;U: 恢复现场，特权级降回用户态，继续执行
+</code></pre>
+<h2 id="七、典型的切换场景清单"><a href="#七、典型的切换场景清单" class="headerlink" title="七、典型的切换场景清单"></a>七、典型的切换场景清单</h2><p>理论讲完，来看”到底什么时候会切”。这张表建议直接记住，因为排查性能问题、理解崩溃现场都靠它：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>方向</th>
+<th>触发者</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调用 <code>read</code> &#x2F; <code>write</code> &#x2F; <code>open</code></td>
+<td>用户 → 内核</td>
+<td>程序主动（陷入）</td>
+<td>最常见的系统调用，一次 I&#x2F;O 至少一次切换</td>
+</tr>
+<tr>
+<td>申请内存（<code>brk</code> &#x2F; <code>mmap</code>）</td>
+<td>用户 → 内核</td>
+<td>程序主动</td>
+<td>注意 <code>malloc</code> 小内存时只用已有的堆空间，不切换</td>
+</tr>
+<tr>
+<td>创建进程（<code>fork</code> &#x2F; <code>clone</code>）</td>
+<td>用户 → 内核</td>
+<td>程序主动</td>
+<td>一次切换换来两个进程</td>
+</tr>
+<tr>
+<td>线程抢锁失败</td>
+<td>用户 → 内核</td>
+<td>程序主动</td>
+<td>睡眠等待要走内核</td>
+</tr>
+<tr>
+<td>时间片用完</td>
+<td>用户 → 内核</td>
+<td>时钟中断</td>
+<td>内核借机决定是否换人</td>
+</tr>
+<tr>
+<td>键盘、触摸、网卡有数据</td>
+<td>用户 → 内核</td>
+<td>外部中断</td>
+<td>完全被动</td>
+</tr>
+<tr>
+<td>访问的页不在内存</td>
+<td>用户 → 内核</td>
+<td>缺页异常</td>
+<td>正常机制，补上数据后重执行</td>
+</tr>
+<tr>
+<td>除零、非法指令、越权访存</td>
+<td>用户 → 内核</td>
+<td>异常</td>
+<td>通常结果是进程被信号杀死</td>
+</tr>
+<tr>
+<td>内核处理完，返回调用者</td>
+<td>内核 → 用户</td>
+<td>内核主动</td>
+<td>一次系统调用的收尾</td>
+</tr>
+<tr>
+<td>切换到另一个进程</td>
+<td>内核 → 用户</td>
+<td>调度器</td>
+<td>新进程从它自己上次的位置继续</td>
+</tr>
+</tbody></table>
+<p>一眼看去有两个方向特别值得注意：<strong>进内核的理由有十种，出内核的理由只有两种。</strong> 这再次印证了”单向自由”。</p>
+<h3 id="7-1-有些事看着像要进内核，其实不用"><a href="#7-1-有些事看着像要进内核，其实不用" class="headerlink" title="7.1 有些事看着像要进内核，其实不用"></a>7.1 有些事看着像要进内核，其实不用</h3><p>反过来的误区也很常见——很多操作你以为很”重”，其实全程在用户态：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>为什么不进内核</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>纯计算、字符串处理</td>
+<td>只动寄存器和自己的内存</td>
+</tr>
+<tr>
+<td>读当前时间（走 vDSO）</td>
+<td>内核把时钟数据映射到用户态，直接读内存就行</td>
+</tr>
+<tr>
+<td>取进程号 <code>getpid</code></td>
+<td>库函数缓存了结果，不必每次都问内核</td>
+</tr>
+<tr>
+<td><code>malloc</code> 复用已有堆空间</td>
+<td>内存已经映射好了，改个指针即可</td>
+</tr>
+<tr>
+<td>读文件时命中页缓存</td>
+<td>数据已在内存里，但<strong>仍然要进内核</strong>（要检查权限、走文件系统），这点别搞混</td>
+</tr>
+</tbody></table>
+<p>最后一行是个反例提醒：页缓存让”读磁盘”变成”读内存”，但<strong>陷入这一步省不掉</strong>。所以高性能程序会用 <code>mmap</code> 把文件映射进自己的地址空间，之后访问就真的是纯内存访问，不再有系统调用——代价是要自己管好映射和缺页。</p>
+<h2 id="八、几个常见误区"><a href="#八、几个常见误区" class="headerlink" title="八、几个常见误区"></a>八、几个常见误区</h2><p>这一节专门拆雷。这些都是我在看别人提问时反复见到的误解。</p>
+<h3 id="8-1-误区一：内核态是一个进程"><a href="#8-1-误区一：内核态是一个进程" class="headerlink" title="8.1 误区一：内核态是一个进程"></a>8.1 误区一：内核态是一个进程</h3><blockquote>
+<p>“内核态里跑的是内核进程吧？”</p>
+</blockquote>
+<p>不是。<strong>内核态是 CPU 的一种工作状态，不是一个进程。</strong></p>
+<p>真实情况是：你的 App 正在跑，它执行了 <code>read</code>，于是<strong>同一个进程</strong>（同一个 PCB、同一个地址空间）暂时换了个特权级，开始执行内核代码。这时候 CPU 是在”你的进程的上下文里”跑内核代码。</p>
+<p>所以在任务管理器里，你不会看到一个叫”内核”的进程在吃 CPU。你看到的每个进程的 CPU 占用，都已经包含了它在内核态里花掉的时间。</p>
+<p>（严格说确实存在<strong>内核线程</strong>，比如 kthreadd、kswapd、flush 线程，它们没有用户态代码、只用内核空间。但那是另一回事：它们是线程，不是”内核态”这个东西本身。）</p>
+<h3 id="8-2-误区二：进内核-换了执行流"><a href="#8-2-误区二：进内核-换了执行流" class="headerlink" title="8.2 误区二：进内核 &#x3D; 换了执行流"></a>8.2 误区二：进内核 &#x3D; 换了执行流</h3><p>不一定。进内核只代表<strong>特权级变了</strong>，不代表<strong>换了谁在跑</strong>。</p>
+<ul>
+<li>处理一次 <code>read</code>，绝大多数时候还是你这个进程在跑，只是跑的是内核代码</li>
+<li>只有内核决定”你等着吧”，调度器选了别人，才真正换了执行流</li>
+</ul>
+<p>这两件事经常被混在一起，导致对”上下文切换开销”的估计完全错位。</p>
+<h3 id="8-3-误区三：用户态程序完全碰不到硬件"><a href="#8-3-误区三：用户态程序完全碰不到硬件" class="headerlink" title="8.3 误区三：用户态程序完全碰不到硬件"></a>8.3 误区三：用户态程序完全碰不到硬件</h3><p>这句话方向对，程度过头了。</p>
+<p>现代系统里有不少”合法后门”：</p>
+<ul>
+<li>显卡驱动会把设备的命令缓冲区<strong>映射到用户态</strong>，游戏引擎直接往里写指令，避免每帧上万次系统调用</li>
+<li>Android 的 <code>gralloc</code> 图形缓冲区也是映射到用户态共享的</li>
+<li>网卡的某些收发环（如 DPDK）也是用户态直接操作</li>
+</ul>
+<p>区别在于：**”配置权限、划分这块内存”这一步必须是内核做，”之后往里写数据”可以放开。** 分界线是”谁来决定规则”，不是”谁能碰硬件”。</p>
+<h3 id="8-4-误区四：系统调用就是一次函数调用"><a href="#8-4-误区四：系统调用就是一次函数调用" class="headerlink" title="8.4 误区四：系统调用就是一次函数调用"></a>8.4 误区四：系统调用就是一次函数调用</h3><p>长得像，本质完全不同。</p>
+<p>普通函数调用只是 <code>call</code> 一条指令，栈还是那个栈，特权级还是那个特权级，开销几十个时钟周期。系统调用要换栈、换特权级、保存一大堆寄存器、过一遍权限检查，开销是几百到上千周期，还顺带污染缓存和分支预测器。</p>
+<p>这条差别有个很实际的推论：<strong>循环里别做系统调用。</strong> 一次 <code>write</code> 写 4KB，比 4096 次 <code>write</code> 各写 1 字节快一个数量级——不是因为磁盘，是因为省了 4095 次模式切换。</p>
+<h3 id="8-5-误区五：内核态更”高级”所以更快"><a href="#8-5-误区五：内核态更”高级”所以更快" class="headerlink" title="8.5 误区五：内核态更”高级”所以更快"></a>8.5 误区五：内核态更”高级”所以更快</h3><p>反了。内核态是”更有权”，不是”更快”。</p>
+<p>在内核态里，你失去了所有安全网：访问空指针没人拦你、越界没人拦你、栈溢出直接砸到别人头上。而且内核态代码出错没法”重启一下就好”，整机就死了。</p>
+<p>所以内核开发的第一原则不是”快”，是”绝对不能错”。</p>
+<h3 id="8-6-误区六：中断处理完一定切进程"><a href="#8-6-误区六：中断处理完一定切进程" class="headerlink" title="8.6 误区六：中断处理完一定切进程"></a>8.6 误区六：中断处理完一定切进程</h3><p>不一定。中断处理完，内核可能判断”当前进程还能继续跑”，于是原路返回。只有时间片到了、或者有更高优先级的进程醒了，才会真正切人。</p>
+<p>这也是为什么系统”很忙”不等于”切换很多”：忙可能只是一直在同一个进程里跑。</p>
+<h2 id="九、Android-里这条线在哪"><a href="#九、Android-里这条线在哪" class="headerlink" title="九、Android 里这条线在哪"></a>九、Android 里这条线在哪</h2><p>Android 是活生生的教材，这条分界线每天都在你手机上运行：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用户态发生了什么</th>
+<th>内核态做了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>点开相机拍照</td>
+<td>Camera App 调 API，最终发起系统调用</td>
+<td>内核驱动配置传感器、搬运图像数据</td>
+</tr>
+<tr>
+<td>屏幕亮度调节</td>
+<td>系统服务算出目标亮度</td>
+<td>内核通过设备节点写背光寄存器</td>
+</tr>
+<tr>
+<td>App 读取相册</td>
+<td><code>open</code> &#x2F; <code>read</code> 系统调用</td>
+<td>内核校验权限，从闪存读数据</td>
+</tr>
+<tr>
+<td>App 疯狂申请内存</td>
+<td><code>mmap</code> &#x2F; <code>brk</code> 系统调用</td>
+<td>内核分配物理页、更新页表</td>
+</tr>
+<tr>
+<td>App 想直接写显存</td>
+<td>根本做不到</td>
+<td>用户态没这个能力，硬件直接拦下</td>
+</tr>
+</tbody></table>
+<p>所以 App 想干任何”越界”的事，流程永远是：App → Binder → 系统服务 → 系统调用 → 内核。一层都跳不过去。</p>
+<p>顺带说一句 Binder：它之所以设计成”一次拷贝”而不是两次，就是在跟”切换 + 拷贝”的成本较劲。这条分界线不是免费的，Android 花了很大力气在它上面省钱。</p>
+<h2 id="十、本篇小结"><a href="#十、本篇小结" class="headerlink" title="十、本篇小结"></a>十、本篇小结</h2><p>记住四句话：</p>
+<ol>
+<li><strong>指令分特权和非特权</strong>，界线是”会不会影响到别人”</li>
+<li><strong>CPU 有两种模式</strong>：用户态（目态）只能跑非特权指令，内核态（管态）什么都能干</li>
+<li><strong>分模式的目的是保护</strong>：保护硬件、隔离进程、让规则不能被人改</li>
+<li><strong>进内核只能走正门</strong>：中断、异常、陷入；程序主动求助唯一靠<strong>陷入指令</strong></li>
+</ol>
+<p>再加三条容易被忽略的：</p>
+<ol start="5">
+<li>硬件上特权级本来是四层（ring 0<del>3）甚至更多（EL0</del>EL3），现代系统只用最低和最高两级</li>
+<li>切换时必须<strong>换栈 + 存现场</strong>，因为内核不能信任用户给的栈指针</li>
+<li>内核态是 <strong>CPU 的状态</strong>，不是一个进程；进内核不等于换执行流</li>
+</ol>
+<p>理解了这条分界线，下一篇就有意思了：机器刚上电时，内核态里的东西还不存在，那条线是怎么一步步建起来的？</p>
+<p>下一篇：<a href="/2026/12/10/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%90%AF%E5%8A%A8%E5%85%A8%E8%BF%87%E7%A8%8B%EF%BC%9A%E4%BB%8E%20BIOS%EF%BC%8FUEFI%20%E5%88%B0%E5%86%85%E6%A0%B8%E4%B8%8E%20init/" title="操作系统启动全过程：从 BIOS&#x2F;UEFI 到内核与 init">操作系统启动全过程：从 BIOS&#x2F;UEFI 到内核与 init</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/10/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%90%AF%E5%8A%A8%E5%85%A8%E8%BF%87%E7%A8%8B%EF%BC%9A%E4%BB%8E%20BIOS%EF%BC%8FUEFI%20%E5%88%B0%E5%86%85%E6%A0%B8%E4%B8%8E%20init/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">操作系统启动全过程：从 BIOS/UEFI 到内核与 init</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/%E5%A4%9A%E9%81%93%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E4%B8%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%BD%A2%E6%88%90/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">多道程序设计与操作系统的形成</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

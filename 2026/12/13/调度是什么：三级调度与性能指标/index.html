@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>调度是什么：三级调度与性能指标 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">调度是什么：三级调度与性能指标</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-13
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>前面几篇我们认识了进程：程序跑起来就有了进程，进程有状态、有队列。可问题来了——就绪队列里排着一堆进程，CPU 只有一个，到底让谁先跑？</p>
+<p>这个”谁先跑”的决定，就是<strong>调度</strong>。这一篇先把框架搭起来：调度在决定什么，为什么分三级，以及怎么判断调度做得好不好。</p>
+<span id="more"></span>
+
+<h2 id="一、调度的本质：抢的不是-CPU，是时间"><a href="#一、调度的本质：抢的不是-CPU，是时间" class="headerlink" title="一、调度的本质：抢的不是 CPU，是时间"></a>一、调度的本质：抢的不是 CPU，是时间</h2><p>食堂只有一个窗口，队伍里排着几十个人。打饭阿姨要做的事其实只有一件：<strong>决定下一个人是谁</strong>。</p>
+<p>她可能按队伍顺序来，可能让只打一碗汤的人先来，也可能让端着一盘菜的厨师插队。规则不一样，结果完全不一样。操作系统的调度器，就是这样一个阿姨。</p>
+<p>计算机里这样的”窗口”有三个：CPU 前排队的是就绪进程，内存前排队的是想进来的作业，打印机和磁盘前排队的是请求设备的进程。本篇只讲第一个，后面你会发现思路是同一套。</p>
+<p>为什么必须有调度？因为<strong>资源有限，需求无限</strong>。如果 CPU 有无数个、内存无限大，谁也不用排队。现实是反过来的，所以必须有人做决定，而且这个决定要<strong>公平</strong>，还要<strong>高效</strong>。</p>
+<p>公平和高效经常打架：绝对公平就是轮流来，一人一小片，但切换太频繁，实际干活的时间就少了；追求高效就让它一直跑，但别的进程会被饿死。所有调度算法，都是在两者之间找平衡点。</p>
+<h2 id="二、三级调度：三道关卡"><a href="#二、三级调度：三道关卡" class="headerlink" title="二、三级调度：三道关卡"></a>二、三级调度：三道关卡</h2><p>一个程序从”躺在磁盘上”到”在 CPU 上跑”，要过三道关卡。</p>
+<h3 id="2-1-高级调度（作业调度）"><a href="#2-1-高级调度（作业调度）" class="headerlink" title="2.1 高级调度（作业调度）"></a>2.1 高级调度（作业调度）</h3><p><strong>作业</strong>这个词听着抽象，其实就是”用户提交的一项任务”，比如一个要编译的项目、一批要处理的数据。</p>
+<p>高级调度要做的事只有一件：<strong>从外存的后备作业里挑几个，放进内存，变成进程。</strong></p>
+<ul>
+<li>发生频率最低，几秒、几分钟才可能有一次</li>
+<li>通俗理解：从”仓库”挑货，搬到”车间”开工</li>
+<li>决定的是：<strong>谁能进内存</strong></li>
+</ul>
+<p>为什么频率最低？因为把作业从磁盘搬进内存、分配资源、建立进程，开销很大，不可能每秒做几十次。</p>
+<h3 id="2-2-中级调度（对换调度）"><a href="#2-2-中级调度（对换调度）" class="headerlink" title="2.2 中级调度（对换调度）"></a>2.2 中级调度（对换调度）</h3><p>中级调度管的是另一件事：<strong>内存紧张时，把暂时不用的进程换到外存；内存宽松时，再换回来。</strong></p>
+<p>这叫<strong>对换</strong>（swap）。被换出去的进程并没有死，数据和状态都在磁盘上，只是暂时不在内存里。</p>
+<ul>
+<li>发生频率中等，内存压力大时才活跃</li>
+<li>通俗理解：车间地方不够，把半成品先放到走廊上，有空位再搬回来</li>
+<li>决定的是：<strong>谁能在内存里待着</strong></li>
+</ul>
+<p>它的目标是让内存里尽可能都是”马上要干活”的进程，所以它其实是内存管理的帮手。</p>
+<h3 id="2-3-低级调度（进程调度）"><a href="#2-3-低级调度（进程调度）" class="headerlink" title="2.3 低级调度（进程调度）"></a>2.3 低级调度（进程调度）</h3><p>低级调度才是真正意义上的”谁上 CPU”：<strong>从内存的就绪队列里挑一个进程，把 CPU 交给它。</strong></p>
+<ul>
+<li>发生频率最高，毫秒级，一秒可能成百上千次</li>
+<li>通俗理解：阿姨决定下一个给谁打饭</li>
+<li>决定的是：<strong>谁在用 CPU</strong></li>
+</ul>
+<p>它必须非常快。因为切换本身要花时间，如果调度器自己就慢吞吞，CPU 有一大半时间在”换人”，不是在”干活”。</p>
+<h3 id="2-4-三者在系统里的位置"><a href="#2-4-三者在系统里的位置" class="headerlink" title="2.4 三者在系统里的位置"></a>2.4 三者在系统里的位置</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;外存：后备作业队列&lt;br/&gt;提交了但还没进内存&quot;] --&gt;|&quot;高级调度：作业调度&quot;| B[&quot;内存：就绪队列&lt;br/&gt;随时可以上 CPU&quot;]
+    B --&gt;|&quot;中级调度：换出&quot;| C[&quot;外存：挂起队列&lt;br/&gt;进程还在，但不在内存&quot;]
+    C --&gt;|&quot;中级调度：换入&quot;| B
+    B --&gt;|&quot;低级调度：进程调度&quot;| D[&quot;CPU 正在执行&quot;]
+    D --&gt;|&quot;时间片用完 / 主动阻塞&quot;| B
+    D --&gt;|&quot;等待 I/O&quot;| E[&quot;阻塞队列&quot;]
+    E --&gt;|&quot;I/O 完成&quot;| B
+</code></pre>
+<p>图里左边是”进不来”，中间是”等着上”，右边是”正在跑”。三道关卡的顺序从左到右，但中级调度是双向的，可以来回搬。</p>
+<h3 id="2-5-三者对比"><a href="#2-5-三者对比" class="headerlink" title="2.5 三者对比"></a>2.5 三者对比</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>高级调度</th>
+<th>中级调度</th>
+<th>低级调度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>别名</td>
+<td>作业调度</td>
+<td>对换调度</td>
+<td>进程调度</td>
+</tr>
+<tr>
+<td>干什么</td>
+<td>从外存选作业进内存</td>
+<td>在内存与外存间换入换出</td>
+<td>从就绪队列选进程上 CPU</td>
+</tr>
+<tr>
+<td>发生频率</td>
+<td>最低</td>
+<td>中等</td>
+<td>最高（毫秒级）</td>
+</tr>
+<tr>
+<td>决定什么</td>
+<td>谁能进内存</td>
+<td>谁留在内存</td>
+<td>谁用 CPU</td>
+</tr>
+<tr>
+<td>是否必需</td>
+<td>批处理系统必需</td>
+<td>视内存压力而定</td>
+<td><strong>任何系统都必须有</strong></td>
+</tr>
+</tbody></table>
+<p>最后一行是关键：分时系统和实时系统里用户直接交互，作业早就进去了，用不着作业调度。但不管什么系统，进程调度都少不了。</p>
+<h2 id="三、什么时候才轮到”换人”"><a href="#三、什么时候才轮到”换人”" class="headerlink" title="三、什么时候才轮到”换人”"></a>三、什么时候才轮到”换人”</h2><p>调度不是随时随地都能发生的，只在某些特定时刻，操作系统才有机会重新做决定。</p>
+<h3 id="3-1-五种典型时机"><a href="#3-1-五种典型时机" class="headerlink" title="3.1 五种典型时机"></a>3.1 五种典型时机</h3><ul>
+<li><strong>进程创建</strong>：新进程出生，优先级可能比当前的高</li>
+<li><strong>进程结束</strong>：CPU 空出来了，必须马上挑一个补上</li>
+<li><strong>进程阻塞</strong>：去等 I&#x2F;O 或等锁，CPU 不能空等，立刻换人</li>
+<li><strong>时间片用完</strong>：分时系统里，用完自己那一片就得让位</li>
+<li><strong>更高优先级进程到达</strong>：有急事插队，可能立刻抢占</li>
+</ul>
+<p>前三种是”不得不换”，后两种是”规则要求换”。</p>
+<h3 id="3-2-有一种时候不能随便换"><a href="#3-2-有一种时候不能随便换" class="headerlink" title="3.2 有一种时候不能随便换"></a>3.2 有一种时候不能随便换</h3><p>进程正在<strong>内核态</strong>执行关键操作时，通常不允许被换走。</p>
+<p>比如它正在修改一个共享队列、正在更新文件系统的元数据，这时候被强行打断，数据结构就成了半成品，别人一读就崩。所以内核里有些代码段会临时”关掉调度”，干完再打开。</p>
+<h3 id="3-3-抢占式与非抢占式"><a href="#3-3-抢占式与非抢占式" class="headerlink" title="3.3 抢占式与非抢占式"></a>3.3 抢占式与非抢占式</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>非抢占式</th>
+<th>抢占式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规则</td>
+<td>进程上 CPU 后跑完或自己阻塞</td>
+<td>系统可以强行收回 CPU 给别人</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>顾客不急，慢慢吃完再走</td>
+<td>有急事的人可以直接插队</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>实现简单，切换少，开销小</td>
+<td>响应快，公平，适合交互</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>一个长作业能卡住所有人</td>
+<td>切换频繁，要处理共享数据</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>早期批处理系统</td>
+<td>分时、实时、通用操作系统</td>
+</tr>
+</tbody></table>
+<p>今天的 Windows、Linux、Android 全是抢占式的。你点一下屏幕，触摸线程必须立刻响应，不可能等当前那个后台进程”自觉让位”。</p>
+<h2 id="四、怎么衡量调得好不好"><a href="#四、怎么衡量调得好不好" class="headerlink" title="四、怎么衡量调得好不好"></a>四、怎么衡量调得好不好</h2><p>调度算法有好几种，凭什么说哪个好？要有尺子。先约定两个词：<strong>到达时间</strong>是进程进入就绪队列的时刻，<strong>运行时间</strong>是它真正占用 CPU 的时长。</p>
+<h3 id="4-1-六个指标"><a href="#4-1-六个指标" class="headerlink" title="4.1 六个指标"></a>4.1 六个指标</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算公式</th>
+<th>大白话解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 利用率</td>
+<td>CPU 有效工作时间 ÷ 总时间</td>
+<td>CPU 有多少时间在真干活</td>
+</tr>
+<tr>
+<td>吞吐量</td>
+<td>完成的作业数 ÷ 总时间</td>
+<td>单位时间能干完几件事</td>
+</tr>
+<tr>
+<td>周转时间</td>
+<td>完成时刻 − 到达时刻</td>
+<td>从进门到出门一共花了多久</td>
+</tr>
+<tr>
+<td>带权周转时间</td>
+<td>周转时间 ÷ 运行时间</td>
+<td>花的时间是自己所需时间的几倍</td>
+</tr>
+<tr>
+<td>等待时间</td>
+<td>周转时间 − 运行时间</td>
+<td>纯粹排队排了多久</td>
+</tr>
+<tr>
+<td>响应时间</td>
+<td>首次响应时刻 − 到达时刻</td>
+<td>交了东西多久才有回音</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-算一遍就懂了"><a href="#4-2-算一遍就懂了" class="headerlink" title="4.2 算一遍就懂了"></a>4.2 算一遍就懂了</h3><p>三个进程同时在 0 时刻到达，CPU 按 A、B、C 的顺序一个一个跑，中途不插队。</p>
+<ul>
+<li>A 从 0 跑到 20</li>
+<li>B 从 20 跑到 26</li>
+<li>C 从 26 跑到 30</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>进程</th>
+<th>到达</th>
+<th>运行</th>
+<th>开始</th>
+<th>完成</th>
+<th>周转时间</th>
+<th>带权周转</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>0</td>
+<td>20</td>
+<td>0</td>
+<td>20</td>
+<td>20</td>
+<td>20 ÷ 20 &#x3D; 1.00</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0</td>
+<td>6</td>
+<td>20</td>
+<td>26</td>
+<td>26</td>
+<td>26 ÷ 6 ≈ 4.33</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+<td>4</td>
+<td>26</td>
+<td>30</td>
+<td>30</td>
+<td>30 ÷ 4 &#x3D; 7.50</td>
+</tr>
+</tbody></table>
+<p>汇总一下：</p>
+<ul>
+<li>平均周转时间 &#x3D; (20 + 26 + 30) ÷ 3 ≈ <strong>25.33</strong></li>
+<li>平均带权周转时间 &#x3D; (1.00 + 4.33 + 7.50) ÷ 3 ≈ <strong>4.28</strong></li>
+<li>平均等待时间 &#x3D; (0 + 20 + 26) ÷ 3 ≈ <strong>15.33</strong></li>
+<li>CPU 利用率 &#x3D; 30 ÷ 30 &#x3D; **100%**，吞吐量 &#x3D; 3 ÷ 30 &#x3D; <strong>0.1</strong> 个&#x2F;单位时间</li>
+</ul>
+<p>注意 C 这一行。它的周转时间 30 是三个里最长的，可它只需要跑 4，却等了 26，被拖成了 <strong>7.5 倍</strong>。</p>
+<p>所以看调度好不好，不能只看周转时间，还得看<strong>带权</strong>周转时间——它专门揭发”小作业被大作业欺负”的问题。</p>
+<h3 id="4-3-指标之间会打架"><a href="#4-3-指标之间会打架" class="headerlink" title="4.3 指标之间会打架"></a>4.3 指标之间会打架</h3><p>这里有个反直觉的地方：<strong>CPU 利用率 100% 不代表调度好。</strong></p>
+<p>上面的例子里 CPU 一秒都没闲，但 C 被拖了 7.5 倍。如果换个顺序，先跑 C 再跑 A：完成时刻变成 4、10、30，平均周转 &#x3D; (4 + 10 + 30) ÷ 3 ≈ <strong>14.67</strong>，平均带权 &#x3D; (1.00 + 1.67 + 1.50) ÷ 3 ≈ <strong>1.39</strong>。</p>
+<p>CPU 利用率还是 100%，但体验天差地别。同一批作业，只因为顺序不同，结果能差三倍。这就是为什么要研究调度算法。</p>
+<h2 id="五、这套东西在-Linux-和-Android-里的样子"><a href="#五、这套东西在-Linux-和-Android-里的样子" class="headerlink" title="五、这套东西在 Linux 和 Android 里的样子"></a>五、这套东西在 Linux 和 Android 里的样子</h2><p>理论听起来离你很远，其实天天在你手上发生：</p>
+<ul>
+<li>点了图标一两秒就出界面，是低级调度把前台进程排到了前面</li>
+<li>后台十几个 App 没被杀，切回去还在，是中级调度换出了它们的部分内存</li>
+<li>前台 App 和后台线程抢 CPU 时前台总赢，是抢占式调度加优先级</li>
+<li>刷视频时音频不卡，是音频线程优先级更高，能抢占</li>
+<li>内存实在不够时开始杀后台，是中级调度扛不住了，只好真正回收</li>
+</ul>
+<p>还有个细节能印证”低级调度频率最高”：Linux 的调度器毫秒级就做一次决定，手机一秒里可能换了几百次”谁在跑”。而你装一个 App，才触发一次作业级别的”从磁盘到内存”。</p>
+<h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><ol>
+<li>调度的本质是<strong>资源有限时的排队规则</strong>，核心矛盾是公平与效率的平衡</li>
+<li><strong>三级调度</strong>分工明确：高级决定谁进内存，中级决定谁留在内存，低级决定谁用 CPU</li>
+<li>调度只在特定<strong>时机</strong>发生：创建、结束、阻塞、时间片用完、高优先级到达</li>
+<li><strong>抢占式</strong>能强行收回 CPU，适合交互和实时；<strong>非抢占式</strong>简单但容易卡住</li>
+<li>指标有六个，其中<strong>带权周转时间</strong>最能暴露”小作业被拖”，CPU 利用率高不等于调度好</li>
+</ol>
+<p>三级调度里最像”排队买票”的是高级调度，它决定了谁有资格进内存。下一篇专讲它：作业有哪几个状态，以及先来先服务、短作业优先这些算法到底怎么算。</p>
+<p>下一篇：<a href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/" title="作业调度：作业状态与作业调度算法">作业调度：作业状态与作业调度算法</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">作业调度：作业状态与作业调度算法</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">线程：为什么进程里还要分线程</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>死锁：四个必要条件、预防与避免 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">死锁：四个必要条件、预防与避免</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-14
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    10 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.9k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲调度，核心是”抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
+<p>这时候排队没用——因为每个人都攥着自己的那一半，又在等别人的那一半。谁都不肯先松手，谁也都动不了。这就是<strong>死锁</strong>。</p>
+<span id="more"></span>
+
+<h2 id="一、死锁到底是什么"><a href="#一、死锁到底是什么" class="headerlink" title="一、死锁到底是什么"></a>一、死锁到底是什么</h2><h3 id="1-1-一个生活里的画面"><a href="#1-1-一个生活里的画面" class="headerlink" title="1.1 一个生活里的画面"></a>1.1 一个生活里的画面</h3><p>两个人在修一台机器，需要扳手和螺丝刀。</p>
+<ul>
+<li>甲先拿了扳手，乙先拿了螺丝刀</li>
+<li>甲说：”把螺丝刀给我。”</li>
+<li>乙说：”把扳手给我。”</li>
+</ul>
+<p>于是两个人僵在那儿，谁也不肯先放，谁也干不成活。旁边还有一堆工具，可他们需要的恰好是对方手里那个。</p>
+<p>这就是死锁的完整画面：<strong>各自持有、又互相等待、而且都不肯放弃</strong>。</p>
+<h3 id="1-2-严谨一点的说法"><a href="#1-2-严谨一点的说法" class="headerlink" title="1.2 严谨一点的说法"></a>1.2 严谨一点的说法</h3><blockquote>
+<p>死锁是指一组进程中的每个进程都在等待一个事件，而这个事件只能由这组进程中的另一个进程触发。结果是谁也无法推进，永远等下去。</p>
+</blockquote>
+<p>关键词是”<strong>一组</strong>“。死锁从来不是单个进程的事，至少两个，通常更多。</p>
+<p>它和”慢”也完全不是一回事：慢是进程还在推进，只是速度不行；死锁是进程彻底不动，给它再多时间也没用。判断方法很简单——<strong>看它是不是永远不会有进展</strong>。卡住几秒又恢复的，那是调度或竞争问题，不是死锁。</p>
+<h2 id="二、四个必要条件"><a href="#二、四个必要条件" class="headerlink" title="二、四个必要条件"></a>二、四个必要条件</h2><p>死锁要发生，必须<strong>同时</strong>满足四个条件。少一个，死锁就不可能发生。这句话是后面所有解法的理论基础。</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>大白话</th>
+<th>在例子里对应什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>互斥</td>
+<td>一个资源一次只能一个人用</td>
+<td>一把扳手没法两个人同时握</td>
+</tr>
+<tr>
+<td>请求并保持</td>
+<td>拿着手里的，还想要别人的</td>
+<td>甲拿着扳手，还想要螺丝刀</td>
+</tr>
+<tr>
+<td>不可剥夺</td>
+<td>别人不能强行抢走你手里的</td>
+<td>乙不能硬从甲手里夺扳手</td>
+</tr>
+<tr>
+<td>循环等待</td>
+<td>等待关系绕成一个圈</td>
+<td>甲等乙、乙等甲</td>
+</tr>
+</tbody></table>
+<p>一条条展开说。<strong>互斥</strong>这个条件很多余，但也很无奈：打印机、写文件的锁、数据库的一行记录，本质上都是独占的。如果资源能共享，压根不用抢，也就没有死锁，所以互斥基本消除不掉。</p>
+<p><strong>请求并保持</strong>也可以叫”占有且等待”：人都是贪心的，先拿一点，再要一点。如果规定”要么一次拿全，要么一个都别拿”，这个条件就被破坏了。<strong>不可剥夺</strong>指的是资源一旦分给你，系统不能强行收回——强行抢走别人手里的东西，会让它干到一半的活全废，所以系统一般不敢这么干。</p>
+<p><strong>循环等待</strong>是最容易被打破、也最值得关注的一条。前面三条往往是客观限制，只有这条是纯粹的”顺序”问题。</p>
+<h2 id="三、死锁预防：直接破坏条件"><a href="#三、死锁预防：直接破坏条件" class="headerlink" title="三、死锁预防：直接破坏条件"></a>三、死锁预防：直接破坏条件</h2><p>预防的思路很粗暴：<strong>在系统设计时就破坏掉其中一个条件，让死锁根本不可能发生。</strong></p>
+<table>
+<thead>
+<tr>
+<th>破坏哪个条件</th>
+<th>怎么做</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>破坏”请求并保持”</td>
+<td>资源一次性全部分配，要不到就一个都不给</td>
+<td>资源利用率低，很多进程长期占着用不上的资源</td>
+</tr>
+<tr>
+<td>破坏”不可剥夺”</td>
+<td>申请不到就释放已占有的，之后再重来</td>
+<td>实现复杂，之前的计算白做，可能反复重试</td>
+</tr>
+<tr>
+<td>破坏”循环等待”</td>
+<td>给所有资源编号，进程只能按编号递增的顺序申请</td>
+<td>编程约束强，编号定得不合理仍会低效</td>
+</tr>
+<tr>
+<td>破坏”互斥”</td>
+<td>尽量把资源变成可共享的（比如只读打开文件）</td>
+<td>大部分资源做不到，只能缓解不能根治</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-最常用的是”按序申请”"><a href="#3-1-最常用的是”按序申请”" class="headerlink" title="3.1 最常用的是”按序申请”"></a>3.1 最常用的是”按序申请”</h3><p>第三条在工程里最实用，规则只有一句：<strong>所有进程都必须按同一个顺序申请资源。</strong></p>
+<p>比如规定”先申请扳手，再申请螺丝刀”。那么甲拿了扳手，乙只能等着拿扳手，不可能出现”乙拿着螺丝刀等扳手”的局面，循环就被掐断了。</p>
+<p>代价是编程时得小心翼翼，一旦有人不守规矩，整个系统的假设就崩了。所以这类规则通常写成团队规范，或者封装在工具函数里强制使用。</p>
+<p>预防虽然安全，但都太”保守”——为了防范一个概率不高的情况，牺牲了日常的资源利用率和灵活性。于是有了另一条思路：<strong>别防了，运行时看着点。</strong></p>
+<h2 id="四、死锁避免：安全状态与银行家算法"><a href="#四、死锁避免：安全状态与银行家算法" class="headerlink" title="四、死锁避免：安全状态与银行家算法"></a>四、死锁避免：安全状态与银行家算法</h2><p>避免的思路是：<strong>每次分配资源前先算一算，这么分下去会不会出事。会出事就不批。</strong></p>
+<h3 id="4-1-安全状态与安全序列"><a href="#4-1-安全状态与安全序列" class="headerlink" title="4.1 安全状态与安全序列"></a>4.1 安全状态与安全序列</h3><ul>
+<li><strong>安全状态</strong>：存在一种分配顺序，能让所有进程都顺利跑完</li>
+<li><strong>安全序列</strong>：那个”顺序”本身</li>
+</ul>
+<p>只要系统处于安全状态，就<strong>一定不会死锁</strong>。反过来，<strong>不安全状态不等于已经死锁</strong>，只是”有可能死锁”。就像天气预报说 70% 下雨，不等于一定下雨，但你会带伞。</p>
+<p>这个区别很关键：避免策略宁可保守，也不冒风险。</p>
+<h3 id="4-2-银行家算法"><a href="#4-2-银行家算法" class="headerlink" title="4.2 银行家算法"></a>4.2 银行家算法</h3><p>名字来自一个比喻：银行家手上有现金，好几个客户要贷款。他不能把钱全贷给一个人，得留够钱应付其他人的提款，否则大家都来取钱，银行就破产了。</p>
+<p>算法就三步：</p>
+<ol>
+<li>进程提出请求，先<strong>假装</strong>分配给它</li>
+<li>在新的状态下跑一遍<strong>安全性检查</strong>，看还能不能找到安全序列</li>
+<li>找得到就真分配，找不到就<strong>拒绝</strong>，让请求者等着</li>
+</ol>
+<p>关键在于第 1 步的”假装”——试探完可以反悔，不像真分配那样收不回来。</p>
+<h3 id="4-3-算一遍"><a href="#4-3-算一遍" class="headerlink" title="4.3 算一遍"></a>4.3 算一遍</h3><p>假设系统只有一种资源，总共有 <strong>10 个</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>进程</th>
+<th>已分配</th>
+<th>最大需求</th>
+<th>还需</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P1</td>
+<td>3</td>
+<td>8</td>
+<td>5</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>2</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>5</td>
+<td>3</td>
+</tr>
+</tbody></table>
+<p>已分配合计 3 + 2 + 2 &#x3D; 7，所以<strong>当前可用 &#x3D; 10 − 7 &#x3D; 3</strong>。</p>
+<p><strong>先做一次安全性检查</strong>：</p>
+<ul>
+<li>可用 3 ≥ P2 还需 2 → 假设 P2 跑完，回收 4 个，可用变成 3 − 2 + 4 &#x3D; <strong>5</strong></li>
+<li>可用 5 ≥ P1 还需 5 → 假设 P1 跑完，回收 8 个，可用变成 5 − 5 + 8 &#x3D; <strong>8</strong></li>
+<li>可用 8 ≥ P3 还需 3 → P3 也能跑完</li>
+</ul>
+<p>三步都通了，说明存在安全序列 <strong>P2 → P1 → P3</strong>，系统当前是<strong>安全状态</strong>。</p>
+<p><strong>现在 P1 提出要 3 个</strong>：</p>
+<ul>
+<li>假装给它：P1 已分配变成 6，还需 2，可用变成 3 − 3 &#x3D; <strong>0</strong></li>
+<li>三个进程还需分别是 2、2、3，而可用是 0，一个都满足不了</li>
+<li>找不到安全序列 → 不安全 → <strong>拒绝</strong>，让 P1 先等着</li>
+</ul>
+<p><strong>如果 P1 改口只要 1 个</strong>：假装给它后可用变成 <strong>2</strong>、P1 还需 4；先让 P2 完成（可用变 4），再让 P1 完成（可用变 8），最后 P3 也能跑完。安全序列 <strong>P2 → P1 → P3</strong> 存在，所以这 1 个可以给。</p>
+<p>同一时刻，要 3 个被拒、要 1 个被批——这就是”先算再给”的意义。</p>
+<h3 id="4-4-它的现实处境"><a href="#4-4-它的现实处境" class="headerlink" title="4.4 它的现实处境"></a>4.4 它的现实处境</h3><p>银行家算法理论上很漂亮，实际系统里却很少直接用，原因有三：要<strong>提前知道每个进程的最大需求</strong>，这跟 SJF 要预知运行时间一样不现实；每次请求都要跑一遍检查，进程和资源一多开销就上去了；它还太保守，会拒绝一些其实没事的请求。所以它更多出现在教学、嵌入式和小规模系统里，通用操作系统选了另一条路。</p>
+<h2 id="五、死锁检测与恢复：出了事再救"><a href="#五、死锁检测与恢复：出了事再救" class="headerlink" title="五、死锁检测与恢复：出了事再救"></a>五、死锁检测与恢复：出了事再救</h2><p>第三条路最省事：<strong>平时不管，定期查，查出来再处理。</strong></p>
+<p>把进程画成圆圈、资源画成方块，箭头表示”谁拿着谁””谁在等谁”，就是<strong>资源分配图</strong>：</p>
+<pre><code class="mermaid">flowchart LR
+    P1[&quot;进程 P1&lt;br/&gt;拿着打印机&quot;] --&gt;|&quot;请求&quot;| R2[&quot;扫描仪&lt;br/&gt;被 P2 持有&quot;]
+    R2 --&gt;|&quot;持有者是&quot;| P2[&quot;进程 P2&quot;]
+    P2 --&gt;|&quot;请求&quot;| R1[&quot;打印机&lt;br/&gt;被 P1 持有&quot;]
+    R1 --&gt;|&quot;持有者是&quot;| P1
+</code></pre>
+<p>图里出现了一个闭环：<strong>P1 → 扫描仪 → P2 → 打印机 → P1</strong>。这个闭环就是循环等待的可视化。</p>
+<p>检测的做法叫<strong>化简</strong>：找一个”它要的资源已经够了”的进程，假设它跑完、把资源还回来，把这些边擦掉。反复做下去，最后还剩下的那些进程，就是死锁的参与者。</p>
+<p>检测出来之后要恢复，手段就三种：<strong>撤销进程</strong>（杀掉死锁里的一个或全部，简单粗暴，工作全丢）、<strong>剥夺资源</strong>（强行收回资源给别人，被剥夺者要回退重做）、<strong>回退重来</strong>（恢复到之前的快照重新执行，代价是要定期做检查点）。</p>
+<p>选谁下手？通常挑<strong>代价最小</strong>的那个：优先级最低的、已经跑了最久的、占用资源最少的，或者可以重算的批处理进程。</p>
+<h2 id="六、死锁和饥饿，别再搞混"><a href="#六、死锁和饥饿，别再搞混" class="headerlink" title="六、死锁和饥饿，别再搞混"></a>六、死锁和饥饿，别再搞混</h2><p>这两个词经常被当成一回事，其实完全不同。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>死锁</th>
+<th>饥饿</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>循环等待，谁都不动</td>
+<td>一直排不上队，别人在动</td>
+</tr>
+<tr>
+<td>涉及进程</td>
+<td>至少两个，互相咬着</td>
+<td>可以只有一个</td>
+</tr>
+<tr>
+<td>系统整体</td>
+<td>可能大面积停摆</td>
+<td>通常还在正常运转</td>
+</tr>
+<tr>
+<td>会不会自己好</td>
+<td>不会，必须外力介入</td>
+<td>有可能，前面的人走了就轮到你</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>四个人围着桌子互相等对方递盐</td>
+<td>食堂总有人插队，你永远打不上饭</td>
+</tr>
+<tr>
+<td>解法</td>
+<td>预防、避免、检测恢复</td>
+<td>老化，等得越久优先级越高</td>
+</tr>
+</tbody></table>
+<p>一句话记住：<strong>死锁是”互相等”，饥饿是”没人等，就是轮不到”。</strong></p>
+<h2 id="七、Android-和数据库里天天在发生"><a href="#七、Android-和数据库里天天在发生" class="headerlink" title="七、Android 和数据库里天天在发生"></a>七、Android 和数据库里天天在发生</h2><h3 id="7-1-多线程加锁顺序不一致"><a href="#7-1-多线程加锁顺序不一致" class="headerlink" title="7.1 多线程加锁顺序不一致"></a>7.1 多线程加锁顺序不一致</h3><p>这是最常见的一种：</p>
+<pre><code class="java">// 线程 A
+synchronized (lockA) &#123;
+    synchronized (lockB) &#123; /* ... */ &#125;
+&#125;
+// 线程 B
+synchronized (lockB) &#123;
+    synchronized (lockA) &#123; /* ... */ &#125;
+&#125;
+</code></pre>
+<p>线程 A 拿到 lockA 等 lockB，线程 B 拿到 lockB 等 lockA，四个条件全齐——<strong>标准死锁</strong>。解法就是前面说的”破坏循环等待”：规定全局加锁顺序，两个线程都先 lockA 再 lockB，问题立刻消失。</p>
+<p>在 Android 里，这种代码常藏在回调里，比上面这段更难发现：主线程拿着锁去等后台线程的回调，而后台线程又要拿同一把锁才能回调。表现就是界面突然冻住，然后 ANR。</p>
+<h3 id="7-2-数据库的死锁"><a href="#7-2-数据库的死锁" class="headerlink" title="7.2 数据库的死锁"></a>7.2 数据库的死锁</h3><p>数据库天生就是”多个事务抢多行记录”，死锁几乎是日常：</p>
+<ul>
+<li>事务 1 锁了第 1 行，想锁第 2 行</li>
+<li>事务 2 锁了第 2 行，想锁第 1 行</li>
+</ul>
+<p>InnoDB 的处理方式是<strong>自动检测加回滚</strong>：它在等待关系里发现环，就挑一个代价小的事务回滚，让另一个继续跑。被回滚的那个会收到 <code>Deadlock found when trying to get lock; try restarting transaction</code>。</p>
+<p>看到这个报错，第一反应不该是加重试次数，而是<strong>检查两个事务的加锁顺序是否一致</strong>。顺序一致了，根本不会有这个错。</p>
+<h3 id="7-3-工程上怎么避开"><a href="#7-3-工程上怎么避开" class="headerlink" title="7.3 工程上怎么避开"></a>7.3 工程上怎么避开</h3><p>四条常用手段：<strong>全局统一的加锁顺序</strong>（破坏循环等待）；<strong>用带超时的锁</strong>如 <code>tryLock(timeout)</code>，等不到就放弃重来（破坏不可剥夺）；<strong>缩小锁的范围</strong>，一次只锁一个东西（减少请求并保持的机会）；<strong>用无锁结构或单线程串行化</strong>，比如把状态都交给主线程的 Handler 处理（干脆不共享）。</p>
+<p>其中第三条特别值得说：很多死锁的根源不是”锁用得不对”，而是”锁得太大了”。锁的范围一小，嵌套的机会就少，死锁的概率自然下降。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>死锁是<strong>一组进程互相持有、互相等待、谁都不放</strong>，结果是永远停住</li>
+<li>四个必要条件必须同时成立：<strong>互斥、请求并保持、不可剥夺、循环等待</strong></li>
+<li><strong>预防</strong>是破坏条件，安全但利用率低；最实用的是”按序申请”破坏循环等待</li>
+<li><strong>避免</strong>是每次分配前做安全性检查，银行家算法是代表；安全状态一定不死锁，不安全状态不一定死锁</li>
+<li><strong>检测与恢复</strong>最省事，靠资源分配图化简找环，再撤销进程或剥夺资源</li>
+<li>死锁是”互相等”，饥饿是”轮不到”，两者不能混为一谈</li>
+<li>工程上最有效的办法往往最朴素：<strong>统一加锁顺序</strong></li>
+</ol>
+<p>到这里，处理器的部分就讲完了：从进程是什么、怎么调度，到抢资源抢出的死锁。接下来该换个战场——进程再多，也得有个地方待。下一章讲存储管理，先从一个问题开始：程序里写的那个地址，到底指向哪儿？</p>
+<p>下一篇：<a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/" title="存储管理概述：虚拟地址、物理地址与重定位">存储管理概述：虚拟地址、物理地址与重定位</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">存储管理概述：虚拟地址、物理地址与重定位</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">进程调度：调度方式与经典算法</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

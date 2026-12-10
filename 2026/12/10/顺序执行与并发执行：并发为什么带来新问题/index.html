@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>顺序执行与并发执行：并发为什么带来新问题 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">顺序执行与并发执行：并发为什么带来新问题</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-10
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    7 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.6k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲多道程序设计，说它能让 CPU 不闲着，是操作系统后面一切复杂机制的源头。</p>
+<p>当时只顺口提了一句”两个程序同时改同一个变量，结果不可预测”，没展开。这一篇就把这句话掰开讲清楚：程序单独跑的时候一切正常，一旦凑到一块儿跑，为什么结果就变得没法保证。</p>
+<p>搞明白了这一层，后面讲进程、同步、加锁才有落脚点。</p>
+<span id="more"></span>
+
+<h2 id="一、先看最舒服的样子：顺序执行"><a href="#一、先看最舒服的样子：顺序执行" class="headerlink" title="一、先看最舒服的样子：顺序执行"></a>一、先看最舒服的样子：顺序执行</h2><h3 id="1-1-什么是顺序执行"><a href="#1-1-什么是顺序执行" class="headerlink" title="1.1 什么是顺序执行"></a>1.1 什么是顺序执行</h3><p>一个程序自己独占机器，从头跑到尾，中间没有别人来插队，这就是<strong>顺序执行</strong>。</p>
+<p>生活中的类比：一个人在家做一道菜。</p>
+<ol>
+<li>洗菜</li>
+<li>切菜</li>
+<li>开火</li>
+<li>下锅</li>
+<li>装盘</li>
+</ol>
+<p>全程只有你一个人在厨房，没人抢灶台，没人拿走你切好的菜。你就这么一步步做完，最后端出一盘菜。</p>
+<p>这就是顺序执行的样子：<strong>一步接一步，不被打断，不跟别人抢东西。</strong></p>
+<h3 id="1-2-顺序执行的三个特征"><a href="#1-2-顺序执行的三个特征" class="headerlink" title="1.2 顺序执行的三个特征"></a>1.2 顺序执行的三个特征</h3><p>书本上把这种”一个人安安静静干活”的状态总结成三条特征，其实都很直观：</p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>大白话解释</th>
+<th>厨房里的例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序性</td>
+<td>前一个操作做完，后一个才能开始，顺序不能乱</td>
+<td>必须先切菜才能下锅，顺序一反就做不成</td>
+</tr>
+<tr>
+<td>封闭性</td>
+<td>运行期间独占资源，结果只由自己的代码决定</td>
+<td>厨房只有你一个人，酱油不会突然变少</td>
+</tr>
+<tr>
+<td>可再现性</td>
+<td>只要输入一样、环境一样，跑多少次结果都一样</td>
+<td>同样的菜谱同样的食材，今天和明天做出来味道一致</td>
+</tr>
+</tbody></table>
+<p>这三条听起来像废话，因为太符合我们的直觉了。</p>
+<p>但要记住它们的<strong>前提</strong>：只有”独占”的时候才成立。一旦有人跟你一起进厨房，这三条全都会碎掉。</p>
+<h2 id="二、并发执行是怎么冒出来的"><a href="#二、并发执行是怎么冒出来的" class="headerlink" title="二、并发执行是怎么冒出来的"></a>二、并发执行是怎么冒出来的</h2><h3 id="2-1-多道程序把”独占”打破了"><a href="#2-1-多道程序把”独占”打破了" class="headerlink" title="2.1 多道程序把”独占”打破了"></a>2.1 多道程序把”独占”打破了</h3><p>上一篇讲过，为了不让 CPU 等 I&#x2F;O 干等，操作系统在内存里同时放好几道程序：A 等磁盘的时候，让 B 上 CPU 跑。</p>
+<p>于是同一时间段里，好几个程序都在”往前推”，只不过它们是<strong>交替</strong>上 CPU 的。这种交替推进，就叫<strong>并发执行</strong>。</p>
+<p>生活类比：还是那个厨房，现在有三个人一起用。</p>
+<ul>
+<li>你切菜切到一半，被别人打断，让你先让开</li>
+<li>你去拿调料，回来发现菜板被占了</li>
+<li>三个人轮流用同一个灶台，谁也没法一口气做完</li>
+</ul>
+<p>菜最后是能做出来，但过程完全不是你计划的样子。</p>
+<h3 id="2-2-时间线对比"><a href="#2-2-时间线对比" class="headerlink" title="2.2 时间线对比"></a>2.2 时间线对比</h3><pre><code class="mermaid">flowchart LR
+    subgraph S[&quot;顺序执行&quot;]
+        direction LR
+        S1[&quot;A 计算&quot;] --&gt; S2[&quot;A 等 I/O&quot;] --&gt; S3[&quot;A 计算&quot;] --&gt; S4[&quot;A 结束&quot;]
+    end
+    subgraph C[&quot;并发执行&quot;]
+        direction LR
+        C1[&quot;A 计算&quot;] --&gt; C2[&quot;B 计算&quot;] --&gt; C3[&quot;A 计算&quot;] --&gt; C4[&quot;B 计算&quot;] --&gt; C5[&quot;A 结束&quot;] --&gt; C6[&quot;B 结束&quot;]
+    end
+</code></pre>
+<p>看图就能明白两件事：</p>
+<ul>
+<li>顺序执行时，A 等 I&#x2F;O 的那段时间 CPU 是空着的，什么也没干</li>
+<li>并发执行时，CPU 的空档被 B 填上了，总体效率更高</li>
+</ul>
+<p>所以并发不是”多此一举”，它是为了提高效率被迫引入的。<strong>效率是收益，混乱是代价。</strong></p>
+<h2 id="三、并发执行的三个新特征"><a href="#三、并发执行的三个新特征" class="headerlink" title="三、并发执行的三个新特征"></a>三、并发执行的三个新特征</h2><p>对照前面那三条，并发场景下它们分别变成了什么：</p>
+<table>
+<thead>
+<tr>
+<th>顺序执行</th>
+<th>并发执行</th>
+<th>变化的原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序性</td>
+<td>间断性</td>
+<td>程序走走停停，被调度器切来切去，中间还可能去等 I&#x2F;O</td>
+</tr>
+<tr>
+<td>封闭性</td>
+<td>失去封闭性</td>
+<td>多个程序共享内存、CPU、设备，别人的动作会影响你</td>
+</tr>
+<tr>
+<td>可再现性</td>
+<td>不可再现性</td>
+<td>谁先谁后不确定，导致同样的输入也可能得到不同结果</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-间断性"><a href="#3-1-间断性" class="headerlink" title="3.1 间断性"></a>3.1 间断性</h3><p>程序不再一口气跑完，而是”跑一会儿、停一会儿、再跑一会儿”。</p>
+<p>停下来可能是被别的程序抢了 CPU，也可能是自己去等磁盘、等网络、等用户点按钮。</p>
+<p><strong>关键点：它自己也不知道自己会在哪里被切开。</strong> 切点由操作系统决定，程序管不了。</p>
+<h3 id="3-2-失去封闭性"><a href="#3-2-失去封闭性" class="headerlink" title="3.2 失去封闭性"></a>3.2 失去封闭性</h3><p>程序运行时不再独占资源。它读的变量、用的文件、占的内存，别人也可能同时在碰。</p>
+<p>这就好比你在厨房做菜，中途有人往锅里加了盐。你完全不知情，最后菜咸了你还以为是自己的问题。</p>
+<h3 id="3-3-不可再现性"><a href="#3-3-不可再现性" class="headerlink" title="3.3 不可再现性"></a>3.3 不可再现性</h3><p>这是最要命的一条。<strong>同样的程序、同样的输入，跑两遍结果可能不一样。</strong></p>
+<p>因为程序被切开的时机不确定：这次是在第 3 行被切开，下次是在第 5 行被切开，交错顺序一变，结果就变了。</p>
+<p>对于调试来说这是灾难：bug 时有时无，复现不了，改起来像抓鬼。</p>
+<h2 id="四、一个具体例子：两个程序同时加一"><a href="#四、一个具体例子：两个程序同时加一" class="headerlink" title="四、一个具体例子：两个程序同时加一"></a>四、一个具体例子：两个程序同时加一</h2><p>光说特征太抽象，看个真实会踩坑的场景。</p>
+<p>假设内存里有一个共享变量 <code>x</code>，初值是 0。有两个程序 P1 和 P2，各自要做同一件事：把 <code>x</code> 加 1。</p>
+<p>我们直觉上觉得，两个人都加 1，最后 <code>x</code> 应该是 2。但并发环境下，不一定。</p>
+<p>原因在于”加一”这个动作在机器里不是一步，而是三步：</p>
+<ol>
+<li>把 <code>x</code> 从内存读进寄存器</li>
+<li>寄存器里的值加 1</li>
+<li>把寄存器的值写回内存</li>
+</ol>
+<p>如果两个程序在这三步之间被切开，就可能出问题：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>P1 的动作</th>
+<th>P2 的动作</th>
+<th>内存中 x 的值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>读 x 到寄存器，得到 0</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>—</td>
+<td>读 x 到寄存器，也得到 0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>寄存器加 1，变成 1</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>—</td>
+<td>寄存器加 1，变成 1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>写回内存，x &#x3D; 1</td>
+<td>—</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>—</td>
+<td>写回内存，x &#x3D; 1</td>
+<td>1（本该是 2）</td>
+</tr>
+</tbody></table>
+<p>两边都以为自己是基于最新的值加的，结果一次加一被”吞掉”了。</p>
+<p>再换一个切法：如果 P1 完整做完三步，P2 才开始，那么结果就是 2。</p>
+<p><strong>同一个程序，两种切法，两种结果。</strong> 这就是”不可再现性”的字面意思。</p>
+<h3 id="4-1-换到生活里更好懂"><a href="#4-1-换到生活里更好懂" class="headerlink" title="4.1 换到生活里更好懂"></a>4.1 换到生活里更好懂</h3><p>两个人同时往一个本子上记账：</p>
+<ul>
+<li>甲看了余额是 100，准备写 110</li>
+<li>乙也看了余额是 100，准备写 110</li>
+<li>甲写完，乙也写完，还是 110</li>
+</ul>
+<p>钱实际收了两笔，账上只多了一笔。谁都没写错，但结果是错的。</p>
+<p><strong>问题不在于谁写错了，而在于”看”和”写”之间被人插了一脚。</strong></p>
+<h2 id="五、结论：效率要用同步来换"><a href="#五、结论：效率要用同步来换" class="headerlink" title="五、结论：效率要用同步来换"></a>五、结论：效率要用同步来换</h2><p>把上面的内容收一下：想要 CPU 不空转、吞吐量高，程序就必须允许被打断；允许被打断，结果就可能不可再现；结果要正确，就必须给共享数据额外加规则。</p>
+<p>所以并发不是”把程序放一起跑”就完事，它逼着操作系统再提供一整套<strong>同步机制</strong>：</p>
+<ul>
+<li>谁可以进、谁必须等</li>
+<li>等待的时候怎么排</li>
+<li>怎么保证”看”和”写”之间不被打断</li>
+</ul>
+<p>后面几篇讲的临界区、加锁、信号量，全都是在回答这些问题。</p>
+<p>一句话总结本篇：<strong>并发提升了效率，但把”程序的正确性”从”自动成立”变成了”需要额外保证”。</strong></p>
+<h2 id="六、Android-和-Linux-里天天都在发生"><a href="#六、Android-和-Linux-里天天都在发生" class="headerlink" title="六、Android 和 Linux 里天天都在发生"></a>六、Android 和 Linux 里天天都在发生</h2><p>这些不是课本上的抽象问题，你手机里随时在演：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>背后的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个线程同时给计数器加一，最终数字比预期小</td>
+<td>就是本篇那个”加一被吞掉”的例子</td>
+</tr>
+<tr>
+<td>后台线程改列表，主线程同时遍历，App 直接崩</td>
+<td>失去封闭性，别人正在改你脚下的数据</td>
+</tr>
+<tr>
+<td>日志顺序偶尔乱掉，复现不了</td>
+<td>不可再现性，执行交错不确定</td>
+</tr>
+<tr>
+<td>多线程下载比单线程快</td>
+<td>并发的收益，多个线程交替等待网络</td>
+</tr>
+</tbody></table>
+<p>Linux 里你写个多线程程序，不加锁地让两个线程各自累加十万次，最后的结果几乎每次都不一样。这就是最朴素的现场演示。</p>
+<h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
+<li><strong>顺序执行</strong>有三个特征：顺序性、封闭性、可再现性，前提是程序独占机器</li>
+<li><strong>多道程序</strong>让多个程序交替使用 CPU，产生<strong>并发执行</strong>，效率提高</li>
+<li>并发之后三个特征全部改变：<strong>间断性、失去封闭性、不可再现性</strong></li>
+<li>“两个程序同时给同一变量加一”说明：加一不是原子动作，被切开就会丢结果</li>
+<li>结论：并发必须配一套<strong>同步机制</strong>，否则程序的正确性无从保证</li>
+</ol>
+<p>既然并发这么麻烦，操作系统总得有个东西来代表”一个正在运行的程序”，好管理它、调度它、让它等待和恢复。</p>
+<p>下一篇就讲这个东西：进程。</p>
+<p>下一篇：<a href="/2026/12/11/%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%AE%9A%E4%B9%89%E3%80%81%E7%89%B9%E5%BE%81%E4%B8%8E%E5%9F%BA%E6%9C%AC%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2/" title="进程：定义、特征与基本状态转换">进程：定义、特征与基本状态转换</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/11/%E8%BF%9B%E7%A8%8B%EF%BC%9A%E5%AE%9A%E4%B9%89%E3%80%81%E7%89%B9%E5%BE%81%E4%B8%8E%E5%9F%BA%E6%9C%AC%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">进程：定义、特征与基本状态转换</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/10/%E5%91%BD%E4%BB%A4%E6%8E%A5%E5%8F%A3%E4%B8%8E%E7%A8%8B%E5%BA%8F%E6%8E%A5%E5%8F%A3%EF%BC%9A%E7%94%A8%E6%88%B7%E6%80%8E%E4%B9%88%E4%BD%BF%E7%94%A8%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">命令接口与程序接口：用户怎么使用操作系统</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

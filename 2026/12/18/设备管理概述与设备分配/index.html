@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>设备管理概述与设备分配 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">设备管理概述与设备分配</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    18 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    7.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲完文件系统，最后一句话留了个尾巴：文件的数据最终要落到磁盘上。可磁盘、键盘、屏幕、摄像头这些东西，在操作系统眼里统一叫”设备”。</p>
+<p>设备比文件麻烦得多。文件只有一套读写动作，设备却有成百上千种：快慢差上百万倍，控制方式各不一样，有的能共享，有的一给出去就锁死。</p>
+<p>这一篇先回答两个问题：设备管理到底难在哪？操作系统又是怎么把一台设备”借”给某个进程用的？</p>
+<span id="more"></span>
+
+<h2 id="一、设备管理难在哪"><a href="#一、设备管理难在哪" class="headerlink" title="一、设备管理难在哪"></a>一、设备管理难在哪</h2><h3 id="1-1-难在种类太多"><a href="#1-1-难在种类太多" class="headerlink" title="1.1 难在种类太多"></a>1.1 难在种类太多</h3><p>一台普通笔记本上，<code>ls /dev</code> 出来几百个设备节点；一台服务器配上存储阵列，能到几千个。打印机、扫描仪、摄像头、麦克风、网卡、显卡、键盘、鼠标、触摸屏、指纹模块、陀螺仪……</p>
+<p>每多一种设备，就多一套命令格式、一套寄存器含义、一套出错码。如果每个应用程序都要自己搞懂这些，程序员就别写业务代码了。</p>
+<h3 id="1-2-难在速度差太远"><a href="#1-2-难在速度差太远" class="headerlink" title="1.2 难在速度差太远"></a>1.2 难在速度差太远</h3><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>一次操作大概多久</th>
+<th>和 CPU 差多少个数量级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 执行一条指令</td>
+<td>不到 1 纳秒</td>
+<td>1 倍（基准）</td>
+</tr>
+<tr>
+<td>内存读一次</td>
+<td>约 100 纳秒</td>
+<td>上百倍</td>
+</tr>
+<tr>
+<td>固态硬盘读一块</td>
+<td>几十微秒</td>
+<td>几万倍</td>
+</tr>
+<tr>
+<td>机械硬盘寻道 + 读</td>
+<td>几毫秒到十几毫秒</td>
+<td>上百万倍</td>
+</tr>
+<tr>
+<td>打印机打一页</td>
+<td>几秒</td>
+<td>十亿倍</td>
+</tr>
+<tr>
+<td>人敲键盘</td>
+<td>零点几秒</td>
+<td>十亿倍</td>
+</tr>
+</tbody></table>
+<p>这张表是后面所有技术的原因。<strong>CPU 一秒钟能执行几十亿条指令，而它让机械硬盘干活，一等就是几毫秒——这几毫秒里 CPU 本可以干几百万条指令。</strong> 设备管理的一大半设计，都是在想办法把这段时间抢回来。</p>
+<h3 id="1-3-难在控制方式各不相同"><a href="#1-3-难在控制方式各不相同" class="headerlink" title="1.3 难在控制方式各不相同"></a>1.3 难在控制方式各不相同</h3><p>有的设备很简单，写一个寄存器就转起来（比如点亮一个 LED）。有的设备极复杂，要按固定格式下发几十个字节的命令块（比如 NVMe 固态硬盘）。</p>
+<p>有的设备数据来了主动通知你（网卡发中断），有的设备只能你自己一遍遍去问（简单的串口芯片）。</p>
+<p>有的设备一次只能传一个字节（早期串口），有的要求一次传一整块（磁盘按扇区、按页）。</p>
+<p>所以操作系统不能”一个驱动打天下”，必须给每一类设备准备一套专门代码，这就是<strong>设备驱动程序</strong>。</p>
+<h3 id="1-4-一句话概括矛盾"><a href="#1-4-一句话概括矛盾" class="headerlink" title="1.4 一句话概括矛盾"></a>1.4 一句话概括矛盾</h3><blockquote>
+<p>设备千差万别，应用程序却希望用起来都一样。</p>
+</blockquote>
+<p>设备管理的全部工作，就是在这两者之间架一层：<strong>把硬件的差异吃在操作系统内部，向上只暴露”打开、读、写、关闭”这几个统一动作。</strong></p>
+<h2 id="二、设备怎么分类"><a href="#二、设备怎么分类" class="headerlink" title="二、设备怎么分类"></a>二、设备怎么分类</h2><p>分类不是为了背名词，是因为<strong>不同类别的设备，管理策略完全不同</strong>。三个维度分别回答了三个不同的问题。</p>
+<h3 id="2-1-按传输速率分：快慢"><a href="#2-1-按传输速率分：快慢" class="headerlink" title="2.1 按传输速率分：快慢"></a>2.1 按传输速率分：快慢</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>速率量级</th>
+<th>典型设备</th>
+<th>管理上关心什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>低速设备</td>
+<td>每秒几个字节到几百字节</td>
+<td>键盘、鼠标、触摸屏、温度传感器</td>
+<td>响应要及时，数据量极小</td>
+</tr>
+<tr>
+<td>中速设备</td>
+<td>每秒几千字节到几十千字节</td>
+<td>打印机、早期串口、扫码枪</td>
+<td>顺序处理，排队等待可接受</td>
+</tr>
+<tr>
+<td>高速设备</td>
+<td>每秒几十兆到几十吉字节</td>
+<td>磁盘、固态硬盘、网卡、显卡</td>
+<td>必须减少 CPU 参与，否则 CPU 被拖死</td>
+</tr>
+</tbody></table>
+<p>这个维度决定了一件事：<strong>高速设备必须用 DMA 或通道来搬数据，靠 CPU 一个字节一个字节搬是绝对撑不住的。</strong> 这就是下一篇要讲的重点。</p>
+<h3 id="2-2-按共享属性分：能不能同时用"><a href="#2-2-按共享属性分：能不能同时用" class="headerlink" title="2.2 按共享属性分：能不能同时用"></a>2.2 按共享属性分：能不能同时用</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>含义</th>
+<th>典型设备</th>
+<th>分配方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独占设备</td>
+<td>一段时间内只能给一个进程用，给了就锁住</td>
+<td>打印机、磁带机、扫描仪</td>
+<td>必须整台分配，用完释放</td>
+</tr>
+<tr>
+<td>共享设备</td>
+<td>可以同时给多个进程用，靠排队轮流</td>
+<td>磁盘、固态硬盘、网卡</td>
+<td>不必整台分配，每次请求排队</td>
+</tr>
+<tr>
+<td>虚拟设备</td>
+<td>本来独占，用技术”假装”成共享</td>
+<td>用 SPOOLing 改造后的打印机</td>
+<td>靠软件虚拟出来</td>
+</tr>
+</tbody></table>
+<p>这里最容易搞混的是”共享”。<strong>磁盘是共享设备，不是因为它能同时被两个人写同一个扇区，而是因为它可以被交替使用</strong>——A 进程读一块，B 进程读另一块，谁也不影响谁，各干各的，只是排队。打印机就不行，两张纸同时进机器就卡纸了。</p>
+<h3 id="2-3-按信息交换单位分：怎么搬"><a href="#2-3-按信息交换单位分：怎么搬" class="headerlink" title="2.3 按信息交换单位分：怎么搬"></a>2.3 按信息交换单位分：怎么搬</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>字符设备</th>
+<th>块设备</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>传输单位</td>
+<td>字节流，一个字符一个字符</td>
+<td>数据块，通常 512 字节或 4KB</td>
+</tr>
+<tr>
+<td>能否随机访问</td>
+<td>一般不能，只能顺序来</td>
+<td>能，可以直接跳到任意块</td>
+</tr>
+<tr>
+<td>是否有缓冲</td>
+<td>通常不用，来一个处理一个</td>
+<td>必须缓冲，因为要凑整块</td>
+</tr>
+<tr>
+<td>典型设备</td>
+<td>键盘、鼠标、串口、打印机、声卡</td>
+<td>机械硬盘、固态硬盘、U 盘、光盘</td>
+</tr>
+<tr>
+<td>Linux 里怎么认</td>
+<td><code>ls -l /dev</code> 第一列是 <code>c</code></td>
+<td>第一列是 <code>b</code></td>
+</tr>
+</tbody></table>
+<p>在 Linux 上敲一句就能验证：</p>
+<pre><code>$ ls -l /dev/tty0 /dev/sda
+crw--w---- 1 root tty  4, 0 12月 17 20:00 /dev/tty0
+brw-rw---- 1 root disk 8, 0 12月 17 20:00 /dev/sda
+</code></pre>
+<p>第一列 <code>c</code> 是 character（字符设备），<code>b</code> 是 block（块设备）。后面那个 <code>4, 0</code> 和 <code>8, 0</code> 叫<strong>主设备号、次设备号</strong>：主设备号决定找哪个驱动，次设备号决定是这类设备里的第几个。</p>
+<h3 id="2-4-三种分类不冲突"><a href="#2-4-三种分类不冲突" class="headerlink" title="2.4 三种分类不冲突"></a>2.4 三种分类不冲突</h3><p>一台设备同时属于三个维度。比如机械硬盘：高速、共享、块设备。键盘：低速、独占（严格说是”人独占”，系统层面按字符设备处理）、字符设备。</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>按速率</th>
+<th>按共享</th>
+<th>按单位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>键盘</td>
+<td>低速</td>
+<td>独占</td>
+<td>字符设备</td>
+</tr>
+<tr>
+<td>打印机</td>
+<td>中速</td>
+<td>独占（可虚拟成共享）</td>
+<td>字符设备</td>
+</tr>
+<tr>
+<td>机械硬盘</td>
+<td>高速</td>
+<td>共享</td>
+<td>块设备</td>
+</tr>
+<tr>
+<td>网卡</td>
+<td>高速</td>
+<td>共享</td>
+<td>字符设备（也有按块处理的实现）</td>
+</tr>
+</tbody></table>
+<p>注意最后一行：<strong>网卡是字符设备</strong>。因为它收发的是不定长的数据包，没有”第 100 号块”这种概念，不能随机访问。这个例子说明分类要看”数据怎么组织”，不是看”快不快”。</p>
+<h2 id="三、设备管理要干的五件事"><a href="#三、设备管理要干的五件事" class="headerlink" title="三、设备管理要干的五件事"></a>三、设备管理要干的五件事</h2><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>要解决的问题</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设备分配与回收</td>
+<td>设备给谁用、用完怎么还</td>
+<td>借还登记</td>
+</tr>
+<tr>
+<td>设备启动与控制</td>
+<td>怎么让硬件真正动起来</td>
+<td>下达命令</td>
+</tr>
+<tr>
+<td>缓冲管理</td>
+<td>快慢不匹配怎么办</td>
+<td>中间垫一层</td>
+</tr>
+<tr>
+<td>设备驱动</td>
+<td>不同硬件怎么统一调用</td>
+<td>翻译官</td>
+</tr>
+<tr>
+<td>错误处理</td>
+<td>设备出错了怎么办</td>
+<td>兜底</td>
+</tr>
+</tbody></table>
+<p><strong>分配回收</strong>要记账：这台打印机现在归谁、排队的有几个、释放后该给谁。后面第六节展开。</p>
+<p><strong>启动控制</strong>是最底层的活：往设备的命令寄存器里写命令字、写数据地址、写传输长度，然后等它完成。这部分代码和设备型号强绑定，全在驱动里。</p>
+<p><strong>缓冲管理</strong>解决速度不匹配。CPU 想给打印机送 100 个字节，可打印机一次只收 1 个字节，中间就得有个内存缓冲区先存着。缓冲还能减少对设备的启动次数——攒够一批再送，比一个字节启动一次划算得多。</p>
+<p><strong>设备驱动</strong>是操作系统的”翻译官”。上层说”读 4KB”，驱动把它翻译成”往 0x1F0 端口写命令 0x20、往 0x1F2 写扇区数 1、往 0x1F3 到 0x1F6 写扇区号”。</p>
+<p><strong>错误处理</strong>不能少。设备是最容易出问题的部件：线松了、纸没了、盘有坏道、U 盘被拔了。驱动要能识别错误类型，能重试的重试，不能重试的往上报。</p>
+<h3 id="3-1-这五件事分别是谁干的"><a href="#3-1-这五件事分别是谁干的" class="headerlink" title="3.1 这五件事分别是谁干的"></a>3.1 这五件事分别是谁干的</h3><p>操作系统内部不是一层，而是四层，越往下越贴近硬件：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>干什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户层 I&#x2F;O 软件</td>
+<td>把系统调用包装成库函数，做格式转换</td>
+<td>C 库的 <code>fopen</code>、<code>fwrite</code></td>
+</tr>
+<tr>
+<td>设备独立性软件</td>
+<td>统一命名、分配设备、提供缓冲、做访问权限检查</td>
+<td>查 LUT、管设备队列</td>
+</tr>
+<tr>
+<td>设备驱动程序</td>
+<td>把”读 4KB”翻译成具体的寄存器操作</td>
+<td>每次写哪个端口、等哪一位</td>
+</tr>
+<tr>
+<td>中断处理程序</td>
+<td>设备干完活后唤醒驱动</td>
+<td>读状态、清中断标志</td>
+</tr>
+</tbody></table>
+<p>分层的好处和前面讲文件系统时一样：<strong>上面写一次，下面各写各的。</strong> 换一块网卡，只换驱动这一层，上面三层一个字不用改。</p>
+<p>那个”设备独立性软件”层，名字里就带着本篇第四节要讲的<strong>设备独立性</strong>——它是整个结构的枢纽。</p>
+<h2 id="四、设备独立性：程序”只认功能，不认型号”"><a href="#四、设备独立性：程序”只认功能，不认型号”" class="headerlink" title="四、设备独立性：程序”只认功能，不认型号”"></a>四、设备独立性：程序”只认功能，不认型号”</h2><h3 id="4-1-两个名字"><a href="#4-1-两个名字" class="headerlink" title="4.1 两个名字"></a>4.1 两个名字</h3><p>写程序时你说”我要打印”，不会说”我要用型号为 HP-1020、接在 USB 3.0 第 2 口上的那台机器”。这里其实有两个名字：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>逻辑设备名</th>
+<th>物理设备名</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是什么</td>
+<td>程序里写的、按功能起的名字</td>
+<td>真实硬件的编号</td>
+</tr>
+<tr>
+<td>例子</td>
+<td><code>printer</code>、<code>/dev/lp0</code>、<code>camera</code></td>
+<td>厂商 ID + 设备 ID + 总线地址</td>
+</tr>
+<tr>
+<td>谁关心</td>
+<td>程序员</td>
+<td>驱动和内核</td>
+</tr>
+<tr>
+<td>换硬件会变吗</td>
+<td>不变</td>
+<td>会变</td>
+</tr>
+</tbody></table>
+<p><strong>设备独立性</strong>（也叫设备无关性）指的就是：<strong>程序只用逻辑设备名，实际用哪台物理设备由系统去查表决定。</strong></p>
+<h3 id="4-2-换硬盘为什么不用改程序"><a href="#4-2-换硬盘为什么不用改程序" class="headerlink" title="4.2 换硬盘为什么不用改程序"></a>4.2 换硬盘为什么不用改程序</h3><p>假设你的程序里写死了”读 0 号硬盘的 100 号扇区”。第二天换了一块硬盘，它挂在 1 号位置，程序立刻读错地方。</p>
+<p>有了设备独立性，程序只说”读系统盘的第 100 个块”，系统查表发现”系统盘 &#x3D; 2 号硬盘”，就去 2 号硬盘读。程序一个字都不用改。</p>
+<p>好处至少有四条：</p>
+<ol>
+<li><strong>程序可移植</strong>：同一份代码，从一块盘换到另一块盘照样跑</li>
+<li><strong>设备可替换</strong>：坏了换新的，装上去配一下名字就行</li>
+<li><strong>分配更灵活</strong>：系统可以挑一台空闲的同类设备给你，不用你指定</li>
+<li><strong>程序更好写</strong>：不用关心硬件细节</li>
+</ol>
+<h3 id="4-3-靠一张表实现：LUT"><a href="#4-3-靠一张表实现：LUT" class="headerlink" title="4.3 靠一张表实现：LUT"></a>4.3 靠一张表实现：LUT</h3><p>这张表叫<strong>逻辑设备表 LUT</strong>（Logical Unit Table），每一行三列：</p>
+<table>
+<thead>
+<tr>
+<th>逻辑设备名</th>
+<th>物理设备名</th>
+<th>驱动程序入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>printer</td>
+<td>lp0</td>
+<td>地址 A</td>
+</tr>
+<tr>
+<td>camera</td>
+<td>video0</td>
+<td>地址 B</td>
+</tr>
+<tr>
+<td>disk</td>
+<td>sda</td>
+<td>地址 C</td>
+</tr>
+</tbody></table>
+<p>进程说”我要 printer”，系统查表发现是 <code>lp0</code>，再顺着第三列找到该调哪个驱动函数。<strong>换硬件只需要改这张表的第二列。</strong></p>
+<p>LUT 有两种放法：</p>
+<table>
+<thead>
+<tr>
+<th>放法</th>
+<th>特点</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全系统一张</td>
+<td>简单，但所有进程共用一个名字空间</td>
+<td>设备少、单用户系统</td>
+</tr>
+<tr>
+<td>每个进程一张</td>
+<td>各进程可以有各自的”printer”，互不干扰</td>
+<td>多用户系统</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-Linux-和-Android-里的对应物"><a href="#4-4-Linux-和-Android-里的对应物" class="headerlink" title="4.4 Linux 和 Android 里的对应物"></a>4.4 Linux 和 Android 里的对应物</h3><p>Linux 里能看到这套思想的痕迹：</p>
+<ul>
+<li><code>/dev/sda</code> 这个名字<strong>不保证</strong>对应某块具体的物理硬盘，插拔顺序变了它就可能变</li>
+<li>所以有了 <code>/dev/disk/by-id/</code>、<code>/dev/disk/by-uuid/</code>、<code>/dev/disk/by-path/</code> 这些目录，里面全是符号链接，按”硬盘序列号””文件系统 UUID””物理插槽位置”起名字</li>
+<li>udev 负责在设备插入时自动生成这些链接</li>
+</ul>
+<p>你在 <code>/etc/fstab</code> 里写 <code>UUID=xxxx /  ext4  defaults 0 1</code> 而不是 <code>/dev/sda1</code>，用的就是设备独立性：<strong>认的是这块盘的身份，不是它这次排在第几个。</strong></p>
+<h2 id="五、操作系统用什么四张表记住设备"><a href="#五、操作系统用什么四张表记住设备" class="headerlink" title="五、操作系统用什么四张表记住设备"></a>五、操作系统用什么四张表记住设备</h2><p>系统里设备那么多，每一层都要记账。经典的教材模型用四张表，一层套一层。</p>
+<h3 id="5-1-四张表各记什么"><a href="#5-1-四张表各记什么" class="headerlink" title="5.1 四张表各记什么"></a>5.1 四张表各记什么</h3><table>
+<thead>
+<tr>
+<th>表</th>
+<th>全称</th>
+<th>数量</th>
+<th>主要记录</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SDT</td>
+<td>系统设备表 System Device Table</td>
+<td>全系统一张</td>
+<td>有哪些设备类型、每个设备的 DCT 在哪、驱动入口</td>
+</tr>
+<tr>
+<td>DCT &#x2F; DCB</td>
+<td>设备控制表 Device Control Table</td>
+<td>每台设备一张</td>
+<td>设备类型、设备号、状态（忙&#x2F;闲）、指向控制器的指针、等待队列</td>
+</tr>
+<tr>
+<td>COCT</td>
+<td>控制器控制表 Controller Control Table</td>
+<td>每个控制器一张</td>
+<td>控制器标识、状态、指向通道的指针、等待队列</td>
+</tr>
+<tr>
+<td>CHCT</td>
+<td>通道控制表 Channel Control Table</td>
+<td>每个通道一张</td>
+<td>通道标识、状态、等待队列</td>
+</tr>
+</tbody></table>
+<p>为什么要分开？因为<strong>设备、控制器、通道是三件不同的东西，数量也不一样</strong>。</p>
+<p>一台电脑上可能有 4 块硬盘，但只有 2 个 SATA 控制器；有 8 个 USB 设备，但只有 1 个 USB 控制器。如果把它们的信息混在一张表里，一个控制器忙了，你要遍历所有设备才能知道谁受影响。分开记，一眼就能看出”这个控制器忙，挂在上面的设备都得等”。</p>
+<h3 id="5-2-从进程到硬件的完整层次"><a href="#5-2-从进程到硬件的完整层次" class="headerlink" title="5.2 从进程到硬件的完整层次"></a>5.2 从进程到硬件的完整层次</h3><pre><code class="mermaid">flowchart TD
+    P[&quot;进程&lt;br/&gt;我要打印一份文档&quot;] --&gt; L[&quot;逻辑设备名&lt;br/&gt;printer&quot;]
+    L --&gt; LUT[&quot;逻辑设备表 LUT&lt;br/&gt;逻辑名 到 物理名&quot;]
+    LUT --&gt; SDT[&quot;SDT 系统设备表&lt;br/&gt;全系统一张&quot;]
+    SDT --&gt; DCT[&quot;DCT 设备控制表&lt;br/&gt;每台设备一张&quot;]
+    DCT --&gt; COCT[&quot;COCT 控制器控制表&lt;br/&gt;每个控制器一张&quot;]
+    COCT --&gt; CHCT[&quot;CHCT 通道控制表&lt;br/&gt;每个通道一张&quot;]
+    CHCT --&gt; HW1[&quot;通道 / I/O 处理机&quot;]
+    HW1 --&gt; HW2[&quot;设备控制器&quot;]
+    HW2 --&gt; HW3[&quot;真实设备&lt;br/&gt;打印机、硬盘、网卡&quot;]
+</code></pre>
+<p>这张图有两个要点。</p>
+<p>第一，**每一层都可能”忙”**。设备空闲不代表控制器空闲——控制器可能正在伺候另一台设备；控制器空闲也不代表通道空闲。所以分配的时候要一层层检查，任何一层不通就得排队。</p>
+<p>第二，<strong>越往下，一台管多台</strong>。一个通道管若干控制器，一个控制器管若干同类设备。这就是 I&#x2F;O 系统的树形结构。</p>
+<h3 id="5-3-状态字段是关键"><a href="#5-3-状态字段是关键" class="headerlink" title="5.3 状态字段是关键"></a>5.3 状态字段是关键</h3><p>四张表里最重要的都是”状态”这一列。它通常有三个取值：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>新请求来了怎么办</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空闲</td>
+<td>没人用</td>
+<td>直接分配</td>
+</tr>
+<tr>
+<td>忙</td>
+<td>正在服务某个进程</td>
+<td>挂到这个表的等待队列</td>
+</tr>
+<tr>
+<td>忙且排队</td>
+<td>正在服务，队列里还有人</td>
+<td>排到队尾</td>
+</tr>
+</tbody></table>
+<p>设备完成一次 I&#x2F;O 后，驱动会改状态、唤醒等待队列里的第一个进程，把设备交给它。这就是”回收 + 再分配”。</p>
+<h2 id="六、设备分配：把设备借给进程"><a href="#六、设备分配：把设备借给进程" class="headerlink" title="六、设备分配：把设备借给进程"></a>六、设备分配：把设备借给进程</h2><h3 id="6-1-三条分配原则"><a href="#6-1-三条分配原则" class="headerlink" title="6.1 三条分配原则"></a>6.1 三条分配原则</h3><table>
+<thead>
+<tr>
+<th>原则</th>
+<th>含义</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有则分配，无则排队</td>
+<td>空闲就给，忙就排</td>
+<td>不能因为一台设备忙就让进程一直失败重试</td>
+</tr>
+<tr>
+<td>提高设备利用率</td>
+<td>尽量让设备别闲着</td>
+<td>设备通常比 CPU 贵得多</td>
+</tr>
+<tr>
+<td>防止死锁</td>
+<td>分配要考虑安全性</td>
+<td>两个进程各占一半资源，互相等，谁也走不了</td>
+</tr>
+</tbody></table>
+<p>排队顺序也有讲究：<strong>先来先服务</strong>最公平；<strong>优先级高者优先</strong>更适合实时系统，比如来电时音频设备必须马上拿到，不能让一个后台下载任务占着。</p>
+<h3 id="6-2-分配要走四步"><a href="#6-2-分配要走四步" class="headerlink" title="6.2 分配要走四步"></a>6.2 分配要走四步</h3><ol>
+<li><strong>分配设备</strong>：查 SDT 找到这类设备，逐个看 DCT 状态，找一台空闲的</li>
+<li><strong>分配控制器</strong>：查这台设备对应的 COCT，看控制器忙不忙</li>
+<li><strong>分配通道</strong>：查 COCT 指向的 CHCT，看通道忙不忙</li>
+<li><strong>启动设备</strong>：三步都通了，才往硬件下命令</li>
+</ol>
+<p>任何一步失败，都要把前面已经占住的资源退回去，否则会漏掉。这个”要么全给，要么全不给”的要求，和数据库里的”事务”是一个意思。</p>
+<h3 id="6-3-静态分配与动态分配"><a href="#6-3-静态分配与动态分配" class="headerlink" title="6.3 静态分配与动态分配"></a>6.3 静态分配与动态分配</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>静态分配</th>
+<th>动态分配</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>什么时候给</td>
+<td>作业开始执行前一次性分好</td>
+<td>运行中真正要用时才申请</td>
+</tr>
+<tr>
+<td>用多久</td>
+<td>整个作业期间占着</td>
+<td>用完立刻还</td>
+</tr>
+<tr>
+<td>会不会死锁</td>
+<td>基本不会，因为一次给全</td>
+<td>可能，占着一个又等另一个</td>
+</tr>
+<tr>
+<td>设备利用率</td>
+<td>低，很多人占着不用</td>
+<td>高，谁用谁拿</td>
+</tr>
+<tr>
+<td>实现难度</td>
+<td>简单</td>
+<td>复杂</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>早期批处理系统</td>
+<td>现代操作系统</td>
+</tr>
+</tbody></table>
+<p>静态分配像”出差前把整个月的会议室都订下来”，绝不会抢不到，但会议室空着也是空着。动态分配像”要用会议室时再订”，利用率高，但可能订不到。</p>
+<h3 id="6-4-安全分配与不安全分配：死锁从哪来"><a href="#6-4-安全分配与不安全分配：死锁从哪来" class="headerlink" title="6.4 安全分配与不安全分配：死锁从哪来"></a>6.4 安全分配与不安全分配：死锁从哪来</h3><p>这是动态分配下的两种策略，区别在于<strong>发出 I&#x2F;O 请求后进程能不能继续跑</strong>。</p>
+<p><strong>安全分配方式</strong>：进程一发出 I&#x2F;O 请求就阻塞，等 I&#x2F;O 完成才被唤醒。这期间它不可能再去申请别的设备，所以<strong>不可能发生死锁</strong>。代价是 CPU 和设备串行工作，一个进程等 I&#x2F;O 时不能干别的（当然其他进程可以跑）。</p>
+<p><strong>不安全分配方式</strong>：进程发出 I&#x2F;O 请求后继续运行，需要时还能再申请别的设备。效率高，但危险。</p>
+<p>危险的场景长这样：</p>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>进程 A</th>
+<th>进程 B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>申请到打印机</td>
+<td>申请到扫描仪</td>
+</tr>
+<tr>
+<td>2</td>
+<td>还想申请扫描仪，被阻塞</td>
+<td>还想申请打印机，被阻塞</td>
+</tr>
+<tr>
+<td>3</td>
+<td>等 B 释放扫描仪</td>
+<td>等 A 释放打印机</td>
+</tr>
+</tbody></table>
+<p>两边各占一个等另一个，谁也走不了。这就是<strong>死锁</strong>——之前讲死锁那一篇的四条必要条件在这里凑齐了：互斥、占有并等待、不可抢占、循环等待。</p>
+<p>解决办法有几条路：改成安全分配（请求即阻塞）、按固定顺序申请设备（先申请编号小的）、或者用银行家算法做安全性检查。实际系统里最常用的是前两条。</p>
+<h2 id="七、SPOOLing：把一台打印机变成很多台"><a href="#七、SPOOLing：把一台打印机变成很多台" class="headerlink" title="七、SPOOLing：把一台打印机变成很多台"></a>七、SPOOLing：把一台打印机变成很多台</h2><h3 id="7-1-问题在哪"><a href="#7-1-问题在哪" class="headerlink" title="7.1 问题在哪"></a>7.1 问题在哪</h3><p>打印机是典型的独占设备。10 个进程都要打印，怎么办？</p>
+<p>最简单的做法：谁先申请谁先打，其他人阻塞等着。问题是打印一份 50 页的文档要好几分钟，这几分钟里 9 个进程全卡着，什么也干不了。</p>
+<h3 id="7-2-三个组成部分"><a href="#7-2-三个组成部分" class="headerlink" title="7.2 三个组成部分"></a>7.2 三个组成部分</h3><p><strong>SPOOLing</strong> 全称 Simultaneous Peripheral Operations On-Line，中文叫<strong>假脱机</strong>。它把打印这件事拆成”写磁盘”和”真打印”两步，中间用磁盘当缓冲。</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>在哪</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入井、输出井</td>
+<td>磁盘</td>
+<td>存待处理的输入数据、待输出的结果</td>
+</tr>
+<tr>
+<td>输入缓冲区、输出缓冲区</td>
+<td>内存</td>
+<td>和设备之间搬运数据的中转站</td>
+</tr>
+<tr>
+<td>输入进程、输出进程</td>
+<td>内存中的系统进程</td>
+<td>真正去操作设备的那两个”专职人员”</td>
+</tr>
+</tbody></table>
+<h3 id="7-3-流程"><a href="#7-3-流程" class="headerlink" title="7.3 流程"></a>7.3 流程</h3><pre><code class="mermaid">flowchart LR
+    PA[&quot;进程 A&lt;br/&gt;请求打印&quot;] --&gt; Q[&quot;输出井&lt;br/&gt;磁盘上的打印队列&quot;]
+    PB[&quot;进程 B&lt;br/&gt;请求打印&quot;] --&gt; Q
+    PC[&quot;进程 C&lt;br/&gt;请求打印&quot;] --&gt; Q
+    Q --&gt; SP[&quot;输出进程&lt;br/&gt;按顺序取任务&quot;]
+    SP --&gt; BUF[&quot;输出缓冲区&lt;br/&gt;内存&quot;]
+    BUF --&gt; PRN[&quot;打印机&lt;br/&gt;真正的独占设备&quot;]
+</code></pre>
+<p>关键在于：<strong>进程 A 把要打印的内容往输出井里一写，就立刻返回继续干活了</strong>，它以为自己已经打印完了。真正的打印由输出进程排队慢慢做。</p>
+<p>对进程来说，打印机变成了”写个文件就行”的东西，和写磁盘没区别——<strong>独占设备被虚拟成了共享设备</strong>。</p>
+<h3 id="7-4-虚拟设备这个概念"><a href="#7-4-虚拟设备这个概念" class="headerlink" title="7.4 虚拟设备这个概念"></a>7.4 虚拟设备这个概念</h3><p>SPOOLing 造出来的东西叫<strong>虚拟设备</strong>：物理上是一台打印机，逻辑上每个进程都觉得自己有一台。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>改造前</th>
+<th>改造后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进程视角</td>
+<td>独占打印机，打印时全程阻塞</td>
+<td>写入即返回，感觉瞬间完成</td>
+</tr>
+<tr>
+<td>设备视角</td>
+<td>一次服务一个进程</td>
+<td>一次服务一个，但队列在磁盘上</td>
+</tr>
+<tr>
+<td>使用属性</td>
+<td>独占</td>
+<td>共享</td>
+</tr>
+<tr>
+<td>谁在排队</td>
+<td>进程</td>
+<td>磁盘上的作业</td>
+</tr>
+</tbody></table>
+<p>代价也很明显：<strong>输出不是实时的</strong>。你点了打印，纸可能要等一会儿才出来；而且磁盘上得留出空间放这些待打印的数据，如果队列爆了就得报错。</p>
+<p>同样的思路还能用在输入上：多个进程都要读同一台磁带机，输入进程先把磁带内容全读到”输入井”，之后各进程从磁盘上读，谁也不占磁带机。</p>
+<h2 id="八、Android-里这些机制长什么样"><a href="#八、Android-里这些机制长什么样" class="headerlink" title="八、Android 里这些机制长什么样"></a>八、Android 里这些机制长什么样</h2><p>手机上设备更多、更杂，但思路一模一样。</p>
+<table>
+<thead>
+<tr>
+<th>Android 里的东西</th>
+<th>对应本篇的哪个概念</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/dev/block/by-name/boot</code> 等节点</td>
+<td>块设备，物理设备名</td>
+</tr>
+<tr>
+<td><code>/dev/video0</code>、<code>/dev/video1</code></td>
+<td>字符设备，摄像头</td>
+</tr>
+<tr>
+<td><code>/dev/input/event3</code></td>
+<td>字符设备，触摸屏上报事件</td>
+</tr>
+<tr>
+<td><code>/dev/graphics/fb0</code>（老设备）</td>
+<td>字符设备，显示帧缓冲</td>
+</tr>
+<tr>
+<td><code>/dev/binder</code>、<code>/dev/ashmem</code></td>
+<td>不是硬件，但同样”一切皆文件”</td>
+</tr>
+<tr>
+<td>HAL 层（Camera HAL、Audio HAL、Sensor HAL）</td>
+<td>设备独立性</td>
+</tr>
+<tr>
+<td>CameraService、SensorService</td>
+<td>设备分配与访问控制</td>
+</tr>
+</tbody></table>
+<p>几个值得说的点：</p>
+<p><strong>一切皆文件。</strong> Android 基于 Linux，所有设备都在 <code>/dev</code> 下挂一个节点。上层用 open&#x2F;read&#x2F;write&#x2F;ioctl 就能操作，不用为每种设备发明新接口。<code>ioctl</code> 是那个”特殊通道”，用来下发设备专有的命令——比如让摄像头开始取流。</p>
+<p><strong>HAL 就是设备独立性的现代版。</strong> 相机厂商的驱动千差万别，但都要实现一套 <code>camera3_device_ops</code> 标准接口：打开、配置流、请求帧、关流。上层的 CameraService 只认这套接口，<strong>换一颗摄像头模组，上层代码一行都不用改</strong>。这就是”逻辑设备名与物理设备名分离”的思想。</p>
+<p><strong>普通 App 拿不到设备。</strong> <code>ls -l /dev/video0</code> 你会发现权限通常是 <code>crw-rw---- root camera</code>，普通 App 根本没有读写权限。想拍照必须通过 Binder 找到 <code>cameraserver</code>，由它以系统身份去开设备。这相当于设备分配里的”集中管理”：<strong>设备不是谁想要就给谁，得由管理员统一分配。</strong></p>
+<p><strong>厂商 ID 与设备 ID 的匹配。</strong> 插一个 USB 设备到 Android 上，内核靠 VID&#x2F;PID 匹配驱动，匹配上了才创建 <code>/dev</code> 节点、才通知上层。这套”按身份找人”的机制，和 LUT 查表是同一个逻辑。</p>
+<h2 id="九、本篇小结"><a href="#九、本篇小结" class="headerlink" title="九、本篇小结"></a>九、本篇小结</h2><ol>
+<li>设备管理的难点是<strong>种类多、速度差上百万倍、控制方式各异</strong>，目标是给上层一套统一接口</li>
+<li>三个分类维度各回答一个问题：<strong>速率</strong>决定要不要 DMA，<strong>共享属性</strong>决定怎么分配，<strong>交换单位</strong>决定怎么搬数据</li>
+<li>设备管理干五件事：<strong>分配回收、启动控制、缓冲管理、设备驱动、错误处理</strong></li>
+<li><strong>设备独立性</strong>让程序只认逻辑设备名，靠 LUT 查表映射到物理设备，换硬件不用改代码</li>
+<li>四张表层层嵌套：<strong>SDT → DCT → COCT → CHCT</strong>，每层都记状态和等待队列</li>
+<li>分配要<strong>逐层检查设备、控制器、通道</strong>，任何一层忙就得排队</li>
+<li><strong>静态分配</strong>安全但浪费，<strong>动态分配</strong>高效但可能死锁；请求即阻塞（安全分配）能避免死锁，代价是串行</li>
+<li><strong>SPOOLing</strong> 用磁盘上的输入井&#x2F;输出井把独占设备虚拟成共享设备，打印机是最经典的例子</li>
+</ol>
+<p>设备分到手了，可真正传输数据时，CPU 到底怎么和设备配合？是死等、还是被打断、还是干脆让硬件自己搬？这就是下一篇的主题。</p>
+<p>下一篇：<a href="/2026/12/18/I%EF%BC%8FO%20%E6%8E%A7%E5%88%B6%E6%96%B9%E5%BC%8F%EF%BC%9A%E7%A8%8B%E5%BA%8F%E6%9F%A5%E8%AF%A2%E3%80%81%E4%B8%AD%E6%96%AD%E3%80%81DMA%20%E4%B8%8E%E9%80%9A%E9%81%93/" title="I&#x2F;O 控制方式：程序查询、中断、DMA 与通道">I&#x2F;O 控制方式：程序查询、中断、DMA 与通道</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/18/I%EF%BC%8FO%20%E6%8E%A7%E5%88%B6%E6%96%B9%E5%BC%8F%EF%BC%9A%E7%A8%8B%E5%BA%8F%E6%9F%A5%E8%AF%A2%E3%80%81%E4%B8%AD%E6%96%AD%E3%80%81DMA%20%E4%B8%8E%E9%80%9A%E9%81%93/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">I/O 控制方式：程序查询、中断、DMA 与通道</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/17/%E6%96%87%E4%BB%B6%E7%9A%84%E4%BD%BF%E7%94%A8%E3%80%81%E5%85%B1%E4%BA%AB%E4%B8%8E%E5%AE%89%E5%85%A8%E6%80%A7/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">文件的使用、共享与安全性</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>缓冲技术与磁盘驱动调度 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">缓冲技术与磁盘驱动调度</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    16 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    6.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲的是设备怎么”分”：一台设备给谁用、用多久、用完怎么收回来，还讲了 SPOOLing 这种”用磁盘假装多台设备”的骗术。</p>
+<p>但分好了不等于跑得快。CPU 执行一条指令是纳秒级，机械硬盘转半圈是毫秒级，中间差了上百万倍。让 CPU 站在那儿盯着硬盘，就像让厨师站在仓库门口等一件件搬菜。</p>
+<p>所以这一篇讲两件给设备”提速”的事：一是<strong>缓冲</strong>，把速度差抹平一点；二是<strong>磁盘调度</strong>，让磁头少跑冤枉路。</p>
+<span id="more"></span>
+
+<h2 id="一、为什么需要缓冲"><a href="#一、为什么需要缓冲" class="headerlink" title="一、为什么需要缓冲"></a>一、为什么需要缓冲</h2><h3 id="1-1-先把速度差摆出来"><a href="#1-1-先把速度差摆出来" class="headerlink" title="1.1 先把速度差摆出来"></a>1.1 先把速度差摆出来</h3><p>把 CPU 执行一条指令的时间当作 1 秒来折算，其他部件就变成了这样一幅画面：</p>
+<table>
+<thead>
+<tr>
+<th>部件</th>
+<th>一次操作大概耗时</th>
+<th>折算成人的时间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 执行一条指令</td>
+<td>约 1 纳秒</td>
+<td>1 秒</td>
+</tr>
+<tr>
+<td>读一次内存</td>
+<td>约 100 纳秒</td>
+<td>100 秒，够泡杯茶</td>
+</tr>
+<tr>
+<td>读一次固态硬盘</td>
+<td>约 50 微秒</td>
+<td>约 14 小时</td>
+</tr>
+<tr>
+<td>机械硬盘读一次</td>
+<td>约 5 毫秒</td>
+<td>约 58 天</td>
+</tr>
+<tr>
+<td>人敲一下键盘</td>
+<td>约 100 毫秒</td>
+<td>约 3 年</td>
+</tr>
+</tbody></table>
+<p>按人的时间尺度看：CPU 敲一下手指就能干完的活，硬盘要等两个月才回话。</p>
+<p>那为什么系统没被拖死？因为<strong>在等的时候，系统不闲着</strong>——CPU 去跑别的进程了。可真到必须等的那一刻呢？还是得等。</p>
+<h3 id="1-2-缓冲干了三件事"><a href="#1-2-缓冲干了三件事" class="headerlink" title="1.2 缓冲干了三件事"></a>1.2 缓冲干了三件事</h3><p>所谓<strong>缓冲</strong>，就是在内存里划出一块区域当”中转站”，数据先落到这儿，再由另一方取走。它解决三个问题：</p>
+<p><strong>第一，缓和速度差。</strong> CPU 把数据交给缓冲区就可能走了，不用陪着慢速设备一点点挪。就像快递不送到你手上，放驿站，你什么时候方便什么时候取。</p>
+<p><strong>第二，减少中断次数。</strong> 设备每完成一点工作都要发一次中断通知 CPU，而一次中断要保存现场、切进内核、处理、再恢复，开销不小。如果键盘每敲一个字符就中断一次，还凑合；如果硬盘每读写 1 个字节就中断一次，CPU 会被活活打断。</p>
+<p>有了缓冲区，设备先在里面攒着，攒够一块（比如 512 字节或 4KB）再发一次中断。中断次数从”每字节一次”降到”每块一次”，少了上千倍。</p>
+<p><strong>第三，减少频繁的小 I&#x2F;O。</strong> 一百个进程各写 4 个字节，加起来 400 字节，如果每次都去动磁盘，就是一百次真实的磁盘操作。放到缓冲区里攒成一整块，一次写下去，磁盘只需要动一次。</p>
+<p>一句话：<strong>缓冲不提高设备本身的速度，它只是不让 CPU 陪着一起慢。</strong></p>
+<h3 id="1-3-缓冲在哪、归谁管"><a href="#1-3-缓冲在哪、归谁管" class="headerlink" title="1.3 缓冲在哪、归谁管"></a>1.3 缓冲在哪、归谁管</h3><p>缓冲区是<strong>内存里的一块普通空间</strong>，不是硬件，不花额外钱。管它的可能是操作系统内核（比如磁盘块缓冲、管道缓冲），也可能是库函数（比如 C 标准库的 <code>fopen</code> 自带缓冲），还可能是设备自己（网卡上的小容量缓冲）。</p>
+<p>后面的讨论默认是操作系统管的缓冲区。</p>
+<h2 id="二、单缓冲：只有一个缓冲区"><a href="#二、单缓冲：只有一个缓冲区" class="headerlink" title="二、单缓冲：只有一个缓冲区"></a>二、单缓冲：只有一个缓冲区</h2><h3 id="2-1-工作过程"><a href="#2-1-工作过程" class="headerlink" title="2.1 工作过程"></a>2.1 工作过程</h3><p>单缓冲最朴素：只有一块缓冲区，设备往里写，CPU 从里面取。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;设备把一块数据写入缓冲区&lt;br/&gt;耗时 T&quot;] --&gt; B[&quot;缓冲区写满，发中断通知 CPU&quot;]
+    B --&gt; C[&quot;CPU 把数据从缓冲区搬到用户区&lt;br/&gt;耗时 M&quot;]
+    C --&gt; D[&quot;CPU 处理这块数据&lt;br/&gt;耗时 C&quot;]
+    D --&gt; E&#123;&quot;还有下一块数据吗&quot;&#125;
+    E --&gt;|&quot;有&quot;| F[&quot;设备要等缓冲区空出来&quot;]
+    F --&gt; A
+    E --&gt;|&quot;没有&quot;| G[&quot;结束&quot;]
+</code></pre>
+<p>看图能发现一个尴尬的地方：<strong>设备写的时候，CPU 只能干等着；CPU 处理的时候，设备也只能干等着。</strong> 因为只有一块缓冲区，谁占了另一方就用不了。</p>
+<h3 id="2-2-到底谁在等谁"><a href="#2-2-到底谁在等谁" class="headerlink" title="2.2 到底谁在等谁"></a>2.2 到底谁在等谁</h3><p>设三个时间：</p>
+<ul>
+<li><strong>T</strong>：设备把一块数据送进缓冲区的时间</li>
+<li><strong>M</strong>：把数据从缓冲区搬到用户区的时间（纯搬运，不怎么算）</li>
+<li><strong>C</strong>：CPU 计算处理这块数据的时间</li>
+</ul>
+<p>单缓冲下，处理一块数据的平均耗时是：</p>
+<pre><code>每块耗时 = max(C, T) + M
+</code></pre>
+<p>为什么？因为设备和 CPU 只能轮流干活，两者重叠不了，所以取慢的那个当节拍，再加上交接搬运的 M。谁快谁就要等：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>谁在等谁</th>
+<th>每处理一块的时间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T &gt; C（设备比 CPU 慢）</td>
+<td>CPU 每块都要空等 T − C</td>
+<td>T + M</td>
+</tr>
+<tr>
+<td>T &lt; C（设备比 CPU 快）</td>
+<td>设备写满缓冲后要等 CPU 腾空</td>
+<td>C + M</td>
+</tr>
+<tr>
+<td>T ≈ C（两者差不多）</td>
+<td>交接时都要等一个 M</td>
+<td>T + M</td>
+</tr>
+</tbody></table>
+<p>现实里 T &gt; C 更常见（设备总是慢的那一方），所以单缓冲的典型画面是：<strong>CPU 干完活就发呆，等设备慢悠悠送下一块。</strong></p>
+<h3 id="2-3-结论：一个不够，那就上两个"><a href="#2-3-结论：一个不够，那就上两个" class="headerlink" title="2.3 结论：一个不够，那就上两个"></a>2.3 结论：一个不够，那就上两个</h3><p>既然痛点是”轮流”，那就别轮流了——准备两块缓冲区，一块在写，一块在处理。</p>
+<h2 id="三、双缓冲：两个缓冲区轮着用"><a href="#三、双缓冲：两个缓冲区轮着用" class="headerlink" title="三、双缓冲：两个缓冲区轮着用"></a>三、双缓冲：两个缓冲区轮着用</h2><h3 id="3-1-怎么轮"><a href="#3-1-怎么轮" class="headerlink" title="3.1 怎么轮"></a>3.1 怎么轮</h3><p>设备先往缓冲区 1 写，写满后发中断，转去写缓冲区 2；同时 CPU 开始处理缓冲区 1。等 CPU 处理完 1，设备大概也写满了 2，双方交换。</p>
+<pre><code class="mermaid">flowchart TD
+    S[&quot;开始&quot;] --&gt; R1[&quot;第 1 轮：设备写缓冲区 1，CPU 空闲&quot;]
+    R1 --&gt; R2[&quot;第 2 轮：设备写缓冲区 2，同时 CPU 处理缓冲区 1&quot;]
+    R2 --&gt; R3[&quot;第 3 轮：设备写缓冲区 1，同时 CPU 处理缓冲区 2&quot;]
+    R3 --&gt; R4[&quot;之后一直交替，各干各的&quot;]
+</code></pre>
+<h3 id="3-2-时间上的变化"><a href="#3-2-时间上的变化" class="headerlink" title="3.2 时间上的变化"></a>3.2 时间上的变化</h3><p>双缓冲下，设备干活和 CPU 干活可以重叠，所以每块数据的耗时变成：</p>
+<pre><code>每块耗时 = max(C + M, T)
+</code></pre>
+<p>对比一下单缓冲的 <code>max(C, T) + M</code>：如果 C 和 T 差不多大，单缓冲每块要 C + M + 一点空等，双缓冲只需要 C + M，省下来的就是原来”轮流”浪费掉的那段时间。</p>
+<h3 id="3-3-但缓冲不是万能的"><a href="#3-3-但缓冲不是万能的" class="headerlink" title="3.3 但缓冲不是万能的"></a>3.3 但缓冲不是万能的</h3><p>假如 T &#x3D; 100，C + M &#x3D; 10，那 <code>max(100, 10) = 100</code>，每块还是要 100。CPU 早早处理完，只能闲着等设备。</p>
+<p><strong>缓冲只能削峰，不能提速。</strong> 设备本身慢，堆再多缓冲区也变不快，只是让 CPU 少被打断、少陪等。真正要快，得换设备或者换访问方式（比如顺序读写）。</p>
+<p>缓冲区也不能无限加：内存有限，缓冲区太大会挤占别的用途；而且缓冲区一多，管理它的队列、指针、锁也会变复杂。所以工程上是”够用就好”。</p>
+<h2 id="四、缓冲池：一堆缓冲区统一管"><a href="#四、缓冲池：一堆缓冲区统一管" class="headerlink" title="四、缓冲池：一堆缓冲区统一管"></a>四、缓冲池：一堆缓冲区统一管</h2><h3 id="4-1-为什么不能一个设备配两个"><a href="#4-1-为什么不能一个设备配两个" class="headerlink" title="4.1 为什么不能一个设备配两个"></a>4.1 为什么不能一个设备配两个</h3><p>系统里设备几十上百个，如果每个都固定配两块缓冲区，有的设备忙得要死不够用，有的闲着占地方。更好的办法是<strong>大家共用一个池子</strong>，按需借还。</p>
+<p>这个池子叫<strong>缓冲池</strong>，里面是一堆大小相同的缓冲区。按”里面装了什么”，缓冲区分成三类，各自排成一队：</p>
+<ul>
+<li><strong>空缓冲队列（emq）</strong>：干净的、可以马上借出去用的空缓冲区</li>
+<li><strong>输入队列（inq）</strong>：已经装满输入数据、等着 CPU 来取的缓冲区</li>
+<li><strong>输出队列（outq）</strong>：已经装满待输出数据、等着设备搬走的缓冲区</li>
+</ul>
+<h3 id="4-2-四种操作"><a href="#4-2-四种操作" class="headerlink" title="4.2 四种操作"></a>4.2 四种操作</h3><p>围绕这三个队列，系统只做四种动作，名字很像，但含义不同：</p>
+<ul>
+<li><strong>收容输入 hin</strong>：从空队列借一个空缓冲区，让设备把输入数据装进去，装满后挂到输入队列</li>
+<li><strong>提取输入 sin</strong>：从输入队列取一个满缓冲区，把数据交给 CPU 用，用完把空壳还回空队列</li>
+<li><strong>收容输出 hout</strong>：从空队列借一个空缓冲区，让 CPU 把要输出的数据装进去，装满后挂到输出队列</li>
+<li><strong>提取输出 sout</strong>：从输出队列取一个满缓冲区，把数据交给设备输出，输出完把空壳还回空队列</li>
+</ul>
+<pre><code class="mermaid">flowchart LR
+    EQ[&quot;空缓冲队列 emq&lt;br/&gt;可以马上用的空壳&quot;]
+    EQ --&gt;|&quot;收容输入 hin&quot;| IN[&quot;输入队列 inq&lt;br/&gt;装满输入数据&quot;]
+    IN --&gt;|&quot;提取输入 sin&quot;| CPU[&quot;CPU 取走数据处理&quot;]
+    CPU --&gt;|&quot;用完还空壳&quot;| EQ
+    EQ --&gt;|&quot;收容输出 hout&quot;| OUT[&quot;输出队列 outq&lt;br/&gt;装满待输出数据&quot;]
+    OUT --&gt;|&quot;提取输出 sout&quot;| DEV[&quot;设备取走数据输出&quot;]
+    DEV --&gt;|&quot;用完还空壳&quot;| EQ
+</code></pre>
+<p>看这张图能读出缓冲池的好处：<strong>缓冲区不再绑死给某个设备</strong>，谁需要谁借，用完就还。忙的设备能借到更多，闲的设备不占着不放。</p>
+<p>这也带来一个新问题：多个进程同时来借怎么办？所以缓冲池的队列操作必须是<strong>互斥</strong>的——这就是前面讲的信号量、互斥锁要上场的地方。缓冲区数量有限，借不到还得睡在队列上等，这就是”同步”。</p>
+<p>顺带一提，缓冲池还能和”设备分配”配合：一个进程申请设备时，系统顺手给它分配缓冲区，两者一起记账，避免”有设备没缓冲”的尴尬。</p>
+<h2 id="五、缓冲和缓存，别搞混"><a href="#五、缓冲和缓存，别搞混" class="headerlink" title="五、缓冲和缓存，别搞混"></a>五、缓冲和缓存，别搞混</h2><p>这两个词中文只差一个字，英文是 buffer 和 cache，完全不是一回事。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>缓冲 buffer</th>
+<th>缓存 cache</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目的</td>
+<td>抹平速度差，减少中断和零碎 I&#x2F;O</td>
+<td>提高命中率，避免重复搬运或重复计算</td>
+</tr>
+<tr>
+<td>存的内容</td>
+<td>正在传送途中的数据</td>
+<td>别处已有数据的副本</td>
+</tr>
+<tr>
+<td>数据去向</td>
+<td>被搬走就没了，会被覆盖</td>
+<td>副本被换掉，原件还在原处</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>通常较小，按块算</td>
+<td>可以很大，尽量装</td>
+</tr>
+<tr>
+<td>谁管</td>
+<td>操作系统、驱动、库函数</td>
+<td>硬件（CPU Cache）和操作系统（page cache）</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>键盘缓冲、管道缓冲、设备缓冲</td>
+<td>CPU Cache、page cache、DNS 缓存</td>
+</tr>
+</tbody></table>
+<p>一句话记住：<strong>缓冲是”中转站”，货物会走；缓存是”备份柜”，原货还在。</strong></p>
+<p>现实里两者常常混着用。比如 Linux 的 page cache，既缓存了磁盘上的文件内容（缓存作用），也充当了写回磁盘前的中转站（缓冲作用）。所以”缓冲”和”缓存”在代码里经常是同一个东西的两个身份。</p>
+<h2 id="六、磁盘为什么慢：三段时间"><a href="#六、磁盘为什么慢：三段时间" class="headerlink" title="六、磁盘为什么慢：三段时间"></a>六、磁盘为什么慢：三段时间</h2><p>机械硬盘是设备里最慢的大件，值得单独拆开看。一次磁盘读写的时间由三部分组成：</p>
+<p><strong>① 寻道时间 Ts</strong>：把磁头移动到目标磁道上方。这是机械动作，一般 3~15 毫秒，占大头。</p>
+<p><strong>② 旋转延迟 Tr</strong>：磁头到位了，还要等目标扇区转到磁头下面。平均要等半圈，所以</p>
+<pre><code>平均旋转延迟 = 转一圈的时间 ÷ 2 = 60000 ÷ n ÷ 2 = 30000 ÷ n（毫秒）
+</code></pre>
+<p>其中 n 是转速，单位”转&#x2F;分钟”。7200 转的盘，一圈 8.33 毫秒，平均等 4.17 毫秒。</p>
+<p><strong>③ 传输时间 Tt</strong>：真正读写的这点时间。可以按字节数除传输速率算，也可以按”占多少个扇区、每磁道多少扇区”折算成转圈的几分之一。</p>
+<pre><code>总访问时间 = 寻道时间 + 旋转延迟 + 传输时间（还要加上排队等待的时间）
+</code></pre>
+<p>举个例子：7200 转&#x2F;分的硬盘，平均寻道 8 毫秒，每磁道 500 个扇区，现在要读 4KB（8 个扇区）：</p>
+<ul>
+<li>寻道：8 毫秒</li>
+<li>旋转：4.17 毫秒</li>
+<li>传输：(8 ÷ 500) × 8.33 ≈ 0.13 毫秒</li>
+<li>合计：约 12.3 毫秒</li>
+</ul>
+<p>看清了吗？<strong>传输只占 1%，剩下 99% 全花在”把磁头挪到位”和”等扇区转过来”上。</strong></p>
+<p>这个结论非常重要，它直接决定了优化方向：</p>
+<ul>
+<li>提高传输速率（换更快的接口）几乎没用，因为传输不是瓶颈</li>
+<li><strong>减少寻道次数、把相邻的数据放一起</strong>，收益巨大</li>
+<li>提高转速能减少旋转延迟，但噪音、发热、成本都上去了</li>
+<li>用固态硬盘，直接取消前两项机械动作</li>
+</ul>
+<p>所以文件系统拼了命地让数据连续存放（连续分配、块组、预读），磁盘调度拼了命地让请求按磁道顺序排队。</p>
+<h2 id="七、磁盘调度算法"><a href="#七、磁盘调度算法" class="headerlink" title="七、磁盘调度算法"></a>七、磁盘调度算法</h2><p>多个进程同时要读写磁盘，请求会排成一队。<strong>按什么顺序服务这一队请求，决定了磁头总共要跑多远。</strong></p>
+<h3 id="7-1-FCFS-先来先服务"><a href="#7-1-FCFS-先来先服务" class="headerlink" title="7.1 FCFS 先来先服务"></a>7.1 FCFS 先来先服务</h3><p>谁先来先服务谁，最公平最直观。</p>
+<p>好处：简单、绝对公平、不会有请求被饿死。<br>坏处：磁头被牵着满盘乱跑，总移动距离可能大得离谱。</p>
+<p>就像电梯里每层都停，但停的顺序是”谁先按就先停”，结果电梯上下乱窜。</p>
+<h3 id="7-2-SSTF-最短寻道优先"><a href="#7-2-SSTF-最短寻道优先" class="headerlink" title="7.2 SSTF 最短寻道优先"></a>7.2 SSTF 最短寻道优先</h3><p>每次挑<strong>离当前磁头位置最近</strong>的那个请求。</p>
+<p>好处：总移动距离通常最短，平均响应时间小。<br>坏处：会<strong>饿死</strong>。如果一直有近处的请求插队，远处那个请求可能永远排不上。就像食堂窗口，谁离得近谁先打饭，排在最后面的人可能一直被人插队。</p>
+<h3 id="7-3-SCAN-扫描算法（电梯算法）"><a href="#7-3-SCAN-扫描算法（电梯算法）" class="headerlink" title="7.3 SCAN 扫描算法（电梯算法）"></a>7.3 SCAN 扫描算法（电梯算法）</h3><p>磁头按一个方向一路扫过去，沿途的请求全服务，<strong>扫到盘片边缘再掉头</strong>扫回来。</p>
+<p>好处：像电梯一样规整，总距离可控，<strong>不会饿死</strong>——最多等一趟。<br>坏处：中间磁道被”照顾”两次（来回各一次），两边磁道请求少等得久；而且即使边缘没有请求，也要白跑到头。</p>
+<h3 id="7-4-CSCAN-循环扫描"><a href="#7-4-CSCAN-循环扫描" class="headerlink" title="7.4 CSCAN 循环扫描"></a>7.4 CSCAN 循环扫描</h3><p>SCAN 的回程也服务请求，导致中间磁道占便宜。CSCAN 改成：<strong>只往一个方向服务，到边缘后直接空跑回另一端重新开始。</strong></p>
+<p>好处：各磁道等待时间更均匀。<br>坏处：回程白跑一趟，总距离变长。</p>
+<h3 id="7-5-LOOK-和-C-LOOK"><a href="#7-5-LOOK-和-C-LOOK" class="headerlink" title="7.5 LOOK 和 C-LOOK"></a>7.5 LOOK 和 C-LOOK</h3><p>SCAN 和 CSCAN 都有个傻毛病：明明最后一个请求在 184，非要跑到 199 再掉头。<strong>LOOK 就改这一点——到最后一个请求就掉头，不跑到盘片尽头。</strong></p>
+<p>C-LOOK 同理：回到最小的那个请求处重新开始，而不是回到 0。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;磁盘调度算法&quot;] --&gt; B[&quot;FCFS 先来先服务&lt;br/&gt;公平但磁头乱跑&quot;]
+    A --&gt; C[&quot;SSTF 最短寻道优先&lt;br/&gt;距离最短但会饿死&quot;]
+    A --&gt; D[&quot;SCAN 电梯算法&lt;br/&gt;单向走到底再回头&quot;]
+    A --&gt; E[&quot;CSCAN 循环扫描&lt;br/&gt;只单向服务，空跑回另一端&quot;]
+    D --&gt; F[&quot;LOOK&lt;br/&gt;到最后一个请求就回头&quot;]
+    E --&gt; G[&quot;C-LOOK&lt;br/&gt;回到最小请求处重新开始&quot;]
+</code></pre>
+<p>现实系统里很少用纯 SSTF，因为”饿死”是硬伤。Linux 的电梯类调度器就是从这些算法演化来的，加上合并相邻请求、按优先级插队等改良。</p>
+<h2 id="八、把一组请求算一遍"><a href="#八、把一组请求算一遍" class="headerlink" title="八、把一组请求算一遍"></a>八、把一组请求算一遍</h2><p>给定请求序列（磁道号）：</p>
+<pre><code>55, 58, 39, 18, 90, 160, 150, 38, 184
+</code></pre>
+<p>磁头初始位置 <strong>100</strong>，磁盘共 200 个磁道（0~199）。约定 SCAN 和 CSCAN 都先朝<strong>磁道号增大</strong>的方向移动。</p>
+<h3 id="8-1-FCFS-与-SSTF"><a href="#8-1-FCFS-与-SSTF" class="headerlink" title="8.1 FCFS 与 SSTF"></a>8.1 FCFS 与 SSTF</h3><table>
+<thead>
+<tr>
+<th>步</th>
+<th>FCFS 访问</th>
+<th>FCFS 移动</th>
+<th>SSTF 访问</th>
+<th>SSTF 移动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>55</td>
+<td>45</td>
+<td>90</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>58</td>
+<td>3</td>
+<td>58</td>
+<td>32</td>
+</tr>
+<tr>
+<td>3</td>
+<td>39</td>
+<td>19</td>
+<td>55</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>18</td>
+<td>21</td>
+<td>39</td>
+<td>16</td>
+</tr>
+<tr>
+<td>5</td>
+<td>90</td>
+<td>72</td>
+<td>38</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>160</td>
+<td>70</td>
+<td>18</td>
+<td>20</td>
+</tr>
+<tr>
+<td>7</td>
+<td>150</td>
+<td>10</td>
+<td>150</td>
+<td>132</td>
+</tr>
+<tr>
+<td>8</td>
+<td>38</td>
+<td>112</td>
+<td>160</td>
+<td>10</td>
+</tr>
+<tr>
+<td>9</td>
+<td>184</td>
+<td>146</td>
+<td>184</td>
+<td>24</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>—</td>
+<td><strong>498</strong></td>
+<td>—</td>
+<td><strong>248</strong></td>
+</tr>
+</tbody></table>
+<p>FCFS 一路乱窜：100→55 回头，然后一路往下到 18，又猛跳到 90，再跳到 160，又掉回 38，最后冲到 184。光最后那一跳就是 112，倒数第二步又跑 146。</p>
+<p>SSTF 看着聪明多了：先把 90、58、55、39、38、18 这一串近的一个个吃掉，然后不得不往远处跳 132 到 150，再顺势到 160、184。总距离只有 FCFS 的一半。</p>
+<p>但注意 184：它从第一步就排在那儿，一直被更近的请求插队，直到最后才轮到。这就是<strong>饥饿</strong>的现场演示。</p>
+<h3 id="8-2-SCAN-与-CSCAN"><a href="#8-2-SCAN-与-CSCAN" class="headerlink" title="8.2 SCAN 与 CSCAN"></a>8.2 SCAN 与 CSCAN</h3><table>
+<thead>
+<tr>
+<th>步</th>
+<th>SCAN 访问</th>
+<th>SCAN 移动</th>
+<th>CSCAN 访问</th>
+<th>CSCAN 移动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>150</td>
+<td>50</td>
+<td>150</td>
+<td>50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>160</td>
+<td>10</td>
+<td>160</td>
+<td>10</td>
+</tr>
+<tr>
+<td>3</td>
+<td>184</td>
+<td>24</td>
+<td>184</td>
+<td>24</td>
+</tr>
+<tr>
+<td>4</td>
+<td>90</td>
+<td>94</td>
+<td>18</td>
+<td>166</td>
+</tr>
+<tr>
+<td>5</td>
+<td>58</td>
+<td>32</td>
+<td>38</td>
+<td>20</td>
+</tr>
+<tr>
+<td>6</td>
+<td>55</td>
+<td>3</td>
+<td>39</td>
+<td>1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>39</td>
+<td>16</td>
+<td>55</td>
+<td>16</td>
+</tr>
+<tr>
+<td>8</td>
+<td>38</td>
+<td>1</td>
+<td>58</td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>18</td>
+<td>20</td>
+<td>90</td>
+<td>32</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>—</td>
+<td><strong>250</strong></td>
+<td>—</td>
+<td><strong>322</strong></td>
+</tr>
+</tbody></table>
+<p>SCAN：先往大的方向把 150、160、184 扫掉，到 184 掉头（这里按 LOOK 的思路，到最后一个请求就回头），再一路把 90、58、55、39、38、18 顺着扫下来。</p>
+<p>CSCAN：同样先扫到 184，然后<strong>不服务任何请求</strong>直接空跑到最小请求 18（这一段 166 的距离白花），再从 18 顺着往大扫。</p>
+<h3 id="8-3-四个结果放一起"><a href="#8-3-四个结果放一起" class="headerlink" title="8.3 四个结果放一起"></a>8.3 四个结果放一起</h3><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>总移动距离</th>
+<th>平均每次</th>
+<th>一句话评价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FCFS</td>
+<td>498</td>
+<td>55.3</td>
+<td>最省心，最费磁头</td>
+</tr>
+<tr>
+<td>SSTF</td>
+<td>248</td>
+<td>27.6</td>
+<td>数字最漂亮，但会饿死</td>
+</tr>
+<tr>
+<td>SCAN</td>
+<td>250</td>
+<td>27.8</td>
+<td>几乎和 SSTF 一样好，还不饿死</td>
+</tr>
+<tr>
+<td>CSCAN</td>
+<td>322</td>
+<td>35.8</td>
+<td>本例吃亏在回程太远，但等待更均匀</td>
+</tr>
+</tbody></table>
+<p>三个值得记的点：</p>
+<p><strong>第一，SSTF 和 SCAN 差距很小。</strong> 本例只差 2 个磁道。既然性能差不多，当然选不会饿死的 SCAN。</p>
+<p><strong>第二，CSCAN 不是永远更差。</strong> 本例最小请求是 18，离 184 有 166 那么远，回程白跑太多。如果请求均匀铺满全盘，CSCAN 的回程是必然代价，换来的是各请求等待时间更平均，不会有”中间磁道特别占便宜”的问题。</p>
+<p><strong>第三，如果 SCAN 真跑到 199 再回头</strong>（严格版 SCAN），总距离要再加 <code>2 × (199 − 184) = 30</code>，变成 280。这 30 个磁道就是”明明没请求还要跑到头”的浪费，也正是 LOOK 存在的原因。</p>
+<h2 id="九、Android-和-Linux-上的这些事"><a href="#九、Android-和-Linux-上的这些事" class="headerlink" title="九、Android 和 Linux 上的这些事"></a>九、Android 和 Linux 上的这些事</h2><p>手机用的是闪存，没有磁头，那这套东西还有用吗？有用，因为”随机访问比顺序访问贵”这条规律在闪存上依然成立。</p>
+<p>最直接的证据：手机装了一堆 App 之后越用越卡，是碎片和垃圾回收让随机访问的代价上去了；删掉一些大文件反而会快一阵，那是 TRIM 这类机制在后台腾出了干净的空间。</p>
+<p>几条能对上号的知识：</p>
+<p><strong>顺序 I&#x2F;O 才是王道。</strong> 闪存的最小写入单位是一页（常见 4KB），最小擦除单位是一块（几百 KB 到几 MB）。你写 4 个字节，闪存要读出一整页、改掉那几个字节、擦掉整块、再写回去。这就是<strong>写放大</strong>。所以系统拼命把零碎的小写攒成大的顺序写。</p>
+<p><strong>页缓存就是那个”缓冲池”。</strong> 应用调用 <code>write()</code> 时，数据往往只是进了内核的 page cache，函数立刻返回，看起来飞快。真正落盘是稍后批量做的。这也是为什么”写完立刻拔电”可能丢数据——缓冲区里的东西还没下去。</p>
+<p><strong>预读把随机变顺序。</strong> 内核发现你在按顺序读文件，会自动多读几块放到缓存里，下一次就不用再等磁盘。<code>/sys/block/&lt;设备&gt;/queue/read_ahead_kb</code> 这类参数就是干这个的。</p>
+<p><strong>Android 也有 I&#x2F;O 调度器。</strong> 常见的有 <code>none</code>、<code>mq-deadline</code>、<code>bfq</code>、<code>kyber</code>，具体用哪个看内核和厂商配置。查看方法：</p>
+<pre><code class="bash">cat /sys/block/sda/queue/scheduler
+</code></pre>
+<p>方括号里的那个就是当前生效的。闪存不需要”减少寻道”，但调度器还能做请求合并、按优先级排队、保证前台 App 的 I&#x2F;O 不被后台任务挤掉——思路和电梯算法一脉相承。</p>
+<p><strong>SQLite 的 journal 与 WAL。</strong> 默认的日志模式每写一次都要多次同步，随机小写特别多；改成 WAL 模式后，写操作变成往一个日志文件里<strong>顺序追加</strong>，同步次数大幅减少，写入快很多。这是”把随机变顺序”的经典案例，Android 上很多 App 的数据库都开 WAL。</p>
+<h2 id="十、本篇小结"><a href="#十、本篇小结" class="headerlink" title="十、本篇小结"></a>十、本篇小结</h2><ol>
+<li>缓冲的三个作用：<strong>缓和速度差、减少中断次数、减少频繁小 I&#x2F;O</strong>；它不提高设备速度，只是不让 CPU 陪等</li>
+<li><strong>单缓冲</strong>：设备和 CPU 只能轮流干，每块时间 <code>max(C, T) + M</code>，谁慢谁就是节拍</li>
+<li><strong>双缓冲</strong>：两块轮换，设备和 CPU 能重叠，每块时间 <code>max(C + M, T)</code></li>
+<li><strong>缓冲池</strong>：空缓冲、输入、输出三个队列，靠收容输入、提取输入、收容输出、提取输出四种操作流转，缓冲区不再绑死给某个设备</li>
+<li><strong>缓冲 vs 缓存</strong>：缓冲是货物的中转站，缓存是数据的备份柜</li>
+<li>磁盘时间 &#x3D; <strong>寻道 + 旋转延迟 + 传输</strong>，前两项占 99%，所以优化重点是<strong>少跑路、把数据放连续</strong></li>
+<li>调度算法：FCFS 公平但乱跑，SSTF 最短但饿死，SCAN 像电梯最实用，CSCAN 更均匀，LOOK&#x2F;C-LOOK 是去掉白跑的改良版</li>
+<li>同一组请求：FCFS 498、SSTF 248、SCAN 250、CSCAN 322，性能差不多时选<strong>不会饿死</strong>的那个</li>
+</ol>
+<p>到这里，设备”分给谁”和”怎么用得快”都讲完了。还剩最后一个问题：操作系统凭什么能指挥一块它从没见过的硬件？下一篇就讲设备驱动，顺带看看 Android 在驱动之上又加了什么。</p>
+<p>下一篇：<a href="/2026/12/18/%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%20Android%20%E7%9A%84%20HAL%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%80%8E%E4%B9%88%E5%92%8C%E7%A1%AC%E4%BB%B6%E8%AF%B4%E8%AF%9D/" title="设备驱动与 Android 的 HAL：操作系统怎么和硬件说话">设备驱动与 Android 的 HAL：操作系统怎么和硬件说话</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/18/%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%20Android%20%E7%9A%84%20HAL%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%80%8E%E4%B9%88%E5%92%8C%E7%A1%AC%E4%BB%B6%E8%AF%B4%E8%AF%9D/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">设备驱动与 Android 的 HAL：操作系统怎么和硬件说话</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/I%EF%BC%8FO%20%E6%8E%A7%E5%88%B6%E6%96%B9%E5%BC%8F%EF%BC%9A%E7%A8%8B%E5%BA%8F%E6%9F%A5%E8%AF%A2%E3%80%81%E4%B8%AD%E6%96%AD%E3%80%81DMA%20%E4%B8%8E%E9%80%9A%E9%81%93/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">I/O 控制方式：程序查询、中断、DMA 与通道</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

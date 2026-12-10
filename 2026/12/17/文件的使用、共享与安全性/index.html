@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>文件的使用、共享与安全性 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">文件的使用、共享与安全性</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-17
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    12 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    4.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>前面几篇讲的都是”文件系统内部怎么干活”：块怎么摆、目录怎么建、空闲块怎么记。</p>
+<p>这一篇换个方向，讲<strong>外面的人怎么用它</strong>：程序调几个函数就能读写文件，多个程序能同时用同一个文件，还有人想偷偷看别人的文件。用法、共享、安全三件事凑在一起，才是一个完整的文件系统。</p>
+<span id="more"></span>
+
+<h2 id="一、用户和程序怎么操作文件"><a href="#一、用户和程序怎么操作文件" class="headerlink" title="一、用户和程序怎么操作文件"></a>一、用户和程序怎么操作文件</h2><p>操作文件有两层入口：<strong>命令接口</strong>给人用（ls、cp、rm、mkdir），<strong>系统调用</strong>给程序用（open、read、write、close）。</p>
+<p>命令只是”包装好的程序”。你敲 <code>cp a.txt b.txt</code>，cp 内部还是老老实实调 open&#x2F;read&#x2F;write&#x2F;close。所以真正要理解的是系统调用这一层。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>干什么</th>
+<th>需要提供什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建 create</td>
+<td>建一个空文件</td>
+<td>文件名、权限</td>
+</tr>
+<tr>
+<td>删除 delete</td>
+<td>把文件干掉</td>
+<td>文件名</td>
+</tr>
+<tr>
+<td>打开 open</td>
+<td>建立程序和文件的连接</td>
+<td>文件名、打开方式</td>
+</tr>
+<tr>
+<td>关闭 close</td>
+<td>断开连接</td>
+<td>文件描述符</td>
+</tr>
+<tr>
+<td>读 read</td>
+<td>从文件取数据到内存</td>
+<td>描述符、缓冲区、长度</td>
+</tr>
+<tr>
+<td>写 write</td>
+<td>把内存数据写进文件</td>
+<td>描述符、缓冲区、长度</td>
+</tr>
+<tr>
+<td>定位 seek</td>
+<td>移动读写位置</td>
+<td>描述符、偏移量</td>
+</tr>
+</tbody></table>
+<p>注意一个细节：<strong>只有 open 需要文件名，后面的 read&#x2F;write 都不需要。</strong> 这就是整个设计的精髓。</p>
+<h2 id="二、open-read-write-close-发生了什么"><a href="#二、open-read-write-close-发生了什么" class="headerlink" title="二、open&#x2F;read&#x2F;write&#x2F;close 发生了什么"></a>二、open&#x2F;read&#x2F;write&#x2F;close 发生了什么</h2><h3 id="2-1-为什么必须先-open"><a href="#2-1-为什么必须先-open" class="headerlink" title="2.1 为什么必须先 open"></a>2.1 为什么必须先 open</h3><p>初学者常问：为什么不直接 <code>read(&quot;a.txt&quot;, buf, 100)</code>，非要先 open 一次？</p>
+<p>因为 open 干了一堆一次性的脏活：逐级解析路径找到 inode、检查你有没有权限、把 inode 读进内存、记录打开方式和读写位置、最后返回一个编号。这些事如果每次 read 都重做一遍，慢得没法用，还容易绕过权限检查。</p>
+<p>所以 open 的本质是：<strong>把一次性的检查工作做完，留一个小把手给你，后面就拿这个把手操作。</strong> 这个小把手就是<strong>文件描述符</strong>（fd），只是一个很小的非负整数：0、1、2、3……其中 0 是标准输入，1 是标准输出，2 是标准错误。所以你 open 出来的文件，通常从 3 开始。</p>
+<h3 id="2-2-三张表撑起整个机制"><a href="#2-2-三张表撑起整个机制" class="headerlink" title="2.2 三张表撑起整个机制"></a>2.2 三张表撑起整个机制</h3><p>fd 为什么能代表一个文件？因为它是<strong>下标</strong>。系统里维护着三层结构：</p>
+<ul>
+<li><strong>进程打开文件表</strong>（每进程一张）：fd → 指向系统打开文件表项的指针</li>
+<li><strong>系统打开文件表</strong>（全系统一张）：读写偏移、打开模式、引用计数、指向内存 inode</li>
+<li><strong>内存 inode 表</strong>（全系统一张）：文件属性副本、数据块位置</li>
+</ul>
+<p>两个进程打开同一个文件时，系统表项可以共享，也可以各自一份，这正是后面讲共享语义的关键。而读写位置存在<strong>系统打开文件表</strong>里，既不在进程表里，也不在 inode 里。所以两个进程各自 open 同一个文件时，各读各的、互不干扰；而通过 fork 继承的同一个 fd 共用同一个表项，一个读了，另一个的位置也跟着动。</p>
+<h3 id="2-3-完整流程看一眼"><a href="#2-3-完整流程看一眼" class="headerlink" title="2.3 完整流程看一眼"></a>2.3 完整流程看一眼</h3><pre><code class="mermaid">sequenceDiagram
+    participant P as 程序
+    participant K as 内核
+    participant D as 磁盘
+    P-&gt;&gt;K: open(&quot;/home/tom/a.txt&quot;, 读写)
+    K-&gt;&gt;D: 逐级解析路径，找到 inode
+    K-&gt;&gt;K: 检查权限位，把 inode 读进内存
+    K--&gt;&gt;P: 返回 fd = 3
+    P-&gt;&gt;K: read(3, buf, 100)
+    K-&gt;&gt;K: 查 inode 得到数据块号
+    K-&gt;&gt;D: 读数据块
+    K-&gt;&gt;K: 偏移量 + 100
+    K--&gt;&gt;P: 返回实际读到的字节数
+    P-&gt;&gt;K: close(3)
+    K-&gt;&gt;K: 释放进程表项，引用计数减一
+</code></pre>
+<p>两个容易忽略的点：read 返回的是<strong>实际读到的字节数</strong>，读到末尾返回 0，这才是”读完”的标志；close 只是断开连接，数据可能还在内存缓存里等系统刷盘，引用计数减到 0 才真正释放表项。</p>
+<h2 id="三、文件共享的三种方式"><a href="#三、文件共享的三种方式" class="headerlink" title="三、文件共享的三种方式"></a>三、文件共享的三种方式</h2><p>多个程序要用同一份数据，如果只能复制，就会出现”改了这份忘了那份”的事故。共享要解决的是：<strong>多个名字、一份数据。</strong></p>
+<h3 id="3-1-硬链接：多个名字，一个-inode"><a href="#3-1-硬链接：多个名字，一个-inode" class="headerlink" title="3.1 硬链接：多个名字，一个 inode"></a>3.1 硬链接：多个名字，一个 inode</h3><p>还记得目录项里存的是”文件名 + inode 号”吗？硬链接就是：<strong>在目录里再加一个目录项，写同一个 inode 号。</strong> 比如 &#x2F;home&#x2F;tom&#x2F;a.txt 和 &#x2F;work&#x2F;b.txt 的 inode 号都是 131075，它们不是两个文件，而是<strong>同一个文件的两个名字</strong>。</p>
+<p>inode 里有个<strong>链接计数</strong>，记录有几个名字指向它。删掉一个名字，计数减一，数据还在；计数减到 0，数据才真正释放。</p>
+<p>限制也不少：不能跨文件系统（inode 号只在同一文件系统内唯一）；一般不能给目录建硬链接（容易造成目录树成环，遍历时死循环）。</p>
+<h3 id="3-2-软链接：存的是一个路径"><a href="#3-2-软链接：存的是一个路径" class="headerlink" title="3.2 软链接：存的是一个路径"></a>3.2 软链接：存的是一个路径</h3><p>软链接（符号链接）走另一条路：<strong>它自己是一个独立文件，内容是”另一个文件的路径字符串”。</strong></p>
+<p>&#x2F;home&#x2F;tom&#x2F;c.txt 是一个普通文件，inode 是 131099，里面的数据就一行字：&#x2F;home&#x2F;tom&#x2F;a.txt。你打开 c.txt 时，系统读到这段路径，<strong>重新走一遍目录查找</strong>，找到真正的文件。所以它本质上是”快捷方式”，原文件删了，路径还在但找不到东西，这个链接就”悬空”了。</p>
+<pre><code class="mermaid">flowchart TD
+    subgraph HARD[&quot;硬链接：共用一个 inode&quot;]
+        H1[&quot;/home/tom/a.txt&lt;br/&gt;inode 131075&quot;] --&gt; HI[&quot;inode 131075&lt;br/&gt;链接计数 = 2&quot;]
+        H2[&quot;/work/b.txt&lt;br/&gt;inode 131075&quot;] --&gt; HI
+        HI --&gt; HD[&quot;数据块 100、101&quot;]
+    end
+    subgraph SOFT[&quot;软链接：单独一个文件&quot;]
+        S1[&quot;/home/tom/c.txt&lt;br/&gt;inode 131099&quot;] --&gt; SI[&quot;inode 131099&lt;br/&gt;内容是路径字符串&quot;]
+        SI --&gt; SD[&quot;数据块 200：写着 /home/tom/a.txt&quot;]
+        SD -.-&gt;|&quot;按路径重新查找&quot;| HI
+    end
+</code></pre>
+<h3 id="3-3-两者对比"><a href="#3-3-两者对比" class="headerlink" title="3.3 两者对比"></a>3.3 两者对比</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>硬链接</th>
+<th>软链接</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>同一份数据的另一个名字</td>
+<td>一个存路径的独立文件</td>
+</tr>
+<tr>
+<td>inode</td>
+<td>和原文件相同</td>
+<td>自己独立一个</td>
+</tr>
+<tr>
+<td>原文件删除后</td>
+<td>数据还在，照常访问</td>
+<td>链接悬空，打不开</td>
+</tr>
+<tr>
+<td>能否跨文件系统</td>
+<td>不能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>能否指向目录</td>
+<td>一般不允许</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>占用空间</td>
+<td>只多一个目录项</td>
+<td>要一个 inode + 一个数据块</td>
+</tr>
+<tr>
+<td>建立命令</td>
+<td>ln a.txt b.txt</td>
+<td>ln -s a.txt c.txt</td>
+</tr>
+</tbody></table>
+<p>判断方法很简单：<code>ls -l</code> 看第一列，软链接显示成 <code>l</code> 开头，后面带箭头指向目标；硬链接看不出区别。</p>
+<h3 id="3-4-基本文件目录法：名字与地址彻底分开"><a href="#3-4-基本文件目录法：名字与地址彻底分开" class="headerlink" title="3.4 基本文件目录法：名字与地址彻底分开"></a>3.4 基本文件目录法：名字与地址彻底分开</h3><p>还有一种更”体系化”的方案，叫<strong>基本文件目录法</strong>，它把信息拆成两张表：<strong>符号文件目录（SFD）</strong> 记”文件名 → 内部标识符”，<strong>基本文件目录（BFD）</strong> 记”内部标识符 → 文件说明（属性、物理位置）”。</p>
+<p>这样一个文件在 SFD 里可以有多行（多个名字），BFD 里只有一行。改属性、搬家只改 BFD 一处，改名只改 SFD 一处。这不就是 inode 的思路吗？没错，<strong>Linux 的”目录项 + inode”，本质就是基本文件目录法的一个实现。</strong></p>
+<h2 id="四、共享语义：同时读写算谁的"><a href="#四、共享语义：同时读写算谁的" class="headerlink" title="四、共享语义：同时读写算谁的"></a>四、共享语义：同时读写算谁的</h2><p>多个进程同时开同一个文件时，”一个进程写的东西，另一个什么时候能看到”？这就叫<strong>共享语义</strong>，常见的有三种：</p>
+<ul>
+<li><strong>UNIX 语义</strong>：一个进程的写，其他进程立刻能读到，简单直接，本地系统默认</li>
+<li><strong>会话语义</strong>：写先留本地，文件关闭时才写回，适合网络文件系统，省流量</li>
+<li><strong>不改动共享文件语义</strong>：文件打开后内容不再变，大家只读，适合分发资源</li>
+</ul>
+<p>为什么会有会话语义？因为网络慢。每次写都同步到服务器的话，改 1000 次就要发 1000 次请求；会话语义先攒着，关闭时一次性上传，代价是别人在关闭前看到的还是旧内容。而 UNIX 语义听着最符合直觉，但多进程同时写同一文件时，最终内容可能是交错的——因为”写”不是原子操作，真要并发写还得靠<strong>文件锁</strong>协调。共享语义只规定”可见性”，不保证”不打架”。</p>
+<h2 id="五、文件保护：谁能动它"><a href="#五、文件保护：谁能动它" class="headerlink" title="五、文件保护：谁能动它"></a>五、文件保护：谁能动它</h2><h3 id="5-1-权限位：9-个字母管一切"><a href="#5-1-权限位：9-个字母管一切" class="headerlink" title="5.1 权限位：9 个字母管一切"></a>5.1 权限位：9 个字母管一切</h3><p>Linux 把使用者分成三类：<strong>所有者 u</strong>（文件主人）、<strong>同组用户 g</strong>、<strong>其他人 o</strong>。权限也分三种：</p>
+<ul>
+<li><strong>r 读</strong>：对文件是能读内容，对目录是能列出里面有什么</li>
+<li><strong>w 写</strong>：对文件是能改内容，对目录是能在里面增删文件</li>
+<li><strong>x 执行</strong>：对文件是能运行，对目录是能进入</li>
+</ul>
+<p>于是就有了 <code>rwxr-xr--</code> 这种写法：主人可读写执行，同组可读可执行，其他人只能读。</p>
+<p>新手常踩的坑：<strong>目录的 w 权限比文件的 w 权限更危险。</strong> 有目录的写权限，你就能删掉目录里别人的文件，哪怕那个文件你自己没写权限。</p>
+<h3 id="5-2-访问控制表与保密"><a href="#5-2-访问控制表与保密" class="headerlink" title="5.2 访问控制表与保密"></a>5.2 访问控制表与保密</h3><p>权限位只有三类人，粒度太粗，做不到”张三能读、李四能写、王五不能看”。<strong>访问控制表（ACL）</strong> 为此而生：一行一个用户，一列一种操作，直接标”是&#x2F;否”。Linux 的 <code>setfacl</code>、Windows 的文件安全设置，用的都是这个。</p>
+<p>取舍很清楚：权限位只占几个字节、管理简单，适合个人电脑和手机；ACL 粒度任意细，但用户越多表越大，适合企业服务器和共享目录。</p>
+<p>还得区分两个词：<strong>保护</strong>是控制”谁能访问”，内容还是明文；<strong>保密</strong>是即使拿到文件也看不懂，靠<strong>加密</strong>。保护靠系统拦着，绕过系统（比如拆硬盘）就失效；保密是数据本身做了处理，绕过也没用。手机丢了要担心，正是因为磁盘加密让拆闪存也读不出内容。</p>
+<h2 id="六、两种经典安全模型"><a href="#六、两种经典安全模型" class="headerlink" title="六、两种经典安全模型"></a>六、两种经典安全模型</h2><h3 id="6-1-BLP：防泄密"><a href="#6-1-BLP：防泄密" class="headerlink" title="6.1 BLP：防泄密"></a>6.1 BLP：防泄密</h3><p><strong>Bell-LaPadula（BLP）模型</strong>是最有名的<strong>保密性</strong>模型，诞生于军事场景：信息有密级（公开、秘密、机密、绝密），人有许可级别。它定了两条规矩：</p>
+<ul>
+<li><strong>简单安全属性</strong>：主体只能读密级不高于自己的客体，即<strong>不能上读</strong></li>
+<li><em><em>星属性（</em>-属性）</em><em>：主体只能写密级不低于自己的客体，即*<em>不能下写</em></em></li>
+</ul>
+<p>合起来就是：<strong>不上读、不下写。</strong></p>
+<p>保密的核心威胁是”高密级信息往下流”。不能上读，防止低权限的人偷看；不能下写，防止有人把高密级内容写进低密级文件，再让那份文件被随便传阅。第二条容易忽略，但它才是关键：否则有权限的人一写，秘密就被”洗”出来了。</p>
+<h3 id="6-2-Biba：防污染"><a href="#6-2-Biba：防污染" class="headerlink" title="6.2 Biba：防污染"></a>6.2 Biba：防污染</h3><p>BLP 只管保密，不管”数据对不对”。可现实里还有另一个问题：<strong>低可信的数据污染了高可信的数据。</strong></p>
+<p><strong>Biba 模型</strong>是完整性版本，规则和 BLP 正好反过来：</p>
+<ul>
+<li><strong>简单完整性属性</strong>：主体只能读完整性级别不低于自己的客体，即<strong>不能下读</strong></li>
+<li><strong>完整性星属性</strong>：主体只能写完整性级别不高于自己的客体，即<strong>不能上写</strong></li>
+</ul>
+<p>合起来就是：<strong>不下读、不上写。</strong> 道理也一样：不能下读，防止把网上随便抄来的不可信数据读进核心业务；不能上写，防止低可信进程篡改高可信数据。</p>
+<h3 id="6-3-两个模型对照"><a href="#6-3-两个模型对照" class="headerlink" title="6.3 两个模型对照"></a>6.3 两个模型对照</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>BLP</th>
+<th>Biba</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保护目标</td>
+<td>保密性</td>
+<td>完整性</td>
+</tr>
+<tr>
+<td>防的是什么</td>
+<td>秘密外流</td>
+<td>脏数据上流</td>
+</tr>
+<tr>
+<td>读的限制</td>
+<td>不能上读</td>
+<td>不能下读</td>
+</tr>
+<tr>
+<td>写的限制</td>
+<td>不能下写</td>
+<td>不能上写</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>军事、政府机密</td>
+<td>金融账目、医疗记录、工控</td>
+</tr>
+</tbody></table>
+<p>两者是镜像关系。只用一个都不够：只上 BLP，数据可能被污染；只上 Biba，秘密可能被泄露。所以实际系统往往两层一起用。</p>
+<h2 id="七、Android-上的沙箱与权限"><a href="#七、Android-上的沙箱与权限" class="headerlink" title="七、Android 上的沙箱与权限"></a>七、Android 上的沙箱与权限</h2><p><strong>每个 App 一个 UID。</strong> 安装时系统分配一个独立的 Linux 用户 ID，比如 u0_a123。每个 App 就是一个 Linux 用户，App 之间的文件隔离直接复用了 Linux 的权限机制。</p>
+<p><strong>私有目录。</strong> 私有目录是 &#x2F;data&#x2F;data&#x2F;包名，权限通常是 700，只有这个 UID 能进：files&#x2F; 放长期数据，cache&#x2F; 放可被系统清理的缓存，shared_prefs&#x2F; 放键值配置，databases&#x2F; 放数据库。所以 root 之后进 &#x2F;data&#x2F;data，会看到一堆 u0_aXXX 的目录，普通权限根本进不去。</p>
+<p><strong>沙箱不止靠权限位。</strong> root 能绕过权限位，所以 Android 又加了一层 <strong>SELinux</strong>：每个 App 进程被打上安全标签，标签规定了它能访问哪些资源。即使进程是 root，SELinux 不放行也白搭。<strong>权限位管普通情况，SELinux 管越权情况。</strong></p>
+<p><strong>想共享怎么办？</strong> App 之间不能直接读对方文件，所以共享必须”主动开放”：用 ContentProvider 把数据开放出去，用 FileProvider 把文件交给别的 App，或者把照片音乐放进共享存储、让用户通过系统选择器挑文件。</p>
+<p>这个思路很清楚：<strong>共享必须主动开放，不能被动窥探。</strong> 这也正是文件保护的核心原则。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>操作文件有两层入口：<strong>命令</strong>给人用，<strong>系统调用</strong>给程序用</li>
+<li>先 open 再 read&#x2F;write，是因为 open 做了路径解析、权限检查、建立连接这些一次性工作，只留一个 fd 当把手</li>
+<li>三张表撑起机制：<strong>进程打开文件表（fd 是下标）→ 系统打开文件表（存偏移量）→ 内存 inode 表</strong></li>
+<li>共享有三条路：<strong>硬链接</strong>（同 inode，删除靠计数）、<strong>软链接</strong>（存路径，原文件删了就断）、<strong>基本文件目录法</strong>（名字与地址分离，就是 inode 思路的来源）</li>
+<li>共享语义决定”什么时候能看到别人的写”，UNIX 语义快但可能互相穿插，会话语义省网络但有延迟</li>
+<li>保护靠<strong>权限位和 ACL</strong>，保密靠<strong>加密</strong>，不是一回事</li>
+<li><strong>BLP 防泄密（不上读、不下写），Biba 防污染（不下读、不上写）</strong>，两者互为镜像</li>
+<li>Android 用 <strong>UID 隔离 + 私有目录 + SELinux</strong> 三层做沙箱，共享必须主动开放</li>
+</ol>
+<p>文件系统这一章到这里结束。下一篇开始第 7 章，看看磁盘、键盘、屏幕这些设备是怎么被管理的。</p>
+<p>下一篇：<a href="/2026/12/18/%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%E4%B8%8E%E8%AE%BE%E5%A4%87%E5%88%86%E9%85%8D/" title="设备管理概述与设备分配">设备管理概述与设备分配</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/18/%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%E4%B8%8E%E8%AE%BE%E5%A4%87%E5%88%86%E9%85%8D/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">设备管理概述与设备分配</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/17/%E5%AD%98%E5%82%A8%E7%A9%BA%E9%97%B4%E7%AE%A1%E7%90%86%EF%BC%9A%E7%A9%BA%E9%97%B2%E5%9D%97%E6%88%90%E7%BB%84%E9%93%BE%E6%8E%A5%E6%B3%95/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">存储空间管理：空闲块成组链接法</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

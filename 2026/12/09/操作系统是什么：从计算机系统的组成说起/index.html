@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>操作系统是什么：从计算机系统的组成说起 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">操作系统是什么：从计算机系统的组成说起</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-09
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    6 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    2.3k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>你每天解锁手机、点开 App、听歌、拍照，这些动作背后都有一个看不见的”管家”在安排：谁先用 CPU、谁的数据放在哪块内存、谁能读写文件。</p>
+<p>它不显示在屏幕上，却决定了上面所有事情能不能发生。这个管家就是<strong>操作系统</strong>。</p>
+<p>这一篇从最基础的问题讲起：一台计算机由什么组成？操作系统站在哪一层？它到底在管什么？</p>
+<span id="more"></span>
+
+<h2 id="一、一台计算机由什么组成"><a href="#一、一台计算机由什么组成" class="headerlink" title="一、一台计算机由什么组成"></a>一、一台计算机由什么组成</h2><h3 id="1-1-硬件：看得见摸得着的部分"><a href="#1-1-硬件：看得见摸得着的部分" class="headerlink" title="1.1 硬件：看得见摸得着的部分"></a>1.1 硬件：看得见摸得着的部分</h3><p>拆开手机或电脑，核心就几样东西：</p>
+<table>
+<thead>
+<tr>
+<th>硬件</th>
+<th>作用</th>
+<th>打个比方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td>执行指令、做计算</td>
+<td>厨师</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>临时存放正在用的数据</td>
+<td>案板</td>
+</tr>
+<tr>
+<td>磁盘 &#x2F; 闪存</td>
+<td>长期保存数据</td>
+<td>仓库</td>
+</tr>
+<tr>
+<td>屏幕、键盘、网卡</td>
+<td>和外界打交道</td>
+<td>门和窗</td>
+</tr>
+</tbody></table>
+<p>这些硬件有个共同特点：<strong>它们只会执行命令，不会自己做决定。</strong></p>
+<p>CPU 不会想”现在该运行哪个 App”，磁盘不会想”这个文件该给谁用”。谁来替它们做决定？就是操作系统。</p>
+<h3 id="1-2-软件：看不见的部分"><a href="#1-2-软件：看不见的部分" class="headerlink" title="1.2 软件：看不见的部分"></a>1.2 软件：看不见的部分</h3><p>软件分两类：</p>
+<ul>
+<li><strong>系统软件</strong>：为其他软件提供运行基础的软件，比如操作系统、编译器、数据库</li>
+<li><strong>应用软件</strong>：直接解决用户问题的软件，比如微信、浏览器、相机</li>
+</ul>
+<p>操作系统属于系统软件，而且是<strong>最底层的那一层系统软件</strong>。它不直接帮你聊天、拍照，但没有它，微信和相机都跑不起来。</p>
+<h3 id="1-3-没有操作系统的世界"><a href="#1-3-没有操作系统的世界" class="headerlink" title="1.3 没有操作系统的世界"></a>1.3 没有操作系统的世界</h3><p>最早的计算机没有操作系统。程序员要亲自把纸带、卡片装进机器，手动设置开关，程序跑完再手动取下结果。</p>
+<p>问题很明显：</p>
+<ul>
+<li>一个人用机器时，别人只能等着</li>
+<li>人装卸纸带的时间，CPU 完全闲着</li>
+<li>程序直接操作硬件，写错一个地址就可能把别人的数据覆盖掉</li>
+</ul>
+<p>于是人们开始写一些”常驻在机器里的小程序”，帮人自动完成这些杂活。这些小程序，就是操作系统的雏形。</p>
+<h2 id="二、操作系统的定义"><a href="#二、操作系统的定义" class="headerlink" title="二、操作系统的定义"></a>二、操作系统的定义</h2><h3 id="2-1-一句话定义"><a href="#2-1-一句话定义" class="headerlink" title="2.1 一句话定义"></a>2.1 一句话定义</h3><blockquote>
+<p>操作系统是管理计算机硬件和软件资源、控制程序执行、并为用户和应用程序提供接口的系统软件。</p>
+</blockquote>
+<p>这句话信息量很大，拆成四块看：</p>
+<table>
+<thead>
+<tr>
+<th>关键词</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>管理资源</td>
+<td>决定 CPU、内存、磁盘、设备给谁用、用多久</td>
+<td>两个 App 抢 CPU 时，决定谁先跑</td>
+</tr>
+<tr>
+<td>控制执行</td>
+<td>控制程序的启动、暂停、结束</td>
+<td>App 崩溃时，回收它的资源</td>
+</tr>
+<tr>
+<td>提供接口</td>
+<td>让用户和程序有办法使用硬件</td>
+<td>点图标启动 App、代码里读写文件</td>
+</tr>
+<tr>
+<td>系统软件</td>
+<td>它是”底座”，不是具体应用</td>
+<td>它自己不会帮你发消息</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-操作系统是”管家”，不是”仆人”"><a href="#2-2-操作系统是”管家”，不是”仆人”" class="headerlink" title="2.2 操作系统是”管家”，不是”仆人”"></a>2.2 操作系统是”管家”，不是”仆人”</h3><p>很多初学者以为操作系统就是”帮我启动 App 的东西”。这只说对了一小部分。</p>
+<p>更准确的理解是：<strong>它同时是资源的管理者、程序的监督者、硬件能力的包装者。</strong></p>
+<ul>
+<li>作为管理者，它要公平、高效地分配资源</li>
+<li>作为监督者，它要防止一个程序把系统搞崩</li>
+<li>作为包装者，它要把”读磁盘某个扇区”这种硬件细节，包装成”打开一个文件”</li>
+</ul>
+<h2 id="三、操作系统站在哪一层"><a href="#三、操作系统站在哪一层" class="headerlink" title="三、操作系统站在哪一层"></a>三、操作系统站在哪一层</h2><p>计算机系统是分层组织的，越往下越接近硬件，越往上越接近人：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;用户&quot;] --&gt; B[&quot;应用程序&lt;br/&gt;微信、浏览器、相机&quot;]
+    B --&gt; C[&quot;系统软件与库&lt;br/&gt;数据库、图形库、运行时&quot;]
+    C --&gt; D[&quot;操作系统&lt;br/&gt;进程、内存、文件、设备管理&quot;]
+    D --&gt; E[&quot;硬件&lt;br/&gt;CPU、内存、磁盘、外设&quot;]
+</code></pre>
+<p>这张图要表达两件事：</p>
+<ol>
+<li><strong>向下</strong>：操作系统是唯一能直接指挥硬件的软件，它把硬件的复杂性藏起来</li>
+<li><strong>向上</strong>：应用程序不能直接碰硬件，只能通过操作系统提供的接口提要求</li>
+</ol>
+<p>所以操作系统本质上是<strong>软硬件之间的中间层</strong>。上层的程序通过它使用硬件，下层的硬件通过它服务上层。</p>
+<h2 id="四、操作系统到底在管哪几件事"><a href="#四、操作系统到底在管哪几件事" class="headerlink" title="四、操作系统到底在管哪几件事"></a>四、操作系统到底在管哪几件事</h2><p>不管哪个操作系统，核心工作都可以归成四类。这四类工作，正好对应本系列后面的章节：</p>
+<table>
+<thead>
+<tr>
+<th>管理对象</th>
+<th>要解决的问题</th>
+<th>对应章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>处理器（CPU）</td>
+<td>多个程序都想跑，谁先跑、跑多久</td>
+<td>第 3 章处理器管理、第 4 章处理器调度</td>
+</tr>
+<tr>
+<td>存储器（内存）</td>
+<td>多个程序同时驻留，怎么分配、怎么隔离</td>
+<td>第 5 章存储器管理</td>
+</tr>
+<tr>
+<td>文件（磁盘数据）</td>
+<td>数据怎么组织、怎么找、怎么共享和保护</td>
+<td>第 6 章文件系统</td>
+</tr>
+<tr>
+<td>设备（外设）</td>
+<td>磁盘、键盘、网卡怎么高效使用</td>
+<td>第 7 章设备管理</td>
+</tr>
+</tbody></table>
+<p>除此之外，操作系统还要向外界提供”使用入口”，这就是第 2 章要讲的<strong>接口</strong>：用户敲命令、点图形界面，程序调用系统调用，都是在使用操作系统提供的接口。</p>
+<h3 id="4-1-一个容易忽略的点"><a href="#4-1-一个容易忽略的点" class="headerlink" title="4.1 一个容易忽略的点"></a>4.1 一个容易忽略的点</h3><p>操作系统管理资源时，面对的不是”一个程序”，而是<strong>很多程序同时想用同一份资源</strong>。</p>
+<p>这就是操作系统最核心的矛盾：<strong>资源有限，需求无限。</strong> 所有的调度算法、分配策略、回收机制，都是在解决这个矛盾。</p>
+<h2 id="五、操作系统的三种基本类型"><a href="#五、操作系统的三种基本类型" class="headerlink" title="五、操作系统的三种基本类型"></a>五、操作系统的三种基本类型</h2><p>按”怎么服务用户”来分，操作系统有三类经典形态。</p>
+<h3 id="5-1-批处理系统"><a href="#5-1-批处理系统" class="headerlink" title="5.1 批处理系统"></a>5.1 批处理系统</h3><p>把一批作业交给系统，系统按顺序自动处理，中间不需要人干预。</p>
+<ul>
+<li>目标：<strong>提高吞吐量</strong>，让机器尽量不闲着</li>
+<li>特点：几乎没有交互，用户提交后只能等结果</li>
+<li>代价：一道作业出错，可能要等很久才知道</li>
+</ul>
+<h3 id="5-2-分时系统"><a href="#5-2-分时系统" class="headerlink" title="5.2 分时系统"></a>5.2 分时系统</h3><p>多个用户通过终端同时使用一台机器，系统把 CPU 时间切成很短的时间片，轮流分给每个用户。</p>
+<ul>
+<li>目标：<strong>快速响应</strong>，让每个人都觉得自己独占机器</li>
+<li>特点：交互性强，适合写代码、查资料</li>
+<li>代价：切换频繁，管理开销变大</li>
+</ul>
+<h3 id="5-3-实时系统"><a href="#5-3-实时系统" class="headerlink" title="5.3 实时系统"></a>5.3 实时系统</h3><p>系统必须在规定时间内给出响应，超时就算失败。</p>
+<ul>
+<li>目标：<strong>满足时限</strong>，不是”快就行”，而是”必须按时”</li>
+<li>分类：硬实时（超时会出事故）、软实时（超时只影响体验）</li>
+<li>典型场景：汽车刹车控制、工业控制、音视频处理</li>
+</ul>
+<h3 id="5-4-三种类型的对比"><a href="#5-4-三种类型的对比" class="headerlink" title="5.4 三种类型的对比"></a>5.4 三种类型的对比</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>批处理</th>
+<th>分时</th>
+<th>实时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首要目标</td>
+<td>吞吐量</td>
+<td>响应时间</td>
+<td>截止时间</td>
+</tr>
+<tr>
+<td>交互性</td>
+<td>无</td>
+<td>强</td>
+<td>弱</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>大数据批处理</td>
+<td>服务器、PC</td>
+<td>车载、工业、音视频</td>
+</tr>
+<tr>
+<td>调度重点</td>
+<td>少切换、多干活</td>
+<td>时间片轮转</td>
+<td>优先级、可抢占</td>
+</tr>
+</tbody></table>
+<h3 id="5-5-现实中的系统都是混合体"><a href="#5-5-现实中的系统都是混合体" class="headerlink" title="5.5 现实中的系统都是混合体"></a>5.5 现实中的系统都是混合体</h3><p>很少有系统是”纯”某一种类型。你手里的 Android 手机就是混合体：</p>
+<ul>
+<li>同时运行多个 App、后台任务轮流使用 CPU，这是<strong>分时</strong>的思路</li>
+<li>音频播放、屏幕刷新、触摸响应必须在时限内完成，这又需要<strong>实时</strong>调度</li>
+<li>系统更新、日志上传这类任务在后台批量处理，带一点<strong>批处理</strong>的影子</li>
+</ul>
+<p>所以学这三种类型，不是为了给系统贴标签，而是为了理解<strong>不同目标会导出不同的设计选择</strong>。</p>
+<h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><p>记住三句话就够了：</p>
+<ol>
+<li>操作系统是<strong>系统软件</strong>，站在硬件和应用之间</li>
+<li>它的核心工作是<strong>管理四类资源</strong>：CPU、内存、文件、设备，并向外<strong>提供接口</strong></li>
+<li>按服务方式分，有<strong>批处理、分时、实时</strong>三种基本类型，真实系统通常是混合体</li>
+</ol>
+<p>下一篇讲一个更根本的问题：操作系统不是凭空出现的，它是被”多道程序”这个需求逼出来的。</p>
+<p>下一篇：<a href="/2026/12/09/%E5%A4%9A%E9%81%93%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E4%B8%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%BD%A2%E6%88%90/" title="多道程序设计与操作系统的形成">多道程序设计与操作系统的形成</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/09/%E5%85%A8%E9%93%BE%E8%B7%AF%E4%B8%B2%E8%81%94%E6%89%93%E5%BC%80%E7%BD%91%E9%A1%B5%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">全链路串联：打开一个网页到底发生了什么</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/09/CDN%E4%B8%8EWebSocket/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">CDN 与 WebSocket：内容怎么送到你身边</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

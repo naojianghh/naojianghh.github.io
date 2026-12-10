@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>存储空间管理：空闲块成组链接法 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">存储空间管理：空闲块成组链接法</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-17
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>前一篇讲目录，文件的位置总算能查到了。但还有个躲不开的问题：<strong>位置是查到了，可这个位置是空的吗？</strong></p>
+<p>磁盘用久了，块有借有还。谁在用一个块、谁已经还回来了，系统必须心里有数。否则两个文件被分到同一块，数据当场互相覆盖。</p>
+<p>这一篇讲”记账”的四种办法，重点讲其中最巧妙的一种：成组链接法。</p>
+<span id="more"></span>
+
+<h2 id="一、先说清楚要记什么"><a href="#一、先说清楚要记什么" class="headerlink" title="一、先说清楚要记什么"></a>一、先说清楚要记什么</h2><p>把磁盘想象成一个巨大的电影院，每块磁盘就是一个座位。有人坐的是<strong>已分配块</strong>，空着的是<strong>空闲块</strong>。</p>
+<p>你要买票，售票员得知道”现在哪些位子空着”。文件系统就是这个售票员，它要维护一份空闲块清单，随时能回答两件事：</p>
+<ol>
+<li>给我一块空闲的（分配）</li>
+<li>这一块我不用了，还给你（回收）</li>
+</ol>
+<p>你可能会想：需要时从第 0 块往后扫，找到第一个没被用的不就行？问题是磁盘块是上亿级别的，每次都从头扫，开销根本受不了。所以必须专门维护结构。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>核心思路</th>
+<th>一句话比喻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空闲表</td>
+<td>把连续空闲区记成”起始块 + 块数”</td>
+<td>记”第 10~19 号座空着”</td>
+</tr>
+<tr>
+<td>空闲链表</td>
+<td>把所有空闲块串成一条链</td>
+<td>空座位之间互相指路</td>
+</tr>
+<tr>
+<td>位示图</td>
+<td>每个块用一位表示空&#x2F;占</td>
+<td>一整排开关，开&#x3D;占用</td>
+</tr>
+<tr>
+<td>成组链接</td>
+<td>空闲块分组，组间用指针串起来</td>
+<td>一组钥匙串成串</td>
+</tr>
+</tbody></table>
+<p>下面分别看。</p>
+<h2 id="二、空闲表法"><a href="#二、空闲表法" class="headerlink" title="二、空闲表法"></a>二、空闲表法</h2><p>和内存管理里的”动态分区”很像：把连续的空闲块合并成一个空闲区，记成一行。</p>
+<p>比如表里有三项：起始 10、空闲 10 块；起始 35、空闲 5 块；起始 88、空闲 20 块。</p>
+<p>要分配 5 块，就找第一个够大的空闲区（10~19 那段），切 5 块出去，剩下更新一下。</p>
+<p>优点是结构简单、容易分配连续空间；缺点是空闲区一多表就长、分配回收要维护排序、磁盘用久了碎片多表项会暴涨。</p>
+<p>这套办法跟”连续分配”是天生一对：文件要连续，用空闲表找连续区最方便。但块根本不需要连续时，它就显得大材小用了。</p>
+<h2 id="三、空闲链表法"><a href="#三、空闲链表法" class="headerlink" title="三、空闲链表法"></a>三、空闲链表法</h2><p>把所有空闲块串成一条链：每个空闲块里存一个指针，指向下一个空闲块，系统只记住链头在哪。</p>
+<p>分配就从链头摘一块，回收就往链头挂一块。两个操作都是常数时间，非常快。</p>
+<p>优点：分配回收极快、不需要额外的表、空闲块再多也不占内存。</p>
+<p>缺点三个：</p>
+<ul>
+<li>想找一段<strong>连续</strong>的空闲块非常难，得顺着链扫</li>
+<li>指针占用了块内的空间</li>
+<li>链一长，遍历成本高；链一断，麻烦就大了</li>
+</ul>
+<p>最后一条要特别注意：链表信息存在空闲块自己身上，意味着<strong>一旦有块被误写，链就断了</strong>，后面的空闲块全部”失联”，相当于凭空消失。</p>
+<h2 id="四、位示图法"><a href="#四、位示图法" class="headerlink" title="四、位示图法"></a>四、位示图法</h2><h3 id="4-1-一位管一块"><a href="#4-1-一位管一块" class="headerlink" title="4.1 一位管一块"></a>4.1 一位管一块</h3><p>思路最干脆：拿一串二进制位，<strong>每一位对应一个磁盘块</strong>。0 表示空闲，1 表示已占用。</p>
+<p>这一串位就叫<strong>位示图</strong>（bitmap），在内存里按”字”组织，一个字包含若干位。</p>
+<h3 id="4-2-具体算一遍"><a href="#4-2-具体算一遍" class="headerlink" title="4.2 具体算一遍"></a>4.2 具体算一遍</h3><p>假设块大小 1KB，字长 16 位，磁盘共 160 块。那 160 ÷ 16 &#x3D; 10，位示图只需要 10 个字。</p>
+<p>假设前几个字的内容是这样（0 空闲、1 占用）：</p>
+<table>
+<thead>
+<tr>
+<th>字号</th>
+<th>位号 0~15</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>1 1 1 0 0 1 1 1 1 1 0 0 0 0 1 1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1</td>
+</tr>
+</tbody></table>
+<p>现在问：<strong>第 37 块对应哪一位？</strong></p>
+<p>公式是：块号 &#x3D; 字号 × 字长 + 位号。</p>
+<p>反推：字号 &#x3D; 37 ÷ 16 &#x3D; 2（取整），位号 &#x3D; 37 除 16 的余数 &#x3D; 5。</p>
+<p>所以第 37 块在<strong>第 2 个字、第 5 位</strong>。看表第 2 行，那一位是 0，说明空闲，可以分配。分配时把这一位置 1，回收时再置回 0。</p>
+<h3 id="4-3-它到底多省空间"><a href="#4-3-它到底多省空间" class="headerlink" title="4.3 它到底多省空间"></a>4.3 它到底多省空间</h3><ul>
+<li>1KB 一块、1 位描述一块：1KB 位图能描述 8192 块，也就是 8MB 磁盘</li>
+<li>100GB 磁盘、1KB 一块：约 1 亿块，位图约 12.5MB</li>
+<li>1TB 磁盘、4KB 一块：约 2.6 亿块，位图约 32MB</li>
+</ul>
+<p>也就是说，<strong>只用几十分之一的磁盘空间，就能记住全盘的空闲情况</strong>，而且能整块塞进内存。</p>
+<p>优点是极度省空间、分配回收只改一位、天然支持找连续空闲块（扫到连续的 0 就是）。这个第三条比链表强太多。</p>
+<p>缺点也很直接：磁盘特别大时位图也不小；找”第一个空闲块”要扫描，块号越靠后越慢；位图常驻内存，占一部分内存。</p>
+<h2 id="五、成组链接法"><a href="#五、成组链接法" class="headerlink" title="五、成组链接法"></a>五、成组链接法</h2><h3 id="5-1-前几种的共同痛点"><a href="#5-1-前几种的共同痛点" class="headerlink" title="5.1 前几种的共同痛点"></a>5.1 前几种的共同痛点</h3><p>位示图已经很好了，但它有个绕不开的限制：<strong>再省也要占内存。</strong></p>
+<p>4TB 磁盘、4KB 一块，块数约 10 亿，位图就是 125MB。让文件系统为了”记空闲块”常驻 125MB 内存，在很多设备上不现实。</p>
+<p>成组链接法的思路很像分页：<strong>不把全部空闲块信息放内存，只放当前要用的一组。</strong> 这是 UNIX System V 的经典设计。</p>
+<h3 id="5-2-核心规则"><a href="#5-2-核心规则" class="headerlink" title="5.2 核心规则"></a>5.2 核心规则</h3><ul>
+<li>把空闲块<strong>分组</strong>，每组最多 100 个块号</li>
+<li>每组挑一个块当”<strong>记录块</strong>“，它不存数据，只存两样：本组剩下的 99 个空闲块号、下一组的记录块号</li>
+<li>最后一组的记录块里，下一组块号写 0，表示”到此结束”</li>
+<li>内存里维护一个<strong>栈</strong>，只放当前这一组的块号</li>
+</ul>
+<p>所以每一组实际是”99 个纯空闲块 + 1 个记录块”。</p>
+<h3 id="5-3-一个具体例子"><a href="#5-3-一个具体例子" class="headerlink" title="5.3 一个具体例子"></a>5.3 一个具体例子</h3><p>假设磁盘上有 300 个空闲块：1001 到 1300。按每组 100 个块号来分：</p>
+<pre><code class="mermaid">flowchart LR
+    SB[&quot;内存里的空闲块栈&lt;br/&gt;初始只有 1001&quot;] --&gt; G1[&quot;记录块 1001&lt;br/&gt;存 1002~1100 共 99 个块号&lt;br/&gt;下一组记录块：1201&quot;]
+    G1 --&gt; G2[&quot;记录块 1201&lt;br/&gt;存 1202~1300 共 99 个块号&lt;br/&gt;下一组记录块：1101&quot;]
+    G2 --&gt; G3[&quot;记录块 1101&lt;br/&gt;存 1102~1200 共 99 个块号&lt;br/&gt;下一组记录块：0（结束）&quot;]
+</code></pre>
+<p>三组共 99 × 3 &#x3D; 297 个块，加 3 个记录块，正好 300 块，一块不差。</p>
+<h3 id="5-4-分配时栈怎么变"><a href="#5-4-分配时栈怎么变" class="headerlink" title="5.4 分配时栈怎么变"></a>5.4 分配时栈怎么变</h3><p>规则两条：从栈顶弹出块号分配，块数减一；如果栈里只剩 <strong>1</strong> 个块号，说明这组用完了，这最后一个是”记录块”，先把它读进内存当新栈（块数变 100），同时这一块本身分配出去。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>栈内块数</th>
+<th>栈里有什么（右边是栈顶）</th>
+<th>分配出去的块</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>刚格式化</td>
+<td>1</td>
+<td>1001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>第 1 次申请</td>
+<td>100</td>
+<td>1002 … 1100，1201</td>
+<td>1001</td>
+</tr>
+<tr>
+<td>第 2 次申请</td>
+<td>99</td>
+<td>1002 … 1099，1201</td>
+<td>1100</td>
+</tr>
+<tr>
+<td>第 3 次申请</td>
+<td>98</td>
+<td>1002 … 1098，1201</td>
+<td>1099</td>
+</tr>
+<tr>
+<td>第 100 次申请</td>
+<td>1</td>
+<td>1201</td>
+<td>1002</td>
+</tr>
+<tr>
+<td>第 101 次申请</td>
+<td>100</td>
+<td>1202 … 1300，1101</td>
+<td>1201</td>
+</tr>
+</tbody></table>
+<p>看第 100 次那行：栈里只剩 1201 了，说明这组已经掏空。下一次申请就触发”换组”：读 1201 的内容，栈变成第二组的 100 个块号，同时 1201 这一块本身被分配出去。</p>
+<p>这样一直走，直到栈里最后一项是 0，说明全盘没空闲块了，分配失败。</p>
+<h3 id="5-5-回收时栈怎么变"><a href="#5-5-回收时栈怎么变" class="headerlink" title="5.5 回收时栈怎么变"></a>5.5 回收时栈怎么变</h3><p>规则也有两条：</p>
+<ul>
+<li><strong>栈没满</strong>（少于 100 项）：直接把回收的块号压栈，块数加一</li>
+<li><strong>栈已满</strong>（正好 100 项）：把栈里 100 个块号全部写进”刚回收的那一块”，然后栈清空，只放这一块的块号</li>
+</ul>
+<p>第二种要解释一下。举例：栈满时回收了 2001 号块。系统会把内存里那 100 个块号<strong>写进 2001 号块</strong>，然后栈里只留 2001 一个块号。</p>
+<p>这意味着 2001 变成了一个新组的”记录块”，它里面藏着原来那一整组的线索。以后分配时读到它，就等于接上了旧的一组。</p>
+<p>这个设计非常巧妙：<strong>回收栈满的块，不用额外找地方存东西，直接用被回收的块本身当仓库。</strong></p>
+<h3 id="5-6-为什么它适合大文件系统"><a href="#5-6-为什么它适合大文件系统" class="headerlink" title="5.6 为什么它适合大文件系统"></a>5.6 为什么它适合大文件系统</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>内存占用</th>
+<th>和磁盘大小的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>位示图</td>
+<td>全盘位图常驻</td>
+<td>线性增长，磁盘越大越吃内存</td>
+</tr>
+<tr>
+<td>空闲表</td>
+<td>和空闲区数量相关</td>
+<td>碎片多时表很长</td>
+</tr>
+<tr>
+<td>成组链接</td>
+<td>固定只放一组，最多 100 个块号</td>
+<td>几乎不变</td>
+</tr>
+</tbody></table>
+<p><strong>这就是它的最大价值：无论磁盘多大，内存里永远最多只需要一组块号。</strong></p>
+<p>4TB 磁盘用成组链接，内存里也只占几百字节，和 4GB 磁盘一模一样。剩下的信息全摊在磁盘上的记录块里，用到了才读。</p>
+<p>代价是换组时要多读一次磁盘。但一组有 100 块，这次开销被摊得非常薄。</p>
+<h2 id="六、真实系统里的选择"><a href="#六、真实系统里的选择" class="headerlink" title="六、真实系统里的选择"></a>六、真实系统里的选择</h2><p>Linux ext4 用的是位图：每个块组都有一张块位图，还有一张 inode 位图。</p>
+<p>为什么不沿用成组链接？因为现代机器内存宽裕，位图找连续块的能力更强。对机械硬盘和闪存来说，<strong>能把文件写成连续的</strong>收益远大于省那点内存。</p>
+<p>对照一下就清楚了：空闲表用于早期的连续分配系统，空闲链表多见于一些嵌入式文件系统，位图是 ext4、NTFS 的选择，成组链接则是 UNIX System V 的招牌。</p>
+<p>手机上经常弹”存储空间不足，请清理”。这背后就是空闲块管理在起作用：剩余空间往往不是实时精确统计的，而是按空闲记录估出来的，所以删了文件，空间显示可能过一会儿才刷新。</p>
+<h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
+<li>文件系统必须专门记录<strong>哪些块空闲</strong>，否则会出现两个文件抢同一块的事故</li>
+<li><strong>空闲表</strong>记连续空闲区，简单但表会变长</li>
+<li><strong>空闲链表</strong>把空闲块串成链，分配回收快，但找连续块难、链断就丢块</li>
+<li><strong>位示图</strong>一位管一块，极省空间，块号 &#x3D; 字号 × 字长 + 位号，最容易找连续块</li>
+<li><strong>成组链接法</strong>把空闲块分组，用记录块串起来，内存只放一组，<strong>磁盘再大内存占用也不变</strong></li>
+<li>现代 Linux 用位图，老式 UNIX 用成组链接，选哪个取决于内存和”攒连续块”哪个更重要</li>
+</ol>
+<p>下一篇讲文件系统里跟人打交道最多的部分：怎么用文件、怎么共享、怎么保护。</p>
+<p>下一篇：<a href="/2026/12/17/%E6%96%87%E4%BB%B6%E7%9A%84%E4%BD%BF%E7%94%A8%E3%80%81%E5%85%B1%E4%BA%AB%E4%B8%8E%E5%AE%89%E5%85%A8%E6%80%A7/" title="文件的使用、共享与安全性">文件的使用、共享与安全性</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/17/%E6%96%87%E4%BB%B6%E7%9A%84%E4%BD%BF%E7%94%A8%E3%80%81%E5%85%B1%E4%BA%AB%E4%B8%8E%E5%AE%89%E5%85%A8%E6%80%A7/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">文件的使用、共享与安全性</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/17/%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%9D%97%20FCB%20%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">目录管理：文件控制块 FCB 与目录结构</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

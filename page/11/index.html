@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/07/13/Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/">
-        <h2 class="post-title">Retrofit原理解析及使用</h2>
+    <a href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/">
+        <h2 class="post-title">ARP 与 MAC：同一局域网内怎么找到对方</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                计算机网络
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/13
+            2026/12/8
         </span>
         
         
@@ -210,7 +210,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Retrofit 是 Android 开发中最常用的网络请求框架，由 Square 出品。它用接口 + 注解的方式定义 HTTP 请求，极大简化了网络层的开发。</p>
+            <p>上一篇算出了”目标在哪个网段”。但知道网段没用，数据总得真的从网卡发出去。</p>
+<p>问题来了：网卡只能把帧发给<strong>同一根线、同一个 WiFi 里的邻居</strong>，它不认识 IP 地址。这一篇讲清楚：IP 怎么找到隔壁设备的物理地址，以及为什么跨网段时目的 MAC 根本不是最终目标。</p>
             
         </div>
     </div>
@@ -224,35 +225,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/java/" style="color: #00bcd4">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E7%BD%91%E7%BB%9C/" style="color: #00a596">网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/13/Retrofit%E5%8E%9F%E7%90%86%E8%A7%A3%E6%9E%90%E5%8F%8A%E4%BD%BF%E7%94%A8/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/ARP%E4%B8%8EMAC%E5%9C%B0%E5%9D%80/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/07/13/Java%E9%94%81%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/">
-        <h2 class="post-title">Java锁机制详解</h2>
+    <a href="/2026/12/08/IP%E5%9C%B0%E5%9D%80%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E4%B8%8ECIDR/">
+        <h2 class="post-title">IP 地址、子网掩码与 CIDR：怎么算出一个网段</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E5%90%8E%E7%AB%AF/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                后端
+                计算机网络
             </a>
         </span>
         
@@ -260,7 +251,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/7/13
+            2026/12/8
         </span>
         
         
@@ -268,7 +259,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Java 并发编程中，锁是保证线程安全的核心手段。从哲学上，锁分为两大流派：<strong>悲观锁</strong>和<strong>乐观锁</strong>。本文围绕这两条主线展开 —— <code>synchronized</code> 是悲观锁的典型代表，<code>CAS</code> 是乐观锁的基石。</p>
+            <p>你肯定见过 <code>192.168.1.1</code> 和 <code>255.255.255.0</code> 这种数字。它们不是随便写的，而是”网络结构”的编码。</p>
+<p>这一篇讲三件事：IP 地址为什么分成网络号和主机号、掩码怎么参与计算、<code>192.168.1.0/24</code> 这种写法到底表示什么。</p>
             
         </div>
     </div>
@@ -282,30 +274,25 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #ff7d73">java</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00bcd4">并发</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/07/13/Java%E9%94%81%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/IP%E5%9C%B0%E5%9D%80%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E4%B8%8ECIDR/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/06/30/Activity%E7%8A%B6%E6%80%81%E4%BF%9D%E5%AD%98-%E7%BC%93%E5%AD%98%E6%96%B9%E5%BC%8F/">
-        <h2 class="post-title">Activity状态保存——缓存方式详解</h2>
+    <a href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/">
+        <h2 class="post-title">IP 协议：无连接、尽力而为到底意味着什么</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -313,7 +300,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/6/30
+            2026/12/8
         </span>
         
         
@@ -321,7 +308,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>旋转一下屏幕、切到后台再回来，页面数据就全丢了？这不是 Bug，是你没搞清楚 Android 的状态保存机制。本文将 Android 中保存和恢复 Activity 状态的所有方式从上到下捋一遍，并讲清楚每种方式适用于什么场景。</p>
+            <p>网络世界里最反直觉的一件事是：<strong>IP 协议不保证数据能送到。</strong></p>
+<p>它不建立连接、不确认、不重传、不排序，丢了就丢了。可互联网就是建在这么”不靠谱”的协议上的，而且跑得挺好。</p>
+<p>这一篇讲清楚 IP 到底做了什么、故意不做什么，以及为什么这种”摆烂”式设计反而是它成功的原因。</p>
             
         </div>
     </div>
@@ -335,30 +324,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00a596">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/06/30/Activity%E7%8A%B6%E6%80%81%E4%BF%9D%E5%AD%98-%E7%BC%93%E5%AD%98%E6%96%B9%E5%BC%8F/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/IP%E5%8D%8F%E8%AE%AE%E6%97%A0%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B0%BD%E5%8A%9B%E8%80%8C%E4%B8%BA/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/06/30/Activity%E7%9A%84%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F%E4%B8%8E%E5%90%AF%E5%8A%A8%E8%BF%87%E7%A8%8B/">
-        <h2 class="post-title">Activity的启动方式与启动过程</h2>
+    <a href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/">
+        <h2 class="post-title">封装与解封装：数据是怎么一层层加壳的</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -366,7 +350,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/6/30
+            2026/12/8
         </span>
         
         
@@ -374,7 +358,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>每次调 <code>startActivity()</code>，背后都经历了一条漫长的跨进程链路。本文将 Activity 的启动分为两层——你写的代码（启动方式）和系统做的事（启动过程），从上到下完整梳理。</p>
+            <p>上一篇讲了网络分四层，每层干一件事。但有个问题没解决：<strong>四层怎么协作？</strong></p>
+<p>答案藏在”加壳”这件事里。你在聊天框里发一句”在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
             
         </div>
     </div>
@@ -388,30 +373,25 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #ff7d73">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/06/30/Activity%E7%9A%84%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F%E4%B8%8E%E5%90%AF%E5%8A%A8%E8%BF%87%E7%A8%8B/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/">
-        <h2 class="post-title">Binder 初步理解</h2>
+    <a href="/2026/12/08/%E7%BD%91%E7%BB%9C%E5%88%86%E5%B1%82%E4%B8%8E%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF%E7%9A%84%E6%97%85%E7%A8%8B/">
+        <h2 class="post-title">网络分层：一条消息的旅程</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/Android/">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                Android
+                计算机网络
             </a>
         </span>
         
@@ -419,7 +399,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/6/26
+            2026/12/8
         </span>
         
         
@@ -427,7 +407,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>Binder 是 Android 从底层向上层贯穿始终的核心机制，四大组件的交互、系统服务的调用、多进程通信全部依赖它。理解 Binder 是理解 Android 系统运作方式的关键一步。</p>
+            <p>你在手机上点了一下”登录”，大概半秒后，页面提示”登录成功”。</p>
+<p>这半秒里，你的账号密码穿越了家里的 WiFi、路由器、光猫、运营商的骨干网、机房里的交换机，最后落到了一台你可能永远不知道在哪的服务器上，再原路返回一个结果。</p>
+<p><strong>中间要经过几十台设备，它们由不同厂商生产、跑着不同的系统，凭什么能配合得这么默契？</strong></p>
+<p>答案是：它们遵守同一套”分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
             
         </div>
     </div>
@@ -441,16 +424,11 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
-    <a href="/2026/06/26/Binder%E5%88%9D%E6%AD%A5%E7%90%86%E8%A7%A3/" class="go-post">阅读全文</a>
+    <a href="/2026/12/08/%E7%BD%91%E7%BB%9C%E5%88%86%E5%B1%82%E4%B8%8E%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF%E7%9A%84%E6%97%85%E7%A8%8B/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -475,7 +453,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/12/">

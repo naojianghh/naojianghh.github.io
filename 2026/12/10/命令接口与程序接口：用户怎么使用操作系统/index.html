@@ -1,0 +1,1330 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>命令接口与程序接口：用户怎么使用操作系统 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">命令接口与程序接口：用户怎么使用操作系统</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-10
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    26 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    10.2k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>前两篇讲的是”操作系统怎么管人”：用模式划分把程序和硬件隔开，用启动流程把内核搭起来。</p>
+<p>这一篇换个角度：<strong>我们到底怎么用操作系统？</strong></p>
+<p>你敲一句 <code>ls</code>，是它给你的服务；你在代码里写 <code>read()</code>，也是它给你的服务。两条路看着完全不同，其实走到最后汇到同一个地方。</p>
+<span id="more"></span>
+
+<h2 id="一、操作系统的两类用户接口"><a href="#一、操作系统的两类用户接口" class="headerlink" title="一、操作系统的两类用户接口"></a>一、操作系统的两类用户接口</h2><p>“接口”这个词听着玄，其实就是<strong>约定的入口</strong>。</p>
+<p>就像餐厅：你可以对着服务员喊”来碗面”（口头），也可以用外卖 App 下单（程序化）。形式不同，后厨干的事一样。</p>
+<table>
+<thead>
+<tr>
+<th>接口类型</th>
+<th>面向谁</th>
+<th>形式</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>命令接口</td>
+<td>人</td>
+<td>敲命令、写脚本</td>
+<td><code>ls</code>、<code>cp</code>、<code>.sh</code> 脚本、<code>.bat</code> 批处理</td>
+</tr>
+<tr>
+<td>程序接口</td>
+<td>程序</td>
+<td>系统调用（system call）</td>
+<td><code>open()</code>、<code>fork()</code>、<code>read()</code></td>
+</tr>
+</tbody></table>
+<p>记住这张表，这一篇的大半内容就抓住了。</p>
+<h3 id="1-1-为什么只分这两类"><a href="#1-1-为什么只分这两类" class="headerlink" title="1.1 为什么只分这两类"></a>1.1 为什么只分这两类</h3><p>有人会问：图形界面算哪一类？API、SDK 又算哪一类？</p>
+<p>答案是：它们都是这两类的<strong>包装</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>你看到的东西</th>
+<th>本质上是什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>图形界面（点鼠标）</td>
+<td>程序在背后发系统调用，是”命令行”的图形化外衣</td>
+</tr>
+<tr>
+<td>Python 的 <code>open()</code></td>
+<td>对 <code>open</code> 系统调用的封装</td>
+</tr>
+<tr>
+<td>Java 的 <code>FileInputStream</code></td>
+<td>对 <code>open</code> &#x2F; <code>read</code> 的封装，中间还隔了 JVM</td>
+</tr>
+<tr>
+<td>Android 的 <code>ContentResolver</code></td>
+<td>隔着 Binder 跑到系统服务，再落到系统调用</td>
+</tr>
+<tr>
+<td>数据库的 SQL</td>
+<td>隔着数据库进程，最终靠 <code>read</code> &#x2F; <code>write</code> &#x2F; <code>fsync</code> 落盘</td>
+</tr>
+</tbody></table>
+<p>所以”两类接口”不是因为操作系统偷懒，而是因为<strong>只有两种使用者：人和程序。</strong> 界面花样再多，最后都得落到这两条路上。</p>
+<h2 id="二、命令接口：给人用的"><a href="#二、命令接口：给人用的" class="headerlink" title="二、命令接口：给人用的"></a>二、命令接口：给人用的</h2><p>命令接口又分两种，区别在于<strong>你是边干边看，还是先写好一堆再一起跑</strong>。</p>
+<h3 id="2-1-联机命令接口：交互式"><a href="#2-1-联机命令接口：交互式" class="headerlink" title="2.1 联机命令接口：交互式"></a>2.1 联机命令接口：交互式</h3><p>“联机”意思是”和系统连着”。你在终端里敲一条命令，系统立刻执行并给你回显，然后等你敲下一条。</p>
+<p>比如敲 <code>ls -l</code>，它马上列出当前目录的详细清单；再敲 <code>cp a.txt b.txt</code>，文件立刻被复制。你看到结果满意了，再决定下一步敲什么。</p>
+<p>特点很鲜明：</p>
+<ul>
+<li><strong>交互性强</strong>：一条一条来，看到结果再决定下一步</li>
+<li><strong>有问有答</strong>：错了立刻知道，能马上改</li>
+<li><strong>效率看人</strong>：熟练的人飞快，不熟的人查半天</li>
+</ul>
+<p>你平时用的 shell（bash、zsh、PowerShell）就是最典型的联机命令接口。</p>
+<h3 id="2-2-脱机命令接口：批处理"><a href="#2-2-脱机命令接口：批处理" class="headerlink" title="2.2 脱机命令接口：批处理"></a>2.2 脱机命令接口：批处理</h3><p>“脱机”不是”不用机器”，而是<strong>人不在旁边盯着</strong>。</p>
+<p>你先写一个脚本，把要做的一堆命令按顺序写进去，然后交给系统一次跑完：</p>
+<pre><code class="bash">#!/bin/bash
+# backup.sh：每天凌晨备份一次
+tar -czf /backup/data.tar.gz /home/user/data
+cp /backup/data.tar.gz /backup/data-$(date +%F).tar.gz
+echo &quot;备份完成&quot;
+</code></pre>
+<p>Windows 上的 <code>.bat</code> 批处理文件、Linux 上的 <code>.sh</code> 脚本，都属于这一类。加进定时任务后，到点自己跑，全程没人管。</p>
+<p>说”脱机”这个词的历史原因：早期计算机很贵，人们用打孔卡片把作业”离线”准备好，再一次性喂给机器。今天你的 CI 流水线、Docker 的 <code>Dockerfile</code>、Ansible 的 playbook，本质上都是同一个思路——<strong>把人的决策提前固化下来。</strong></p>
+<h3 id="2-3-两种命令接口对比"><a href="#2-3-两种命令接口对比" class="headerlink" title="2.3 两种命令接口对比"></a>2.3 两种命令接口对比</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>联机命令接口</th>
+<th>脱机命令接口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有无交互</td>
+<td>有，边输边执行</td>
+<td>无，一次提交一串</td>
+</tr>
+<tr>
+<td>谁在指挥</td>
+<td>人，随时调整</td>
+<td>脚本，提前写好</td>
+</tr>
+<tr>
+<td>出错怎么办</td>
+<td>当场发现当场改</td>
+<td>按脚本逻辑继续或中止</td>
+</tr>
+<tr>
+<td>适合什么</td>
+<td>探索、调试、一次性操作</td>
+<td>重复性、定时、批量任务</td>
+</tr>
+<tr>
+<td>典型例子</td>
+<td>终端里敲 <code>grep</code></td>
+<td>备份脚本、CI 流水线</td>
+</tr>
+</tbody></table>
+<h3 id="2-4-命令接口其实是”壳”"><a href="#2-4-命令接口其实是”壳”" class="headerlink" title="2.4 命令接口其实是”壳”"></a>2.4 命令接口其实是”壳”</h3><p>这里有个容易漏掉的点：<strong>命令接口本身不是内核的一部分。</strong></p>
+<p>你敲的 <code>ls</code> 并不是内核里的命令，它只是 <code>/bin/ls</code> 这个普通程序。真正叫”命令解释程序”的是 shell，它跑在用户态，负责读你的输入、解析出”要跑哪个程序带什么参数”、然后把它跑起来。</p>
+<p>所以 shell 就是个”翻译 + 跑腿”的角色，本身权限很低。</p>
+<p>这条结论有个很好用的验证方法：**<code>ls</code> 是可以被替换的。** 你自己写个程序叫 <code>ls</code>，放到 <code>PATH</code> 前面，敲 <code>ls</code> 跑的就是你的。如果命令是内核的一部分，你根本没这个机会。</p>
+<p>还有一点更直接：<code>ls</code> 能执行什么，取决于它自己的权限。你用普通用户跑 <code>ls</code>，它读不到 <code>/root</code>；你用 root 跑，它就能读。<strong>权限跟着进程走，不跟着命令走</strong>——这也说明命令只是普通程序。</p>
+<h3 id="2-5-shell-到底替你做了什么"><a href="#2-5-shell-到底替你做了什么" class="headerlink" title="2.5 shell 到底替你做了什么"></a>2.5 shell 到底替你做了什么</h3><p>看起来只是”把命令跑起来”，实际上一句 <code>ls -l /tmp</code> 背后 shell 干了这些：</p>
+<ol>
+<li><strong>切词</strong>：把这一行拆成 <code>ls</code>、<code>-l</code>、<code>/tmp</code> 三段</li>
+<li><strong>处理引号和转义</strong>：<code>&quot;a b&quot;</code> 算一个参数，<code>\ </code> 是转义</li>
+<li><strong>展开</strong>：<code>*</code> 变文件列表、<code>~/x</code> 变绝对路径、<code>$HOME</code> 变变量值</li>
+<li><strong>找程序</strong>：<code>ls</code> 不带路径，就去 <code>PATH</code> 列的目录里挨个找，找到 <code>/bin/ls</code></li>
+<li><strong>处理重定向和管道</strong>：<code>&gt;</code>、<code>|</code> 要提前建好文件或管道，把标准输入输出接好</li>
+<li><strong>创建子进程</strong>：<code>fork</code> 一个自己</li>
+<li><strong>换程序</strong>：子进程里 <code>execve(&quot;/bin/ls&quot;, ...)</code>，把目标程序装进这个进程</li>
+<li><strong>等结果</strong>：父进程 <code>wait</code> 子进程结束，拿到退出码，写进 <code>$?</code></li>
+</ol>
+<p>注意第 6、7 步是两件事：**<code>fork</code> 造壳，<code>exec</code> 换芯。** 这是 UNIX 最经典的一招——先复制一个进程，再往里面塞新程序。之所以不搞一个”创建并运行”的单一系统调用，是因为分开之后，你可以在 <code>fork</code> 和 <code>exec</code> 之间干很多事：改文件描述符、改环境变量、设权限、切目录。</p>
+<p><code>echo hi &gt; out.txt</code> 就是这招的典型应用：shell 先 <code>open(&quot;out.txt&quot;)</code> 拿到 fd，再 <code>dup2</code> 到标准输出，然后才 <code>exec</code> 去跑 <code>echo</code>。<strong>所以”重定向”是 shell 干的，<code>echo</code> 自己完全不知道。</strong></p>
+<h2 id="三、程序接口：给程序用的"><a href="#三、程序接口：给程序用的" class="headerlink" title="三、程序接口：给程序用的"></a>三、程序接口：给程序用的</h2><h3 id="3-1-系统调用是什么"><a href="#3-1-系统调用是什么" class="headerlink" title="3.1 系统调用是什么"></a>3.1 系统调用是什么</h3><p>程序想用操作系统的能力（读文件、发网络包、创建进程），靠的就是<strong>系统调用</strong>。</p>
+<blockquote>
+<p>系统调用：操作系统内核对外提供的、可供应用程序调用的那组函数，是程序请求内核服务的唯一正规入口。</p>
+</blockquote>
+<p>这里有两个词要抠一下：”<strong>内核提供</strong>“说明实现全在内核里；”<strong>唯一正规入口</strong>“说明没有第二条路，想绕过就是耍流氓，硬件会拦你。</p>
+<h3 id="3-2-为什么不能直接调内核函数"><a href="#3-2-为什么不能直接调内核函数" class="headerlink" title="3.2 为什么不能直接调内核函数"></a>3.2 为什么不能直接调内核函数</h3><p>因为上一篇讲的那条线：应用程序在用户态，内核代码在内核态。内核函数是能操作硬件、能改页表的代码，如果程序能随意调它，那分模式就白分了。</p>
+<p>所以系统调用的精妙之处在于：<strong>它长得像函数调用，实质上是一次模式切换。</strong> 你写 <code>read(fd, buf, 10)</code> 平平无奇，实际发生的是”陷入内核 → 内核代劳 → 返回”。</p>
+<h3 id="3-3-系统调用的五大类"><a href="#3-3-系统调用的五大类" class="headerlink" title="3.3 系统调用的五大类"></a>3.3 系统调用的五大类</h3><p>不管哪个系统，系统调用大致都能归到这五类：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>干什么</th>
+<th>典型调用（Linux）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进程控制</td>
+<td>创建、结束、等待、加载程序</td>
+<td><code>fork</code>、<code>execve</code>、<code>exit</code>、<code>wait</code></td>
+</tr>
+<tr>
+<td>文件操作</td>
+<td>打开、读、写、关闭、删除</td>
+<td><code>open</code>、<code>read</code>、<code>write</code>、<code>close</code>、<code>unlink</code></td>
+</tr>
+<tr>
+<td>设备管理</td>
+<td>申请、释放、读写设备</td>
+<td><code>ioctl</code>、<code>read</code>、<code>write</code></td>
+</tr>
+<tr>
+<td>信息维护</td>
+<td>取时间、取进程信息、设权限</td>
+<td><code>gettimeofday</code>、<code>getpid</code>、<code>chmod</code>、<code>setuid</code></td>
+</tr>
+<tr>
+<td>通信</td>
+<td>进程间发消息、建连接</td>
+<td><code>pipe</code>、<code>socket</code>、<code>send</code>、<code>recv</code></td>
+</tr>
+</tbody></table>
+<p>这张表不用背，但要能对上号：<strong>你在代码里干的每件”越界”的事，背后都是其中一类。</strong></p>
+<p>再补两类现在挺重要的：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>干什么</th>
+<th>典型调用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存管理</td>
+<td>映射、扩堆、改权限</td>
+<td><code>mmap</code>、<code>munmap</code>、<code>brk</code>、<code>mprotect</code></td>
+</tr>
+<tr>
+<td>事件与同步</td>
+<td>等 I&#x2F;O 就绪、抢锁睡眠</td>
+<td><code>epoll_wait</code>、<code>select</code>、<code>poll</code>、<code>futex</code></td>
+</tr>
+</tbody></table>
+<p><code>futex</code> 是个很有意思的例子：你在代码里写 <code>synchronized</code> 或 <code>std::mutex</code>，听起来完全是用户态的东西。实际上没竞争时确实是纯用户态（原子指令搞定），一旦要等，就得调 <code>futex</code> 陷进内核睡一觉。**”看不见的系统调用”往往是最需要理解的。**</p>
+<h3 id="3-4-常见系统调用速查"><a href="#3-4-常见系统调用速查" class="headerlink" title="3.4 常见系统调用速查"></a>3.4 常见系统调用速查</h3><p>把最常用的挑出来，配一句”什么时候会用”：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>干什么</th>
+<th>一句话例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openat</code></td>
+<td>打开文件，拿到 fd</td>
+<td>读任何文件的第一步</td>
+</tr>
+<tr>
+<td><code>read</code> &#x2F; <code>write</code></td>
+<td>从 fd 读&#x2F;写字节</td>
+<td>所有 I&#x2F;O 的地基</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td>关掉 fd</td>
+<td>忘了关就是句柄泄漏</td>
+</tr>
+<tr>
+<td><code>lseek</code></td>
+<td>移动读写位置</td>
+<td>实现”随机读”</td>
+</tr>
+<tr>
+<td><code>fstat</code></td>
+<td>取文件元信息</td>
+<td>看大小、权限、是不是目录</td>
+</tr>
+<tr>
+<td><code>unlinkat</code></td>
+<td>删除文件名</td>
+<td><code>rm</code> 干的事</td>
+</tr>
+<tr>
+<td><code>mkdirat</code></td>
+<td>建目录</td>
+<td><code>mkdir</code> 干的事</td>
+</tr>
+<tr>
+<td><code>dup2</code></td>
+<td>复制 fd 到指定编号</td>
+<td>shell 实现重定向</td>
+</tr>
+<tr>
+<td><code>pipe</code></td>
+<td>建一根管道</td>
+<td>shell 里竖线管道的底层</td>
+</tr>
+<tr>
+<td><code>fork</code> &#x2F; <code>clone</code></td>
+<td>复制进程 &#x2F; 造线程</td>
+<td>Android 的 Zygote 就靠它</td>
+</tr>
+<tr>
+<td><code>execve</code></td>
+<td>换掉当前进程的镜像</td>
+<td>跑一个新程序</td>
+</tr>
+<tr>
+<td><code>wait4</code></td>
+<td>等子进程结束并拿退出码</td>
+<td>shell 拿 <code>$?</code></td>
+</tr>
+<tr>
+<td><code>exit</code> &#x2F; <code>exit_group</code></td>
+<td>结束进程</td>
+<td>程序返回</td>
+</tr>
+<tr>
+<td><code>kill</code></td>
+<td>给进程发信号</td>
+<td><code>kill -9</code></td>
+</tr>
+<tr>
+<td><code>mmap</code></td>
+<td>把文件或内存映射进地址空间</td>
+<td>加载 <code>.so</code>、读大文件</td>
+</tr>
+<tr>
+<td><code>brk</code></td>
+<td>调整堆顶</td>
+<td>老式 <code>malloc</code> 扩容</td>
+</tr>
+<tr>
+<td><code>ioctl</code></td>
+<td>给设备发私有命令</td>
+<td>调屏幕亮度、设串口波特率</td>
+</tr>
+<tr>
+<td><code>socket</code> &#x2F; <code>bind</code> &#x2F; <code>connect</code></td>
+<td>建套接字、绑定、连接</td>
+<td>所有网络程序的起点</td>
+</tr>
+<tr>
+<td><code>sendto</code> &#x2F; <code>recvfrom</code></td>
+<td>收发数据报</td>
+<td>UDP 收发</td>
+</tr>
+<tr>
+<td><code>epoll_wait</code></td>
+<td>等一批 fd 就绪</td>
+<td>高并发服务器的核心</td>
+</tr>
+<tr>
+<td><code>clock_gettime</code></td>
+<td>取高精度时间</td>
+<td>打日志时间戳（走 vDSO，不陷入）</td>
+</tr>
+<tr>
+<td><code>getpid</code></td>
+<td>取进程号</td>
+<td>日志里标记”我是谁”</td>
+</tr>
+</tbody></table>
+<p>Linux 上系统调用总共有三百多个，还按架构不同有各自的编号。查编号最方便的入口是 <code>man 2 syscall名</code> 和 <code>/usr/include/asm/unistd_64.h</code>。</p>
+<h3 id="3-5-库函数和系统调用不是一回事"><a href="#3-5-库函数和系统调用不是一回事" class="headerlink" title="3.5 库函数和系统调用不是一回事"></a>3.5 库函数和系统调用不是一回事</h3><p>初学者最容易混的就是这个。<code>printf</code> 和 <code>write</code> 都”往屏幕输出”，但它们是两个层次的东西：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>库函数（如 <code>printf</code>、<code>fopen</code>）</th>
+<th>系统调用（如 <code>write</code>、<code>open</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁实现</td>
+<td>C 库（glibc、bionic）</td>
+<td>内核</td>
+</tr>
+<tr>
+<td>跑在哪</td>
+<td>用户态</td>
+<td>内核态</td>
+</tr>
+<tr>
+<td>开销</td>
+<td>几十个时钟周期</td>
+<td>几百到上千周期</td>
+</tr>
+<tr>
+<td>带缓冲</td>
+<td>通常带（<code>printf</code> 有行缓冲&#x2F;全缓冲）</td>
+<td>不带，直通内核</td>
+</tr>
+<tr>
+<td>可移植性</td>
+<td>好，跨平台一致</td>
+<td>差，各系统编号和语义不同</td>
+</tr>
+</tbody></table>
+<p><code>printf</code> 的真实流程是：先把字符攒进用户态的缓冲区，攒够了（或者遇到 <code>\n</code> 且是行缓冲、或者手动 <code>fflush</code>）才调一次 <code>write</code>。<strong>这就是”输出没显示出来、程序崩了就丢了”的原因</strong>——数据还在你进程的缓冲区里，没交给内核。</p>
+<p>反过来，<code>fopen</code> 是 <code>open</code> 的封装，<code>fread</code> 是 <code>read</code> 的封装，都加了一层用户态缓冲。这就是为什么”读 4KB 一次”比”读 1 字节四千次”快得多——两者都少做了几千次系统调用。</p>
+<p>那为什么还要有库函数这层？</p>
+<ul>
+<li><strong>跨平台</strong>：Windows 上 <code>open</code> 长得完全不一样，但 <code>fopen</code> 一样</li>
+<li><strong>性能</strong>：缓冲能大幅减少系统调用次数</li>
+<li><strong>方便</strong>：格式化输出、错误处理这些杂活总得有人干</li>
+</ul>
+<p><strong>推论：能用库函数就别直接发系统调用。</strong> 少数例外是你要精确控制行为（比如必须确保数据真的落盘，那就得 <code>write</code> 完再 <code>fsync</code>，不能只靠 <code>fflush</code>）。</p>
+<h2 id="四、一次系统调用到底怎么走"><a href="#四、一次系统调用到底怎么走" class="headerlink" title="四、一次系统调用到底怎么走"></a>四、一次系统调用到底怎么走</h2><h3 id="4-1-四个步骤"><a href="#4-1-四个步骤" class="headerlink" title="4.1 四个步骤"></a>4.1 四个步骤</h3><ol>
+<li><strong>准备参数</strong>：把参数按约定放进寄存器或压到栈上，再把系统调用号放进指定寄存器</li>
+<li><strong>执行陷入指令</strong>：比如 ARM 上的 <code>svc</code>、x86 上的 <code>syscall</code>，CPU 立刻切到内核态</li>
+<li><strong>内核态执行</strong>：内核查系统调用表，按编号找到处理函数，检查参数和权限，真正干活</li>
+<li><strong>返回用户态</strong>：把结果写回寄存器，切回用户态，程序从下一条指令继续</li>
+</ol>
+<pre><code class="mermaid">sequenceDiagram
+    participant P as 用户程序
+    participant C as CPU
+    participant K as 内核
+    P-&gt;&gt;P: 准备参数和系统调用号
+    P-&gt;&gt;C: 执行陷入指令 svc
+    C-&gt;&gt;K: 切到内核态，跳转入口
+    K-&gt;&gt;K: 查表、校验参数与权限、真正干活
+    K--&gt;&gt;C: 结果写入寄存器
+    C--&gt;&gt;P: 切回用户态，程序继续执行
+</code></pre>
+<h3 id="4-2-参数到底怎么传"><a href="#4-2-参数到底怎么传" class="headerlink" title="4.2 参数到底怎么传"></a>4.2 参数到底怎么传</h3><p>第 1 步说”放进寄存器或栈”，这句话太笼统。具体到平台是这样的：</p>
+<p><strong>x86-64（Linux）</strong>：参数放寄存器，顺序有讲究</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>装什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rax</code></td>
+<td>系统调用号</td>
+</tr>
+<tr>
+<td><code>rdi</code></td>
+<td>第 1 个参数</td>
+</tr>
+<tr>
+<td><code>rsi</code></td>
+<td>第 2 个参数</td>
+</tr>
+<tr>
+<td><code>rdx</code></td>
+<td>第 3 个参数</td>
+</tr>
+<tr>
+<td><code>r10</code></td>
+<td>第 4 个参数（<strong>注意不是 rcx</strong>）</td>
+</tr>
+<tr>
+<td><code>r8</code></td>
+<td>第 5 个参数</td>
+</tr>
+<tr>
+<td><code>r9</code></td>
+<td>第 6 个参数</td>
+</tr>
+<tr>
+<td><code>rax</code>（返回）</td>
+<td>返回值</td>
+</tr>
+</tbody></table>
+<p>第 4 个参数用 <code>r10</code> 而不是 <code>rcx</code>，这个细节坑过不少人。原因很实在：<code>syscall</code> 指令自己要用 <code>rcx</code> 存”返回地址”，用 <code>r11</code> 存”返回时的标志位”。如果第 4 个参数也放 <code>rcx</code>，一执行就被覆盖了。</p>
+<p><strong>i386（老 32 位）</strong>：走 <code>int 0x80</code>，参数在 <code>ebx</code>、<code>ecx</code>、<code>edx</code>、<code>esi</code>、<code>edi</code>、<code>ebp</code>，调用号在 <code>eax</code>。为什么用这么怪的寄存器组合？因为它们正好是 <code>int 0x80</code> 不会破坏的那几个。</p>
+<p><strong>ARM64（手机）</strong>：<code>x8</code> 放调用号，<code>x0</code>~&#96;x5<code>放参数，返回值在</code>x0<code>，指令是 </code>svc #0&#96;。</p>
+<p><strong>参数超过 6 个怎么办？</strong> 多余的就压到栈上，由一个指针参数指过去。典型的例子是 <code>mmap</code>（6 个参数正好卡在边界）和 <code>clone</code>。</p>
+<p>还有个细节：<strong>有些参数是”指针”，内核必须验证它。</strong> 比如 <code>write(fd, buf, len)</code> 里的 <code>buf</code>，那是用户空间的地址。内核不能直接信任它，得先确认它确实落在用户地址空间范围内，否则用户就能让内核帮忙读写内核内存。这个检查失败时返回的错误码是 <code>EFAULT</code>（Bad address）。</p>
+<h3 id="4-3-返回值与-errno"><a href="#4-3-返回值与-errno" class="headerlink" title="4.3 返回值与 errno"></a>4.3 返回值与 errno</h3><p>这是实践中最容易出 bug 的地方，值得单独一节。</p>
+<p><strong>约定一：返回值负数是错误。</strong></p>
+<p>Linux 内核内部的系统调用函数，出错时返回的是<strong>负的 errno 值</strong>，比如 <code>-ENOENT</code>（-2）、<code>-EACCES</code>（-13）。</p>
+<p><strong>约定二：C 库帮你转了一层。</strong></p>
+<p>你调 <code>open()</code> 时用的不是内核裸接口，而是 glibc 的包装函数（wrapper）。它看到负数，就做两件事：</p>
+<ol>
+<li>把这个负数取绝对值，存进全局变量 <code>errno</code></li>
+<li>返回 <code>-1</code> 给你</li>
+</ol>
+<p>所以你在 C 里看到的永远是”失败返回 -1”，然后靠 <code>errno</code> 知道原因：</p>
+<pre><code class="c">int fd = open(&quot;/etc/nope&quot;, O_RDONLY);
+if (fd == -1) &#123;
+    // errno 现在是 ENOENT（2）
+    perror(&quot;open&quot;);   // 打印 &quot;open: No such file or directory&quot;
+&#125;
+</code></pre>
+<p><strong>这个转换只在库函数层发生。</strong> 如果你绕过 glibc 直接发 <code>syscall()</code>，拿到的是 <code>-2</code> 而不是 <code>-1</code>。这就是为什么自己写裸系统调用容易出错——忘了处理这个约定。</p>
+<p><strong>约定三：<code>errno</code> 是线程局部的。</strong></p>
+<p><code>errno</code> 看着像全局变量，其实是<strong>每个线程一份</strong>（存在线程局部存储里）。不然多线程一起出错，谁都说不清是谁的错。</p>
+<p><strong>约定四：先清 <code>errno</code> 再调用。</strong></p>
+<p>因为成功的系统调用<strong>不会</strong>把 <code>errno</code> 清零。所以”检查 <code>errno</code> 判断是否成功”是错的，必须看返回值。</p>
+<pre><code class="c">errno = 0;
+n = read(fd, buf, 10);
+if (n == -1) &#123;
+    // 这才是正确的判断方式
+&#125;
+</code></pre>
+<p><strong>约定五：不是所有失败都返回 -1。</strong></p>
+<ul>
+<li><code>mmap</code> 失败返回 <code>MAP_FAILED</code>，也就是 <code>(void *)-1</code></li>
+<li>返回指针的函数（如 <code>malloc</code>）失败返回 <code>NULL</code></li>
+<li>有些调用用”返回 0 表示成功、非 0 表示错误码”的老式约定</li>
+</ul>
+<p>记一张 errno 速查表，排错时能省很多时间：</p>
+<table>
+<thead>
+<tr>
+<th>errno</th>
+<th>值</th>
+<th>什么情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>EPERM</code></td>
+<td>1</td>
+<td>权限不足（操作本身被禁止，比如改系统时间）</td>
+</tr>
+<tr>
+<td><code>ENOENT</code></td>
+<td>2</td>
+<td>文件或目录不存在</td>
+</tr>
+<tr>
+<td><code>EINTR</code></td>
+<td>4</td>
+<td>被信号打断，<strong>通常应该重试</strong></td>
+</tr>
+<tr>
+<td><code>EIO</code></td>
+<td>5</td>
+<td>底层 I&#x2F;O 错误（磁盘坏了、设备没了）</td>
+</tr>
+<tr>
+<td><code>EBADF</code></td>
+<td>9</td>
+<td>fd 无效或没打开读&#x2F;写权限</td>
+</tr>
+<tr>
+<td><code>EAGAIN</code></td>
+<td>11</td>
+<td>非阻塞模式下”现在没数据，等会儿再来”</td>
+</tr>
+<tr>
+<td><code>ENOMEM</code></td>
+<td>12</td>
+<td>内存不足</td>
+</tr>
+<tr>
+<td><code>EACCES</code></td>
+<td>13</td>
+<td>权限不够（能看见但不能动）</td>
+</tr>
+<tr>
+<td><code>EFAULT</code></td>
+<td>14</td>
+<td>传了个非法指针，内核拒绝访问</td>
+</tr>
+<tr>
+<td><code>EBUSY</code></td>
+<td>16</td>
+<td>资源被占用（设备正忙、挂载点被用着）</td>
+</tr>
+<tr>
+<td><code>EEXIST</code></td>
+<td>17</td>
+<td>已经存在（<code>mkdir</code> 撞名）</td>
+</tr>
+<tr>
+<td><code>ENODEV</code></td>
+<td>19</td>
+<td>设备不存在</td>
+</tr>
+<tr>
+<td><code>ENOTDIR</code></td>
+<td>20</td>
+<td>本该是目录但不是</td>
+</tr>
+<tr>
+<td><code>EISDIR</code></td>
+<td>21</td>
+<td>本该是文件但给了个目录</td>
+</tr>
+<tr>
+<td><code>EINVAL</code></td>
+<td>22</td>
+<td>参数不合理</td>
+</tr>
+<tr>
+<td><code>ENOSPC</code></td>
+<td>28</td>
+<td>磁盘满了</td>
+</tr>
+<tr>
+<td><code>EPIPE</code></td>
+<td>32</td>
+<td>管道另一端已经关了（写下去会收到 SIGPIPE）</td>
+</tr>
+<tr>
+<td><code>ETIMEDOUT</code></td>
+<td>110</td>
+<td>超时</td>
+</tr>
+</tbody></table>
+<p><code>EINTR</code> 特别值得记住。信号来了会打断正在阻塞的系统调用，此时调用失败、<code>errno</code> 是 <code>EINTR</code>，但<strong>这不是真错误</strong>。正确的写法是套一层循环重试：</p>
+<pre><code class="c">while ((n = read(fd, buf, len)) == -1 &amp;&amp; errno == EINTR)
+    ;  /* 被打断了，重来一次 */
+</code></pre>
+<p>漏了这个循环，程序会在收到任何信号时莫名其妙少读一段数据。这个坑极其常见。</p>
+<h3 id="4-4-为什么它比普通函数调用慢"><a href="#4-4-为什么它比普通函数调用慢" class="headerlink" title="4.4 为什么它比普通函数调用慢"></a>4.4 为什么它比普通函数调用慢</h3><p>同样是”调用一个函数”，系统调用慢得多，慢在这几处：</p>
+<table>
+<thead>
+<tr>
+<th>开销来源</th>
+<th>具体是什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模式切换</td>
+<td>用户态 ↔ 内核态要换栈、换页表、刷新部分 CPU 状态</td>
+</tr>
+<tr>
+<td>现场保存</td>
+<td>大量寄存器要压栈保存，返回再恢复</td>
+</tr>
+<tr>
+<td>参数校验</td>
+<td>内核不信任用户传进来的任何东西，必须逐项检查</td>
+</tr>
+<tr>
+<td>缓存失效</td>
+<td>切换会打乱 CPU 的指令和数据缓存、分支预测</td>
+</tr>
+<tr>
+<td>可能的阻塞</td>
+<td>内核可能让当前进程睡眠，触发一次调度</td>
+</tr>
+</tbody></table>
+<p>普通函数调用可能就几个时钟周期，一次系统调用动辄几百上千个周期，差了两三个数量级。</p>
+<p>这解释了一条很实用的工程经验：<strong>能批量就别零敲碎打。</strong> 一次读 4KB，比读 4096 次 1 字节快得多——不是因为磁盘快，而是少了几千次模式切换。</p>
+<p>顺着这个思路，还有几招是同一个方向的：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>省掉了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用缓冲（<code>fread</code>、<code>BufferedWriter</code>）</td>
+<td>把多次小调用合并成少数大调用</td>
+</tr>
+<tr>
+<td>用 <code>mmap</code> 读大文件</td>
+<td>省掉 <code>read</code> 的次数，靠缺页按需加载</td>
+</tr>
+<tr>
+<td>用 <code>epoll</code> 而不是”每连接一个线程”</td>
+<td>一次调用等一批 fd，而不是几百次阻塞调用</td>
+</tr>
+<tr>
+<td>用 <code>sendfile</code> &#x2F; <code>copy_file_range</code></td>
+<td>数据在内核里直接搬，不用来回拷到用户态</td>
+</tr>
+<tr>
+<td>用 <code>io_uring</code></td>
+<td>一次提交一批请求，内核异步做完再通知</td>
+</tr>
+<tr>
+<td>用 <code>writev</code> &#x2F; <code>readv</code></td>
+<td>一次调用读写多段缓冲区</td>
+</tr>
+</tbody></table>
+<p>最后两条是”现代 Linux 的答案”：既然每次陷入都很贵，那就把”次数”压到最低。</p>
+<h3 id="4-5-有个例外：vDSO"><a href="#4-5-有个例外：vDSO" class="headerlink" title="4.5 有个例外：vDSO"></a>4.5 有个例外：vDSO</h3><p>前面说”读时间要陷入内核”，这句话不完全对，得修正一下。</p>
+<p><code>gettimeofday</code>、<code>clock_gettime</code>、<code>time</code>、<code>getcpu</code> 这几个调用，在 Linux 上<strong>不陷入内核</strong>。做法是内核在启动时把一小段代码和一份数据（当前时间、时钟频率）映射到每个进程的地址空间里，用户态直接调这段代码、直接读那份数据就行。</p>
+<p>这块映射区叫 <strong>vDSO</strong>（virtual Dynamic Shared Object）。</p>
+<p>为什么能做这个特例？因为读时间<strong>不改任何共享状态</strong>，只是读。既然只读，就不需要内核权限来保护什么，把数据给你看完全没问题。</p>
+<p>这个优化有多值？想象一个高频打日志的服务，每条日志都要取时间戳。如果每次都陷入，一天几亿次切换就没了。有了 vDSO，这就是一次普通函数调用。</p>
+<p>同一个思路的还有 <code>getpid</code>：glibc 直接把结果缓存下来，之后不再问内核（因为一个进程的 PID 永远不会变）。</p>
+<p><strong>这带来一个值得记住的判断标准：</strong> 判断一次操作要不要陷入内核，看它<strong>要不要改共享状态</strong>。只读的、只算的，很可能有用户态快路径；要改的，必然要进内核。</p>
+<h2 id="五、两条路径最后汇到一起"><a href="#五、两条路径最后汇到一起" class="headerlink" title="五、两条路径最后汇到一起"></a>五、两条路径最后汇到一起</h2><p>现在可以回答开头那个问题了。你在终端敲 <code>ls</code>，和你在代码里写 <code>read</code>，看着是两件事，其实是一条链：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;你敲命令：ls -l&quot;] --&gt; B[&quot;shell 解析参数&lt;br/&gt;找到 /bin/ls&quot;]
+    B --&gt; C[&quot;shell 调用 fork + execve&lt;br/&gt;把 ls 跑起来&quot;]
+    C --&gt; D[&quot;ls 是用户态程序&lt;br/&gt;它要读目录内容&quot;]
+    D --&gt; E[&quot;库函数 opendir / readdir&quot;]
+    E --&gt; F[&quot;系统调用 open / getdents&quot;]
+    F --&gt; G[&quot;陷入内核，内核态执行&quot;]
+    G --&gt; H[&quot;内核读文件系统、取目录项&quot;]
+    H --&gt; I[&quot;返回用户态，ls 打印结果&quot;]
+</code></pre>
+<p>看清楚了吗？<strong>命令接口是”给人看的门面”，系统调用是”真正干活的后门”。</strong></p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>命令接口</th>
+<th>程序接口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>使用者</td>
+<td>人</td>
+<td>程序</td>
+</tr>
+<tr>
+<td>运行位置</td>
+<td>shell 在用户态</td>
+<td>入口在用户态，实现在内核态</td>
+</tr>
+<tr>
+<td>本质</td>
+<td>一层包装</td>
+<td>真正的服务入口</td>
+</tr>
+<tr>
+<td>灵活性</td>
+<td>受命令参数限制</td>
+<td>可以任意组合</td>
+</tr>
+<tr>
+<td>能不能自动化</td>
+<td>靠脚本</td>
+<td>天生可编程</td>
+</tr>
+</tbody></table>
+<p>这也是为什么图形界面也算命令接口的延伸：点一下按钮，程序内部照样发系统调用，只是把”敲命令”换成了”点鼠标”。</p>
+<h3 id="5-1-几条常见命令的”底层账”"><a href="#5-1-几条常见命令的”底层账”" class="headerlink" title="5.1 几条常见命令的”底层账”"></a>5.1 几条常见命令的”底层账”</h3><p>把日常命令翻译成系统调用，能很直观地感受到”门面”和”内核”的差距：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>主要系统调用</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ls</code></td>
+<td><code>openat</code>、<code>getdents64</code>、<code>write</code>、<code>close</code></td>
+<td>打开目录、批量取目录项、打印</td>
+</tr>
+<tr>
+<td><code>cat a.txt</code></td>
+<td><code>openat</code>、<code>read</code>、<code>write</code>、<code>close</code></td>
+<td>循环读一块写一块</td>
+</tr>
+<tr>
+<td><code>cp a b</code></td>
+<td><code>openat</code> 两次、<code>read</code>&#x2F;<code>write</code> 循环、<code>fstat</code></td>
+<td>还可能用 <code>copy_file_range</code> 让内核直接搬</td>
+</tr>
+<tr>
+<td><code>mv a b</code>（同分区）</td>
+<td><code>renameat2</code></td>
+<td>只改目录项，一个调用搞定，所以飞快</td>
+</tr>
+<tr>
+<td><code>mv a b</code>（跨分区）</td>
+<td>等于 <code>cp</code> + <code>unlinkat</code></td>
+<td>要真搬数据，所以慢</td>
+</tr>
+<tr>
+<td><code>rm a</code></td>
+<td><code>unlinkat</code></td>
+<td>只删目录项，数据还在盘上（所以能恢复）</td>
+</tr>
+<tr>
+<td><code>mkdir a</code></td>
+<td><code>mkdirat</code></td>
+<td>一个调用</td>
+</tr>
+<tr>
+<td><code>ps</code></td>
+<td><code>openat</code> + <code>read</code>（读 <code>/proc</code>）</td>
+<td>不直接”取进程列表”，而是读文件</td>
+</tr>
+<tr>
+<td><code>kill -9 1234</code></td>
+<td><code>kill</code></td>
+<td>一个调用，内核负责投递信号</td>
+</tr>
+<tr>
+<td><code>echo hi &gt; f</code></td>
+<td>shell 的 <code>openat</code> + <code>dup2</code>，程序的 <code>write</code></td>
+<td>重定向是 shell 干的</td>
+</tr>
+<tr>
+<td><code>grep x f</code></td>
+<td><code>openat</code>、<code>read</code>、<code>write</code></td>
+<td>大量 <code>read</code>，所以要用缓冲</td>
+</tr>
+</tbody></table>
+<p><code>ps</code> 那一行很有意思：它不调”给我进程列表”这种系统调用，而是去读 <code>/proc</code> 目录下的文件。这就是”一切皆文件”的威力——<strong>新增一种查询，不用新增系统调用，只要在文件系统里多一个文件。</strong></p>
+<h3 id="5-2-想亲眼看看？用-strace"><a href="#5-2-想亲眼看看？用-strace" class="headerlink" title="5.2 想亲眼看看？用 strace"></a>5.2 想亲眼看看？用 strace</h3><p>这些不是纸上推演，<code>strace</code> 能直接把系统调用打出来：</p>
+<pre><code class="bash">strace -c ls            # 统计每个系统调用被调了多少次、花了多久
+strace -e trace=openat,read,write ls   # 只看这几个
+strace -f ./myprogram   # 连子进程/线程一起跟
+</code></pre>
+<p>跑一次 <code>strace -c ls</code>，你会看到类似这样的东西：</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>次数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openat</code></td>
+<td>几十次</td>
+<td>加载动态库、读 locale、读目录</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>上百次</td>
+<td>读文件、读目录项</td>
+</tr>
+<tr>
+<td><code>write</code></td>
+<td>几次</td>
+<td>真正打印结果</td>
+</tr>
+<tr>
+<td><code>mmap</code></td>
+<td>十几次</td>
+<td>映射动态库</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td>几十次</td>
+<td>收尾</td>
+</tr>
+</tbody></table>
+<p>一眼就能看出：<strong>一个 <code>ls</code> 里绝大部分系统调用跟”列目录”没关系，都花在启动和加载库上了。</strong> 这也是”启动一个进程很贵”的实证。</p>
+<p>Android 上也能用，只是工具不一样：<code>strace</code> 需要 root，平时更多用 <code>perfetto</code> 或 <code>systrace</code> 看整体调用链。</p>
+<h2 id="六、UNIX：这套设计的源头"><a href="#六、UNIX：这套设计的源头" class="headerlink" title="六、UNIX：这套设计的源头"></a>六、UNIX：这套设计的源头</h2><h3 id="6-1-UNIX-是什么"><a href="#6-1-UNIX-是什么" class="headerlink" title="6.1 UNIX 是什么"></a>6.1 UNIX 是什么</h3><p>UNIX 是 1970 年代贝尔实验室搞出来的操作系统，今天几乎所有主流系统都是它的后代或”精神后裔”。</p>
+<table>
+<thead>
+<tr>
+<th>特点</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多用户</td>
+<td>一台机器可以同时给很多人用，各有各的账号和权限</td>
+</tr>
+<tr>
+<td>分时</td>
+<td>CPU 时间切片轮转，人人觉得自己独占机器</td>
+</tr>
+<tr>
+<td>进程</td>
+<td>程序运行起来就是进程，有独立地址空间，可以创建和等待</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>数据统一用文件组织，有统一的读写接口</td>
+</tr>
+<tr>
+<td>shell</td>
+<td>提供命令解释器，命令可以组合、可以写脚本</td>
+</tr>
+<tr>
+<td>一切皆文件</td>
+<td>设备、管道、套接字都用文件接口操作</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-设计哲学：几条影响至今的原则"><a href="#6-2-设计哲学：几条影响至今的原则" class="headerlink" title="6.2 设计哲学：几条影响至今的原则"></a>6.2 设计哲学：几条影响至今的原则</h3><p>UNIX 之所以能活五十年，靠的不是技术先进，而是<strong>设计上的克制</strong>。这几条值得单独列出来：</p>
+<p><strong>第一条：一个程序只做一件事，并做好。</strong></p>
+<p><code>ls</code> 只列目录，<code>grep</code> 只筛行，<code>sort</code> 只排序。没有”全能工具箱”。好处是每个程序都很小、都好懂、都能被替换。</p>
+<p><strong>第二条：程序要能互相组合。</strong></p>
+<p>因为每个程序都只读标准输入、写标准输出，所以能用管道串起来：</p>
+<pre><code class="bash">cat access.log | grep &quot;500&quot; | awk &#39;&#123;print $1&#125;&#39; | sort | uniq -c | sort -rn | head -20
+</code></pre>
+<p>六个小工具拼起来，干了一件谁单独都干不了的事。这就是组合的威力——<strong>复杂度靠”拼接”而不是靠”内置”。</strong></p>
+<p><strong>第三条：一切皆文件。</strong></p>
+<p>下面单独讲。</p>
+<p><strong>第四条：用文本做通用接口。</strong></p>
+<p>日志是文本、配置是文本、命令输出是文本。慢一点，但<strong>人和程序都能读</strong>。所以你能用 <code>grep</code> 处理任何程序的输出，不需要为每个程序写解析器。（代价是解析效率低，这就是后来的系统改用二进制协议的原因，比如 Binder。）</p>
+<p><strong>第五条：沉默是金。</strong></p>
+<p>成功了就什么都不说，出错了才吭声。所以 <code>cp a b</code> 成功时你只看到下一条提示符。这个约定让脚本的输出干净、可预测。</p>
+<p><strong>第六条：可移植性靠标准。</strong></p>
+<p>POSIX 把”哪些函数、什么语义”固定下来，于是同一份代码在 Linux、macOS、Android 上都能编译。这也是为什么你在 Android 学的 <code>fork</code>、<code>open</code>、<code>socket</code>，换到服务器上照样能用。</p>
+<h3 id="6-3-“一切皆文件”为什么重要"><a href="#6-3-“一切皆文件”为什么重要" class="headerlink" title="6.3 “一切皆文件”为什么重要"></a>6.3 “一切皆文件”为什么重要</h3><p>这句话不是口号，是实实在在的接口统一。在 UNIX&#x2F;Linux 里，读一个普通文件和读一个串口设备，用的都是 <code>open</code> &#x2F; <code>read</code> &#x2F; <code>write</code> &#x2F; <code>close</code> 这一套。好处很直接：程序员学一套接口就够；程序换个输入源几乎不用改代码；shell 里能用同一套命令处理文件和设备。</p>
+<p>举几个真实例子：</p>
+<table>
+<thead>
+<tr>
+<th>你想干的事</th>
+<th>UNIX 的做法</th>
+<th>用到的”文件”</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读传感器数据</td>
+<td><code>cat /sys/class/.../value</code></td>
+<td>sysfs 里的属性文件</td>
+</tr>
+<tr>
+<td>调屏幕亮度</td>
+<td>往一个文件写数字</td>
+<td><code>/sys/class/backlight/*/brightness</code></td>
+</tr>
+<tr>
+<td>看内存占用</td>
+<td><code>cat /proc/meminfo</code></td>
+<td>procfs</td>
+</tr>
+<tr>
+<td>和另一个进程通信</td>
+<td>读写一个文件</td>
+<td>管道（<code>/dev/fd</code> 或匿名 pipe）</td>
+</tr>
+<tr>
+<td>调内核模块</td>
+<td>打开设备节点 + <code>ioctl</code></td>
+<td><code>/dev/</code> 下的字符设备</td>
+</tr>
+</tbody></table>
+<p>你在 Android 上也能看到这个思想的影子：<code>/dev/</code> 下面全是设备节点，读传感器数据就是读文件。更典型的例子是 <code>/dev/binder</code>——<strong>整个 Android 的进程间通信，本质就是往一个字符设备读写。</strong></p>
+<p>当然”一切皆文件”也有边界：<code>ioctl</code> 这个调用就是用来”打补丁”的。当”读&#x2F;写字节”这套语义不够用（比如”设置串口波特率”），就走 <code>ioctl</code> 发私有命令。所以准确的说法是：<strong>能当文件就当文件，实在不行开个后门。</strong></p>
+<h3 id="6-4-和-Linux、Android-的血缘"><a href="#6-4-和-Linux、Android-的血缘" class="headerlink" title="6.4 和 Linux、Android 的血缘"></a>6.4 和 Linux、Android 的血缘</h3><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>和 UNIX 的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux</td>
+<td>没抄 UNIX 的代码，但严格照 POSIX 标准实现，所以用起来像 UNIX</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>内核就是 Linux，系统调用这一层完全是 UNIX 味道</td>
+</tr>
+<tr>
+<td>macOS &#x2F; iOS</td>
+<td>血统上属于 BSD 一支，是正牌 UNIX 后裔</td>
+</tr>
+</tbody></table>
+<p>Android 这一支特别能说明”接口统一的威力”：</p>
+<table>
+<thead>
+<tr>
+<th>你写的 Android 代码</th>
+<th>往下几层是什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Context.openFileInput()</code></td>
+<td><code>FileInputStream</code> → <code>open</code> 系统调用</td>
+</tr>
+<tr>
+<td><code>Socket.getInputStream().read()</code></td>
+<td><code>recv</code> &#x2F; <code>read</code> 系统调用</td>
+</tr>
+<tr>
+<td><code>System.currentTimeMillis()</code></td>
+<td><code>clock_gettime</code>（走 vDSO）</td>
+</tr>
+<tr>
+<td><code>new Thread().start()</code></td>
+<td><code>clone</code> 系统调用</td>
+</tr>
+<tr>
+<td><code>Process.killProcess()</code></td>
+<td><code>exit_group</code> &#x2F; <code>kill</code></td>
+</tr>
+</tbody></table>
+<p>所以你在 Android 上学到的 <code>fork</code>、<code>open</code>、<code>socket</code>，换到 Linux 服务器上照样能用，反过来也一样。<strong>这就是接口统一的威力。</strong></p>
+<h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
+<li>操作系统有两类用户接口：<strong>命令接口</strong>（给人）和<strong>程序接口</strong>（给程序）</li>
+<li>命令接口分<strong>联机</strong>（交互式）和<strong>脱机</strong>（脚本、批处理）</li>
+<li><strong>系统调用</strong>是程序请求内核服务的唯一正规入口，分进程控制、文件操作、设备管理、信息维护、通信五类</li>
+<li>系统调用慢在<strong>模式切换和现场保存</strong>，所以工程上要”批量操作，减少次数”</li>
+<li>命令接口只是门面，<strong>shell 最终也要靠系统调用</strong>才能干活</li>
+<li><strong>UNIX</strong> 的多用户分时、进程、文件、shell、”一切皆文件”，奠定了今天 Linux 和 Android 的接口形态</li>
+</ol>
+<p>再加四条实操层面的：</p>
+<ol start="7">
+<li><strong>参数传递</strong>有平台约定：x86-64 用 <code>rdi/rsi/rdx/r10/r8/r9</code> 传参、<code>rax</code> 传调用号，注意第 4 个是 <code>r10</code> 不是 <code>rcx</code></li>
+<li><strong>返回负数才是错误</strong>：内核返回 <code>-errno</code>，glibc 转成 <code>-1</code> 并设置 <code>errno</code>；<code>errno</code> 是线程局部的，且成功时不会被清零</li>
+<li><strong><code>EINTR</code> 要重试</strong>，<code>EFAULT</code> 说明你传了非法指针，这两个错误最容易写错</li>
+<li><strong>库函数不等于系统调用</strong>：<code>printf</code> 有缓冲，<code>write</code> 没有；能用库函数就别裸发系统调用</li>
+</ol>
+<p>接口讲完了，下一个问题就来了：程序跑起来之后，多条执行流怎么共享 CPU 又不互相踩到？这就是并发要解决的麻烦。</p>
+<p>下一篇：<a href="/2026/12/10/%E9%A1%BA%E5%BA%8F%E6%89%A7%E8%A1%8C%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%89%A7%E8%A1%8C%EF%BC%9A%E5%B9%B6%E5%8F%91%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B8%A6%E6%9D%A5%E6%96%B0%E9%97%AE%E9%A2%98/" title="顺序执行与并发执行：并发为什么带来新问题">顺序执行与并发执行：并发为什么带来新问题</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/10/%E9%A1%BA%E5%BA%8F%E6%89%A7%E8%A1%8C%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%89%A7%E8%A1%8C%EF%BC%9A%E5%B9%B6%E5%8F%91%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B8%A6%E6%9D%A5%E6%96%B0%E9%97%AE%E9%A2%98/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">顺序执行与并发执行：并发为什么带来新问题</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/10/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%90%AF%E5%8A%A8%E5%85%A8%E8%BF%87%E7%A8%8B%EF%BC%9A%E4%BB%8E%20BIOS%EF%BC%8FUEFI%20%E5%88%B0%E5%86%85%E6%A0%B8%E4%B8%8E%20init/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">操作系统启动全过程：从 BIOS/UEFI 到内核与 init</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

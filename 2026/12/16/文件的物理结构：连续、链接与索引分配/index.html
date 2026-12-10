@@ -1,0 +1,607 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>文件的物理结构：连续、链接与索引分配 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">文件的物理结构：连续、链接与索引分配</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-16
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    8 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.1k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个”块怎么摆、怎么找回来”，就是文件的物理结构。</p>
+<p>这问题看着很底层，但它直接决定三件事：文件能不能跳着读、能不能长大、磁盘会不会越用越碎。</p>
+<p>这一篇把四种方案摆开：连续、链接、索引、混合索引。</p>
+<span id="more"></span>
+
+<h2 id="一、物理结构要解决什么"><a href="#一、物理结构要解决什么" class="headerlink" title="一、物理结构要解决什么"></a>一、物理结构要解决什么</h2><p>一个文件可能几百字节，也可能几个 GB。磁盘块是固定的 4KB，所以文件一定被切成若干块存放。</p>
+<p>物理结构要回答两个问题：</p>
+<ul>
+<li>这几块<strong>放在哪</strong></li>
+<li>系统怎么知道<strong>下一块在哪</strong></li>
+</ul>
+<p>第二个才是关键。不知道下一块在哪，文件就是一堆断线的珠子。</p>
+<p>围绕”怎么记下块的位置”，历史上出现了三种思路：</p>
+<ul>
+<li><strong>连续分配</strong>：干脆放在一起，用”起点 + 长度”表示</li>
+<li><strong>链接分配</strong>：每块里存下一块的地址，串成一条链</li>
+<li><strong>索引分配</strong>：单独拿一块存所有块号，变成一张表</li>
+</ul>
+<pre><code class="mermaid">flowchart TD
+    F[&quot;一个文件需要 4 个磁盘块&quot;] --&gt; C1[&quot;连续分配&lt;br/&gt;块 10 → 11 → 12 → 13&lt;br/&gt;起点 10，长度 4&quot;]
+    F --&gt; C2[&quot;链接分配&lt;br/&gt;块 10 → 30 → 7 → 55&lt;br/&gt;每块末尾存下一块号&quot;]
+    F --&gt; C3[&quot;索引分配&lt;br/&gt;索引块 20 里写着 10、30、7、55&quot;]
+</code></pre>
+<h2 id="二、连续分配"><a href="#二、连续分配" class="headerlink" title="二、连续分配"></a>二、连续分配</h2><h3 id="2-1-怎么做的"><a href="#2-1-怎么做的" class="headerlink" title="2.1 怎么做的"></a>2.1 怎么做的</h3><p>给文件分配<strong>一段连续的空闲磁盘块</strong>，目录里只记两个数字：起始块号和块数。</p>
+<p>比如文件 A 占 10~13 块，目录项就写”起始 10，长度 4 块”。</p>
+<h3 id="2-2-好处：快"><a href="#2-2-好处：快" class="headerlink" title="2.2 好处：快"></a>2.2 好处：快</h3><ul>
+<li><strong>顺序访问极快</strong>：块挨着块，磁头几乎不用移动</li>
+<li><strong>随机访问极快</strong>：想读第 3 块？直接算 10 + 3 &#x3D; 13，一次计算到位，不用查表不用跟链</li>
+<li><strong>管理简单</strong>：目录项很小，不需要额外索引块</li>
+</ul>
+<h3 id="2-3-坏处：碎和僵"><a href="#2-3-坏处：碎和僵" class="headerlink" title="2.3 坏处：碎和僵"></a>2.3 坏处：碎和僵</h3><p><strong>外部碎片</strong>。假设磁盘空闲块是散的：3 块、2 块、3 块、5 块。现在要放一个 5 块的文件，明明总共空了 13 块，却找不到 5 块连续的。空间有，但用不上。</p>
+<p><strong>文件难长大</strong>。文件 A 占 10~13 块，紧跟着的 14 块已经被别人占了。要追加内容只能整体搬家：找个更大的连续区，全部复制过去，再更新目录项。一个 4GB 的视频追加 1KB，可能要搬 4GB 数据。</p>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序访问最快</td>
+<td>外部碎片严重</td>
+</tr>
+<tr>
+<td>支持随机访问</td>
+<td>扩展代价高，可能要整体搬迁</td>
+</tr>
+<tr>
+<td>结构简单，目录项小</td>
+<td>创建时必须知道最终大小</td>
+</tr>
+</tbody></table>
+<p>所以它只适合大小事先定死的场景，比如光盘、只读分区。UDF、ISO9660 就大量使用连续分配。</p>
+<h2 id="三、链接分配"><a href="#三、链接分配" class="headerlink" title="三、链接分配"></a>三、链接分配</h2><h3 id="3-1-隐式链接：每块带个”下一站”"><a href="#3-1-隐式链接：每块带个”下一站”" class="headerlink" title="3.1 隐式链接：每块带个”下一站”"></a>3.1 隐式链接：每块带个”下一站”</h3><p>思路很直白：数据块可以散落各处，但<strong>每块末尾留几个字节，写下下一块的块号</strong>。像一条链子，顺着走到底，最后一块写特殊值表示结束。</p>
+<p>目录项只需要记”第一块在哪”。</p>
+<p>优点是没有外部碎片，任何空闲块都能用；文件随时能长大，接在尾巴上就行；不需要预先知道大小。</p>
+<p>缺点也很明显：</p>
+<ul>
+<li><strong>只能顺序访问</strong>，想读最后一块必须从头走</li>
+<li>指针占了每块的空间</li>
+<li>指针一坏，链就断，后面的数据全丢</li>
+</ul>
+<p>那个”链断”的问题很真实。早期 FAT 磁盘上常有人跑”磁盘修复”，做的就是顺着链把断掉的部分接回去。</p>
+<h3 id="3-2-显式链接：指针集中到一张表"><a href="#3-2-显式链接：指针集中到一张表" class="headerlink" title="3.2 显式链接：指针集中到一张表"></a>3.2 显式链接：指针集中到一张表</h3><p>既然指针只是地址，为什么不把它们从数据块里抽出来，集中放到一张表？</p>
+<p>这就是 <strong>FAT（File Allocation Table，文件分配表）</strong>：表的每一行对应一个磁盘块，表项内容是这个块的下一块块号。</p>
+<p>想读文件第 5 块？从第一块开始，在 FAT 里跳 5 次就到。因为<strong>整张 FAT 常驻内存</strong>，这 5 次跳转不碰磁盘，快得可以忽略。</p>
+<p>这就变成了”能随机访问的链接分配”。代价是 FAT 要占内存，而且磁盘越大，FAT 越大。</p>
+<p>算笔账：100GB 磁盘、4KB 一块，约 2621 万块，每个表项 4 字节，FAT 就要约 100MB。为了用这块盘，得先常驻 100MB 的表。对 PC 还行，对嵌入式设备就是灾难。</p>
+<p>顺带一提，FAT32 单文件最大只能 4GB，因为文件大小字段只有 32 位。</p>
+<h2 id="四、索引分配"><a href="#四、索引分配" class="headerlink" title="四、索引分配"></a>四、索引分配</h2><h3 id="4-1-怎么做的"><a href="#4-1-怎么做的" class="headerlink" title="4.1 怎么做的"></a>4.1 怎么做的</h3><p>给每个文件配一块专门的<strong>索引块</strong>：里面不放数据，只放一个数组，第 i 项就是文件第 i 块的块号。</p>
+<p>想读第 i 块？先读索引块，取第 i 项，直接去读那一块。<strong>两次磁盘访问搞定，跟文件多大无关。</strong></p>
+<p>优点是真正的随机访问、没有外部碎片、扩展容易（加一项就行）。</p>
+<p>缺点有两个：</p>
+<ul>
+<li><strong>小文件也白占一个索引块</strong>，浪费</li>
+<li><strong>索引块大小限制了文件上限</strong>，装不下就得想办法</li>
+</ul>
+<h3 id="4-2-装不下怎么办"><a href="#4-2-装不下怎么办" class="headerlink" title="4.2 装不下怎么办"></a>4.2 装不下怎么办</h3><p>一个 4KB 索引块，每块号 4 字节，只能装 1024 项。按 4KB 一块算，最大文件 4MB，显然不够。</p>
+<ul>
+<li><strong>链接索引</strong>：多个索引块链起来。文件能变大了，但读后面的块要顺着索引链找，随机访问退化了</li>
+<li><strong>多级索引</strong>：索引块里的项指向下一级索引块，像一棵树。这才是主流</li>
+</ul>
+<h2 id="五、混合索引：把思路缝起来"><a href="#五、混合索引：把思路缝起来" class="headerlink" title="五、混合索引：把思路缝起来"></a>五、混合索引：把思路缝起来</h2><h3 id="5-1-UNIX-的做法"><a href="#5-1-UNIX-的做法" class="headerlink" title="5.1 UNIX 的做法"></a>5.1 UNIX 的做法</h3><p>真实系统不会只用一种。经典 UNIX 的做法是：inode 里放一小排地址项，前几个直接指向数据块，后面几个指向索引块。</p>
+<p>inode 就是文件的”身份证”，存着所有属性，也存着数据块的位置。经典 UNIX 的 inode 有 <strong>13 个地址项</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>地址项</th>
+<th>类型</th>
+<th>指向什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 0~9 项</td>
+<td>直接地址</td>
+<td>直接指向 10 个数据块</td>
+</tr>
+<tr>
+<td>第 10 项</td>
+<td>一次间接</td>
+<td>一个索引块，里面全是数据块号</td>
+</tr>
+<tr>
+<td>第 11 项</td>
+<td>二次间接</td>
+<td>一个索引块，里面是索引块号</td>
+</tr>
+<tr>
+<td>第 12 项</td>
+<td>三次间接</td>
+<td>三层索引才到数据块</td>
+</tr>
+</tbody></table>
+<pre><code class="mermaid">flowchart TD
+    I[&quot;inode 的 13 个地址项&quot;] --&gt; D[&quot;0~9：直接地址&lt;br/&gt;直接指向 10 个数据块&quot;]
+    I --&gt; S1[&quot;10：一次间接&lt;br/&gt;指向 1 个索引块&quot;]
+    I --&gt; S2[&quot;11：二次间接&lt;br/&gt;索引块再指索引块&quot;]
+    I --&gt; S3[&quot;12：三次间接&lt;br/&gt;三层索引才到数据块&quot;]
+    S1 --&gt; S1A[&quot;索引块内有 256 个数据块号&quot;]
+    S2 --&gt; S2A[&quot;第一层 256 项&lt;br/&gt;每项再指一个 256 项的索引块&quot;]
+</code></pre>
+<h3 id="5-2-算一下能支持多大文件"><a href="#5-2-算一下能支持多大文件" class="headerlink" title="5.2 算一下能支持多大文件"></a>5.2 算一下能支持多大文件</h3><p>设块大小 1KB，每个块号 4 字节，一个索引块能装 1024 ÷ 4 &#x3D; <strong>256 个块号</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>地址项</th>
+<th>能覆盖的数据量</th>
+<th>怎么算的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10 个直接项</td>
+<td>10KB</td>
+<td>10 × 1KB</td>
+</tr>
+<tr>
+<td>一次间接</td>
+<td>256KB</td>
+<td>256 × 1KB</td>
+</tr>
+<tr>
+<td>二次间接</td>
+<td>64MB</td>
+<td>256 × 256 × 1KB</td>
+</tr>
+<tr>
+<td>三次间接</td>
+<td>16GB</td>
+<td>256 × 256 × 256 × 1KB</td>
+</tr>
+</tbody></table>
+<p>加起来单个文件能到 16GB 多一点。在 1KB 块的时代，这已经足够大。</p>
+<h3 id="5-3-为什么这样最划算"><a href="#5-3-为什么这样最划算" class="headerlink" title="5.3 为什么这样最划算"></a>5.3 为什么这样最划算</h3><p>关键在于<strong>大部分文件都很小</strong>。</p>
+<p>小文件只用直接项，一次磁盘访问就拿到数据，不用读索引块；中等文件用一次间接，多读一次索引块；大文件才用上二次、三次间接。</p>
+<p>这就是”按需付费”：文件多大，就为多大的索引开销买单。如果只用纯索引分配，每个小文件都要白占一个索引块。</p>
+<h2 id="六、三种方式摆在一起比"><a href="#六、三种方式摆在一起比" class="headerlink" title="六、三种方式摆在一起比"></a>六、三种方式摆在一起比</h2><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>连续分配</th>
+<th>链接分配</th>
+<th>索引分配</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>随机访问</td>
+<td>支持，一次计算</td>
+<td>隐式不行，显式可以</td>
+<td>支持，读索引块即可</td>
+</tr>
+<tr>
+<td>文件扩展</td>
+<td>很难，可能要搬家</td>
+<td>容易，接在尾部</td>
+<td>容易，加一项</td>
+</tr>
+<tr>
+<td>外部碎片</td>
+<td>严重</td>
+<td>没有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>额外开销</td>
+<td>几乎没有</td>
+<td>每块几个字节或整张表</td>
+<td>每文件至少一个索引块</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>高，结构简单</td>
+<td>隐式链断则数据丢</td>
+<td>索引块坏则文件废</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>大小固定的只读文件</td>
+<td>小文件、U 盘</td>
+<td>通用文件系统</td>
+</tr>
+</tbody></table>
+<p>一句话总结取舍：想<strong>快</strong>用连续，想<strong>省</strong>用链接，想<strong>又快又灵活</strong>用索引，代价是元数据开销。</p>
+<h2 id="七、Linux-与-Android-里的真实样子"><a href="#七、Linux-与-Android-里的真实样子" class="headerlink" title="七、Linux 与 Android 里的真实样子"></a>七、Linux 与 Android 里的真实样子</h2><h3 id="7-1-ext4-用的是扩展（extent）"><a href="#7-1-ext4-用的是扩展（extent）" class="headerlink" title="7.1 ext4 用的是扩展（extent）"></a>7.1 ext4 用的是扩展（extent）</h3><p>ext4 没有照搬”一级级索引块”，而是用 <strong>extent（区段）</strong> 描述数据位置：一个 extent 记录的是”从第 X 块开始的连续 N 块”。</p>
+<p>好处很直接：一个 100MB 的连续文件，用 1 个 extent 就描述完，不需要几千个索引项。</p>
+<p>inode 里默认放 4 个 extent，装不下就长成一棵 B 树（extent tree），层级自动加深。这其实是混合索引的进化版：<strong>用树代替固定的多级索引，按文件大小自动长高</strong>。</p>
+<h3 id="7-2-Android-上的实际情况"><a href="#7-2-Android-上的实际情况" class="headerlink" title="7.2 Android 上的实际情况"></a>7.2 Android 上的实际情况</h3><ul>
+<li>手机数据分区常用 f2fs，针对闪存优化，尽量让数据连续写</li>
+<li>SD 卡常见 exFAT &#x2F; FAT32，exFAT 仍是 FAT 家族的显式链接</li>
+<li>往 FAT32 U 盘拷 5GB 电影会失败，因为单文件上限 4GB</li>
+<li>手机用久了变卡，一部分原因是文件分散，随机读变多</li>
+</ul>
+<p>这里有个反直觉的点：机械硬盘怕碎片是因为磁头要来回跑；闪存没有磁头，但碎片依然有害，因为闪存的读写单位不是 4KB 而是更大的”页”，分散的块会让写放大更严重。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>物理结构解决的是”<strong>数据块放哪、下一块怎么找</strong>“</li>
+<li><strong>连续分配</strong>：访问最快，但外部碎片严重、扩展困难</li>
+<li><strong>链接分配</strong>：每块存下一块指针；隐式只能顺序访问，显式（FAT）把指针放进内存表就能随机访问</li>
+<li><strong>索引分配</strong>：每文件一个索引块，随机访问和扩展都好，代价是小文件浪费、大文件要多级索引</li>
+<li><strong>混合索引</strong>：直接项 + 一&#x2F;二&#x2F;三次间接，让”小文件快、大文件也放得下”，这是 inode 的经典设计</li>
+<li>ext4 用 extent 树，是混合索引的进化版</li>
+</ol>
+<p>下一篇换个视角：文件有名字，系统怎么靠名字找到它的物理位置？答案在目录里。</p>
+<p>下一篇：<a href="/2026/12/17/%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%9D%97%20FCB%20%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84/" title="目录管理：文件控制块 FCB 与目录结构">目录管理：文件控制块 FCB 与目录结构</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/17/%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%9D%97%20FCB%20%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">目录管理：文件控制块 FCB 与目录结构</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0%EF%BC%9A%E6%96%87%E4%BB%B6%E3%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%BB%E8%BE%91%E7%BB%93%E6%9E%84/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">文件系统概述：文件、分类与逻辑结构</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

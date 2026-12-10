@@ -184,17 +184,17 @@
         
 
 <div class="post">
-    <a href="/2026/12/08/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E4%B8%8E%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6/">
-        <h2 class="post-title">滑动窗口与流量控制：别把我撑死</h2>
+    <a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/">
+        <h2 class="post-title">请求分页：缺页处理与页面置换算法</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -202,7 +202,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/15
         </span>
         
         
@@ -210,9 +210,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>如果 TCP 每发一个包都要等确认再发下一个，会怎样？</p>
-<p>假设往返 50ms，每个包 1460 字节，那每秒只能传 1460 ÷ 0.05 ≈ 29KB——比 3G 还慢。<strong>带宽再多也没用，瓶颈在”等”。</strong></p>
-<p>滑动窗口就是解决这个问题的：<strong>允许连续发多个包，不用一个个等确认。</strong></p>
+            <p>上一篇说到，分页顺手撑起了虚拟存储器：程序不用全部装进内存就能跑，缺的页用到时再调。</p>
+<p>但”调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
+<p>这一篇把缺页中断和页面置换讲透——它们决定了你的手机会不会卡成 PPT。</p>
             
         </div>
     </div>
@@ -226,25 +226,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E4%B8%8E%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6/" class="go-post">阅读全文</a>
+    <a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/TCP%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6/">
-        <h2 class="post-title">TCP 可靠传输：序号、确认与重传是怎么配合的</h2>
+    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/">
+        <h2 class="post-title">分页存储管理与虚拟存储器思想</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -252,7 +262,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/15
         </span>
         
         
@@ -260,9 +270,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>IP 层是”尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供”看起来完全可靠”的字节流。</p>
-<p>它是怎么做到的？</p>
-<p>这一篇讲可靠传输的四个支柱，以及”超时重传”和”快速重传”两套机制。</p>
+            <p>上一篇讲到可变分区：内存明明还有 290KB 空闲，一个 180KB 的作业却装不进去，因为空闲的地方不挨着。</p>
+<p>问题不在于”空间不够”，而在于”必须连续”。那能不能干脆不要求连续？</p>
+<p>这一篇讲分页——把内存切碎来用的办法，以及它顺手带来的大礼包：虚拟存储器。</p>
             
         </div>
     </div>
@@ -276,25 +286,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/TCP%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6/" class="go-post">阅读全文</a>
+    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/TCP%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B%E4%B8%8ETIME_WAIT/">
-        <h2 class="post-title">TCP 四次挥手：TIME_WAIT 为什么必须等 2MSL</h2>
+    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/">
+        <h2 class="post-title">连续分配三代：单一连续区、固定分区与可变分区</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -302,7 +322,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/15
         </span>
         
         
@@ -310,9 +330,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>服务器上跑一条命令，经常看到一堆 <code>TIME_WAIT</code> 状态；有时又看到一堆 <code>CLOSE_WAIT</code>，程序看起来还活着但连接全废了。</p>
-<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要”等一会儿”？</p>
-<p>这一篇把挥手过程和两个高频状态讲清楚。</p>
+            <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看”具体怎么分内存”。</p>
+<p>最早的思路很朴素：<strong>一个程序占一整块连续的内存</strong>。听起来合理，但一路走下来，人们被碎片折磨了三代。</p>
+<p>这三代是单一连续区、固定分区、可变分区，今天一次讲完，也讲清楚它们为什么最终被分页取代。</p>
             
         </div>
     </div>
@@ -326,25 +346,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/TCP%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B%E4%B8%8ETIME_WAIT/" class="go-post">阅读全文</a>
+    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/">
-        <h2 class="post-title">TCP 三次握手：为什么必须是三次</h2>
+    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/">
+        <h2 class="post-title">存储管理概述：虚拟地址、物理地址与重定位</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -352,7 +382,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/14
         </span>
         
         
@@ -360,9 +390,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>“TCP 三次握手”大概是面试里被问得最多的网络问题。</p>
-<p>但很多人只会背”SYN、SYN-ACK、ACK”，一问”为什么不能两次”就开始含糊。</p>
-<p>这一篇不只讲流程，重点讲清楚<strong>握手到底在解决什么问题</strong>——理解了这个，两次为什么不行就自然明白了。</p>
+            <p>前面几篇一直在讲”谁来跑”：进程怎么排队、怎么上 CPU。可进程要被调度，有个前提——它得先在内存里躺好。</p>
+<p>内存就一条，程序却有很多个。谁占哪一块、程序里写的地址到底指向哪儿、两个程序会不会互相踩，这些都得有人管。</p>
+<p>这一篇先把地基打牢：存储器怎么分层、虚拟地址和物理地址差在哪、地址为什么要”重定位”。</p>
             
         </div>
     </div>
@@ -376,25 +406,35 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/TCP%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B/" class="go-post">阅读全文</a>
+    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/" class="go-post">阅读全文</a>
 </div>
 
 <div class="post">
-    <a href="/2026/12/08/UDP%E5%8D%8F%E8%AE%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%AB/">
-        <h2 class="post-title">UDP：为什么 DNS、视频、游戏偏爱它</h2>
+    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/">
+        <h2 class="post-title">死锁：四个必要条件、预防与避免</h2>
     </a>
     <div class="category-and-date">
         
         <span class="category">
-            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
                 <span class="icon">
                     <i class="fa-solid fa-bookmark fa-fw"></i>
                 </span>
-                计算机网络
+                操作系统
             </a>
         </span>
         
@@ -402,7 +442,7 @@
             <span class="icon">
                 <i class="fa-solid fa-calendar fa-fw"></i>
             </span>
-            2026/12/8
+            2026/12/14
         </span>
         
         
@@ -410,9 +450,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>UDP 经常被介绍成”TCP 的简化版”、”不可靠的协议”，听起来像是个半成品。</p>
-<p>但事实是：<strong>DNS 用它、视频通话用它、在线游戏用它、HTTP&#x2F;3 也用它。</strong></p>
-<p>一个”不可靠”的协议凭什么被这么多关键场景选中？</p>
+            <p>上一篇讲调度，核心是”抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
+<p>这时候排队没用——因为每个人都攥着自己的那一半，又在等别人的那一半。谁都不肯先松手，谁也都动不了。这就是<strong>死锁</strong>。</p>
             
         </div>
     </div>
@@ -426,11 +465,21 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/08/UDP%E5%8D%8F%E8%AE%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%AB/" class="go-post">阅读全文</a>
+    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -455,7 +504,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/27">27</a>
+    <a class="page-num" href="/page/33">33</a>
     
     
     <a class="page-num" href="/page/4/">

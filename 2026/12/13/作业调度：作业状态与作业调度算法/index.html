@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>作业调度：作业状态与作业调度算法 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">作业调度：作业状态与作业调度算法</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-13
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    9 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    3.5k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇把三级调度的框架搭好了：高级调度决定谁进内存。这一篇专门拆开这一级，看它到底在挑什么、挑的时候有哪些套路。</p>
+<p>别急着觉得”作业调度”是老古董。你在服务器上跑一个批量任务、手机深夜自动备份相册，背后都是同一套取舍：先来的先干，还是短的先干？</p>
+<span id="more"></span>
+
+<h2 id="一、先把”作业”这个词说清楚"><a href="#一、先把”作业”这个词说清楚" class="headerlink" title="一、先把”作业”这个词说清楚"></a>一、先把”作业”这个词说清楚</h2><h3 id="1-1-作业不是程序"><a href="#1-1-作业不是程序" class="headerlink" title="1.1 作业不是程序"></a>1.1 作业不是程序</h3><p>程序是磁盘上的一个文件，比如 <code>a.out</code>。作业是”用户提交的一次任务”，它包含三样东西：</p>
+<ul>
+<li>程序本身，可能有好几个可执行文件</li>
+<li>要处理的数据</li>
+<li>作业说明书：说明要什么资源、跑多久、优先级多高</li>
+</ul>
+<p>打个比方：菜谱是程序，你按菜谱做一道菜并且要求”少放盐、二十分钟上桌”，这一整套才叫作业。</p>
+<h3 id="1-2-作业的四个状态"><a href="#1-2-作业的四个状态" class="headerlink" title="1.2 作业的四个状态"></a>1.2 作业的四个状态</h3><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>在哪</th>
+<th>在干什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提交</td>
+<td>正在往系统里输入</td>
+<td>数据正从键盘、网络往磁盘上传</td>
+<td>你在写点菜单</td>
+</tr>
+<tr>
+<td>后备</td>
+<td>外存的后备队列</td>
+<td>已经完整了，等着被挑进内存</td>
+<td>菜单交到后厨，等着下锅</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>内存里</td>
+<td>已变成进程，正在或等待使用 CPU</td>
+<td>菜正在锅里</td>
+</tr>
+<tr>
+<td>完成</td>
+<td>已退出</td>
+<td>结果交回用户，资源被回收</td>
+<td>菜上桌，锅洗了</td>
+</tr>
+</tbody></table>
+<p>状态之间的转换只有一条主干：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;提交&lt;br/&gt;数据正在输入&quot;] --&gt;|&quot;输入完成&quot;| B[&quot;后备&lt;br/&gt;在外存排队&quot;]
+    B --&gt;|&quot;高级调度选它&lt;br/&gt;分配资源并建立进程&quot;| C[&quot;运行&lt;br/&gt;在内存中执行&quot;]
+    C --&gt;|&quot;正常结束或异常终止&quot;| D[&quot;完成&lt;br/&gt;回收资源并输出结果&quot;]
+    B --&gt;|&quot;资源不足或被取消&quot;| E[&quot;退出&lt;br/&gt;没有真正执行&quot;]
+</code></pre>
+<p>有个细节值得注意：**”提交”和”后备”的分界线是”数据完整了没有”。** 数据还没传完就送进内存，只会白占地方。</p>
+<h2 id="二、作业调度具体做了什么"><a href="#二、作业调度具体做了什么" class="headerlink" title="二、作业调度具体做了什么"></a>二、作业调度具体做了什么</h2><p>选中一个后备作业之后，操作系统要一口气完成五件事：</p>
+<ol>
+<li><strong>分配资源</strong>：给多少内存、要不要独占打印机</li>
+<li><strong>建立进程</strong>：给作业创建一个或几个进程</li>
+<li><strong>装入内存</strong>：建页表，把程序和数据搬进去</li>
+<li><strong>记录账目</strong>：开始时间、用了多少 CPU，用来统计和计费</li>
+<li><strong>放行</strong>：进程进入就绪队列，等低级调度挑它上 CPU</li>
+</ol>
+<p>这五步走完，作业调度的工作就结束了，后面它不管了——<strong>后面是进程调度的事</strong>。这也是三级调度分工清楚的地方：一级只管一次，不反复插手。</p>
+<p>而且每一步都很贵：建页表、读磁盘、等 I&#x2F;O，开销是毫秒到几十毫秒级别的。所以它的节奏通常是”几秒甚至几分钟一次”，不会跟着 CPU 换人的节奏走。</p>
+<h3 id="2-1-它追求什么"><a href="#2-1-它追求什么" class="headerlink" title="2.1 它追求什么"></a>2.1 它追求什么</h3><ul>
+<li><strong>高吞吐量</strong>：单位时间完成的作业数尽量多，办法是多照顾短作业</li>
+<li><strong>低周转时间</strong>：每个作业从提交到完成尽量快，办法是别让谁等太久</li>
+</ul>
+<p>这两个目标在大方向上一致，细节上会冲突。优先跑短作业能让吞吐量上去，可长作业可能一直排不上；严格按顺序谁都别插队，公平了，平均周转时间却变长。</p>
+<p>还有个现实约束：<strong>内存有限</strong>。装不下就进不来，所以”内存里同时放几道作业”（多道程序度）本身就是个权衡参数。放太少浪费资源，放太多互相挤，缺页频繁。</p>
+<h2 id="三、四种经典算法"><a href="#三、四种经典算法" class="headerlink" title="三、四种经典算法"></a>三、四种经典算法</h2><h3 id="3-1-先来先服务（FCFS）"><a href="#3-1-先来先服务（FCFS）" class="headerlink" title="3.1 先来先服务（FCFS）"></a>3.1 先来先服务（FCFS）</h3><p><strong>规则</strong>：按进入后备队列的先后顺序，谁先来谁先跑。</p>
+<p>优点绝对简单、绝对公平，不会有人饿死。缺点也很明显：<strong>短作业吃大亏</strong>。</p>
+<p>因为它可能排在某个跑了很久的大作业后面，自己只需要 2 秒，却得陪着等 10 秒。类比超市只有一个收银台，前面的人推着满满一车，你手里只有一瓶水。</p>
+<h3 id="3-2-短作业优先（SJF）"><a href="#3-2-短作业优先（SJF）" class="headerlink" title="3.2 短作业优先（SJF）"></a>3.2 短作业优先（SJF）</h3><p><strong>规则</strong>：每次挑运行时间最短的那个作业。</p>
+<p>可以证明，在作业同时到达的情况下，SJF 的<strong>平均周转时间最短</strong>，是理论最优。</p>
+<p>但它有两个毛病。一是长作业可能一直排不上，被<strong>饿死</strong>；二是<strong>必须提前知道运行时间</strong>，而这件事现实中做不到——谁能准确知道一个程序要跑多久？用户填的数字往往是拍脑袋写的。</p>
+<p>类比食堂让”只打一个菜的人”先来，本来挺好，但如果大家都虚报”我只打一个菜”，规则就废了。</p>
+<h3 id="3-3-高响应比优先（HRRN）"><a href="#3-3-高响应比优先（HRRN）" class="headerlink" title="3.3 高响应比优先（HRRN）"></a>3.3 高响应比优先（HRRN）</h3><p><strong>规则</strong>：每次挑”响应比”最高的那个。</p>
+<p>$$\text{响应比} &#x3D; \frac{\text{等待时间} + \text{要求服务时间}}{\text{要求服务时间}} &#x3D; 1 + \frac{\text{等待时间}}{\text{要求服务时间}}$$</p>
+<p>这个公式妙在两点：</p>
+<ul>
+<li>作业越短，分母越小，响应比越大，<strong>照顾了短作业</strong></li>
+<li>等得越久，分子越大，响应比也越大，<strong>长作业等久了会翻身</strong></li>
+</ul>
+<p>所以它同时治好了 SJF 的两个毛病：长作业不会饿死，因为等够久就一定赢；也不再那么依赖”运行时间猜得准不准”，猜错了，等待时间一长还是会修正回来。</p>
+<p>代价是每次挑选都要把所有候选作业的响应比算一遍，开销比 FCFS 大得多。</p>
+<h3 id="3-4-优先级调度"><a href="#3-4-优先级调度" class="headerlink" title="3.4 优先级调度"></a>3.4 优先级调度</h3><p><strong>规则</strong>：给每个作业一个优先级，高的先跑。优先级可以静态给（创建时定死），也可以动态调整（等得越久越高，本质就是 HRRN 的思路）。</p>
+<p>常见的给法：系统作业高于用户作业，交互型高于后台批处理，紧迫的高于不紧迫的。</p>
+<p>问题还是老问题：如果一直有高优先级作业进来，低优先级的永远等不到，这也是<strong>饥饿</strong>。解法叫<strong>老化</strong>——等得越久，优先级慢慢往上加。</p>
+<h2 id="四、拿四个作业算一遍"><a href="#四、拿四个作业算一遍" class="headerlink" title="四、拿四个作业算一遍"></a>四、拿四个作业算一遍</h2><p>假设四个作业陆续到达（单位：秒）：J1 在 0 时刻到达、需要 3 秒；J2 在 1 时刻到达、需要 9 秒；J3 在 2 时刻到达、需要 2 秒；J4 在 2 时刻到达、需要 5 秒。</p>
+<h3 id="4-1-先来先服务的结果"><a href="#4-1-先来先服务的结果" class="headerlink" title="4.1 先来先服务的结果"></a>4.1 先来先服务的结果</h3><p>按到达顺序 J1 → J2 → J3 → J4 依次执行：J1 跑 0 到 3，J2 跑 3 到 12，J3 跑 12 到 14，J4 跑 14 到 19。</p>
+<table>
+<thead>
+<tr>
+<th>作业</th>
+<th>完成时刻</th>
+<th>周转时间</th>
+<th>带权周转时间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J1</td>
+<td>3</td>
+<td>3 − 0 &#x3D; 3</td>
+<td>3 ÷ 3 &#x3D; 1.00</td>
+</tr>
+<tr>
+<td>J2</td>
+<td>12</td>
+<td>12 − 1 &#x3D; 11</td>
+<td>11 ÷ 9 ≈ 1.22</td>
+</tr>
+<tr>
+<td>J3</td>
+<td>14</td>
+<td>14 − 2 &#x3D; 12</td>
+<td>12 ÷ 2 &#x3D; 6.00</td>
+</tr>
+<tr>
+<td>J4</td>
+<td>19</td>
+<td>19 − 2 &#x3D; 17</td>
+<td>17 ÷ 5 &#x3D; 3.40</td>
+</tr>
+</tbody></table>
+<ul>
+<li>平均周转时间 &#x3D; (3 + 11 + 12 + 17) ÷ 4 &#x3D; <strong>10.75</strong></li>
+<li>平均带权周转时间 &#x3D; (1.00 + 1.22 + 6.00 + 3.40) ÷ 4 ≈ <strong>2.91</strong></li>
+</ul>
+<p>看 J3：它只要 2 秒，却等了 10 秒，被拖成 6 倍。这就是 FCFS 的典型毛病。</p>
+<h3 id="4-2-短作业优先的结果"><a href="#4-2-短作业优先的结果" class="headerlink" title="4.2 短作业优先的结果"></a>4.2 短作业优先的结果</h3><p>按 SJF 一步步推：</p>
+<ul>
+<li>t &#x3D; 0：只有 J1 到了，只能跑 J1，0 到 3</li>
+<li>t &#x3D; 3：J2 需要 9、J3 需要 2、J4 需要 5，挑最短的 J3，3 到 5</li>
+<li>t &#x3D; 5：剩下 J2(9) 和 J4(5)，挑 J4，5 到 10</li>
+<li>t &#x3D; 10：只剩 J2，10 到 19</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>作业</th>
+<th>完成时刻</th>
+<th>周转时间</th>
+<th>带权周转时间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J1</td>
+<td>3</td>
+<td>3 − 0 &#x3D; 3</td>
+<td>3 ÷ 3 &#x3D; 1.00</td>
+</tr>
+<tr>
+<td>J3</td>
+<td>5</td>
+<td>5 − 2 &#x3D; 3</td>
+<td>3 ÷ 2 &#x3D; 1.50</td>
+</tr>
+<tr>
+<td>J4</td>
+<td>10</td>
+<td>10 − 2 &#x3D; 8</td>
+<td>8 ÷ 5 &#x3D; 1.60</td>
+</tr>
+<tr>
+<td>J2</td>
+<td>19</td>
+<td>19 − 1 &#x3D; 18</td>
+<td>18 ÷ 9 &#x3D; 2.00</td>
+</tr>
+</tbody></table>
+<ul>
+<li>平均周转时间 &#x3D; (3 + 3 + 8 + 18) ÷ 4 &#x3D; <strong>8.00</strong></li>
+<li>平均带权周转时间 &#x3D; (1.00 + 1.50 + 1.60 + 2.00) ÷ 4 ≈ <strong>1.53</strong></li>
+</ul>
+<p>和 FCFS 比：平均周转 10.75 → 8.00，平均带权 2.91 → 1.53，几乎是腰斩。</p>
+<p>但代价也看得见：J2 的周转时间从 11 涨到了 <strong>18</strong>。短作业爽了，长作业被推后了。这就是 SJF 会饿死长作业的实锤。</p>
+<h3 id="4-3-高响应比优先会怎么选"><a href="#4-3-高响应比优先会怎么选" class="headerlink" title="4.3 高响应比优先会怎么选"></a>4.3 高响应比优先会怎么选</h3><p>同样的题，用响应比重新决策两个关键时刻。</p>
+<p>t &#x3D; 3 时，三个候选：J2 等待 2，(2 + 9) ÷ 9 ≈ 1.22；J3 等待 1，(1 + 2) ÷ 2 &#x3D; 1.50；J4 等待 1，(1 + 5) ÷ 5 &#x3D; 1.20。J3 最高，选 J3，和 SJF 一样。</p>
+<p>t &#x3D; 5 时，两个候选：J2 等待 4，(4 + 9) ÷ 9 ≈ 1.44；J4 等待 3，(3 + 5) ÷ 5 &#x3D; 1.60。J4 更高，选 J4，也和 SJF 一样。所以这道题里 HRRN 和 SJF 结果相同，平均周转也是 <strong>8.00</strong>。</p>
+<p>那 HRRN 的意义在哪？把条件改一下：如果 J4 需要 9 秒而不是 5 秒，那么 t &#x3D; 5 时它的响应比变成 (3 + 9) ÷ 9 &#x3D; 1.33，低于 J2 的 1.44，这时就轮到 J2 了。</p>
+<p><strong>会变的，才叫”兼顾”。</strong> SJF 永远只看谁短，HRRN 会看谁等得久，这就是区别。</p>
+<h3 id="4-4-顺序对比"><a href="#4-4-顺序对比" class="headerlink" title="4.4 顺序对比"></a>4.4 顺序对比</h3><pre><code class="mermaid">gantt
+    title 四个作业的两种执行顺序
+    dateFormat X
+    axisFormat %s
+    section FCFS
+    J1 :a1, 0, 3
+    J2 :a2, 3, 12
+    J3 :a3, 12, 14
+    J4 :a4, 14, 19
+    section SJF
+    J1 :b1, 0, 3
+    J3 :b3, 3, 5
+    J4 :b4, 5, 10
+    J2 :b2, 10, 19
+</code></pre>
+<p>横条的长短就是作业的运行时间。SJF 把两根短条提前了，长条被推到后面——总时间一样，但平均每个人等的时间短了很多。</p>
+<h3 id="4-5-四种算法怎么选"><a href="#4-5-四种算法怎么选" class="headerlink" title="4.5 四种算法怎么选"></a>4.5 四种算法怎么选</h3><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>看什么</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FCFS</td>
+<td>到达顺序</td>
+<td>最简单、绝对公平、不会饥饿</td>
+<td>短作业吃亏，平均周转差</td>
+</tr>
+<tr>
+<td>SJF</td>
+<td>运行时间</td>
+<td>平均周转时间理论最优</td>
+<td>长作业饥饿，要预知运行时间</td>
+</tr>
+<tr>
+<td>HRRN</td>
+<td>响应比</td>
+<td>长短兼顾，能防饥饿</td>
+<td>每次都要算，开销大</td>
+</tr>
+<tr>
+<td>优先级</td>
+<td>优先级数值</td>
+<td>能表达”急事优先”</td>
+<td>低优先级饥饿，需要老化</td>
+</tr>
+</tbody></table>
+<h2 id="五、现实里这些算法长什么样"><a href="#五、现实里这些算法长什么样" class="headerlink" title="五、现实里这些算法长什么样"></a>五、现实里这些算法长什么样</h2><p>纯理论的作业调度在个人电脑上已经很少见了，但它的影子到处都是：</p>
+<ul>
+<li>服务器上的任务队列（如 Slurm、K8s 的排队机制）：优先级加回填，本质是 SJF 加防饥饿</li>
+<li>打印机的任务队列：FCFS，谁先发谁先打，简单够用</li>
+<li>数据库的查询排队：按代价估算排序，和 SJF 是同一个逻辑</li>
+<li>手机夜间自动备份、系统更新：低优先级，只在空闲时执行，典型的”别抢前台”</li>
+</ul>
+<p>你会发现一个规律：<strong>真正在用的系统很少死守一种算法，都是”主算法 + 防饥饿 + 忙闲判断”的组合。</strong></p>
+<h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><ol>
+<li>作业是”用户提交的一次任务”，包含程序、数据和说明书，不等于程序文件</li>
+<li>作业有四个状态：提交、后备、运行、完成，分界线是”数据是否完整””是否分配到了资源”</li>
+<li>作业调度做五件事：选作业、分资源、建进程、装入内存、放行，开销大所以频率低</li>
+<li>它的目标是吞吐量和周转时间，同时受内存容量限制</li>
+<li>FCFS 简单但坑短作业；SJF 最优但会饿死长作业；HRRN 用响应比兼顾；优先级调度灵活但也要防饥饿</li>
+<li>算例里 FCFS 平均周转 10.75，SJF 只有 8.00，但长作业 J2 从 11 被推到 18——没有免费的最优</li>
+</ol>
+<p>作业被选进内存、变成进程之后，接下来就是最频繁的那一级：进程调度。它要在毫秒级做决定，还要对付”时间片””优先级””实时”这些更麻烦的需求。</p>
+<p>下一篇：<a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/" title="进程调度：调度方式与经典算法">进程调度：调度方式与经典算法</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">进程调度：调度方式与经典算法</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/13/%E8%B0%83%E5%BA%A6%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%89%E7%BA%A7%E8%B0%83%E5%BA%A6%E4%B8%8E%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">调度是什么：三级调度与性能指标</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

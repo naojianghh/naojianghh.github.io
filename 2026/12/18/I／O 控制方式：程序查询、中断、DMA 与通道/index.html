@@ -1,0 +1,999 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>I/O 控制方式：程序查询、中断、DMA 与通道 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+            </div>
+            
+            <h1 class="post-title">I/O 控制方式：程序查询、中断、DMA 与通道</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    15 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    5.8k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Linux/" style="color: #00bcd4">#Linux</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">#操作系统</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>上一篇讲的是”设备怎么分到手”：进程拿着逻辑设备名，系统一路查表，最后占了设备、控制器、通道，层层都记上了账。</p>
+<p>可分到手只是拿到了使用权，真正干活时还有个大问题：<strong>CPU 怎么把数据交给设备，又怎么把数据从设备取回来？</strong></p>
+<p>CPU 一秒钟能跑几十亿条指令，机械硬盘一次读写要几毫秒。这几毫秒里让 CPU 干等着，等于让大厨站在门口等外卖。这一篇就讲这四种”等法”，从最笨的等到最聪明的。</p>
+<span id="more"></span>
+
+<h2 id="一、核心矛盾：一个快，一个慢"><a href="#一、核心矛盾：一个快，一个慢" class="headerlink" title="一、核心矛盾：一个快，一个慢"></a>一、核心矛盾：一个快，一个慢</h2><p>先把矛盾的量级摆出来：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>速度</th>
+<th>打个比方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td>每秒几十亿条指令</td>
+<td>切菜一秒几十刀的大厨</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>纳秒级</td>
+<td>手边的调料架</td>
+</tr>
+<tr>
+<td>固态硬盘</td>
+<td>微秒级</td>
+<td>隔壁冰箱</td>
+</tr>
+<tr>
+<td>机械硬盘</td>
+<td>毫秒级</td>
+<td>楼下仓库</td>
+</tr>
+<tr>
+<td>键盘</td>
+<td>人手的速度</td>
+<td>客人慢慢点菜</td>
+</tr>
+</tbody></table>
+<p>如果 CPU 亲自一个字节一个字节地从设备搬到内存，那么搬 1MB 数据，硬盘只需要几十毫秒，CPU 却要花掉远超这个的时间在”搬”上，还什么都干不了。</p>
+<p>所以四种 I&#x2F;O 控制方式，本质上是在回答同一个问题：</p>
+<blockquote>
+<p><strong>传输数据这件事，CPU 到底要参与多深？</strong></p>
+</blockquote>
+<p>参与的深度从深到浅：全程陪着（程序查询）→ 每个字节陪一下（中断）→ 只在开始和结束露个面（DMA）→ 连开始都不用管那么细（通道）。</p>
+<h2 id="二、程序查询方式：死等"><a href="#二、程序查询方式：死等" class="headerlink" title="二、程序查询方式：死等"></a>二、程序查询方式：死等</h2><h3 id="2-1-怎么工作"><a href="#2-1-怎么工作" class="headerlink" title="2.1 怎么工作"></a>2.1 怎么工作</h3><p>设备上有一组寄存器，其中一个是<strong>状态寄存器</strong>，里面有一位叫”完成位”（或者”忙位”）。设备干完一件事，硬件会自动把这一位置 1。</p>
+<p>程序查询方式就是：<strong>CPU 不停地去读这个状态寄存器，看那一位变了没有。</strong> 变了就读数据，没变就再读，如此循环。</p>
+<p>这个循环有个专门的名字：<strong>忙等待</strong>（busy waiting），也叫轮询（polling）。</p>
+<h3 id="2-2-流程图"><a href="#2-2-流程图" class="headerlink" title="2.2 流程图"></a>2.2 流程图</h3><pre><code class="mermaid">flowchart TD
+    A[&quot;CPU 向设备写命令字&lt;br/&gt;启动设备&quot;] --&gt; B[&quot;读状态寄存器&quot;]
+    B --&gt; C&#123;&quot;完成位是 1 吗&quot;&#125;
+    C --&gt;|&quot;不是，设备还没准备好&quot;| B
+    C --&gt;|&quot;是，数据就绪&quot;| D[&quot;从数据寄存器取一个字节&lt;br/&gt;写进内存&quot;]
+    D --&gt; E&#123;&quot;还有数据要传吗&quot;&#125;
+    E --&gt;|&quot;有&quot;| B
+    E --&gt;|&quot;没有了&quot;| F[&quot;CPU 回去干别的活&quot;]
+</code></pre>
+<p>图里那个从 <code>C</code> 回到 <code>B</code> 的箭头就是问题所在：<strong>CPU 原地打转，一步也走不开。</strong></p>
+<h3 id="2-3-伪代码长什么样"><a href="#2-3-伪代码长什么样" class="headerlink" title="2.3 伪代码长什么样"></a>2.3 伪代码长什么样</h3><pre><code class="c">// 假设 0x3F8 是状态端口，0x3F9 是数据端口
+for (i = 0; i &lt; len; i++) &#123;
+    // 第一位是&quot;数据就绪&quot;，为 0 就一直转
+    while ((inb(0x3F8) &amp; 0x01) == 0) &#123;
+        ;   // 空循环，什么都不干，纯粹浪费 CPU
+    &#125;
+    buf[i] = inb(0x3F9);   // 取走这一个字节
+&#125;
+</code></pre>
+<p>这段代码里那个 <code>while</code> 循环，跑一遍可能只要几个时钟周期，但设备准备一个字节要好几百微秒。也就是说，<strong>CPU 为了等这一个字节，把这个循环跑了几万遍。</strong></p>
+<h3 id="2-4-优缺点"><a href="#2-4-优缺点" class="headerlink" title="2.4 优缺点"></a>2.4 优缺点</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>优点</td>
+<td>实现最简单，不需要中断硬件，不需要 DMA 控制器</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>时序完全可控，不会被打断，适合极简单的嵌入式场景</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>CPU 全程忙等，等待期间利用率接近 0</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>无法预知设备什么时候就绪，只能猜（下次该多久再查一次）</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>设备越多，CPU 越忙，完全没法同时管多台设备</td>
+</tr>
+</tbody></table>
+<p>判断”多久查一次”本身也是个难题：查得太勤，纯浪费；查得太稀，设备早就准备好了你还不知道，反而变慢。</p>
+<h3 id="2-5-它还没死"><a href="#2-5-它还没死" class="headerlink" title="2.5 它还没死"></a>2.5 它还没死</h3><p>别看它笨，程序查询至今还在用：</p>
+<ul>
+<li><strong>系统刚上电、中断还没配置好</strong>的时候，只能用轮询</li>
+<li><strong>等待时间极短的场合</strong>，比如读一个几乎立刻就能返回的板载寄存器，配中断的开销比轮询还大</li>
+<li><strong>极低成本的单片机</strong>，省掉中断控制器能省几毛钱</li>
+</ul>
+<p>这里有个通用的工程直觉：<strong>如果预计等待时间比”切换过去再切换回来”的开销还短，那就别切换，直接等。</strong></p>
+<h2 id="三、中断驱动方式：干完叫我"><a href="#三、中断驱动方式：干完叫我" class="headerlink" title="三、中断驱动方式：干完叫我"></a>三、中断驱动方式：干完叫我</h2><h3 id="3-1-换个思路"><a href="#3-1-换个思路" class="headerlink" title="3.1 换个思路"></a>3.1 换个思路</h3><p>既然干等很傻，那就约定一个信号：<strong>设备准备好了，主动”敲一下” CPU。</strong> 这个”敲一下”就是<strong>中断</strong>。</p>
+<p>CPU 发完启动命令就回去执行别的进程，完全不管这台设备。等设备把数据准备好了，硬件拉一根中断线，CPU 在两条指令之间检查到这个信号，就暂停当前工作，跳到中断处理程序去把数据取走，取完再回来接着干。</p>
+<h3 id="3-2-完整时序"><a href="#3-2-完整时序" class="headerlink" title="3.2 完整时序"></a>3.2 完整时序</h3><pre><code class="mermaid">sequenceDiagram
+    participant CPU
+    participant DEV as 设备控制器
+    participant MEM as 内存
+    CPU-&gt;&gt;DEV: 写命令字，启动设备
+    Note over CPU: 立刻返回，去跑别的进程
+    CPU-&gt;&gt;CPU: 继续执行其他任务
+    DEV-&gt;&gt;DEV: 设备准备数据
+    DEV-&gt;&gt;CPU: 发出中断请求
+    CPU-&gt;&gt;CPU: 保存现场，进入内核
+    CPU-&gt;&gt;DEV: 读状态，判断是哪台设备
+    CPU-&gt;&gt;DEV: 从数据寄存器读走数据
+    CPU-&gt;&gt;MEM: 写进内存缓冲区
+    CPU-&gt;&gt;CPU: 恢复现场，回到被打断的地方
+</code></pre>
+<p>注意这里的关键变化：<strong>CPU 和设备在时间上重叠了。</strong> CPU 在跑别的进程的那段时间，设备正在自己干活。这就是中断相对轮询最大的价值——<strong>并行</strong>。</p>
+<h3 id="3-3-但中断不是免费的"><a href="#3-3-但中断不是免费的" class="headerlink" title="3.3 但中断不是免费的"></a>3.3 但中断不是免费的</h3><p>中断有开销，而且开销不小。一次中断大致要做这些事：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>干什么</th>
+<th>大致代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬件保存现场</td>
+<td>把 PC、标志寄存器压栈</td>
+<td>几个周期，很快</td>
+</tr>
+<tr>
+<td>进入内核</td>
+<td>切换到内核栈、切换特权级</td>
+<td>几十个周期</td>
+</tr>
+<tr>
+<td>识别中断源</td>
+<td>读中断控制器，判断是哪个设备</td>
+<td>几十个周期</td>
+</tr>
+<tr>
+<td>保存更多寄存器</td>
+<td>编译器生成的保护代码</td>
+<td>几十条指令</td>
+</tr>
+<tr>
+<td>真正的处理</td>
+<td>读数据、写内存、清中断标志</td>
+<td>若干指令</td>
+</tr>
+<tr>
+<td>恢复现场</td>
+<td>弹栈、返回、恢复特权级</td>
+<td>几十条指令</td>
+</tr>
+</tbody></table>
+<p>一次中断，轻松几百到上千条指令。这本身不算什么——<strong>问题在于频次</strong>。</p>
+<h3 id="3-4-算一笔账"><a href="#3-4-算一笔账" class="headerlink" title="3.4 算一笔账"></a>3.4 算一笔账</h3><p>假设用中断方式读硬盘，而且<strong>每传一个字节中断一次</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值（假设）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每次中断处理</td>
+<td>约 1000 条指令</td>
+</tr>
+<tr>
+<td>传输 4KB 数据</td>
+<td>4096 次中断</td>
+</tr>
+<tr>
+<td>光中断处理就要</td>
+<td>约 400 万条指令</td>
+</tr>
+<tr>
+<td>CPU 每秒 20 亿条指令</td>
+<td>约 2 毫秒全花在中断上</td>
+</tr>
+<tr>
+<td>硬盘传 4KB 本身要</td>
+<td>不到 1 毫秒</td>
+</tr>
+</tbody></table>
+<p>结论很清楚：<strong>光是处理中断的开销，就是数据传输本身的好几倍。</strong> CPU 的时间几乎全花在”进门出门”上，真正搬数据的活没干多少。</p>
+<p>这就是中断方式的死穴：<strong>它减少了”等待”，但没有减少”干预次数”。</strong> 每传一个字节，CPU 还是得亲自跑一趟。</p>
+<h3 id="3-5-中断适合什么"><a href="#3-5-中断适合什么" class="headerlink" title="3.5 中断适合什么"></a>3.5 中断适合什么</h3><table>
+<thead>
+<tr>
+<th>适合</th>
+<th>不适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>低速设备：键盘、鼠标、触摸屏</td>
+<td>高速大块传输：硬盘、网卡</td>
+</tr>
+<tr>
+<td>事件型设备：数据什么时候来不确定</td>
+<td>连续数据流：音频采集、视频采集</td>
+</tr>
+<tr>
+<td>传输量小：一次几个字节</td>
+<td>传输量大：一次几 MB</td>
+</tr>
+</tbody></table>
+<p>你敲一下键盘，产生一个中断，传一个字节，完全合理。让硬盘这么干就荒唐了。</p>
+<h2 id="四、DMA-方式：让硬件自己搬"><a href="#四、DMA-方式：让硬件自己搬" class="headerlink" title="四、DMA 方式：让硬件自己搬"></a>四、DMA 方式：让硬件自己搬</h2><h3 id="4-1-核心思路"><a href="#4-1-核心思路" class="headerlink" title="4.1 核心思路"></a>4.1 核心思路</h3><p>中断方式的问题是”每传一个字节 CPU 都要跑一趟”。那就再退一步：<strong>干脆别让 CPU 搬数据了，找个专门搬数据的小工。</strong></p>
+<p>这个小工叫 <strong>DMA 控制器</strong>（DMAC，Direct Memory Access Controller）。它挂在内存总线上，能在设备和内存之间直接搬数据，全程不需要 CPU 插手。</p>
+<p>CPU 只需要做三件事：<strong>开头交代任务、中间什么都不管、结束收个尾。</strong></p>
+<h3 id="4-2-三个阶段"><a href="#4-2-三个阶段" class="headerlink" title="4.2 三个阶段"></a>4.2 三个阶段</h3><p><strong>第一阶段：预处理</strong></p>
+<p>CPU 把这次传输的参数写进 DMA 控制器的几个寄存器：</p>
+<table>
+<thead>
+<tr>
+<th>寄存器</th>
+<th>写什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存地址寄存器 MAR</td>
+<td>数据要放到内存的哪个地址</td>
+</tr>
+<tr>
+<td>传送计数寄存器 DC</td>
+<td>一共要传多少个字节</td>
+</tr>
+<tr>
+<td>设备地址寄存器</td>
+<td>从哪台设备搬</td>
+</tr>
+<tr>
+<td>控制寄存器</td>
+<td>传输方向（读还是写）、每次搬几个字节、是否循环</td>
+</tr>
+</tbody></table>
+<p>写完，CPU 说一句”开始”，然后就走人了。</p>
+<p><strong>第二阶段：数据传送</strong></p>
+<p>DMA 控制器接管总线，开始一个字节（或一个字）一个字节地搬：</p>
+<ol>
+<li>向设备要一个数据</li>
+<li>把数据写到 MAR 指向的内存地址</li>
+<li>MAR 加一，DC 减一</li>
+<li>检查 DC 是不是 0，不是就回到第 1 步</li>
+</ol>
+<p>整个过程 CPU <strong>完全不参与</strong>。它继续跑自己的进程，根本不知道 DMA 在背后搬东西。</p>
+<p><strong>第三阶段：后处理</strong></p>
+<p>DC 减到 0，DMA 控制器发一个中断：”搬完了。” CPU 响应中断，做几件事：校验数据对不对、把这块内存标记为可用、唤醒等着这份数据的进程。</p>
+<p><strong>4096 次中断变成 1 次中断，这就是 DMA 的威力。</strong></p>
+<h3 id="4-3-时序对比"><a href="#4-3-时序对比" class="headerlink" title="4.3 时序对比"></a>4.3 时序对比</h3><pre><code class="mermaid">sequenceDiagram
+    participant CPU
+    participant DMA as DMA 控制器
+    participant DEV as 设备
+    participant MEM as 内存
+    CPU-&gt;&gt;DMA: 设置 MAR、DC、方向
+    CPU-&gt;&gt;DEV: 启动设备
+    CPU-&gt;&gt;DMA: 启动 DMA
+    Note over CPU: CPU 走开，去跑别的进程
+    loop 每一个字节，CPU 全程不参与
+        DMA-&gt;&gt;DEV: 请求一个数据
+        DEV--&gt;&gt;DMA: 送来数据
+        DMA-&gt;&gt;MEM: 直接写入内存
+        DMA-&gt;&gt;DMA: MAR 加一，DC 减一
+    end
+    DMA-&gt;&gt;CPU: DC 归零，发中断
+    CPU-&gt;&gt;CPU: 校验数据，唤醒进程
+</code></pre>
+<h3 id="4-4-和中断方式的本质区别"><a href="#4-4-和中断方式的本质区别" class="headerlink" title="4.4 和中断方式的本质区别"></a>4.4 和中断方式的本质区别</h3><p>很多人以为 DMA 只是”更快的中断”，其实两者差的是<strong>两件根本不同的事</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>中断驱动</th>
+<th>DMA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁在搬数据</td>
+<td>CPU 亲自搬</td>
+<td>DMA 控制器搬</td>
+</tr>
+<tr>
+<td>传输粒度</td>
+<td>一个字节或一个字</td>
+<td>一整个数据块</td>
+</tr>
+<tr>
+<td>CPU 干预频率</td>
+<td>每个字节一次</td>
+<td>每个数据块一次</td>
+</tr>
+<tr>
+<td>CPU 与传输的关系</td>
+<td>参与每一次</td>
+<td>只参与开头和结尾</td>
+</tr>
+<tr>
+<td>数据经过哪</td>
+<td>设备 → CPU 寄存器 → 内存</td>
+<td>设备 → 内存，不经过 CPU</td>
+</tr>
+<tr>
+<td>硬件成本</td>
+<td>需要中断控制器</td>
+<td>还要额外一个 DMA 控制器</td>
+</tr>
+</tbody></table>
+<p>最能说明问题的是那一行”数据经过哪”：<strong>中断方式的数据必须流经 CPU 的寄存器，DMA 方式的数据绕着 CPU 走。</strong> 所以 DMA 不只是省了指令，还省了两次总线传输。</p>
+<h3 id="4-5-代价：抢总线"><a href="#4-5-代价：抢总线" class="headerlink" title="4.5 代价：抢总线"></a>4.5 代价：抢总线</h3><p>DMA 控制器搬数据要用内存总线，CPU 取指令、读写内存也要用内存总线。一条总线，两个人抢。</p>
+<p>解决办法叫<strong>周期挪用</strong>（cycle stealing）：DMA 每次只”偷”一个总线周期，偷完立刻还给 CPU。因为 DMA 只在有数据要搬时才抢，而且一次只抢一两个周期，CPU 感觉不到明显的变慢。</p>
+<p>但如果 DMA 占用的带宽太大（比如显卡满负荷刷屏），CPU 访问内存确实会变慢。这就是为什么高性能系统要给内存做多通道、提高总线带宽。</p>
+<h3 id="4-6-DMA-也不是终点"><a href="#4-6-DMA-也不是终点" class="headerlink" title="4.6 DMA 也不是终点"></a>4.6 DMA 也不是终点</h3><p>DMA 有个局限：<strong>一个 DMA 控制器通常只管一块或几块设备，而且一次只能处理一个传输任务。</strong> 如果系统里有几十台设备同时要传数据，CPU 还是得为每一台分别设置参数、分别响应中断。</p>
+<p>而且 DMA 控制器只会”搬”，不会”想”——它不能自己判断该搬哪块、搬完该干什么。要做更复杂的事，就得把”判断”也外包出去。</p>
+<h2 id="五、通道方式：请一个专职的-I-O-管家"><a href="#五、通道方式：请一个专职的-I-O-管家" class="headerlink" title="五、通道方式：请一个专职的 I&#x2F;O 管家"></a>五、通道方式：请一个专职的 I&#x2F;O 管家</h2><h3 id="5-1-思路再进一步"><a href="#5-1-思路再进一步" class="headerlink" title="5.1 思路再进一步"></a>5.1 思路再进一步</h3><p>既然 CPU 连”设置参数、逐个启动”都嫌烦，那就再雇一个人：<strong>通道</strong>（Channel），也叫 <strong>I&#x2F;O 处理机</strong>。</p>
+<p>通道是一个<strong>简化版的处理器</strong>：它有自己的指令系统（叫通道指令），能执行一段存在内存里的<strong>通道程序</strong>，能同时控制好几台设备。</p>
+<p>CPU 只需要在内存里写好一段通道程序，然后跟通道说一句”照这个执行”，就可以彻底不管了。</p>
+<h3 id="5-2-通道程序长什么样"><a href="#5-2-通道程序长什么样" class="headerlink" title="5.2 通道程序长什么样"></a>5.2 通道程序长什么样</h3><p>通道指令（也叫通道命令字 CCW）比 CPU 指令简单得多，一条大致包含：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>操作码</td>
+<td>读、写、控制、转移</td>
+</tr>
+<tr>
+<td>内存地址</td>
+<td>数据放在内存哪</td>
+</tr>
+<tr>
+<td>计数</td>
+<td>这次传多少字节</td>
+</tr>
+<tr>
+<td>结束标志</td>
+<td>这条执行完，是继续下一条还是发中断</td>
+</tr>
+</tbody></table>
+<p>一段典型的通道程序大概是这个意思：</p>
+<pre><code>CCW1: 读 磁盘0 的第 100 号柱面 → 内存 0x1000，传 4096 字节
+CCW2: 读 磁盘0 的第 101 号柱面 → 内存 0x2000，传 4096 字节
+CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本条结束后发中断
+</code></pre>
+<p>CPU 把这三条写进内存，把起始地址告诉通道，然后就走人。通道自己去逐条执行，全做完才发一次中断。</p>
+<h3 id="5-3-三种通道"><a href="#5-3-三种通道" class="headerlink" title="5.3 三种通道"></a>5.3 三种通道</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>怎么工作</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字节多路通道</td>
+<td>多个低速设备分时复用，每次为一个设备传一个字节</td>
+<td>一堆终端、打印机</td>
+</tr>
+<tr>
+<td>数组选择通道</td>
+<td>一次只为一台设备服务，但一次传一整块</td>
+<td>高速磁盘，但设备之间不能并行</td>
+</tr>
+<tr>
+<td>数组多路通道</td>
+<td>分时交替为多台高速设备服务，每次传一块</td>
+<td>多块磁盘，兼顾速度和并行</td>
+</tr>
+</tbody></table>
+<p>名字不好记，抓住区别就行：**”字节多路”是按字节轮着来，”数组选择”是整块独占，”数组多路”是整块轮着来。**</p>
+<h3 id="5-4-通道和-DMA-差在哪"><a href="#5-4-通道和-DMA-差在哪" class="headerlink" title="5.4 通道和 DMA 差在哪"></a>5.4 通道和 DMA 差在哪</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>DMA</th>
+<th>通道</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>一个数据搬运工</td>
+<td>一个简化的小处理器</td>
+</tr>
+<tr>
+<td>能不能执行程序</td>
+<td>不能，只能搬</td>
+<td>能，能执行通道程序</td>
+</tr>
+<tr>
+<td>一次能管几台设备</td>
+<td>一般一台或少数几台</td>
+<td>多台</td>
+</tr>
+<tr>
+<td>完成后的动作</td>
+<td>只会发中断</td>
+<td>能执行下一条指令、能条件转移</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>低</td>
+<td>高，需要独立硬件</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>个人电脑、手机</td>
+<td>大型机、高端服务器</td>
+</tr>
+</tbody></table>
+<p>一句话：<strong>DMA 是”你告诉它搬什么，它就搬什么”；通道是”你给它一个任务清单，它自己按清单干完”。</strong></p>
+<h3 id="5-5-个人电脑上没有”通道”"><a href="#5-5-个人电脑上没有”通道”" class="headerlink" title="5.5 个人电脑上没有”通道”"></a>5.5 个人电脑上没有”通道”</h3><p>严格意义上的通道是大型机的产物，PC 上几乎见不到。但<strong>同样的思想以别的名字存在着</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>现代硬件</th>
+<th>借用了通道的什么思想</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NVMe 固态硬盘</td>
+<td>主机在内存里排一圈”提交队列”，硬盘自己取命令、自己执行、写”完成队列”</td>
+</tr>
+<tr>
+<td>显卡的命令队列</td>
+<td>CPU 写一串渲染命令，GPU 自己逐条执行</td>
+</tr>
+<tr>
+<td>网卡的多队列</td>
+<td>每个 CPU 核一个队列，硬件自己分发</td>
+</tr>
+</tbody></table>
+<p>它们都不是”通道”，但都在做同一件事：<strong>把一串任务交给硬件，让硬件自己去跑，CPU 只在最后处理结果。</strong></p>
+<h2 id="六、四种方式放一起比"><a href="#六、四种方式放一起比" class="headerlink" title="六、四种方式放一起比"></a>六、四种方式放一起比</h2><h3 id="6-1-一张总表"><a href="#6-1-一张总表" class="headerlink" title="6.1 一张总表"></a>6.1 一张总表</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>程序查询</th>
+<th>中断</th>
+<th>DMA</th>
+<th>通道</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁搬数据</td>
+<td>CPU</td>
+<td>CPU</td>
+<td>DMA 控制器</td>
+<td>通道</td>
+</tr>
+<tr>
+<td>CPU 参与程度</td>
+<td>全程陪着</td>
+<td>每个字节陪一次</td>
+<td>开头结尾各一次</td>
+<td>只在最后收结果</td>
+</tr>
+<tr>
+<td>传输粒度</td>
+<td>字节&#x2F;字</td>
+<td>字节&#x2F;字</td>
+<td>数据块</td>
+<td>一组数据块</td>
+</tr>
+<tr>
+<td>CPU 与 I&#x2F;O 能否并行</td>
+<td>不能</td>
+<td>能</td>
+<td>能</td>
+<td>能，且能多设备并行</td>
+</tr>
+<tr>
+<td>硬件成本</td>
+<td>最低</td>
+<td>低</td>
+<td>中</td>
+<td>高</td>
+</tr>
+<tr>
+<td>数据是否经过 CPU</td>
+<td>经过</td>
+<td>经过</td>
+<td>不经过</td>
+<td>不经过</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>上电初始化、单片机</td>
+<td>键盘、鼠标、触摸屏</td>
+<td>硬盘、网卡、摄像头</td>
+<td>大型机、高端存储</td>
+</tr>
+<tr>
+<td>一句话</td>
+<td>死等</td>
+<td>干完叫我</td>
+<td>你自己搬</td>
+<td>你看着办</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-演进的主线"><a href="#6-2-演进的主线" class="headerlink" title="6.2 演进的主线"></a>6.2 演进的主线</h3><p>看这张表，能看出一条清晰的主线：<strong>CPU 一步步从”干活的人”变成”下命令的人”。</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>CPU 的角色</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序查询</td>
+<td>亲自搬，还要等</td>
+<td>自己去仓库拿货，站在门口等开门</td>
+</tr>
+<tr>
+<td>中断</td>
+<td>亲自搬，但不用等</td>
+<td>送货上门，自己下楼取</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>不搬了，只下命令</td>
+<td>快递直接放门口柜子，自己只去开柜</td>
+</tr>
+<tr>
+<td>通道</td>
+<td>连命令都不逐条下了</td>
+<td>给搬家公司一张清单，他们全包了</td>
+</tr>
+</tbody></table>
+<p>每一次进步，都是<strong>把”重复劳动”外包给硬件</strong>，让 CPU 回去干它擅长的事——算数。</p>
+<h3 id="6-3-现实中是混着用的"><a href="#6-3-现实中是混着用的" class="headerlink" title="6.3 现实中是混着用的"></a>6.3 现实中是混着用的</h3><p>现实系统不会只用一种方式，而是按设备特点挑：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用哪种</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开机时检测设备</td>
+<td>程序查询（中断还没配好）</td>
+</tr>
+<tr>
+<td>键盘敲一个字</td>
+<td>中断</td>
+</tr>
+<tr>
+<td>读一个 4KB 文件块</td>
+<td>DMA</td>
+</tr>
+<tr>
+<td>网卡收一堆包</td>
+<td>中断 + 轮询混合</td>
+</tr>
+</tbody></table>
+<p>最后一条值得单独说。高性能网卡用的是 <strong>NAPI</strong> 机制：第一个包来了发中断，驱动收到中断后<strong>主动关掉中断，改成轮询</strong>，一次把队列里攒下的几十个包全取走，等队列空了再打开中断。</p>
+<p>这叫”<strong>中断打头，轮询收尾</strong>“。它同时避开了两个坑：一直中断，开销爆炸；一直轮询，CPU 空转。<strong>最好的方案往往是把两种极端方案的优点拼起来。</strong></p>
+<h2 id="七、Android-和-Linux-里到处是-DMA"><a href="#七、Android-和-Linux-里到处是-DMA" class="headerlink" title="七、Android 和 Linux 里到处是 DMA"></a>七、Android 和 Linux 里到处是 DMA</h2><p>手机上每个高速设备后面都站着一个 DMA 引擎。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>具体机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读文件、写文件</td>
+<td>块层下发请求，eMMC&#x2F;UFS 控制器用 DMA 把数据直接写进内存页</td>
+</tr>
+<tr>
+<td>拍照录像</td>
+<td>传感器通过 CSI 把原始数据送进 ISP，ISP 用 DMA 写进内存缓冲区，<strong>一帧一次中断</strong></td>
+</tr>
+<tr>
+<td>屏幕显示</td>
+<td>GPU 渲染好的画面放在内存里，显示控制器用 DMA 不停扫描送到屏幕，靠 vsync 中断对齐</td>
+</tr>
+<tr>
+<td>音频播放</td>
+<td>音频控制器 DMA 按固定节奏搬运 PCM 数据，靠周期性中断补充缓冲区</td>
+</tr>
+<tr>
+<td>网络收包</td>
+<td>网卡 DMA 写进环形缓冲区，再用中断通知 CPU</td>
+</tr>
+</tbody></table>
+<p>几个可以自己验证的现象：</p>
+<p><strong>看一眼中断次数。</strong> 在 Linux 上执行 <code>cat /proc/interrupts</code>，会看到每个 CPU 核上各种中断的计数。刷一会儿网页再看，网卡那一行的数字涨了几万——但你的网卡收发的字节数远不止这个量，<strong>因为一次中断对应一整个 DMA 块，不是一字节一次。</strong></p>
+<p><strong>为什么相机会发烫。</strong> 录 4K 视频时，传感器每秒产出几百 MB 数据，全靠 DMA 连续搬运，ISP 满负荷工作，DMA 长时间占着内存总线，内存和 SoC 的功耗一起上去。这也是为什么录像时手机比看视频时热得多。</p>
+<p><strong>为什么老式 PIO 硬盘那么卡。</strong> 早期 IDE 硬盘用 <strong>PIO 模式</strong>（Programmed I&#x2F;O，就是程序查询&#x2F;中断那一套），CPU 亲自搬数据。那时候拷个大文件，整台电脑都会卡住——因为 CPU 全在搬数据，没空干别的。后来全面转向 DMA，这个问题才消失。<strong>历史已经替我们做过一次对比实验。</strong></p>
+<p><strong>Android 的 Camera HAL 为什么按”帧”回调。</strong> Camera HAL 给上层的接口是 <code>process_capture_result</code>，一帧调一次。这不是随便定的，底层就是一帧传完 DMA 才发一次中断，<strong>接口的粒度天然跟着硬件的粒度走</strong>。</p>
+<h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
+<li>四种方式回答同一个问题：<strong>传输数据时 CPU 参与多深</strong></li>
+<li><strong>程序查询</strong>：CPU 循环读状态寄存器，全程忙等，最简单也最浪费</li>
+<li><strong>中断</strong>：设备干完主动通知，CPU 不用等，但每传一个字节就中断一次，开销和处理量成正比</li>
+<li><strong>DMA</strong>：DMA 控制器直接搬数据，CPU 只在开头设参数、结尾收中断，<strong>4096 次中断变 1 次</strong></li>
+<li>DMA 与中断的本质区别有两条：<strong>谁搬数据</strong>（CPU 还是 DMA 控制器）、<strong>数据经不经过 CPU</strong></li>
+<li><strong>通道</strong>是简化版 I&#x2F;O 处理器，能执行通道程序、同时管多台设备，是大型机的方案，思想活在 NVMe 队列和 GPU 命令队列里</li>
+<li>演进主线：<strong>CPU 从”干活的人”变成”下命令的人”</strong></li>
+<li>现实系统混着用，**NAPI 的”中断打头、轮询收尾”**是最好的例子</li>
+</ol>
+<p>设备能自己搬数据了，可还有个老问题没解决：CPU 送数据的速度和设备收数据的速度差太多，中间总得有个地方存一下。这就是下一篇要讲的缓冲技术，顺便看看磁盘上那一堆等待的读写请求该怎么排队。</p>
+<p>下一篇：<a href="/2026/12/18/%E7%BC%93%E5%86%B2%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A3%81%E7%9B%98%E9%A9%B1%E5%8A%A8%E8%B0%83%E5%BA%A6/" title="缓冲技术与磁盘驱动调度">缓冲技术与磁盘驱动调度</a></p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/18/%E7%BC%93%E5%86%B2%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A3%81%E7%9B%98%E9%A9%B1%E5%8A%A8%E8%B0%83%E5%BA%A6/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">缓冲技术与磁盘驱动调度</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%E4%B8%8E%E8%AE%BE%E5%A4%87%E5%88%86%E9%85%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">设备管理概述与设备分配</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>165</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>39</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
