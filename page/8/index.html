@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -211,7 +216,7 @@
         <div class="content" v-pre>
             
             <p>HTTP 是明文传输。你在咖啡厅连 WiFi，抓包工具一开，你发的密码、Cookie、聊天内容全都看得见。</p>
-<p>HTTPS 就是给 HTTP 加了一层加密。但”加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
+<p>HTTPS 就是给 HTTP 加了一层加密。但“加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
             
         </div>
     </div>
@@ -225,7 +230,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -312,7 +317,7 @@
             <p>HTTP 有一个非常鲜明的设计：<strong>无状态</strong>。</p>
 <p>服务器处理完一个请求，就把你忘得一干二净。下一个请求来了，它完全不认识你。</p>
 <p>听起来很糟糕——那登录状态怎么保持？购物车怎么记住？</p>
-<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被”逼”出来的。</p>
+<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被“逼”出来的。</p>
             
         </div>
     </div>
@@ -326,7 +331,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -361,7 +366,7 @@
         <div class="content" v-pre>
             
             <p>你输入 <code>www.example.com</code>，浏览器就能打开网页。但网络只认 IP 地址，不认域名。</p>
-<p>这中间必须有一次”翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
+<p>这中间必须有一次“翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
 <p>这一篇讲清楚 DNS 的完整解析链路、递归和迭代的区别，以及为什么它这么设计。</p>
             
         </div>
@@ -376,7 +381,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
@@ -415,7 +420,7 @@
 <li>客户端发了两次 “hello” 和 “world”，服务端一次读到了 “helloworld”</li>
 <li>客户端发了一次长消息，服务端分两次才读完</li>
 </ul>
-<p>这就是所谓的”粘包”和”拆包”。</p>
+<p>这就是所谓的“粘包”和“拆包”。</p>
 <p>但先说结论：<strong>这不是 TCP 的 bug，是使用者的误解。</strong> 理解这一点，问题就解决了一半。</p>
             
         </div>
@@ -430,7 +435,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>

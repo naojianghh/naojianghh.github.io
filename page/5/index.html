@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,7 +215,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇的加锁能保证互斥，但用起来有两个不舒服的地方：等的时候在空转，想表达”先后关系”还得自己想办法。</p>
+            <p>上一篇的加锁能保证互斥，但用起来有两个不舒服的地方：等的时候在空转，想表达“先后关系”还得自己想办法。</p>
 <p>能不能有个工具，既能做互斥，又能做同步，等的时候还乖乖去睡觉？</p>
 <p>有，它叫<strong>信号量</strong>。这是操作系统里最经典、最耐用的同步工具，至今还活在你手机内核里。</p>
             
@@ -226,7 +231,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
@@ -236,7 +241,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -270,9 +275,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲原语。原语保证的是”单个操作不被打断”，但两个进程各自都完整地做完了加一，结果依然是错的。</p>
+            <p>上一篇讲原语。原语保证的是“单个操作不被打断”，但两个进程各自都完整地做完了加一，结果依然是错的。</p>
 <p>为什么？因为它们之间<strong>没有配合</strong>。你家门锁再好，也管不了隔壁那个人有没有敲门。</p>
-<p>这一篇开始处理”多个进程怎么配合”：先分清两种关系，再看最朴素的办法——加锁。</p>
+<p>这一篇开始处理“多个进程怎么配合”：先分清两种关系，再看最朴素的办法——加锁。</p>
             
         </div>
     </div>
@@ -286,17 +291,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -351,7 +356,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
         </span>
         
         <span class="tag">
@@ -390,7 +395,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说进程有三种状态，随时会变。那操作系统是怎么”知道”某个进程现在是就绪还是阻塞的？</p>
+            <p>上一篇说进程有三种状态，随时会变。那操作系统是怎么“知道”某个进程现在是就绪还是阻塞的？</p>
 <p>它不可能每次都去翻程序代码，也不可能靠猜。真实的做法很朴素：<strong>给每个进程建一份档案，把该记的全记在里面。</strong></p>
 <p>这份档案就是本篇的主角——进程控制块，简称 PCB。</p>
             
@@ -411,12 +416,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
@@ -450,9 +455,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇的结论是：并发会带来一堆麻烦，操作系统必须能”看住”每一个正在运行的程序。</p>
-<p>可程序只是磁盘上的一个文件，躺在那儿不会动。操作系统要靠什么来”看住”它？</p>
-<p>于是操作系统造了一个新东西，专门代表”一个正在跑的程序”。这东西叫<strong>进程</strong>。</p>
+            <p>上一篇的结论是：并发会带来一堆麻烦，操作系统必须能“看住”每一个正在运行的程序。</p>
+<p>可程序只是磁盘上的一个文件，躺在那儿不会动。操作系统要靠什么来“看住”它？</p>
+<p>于是操作系统造了一个新东西，专门代表“一个正在跑的程序”。这东西叫<strong>进程</strong>。</p>
             
         </div>
     </div>
@@ -466,17 +471,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>

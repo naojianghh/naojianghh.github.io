@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,17 +223,17 @@
     
     <div class="content" v-pre>
         <p>“TCP 三次握手”大概是面试里被问得最多的网络问题。</p>
-<p>但很多人只会背”SYN、SYN-ACK、ACK”，一问”为什么不能两次”就开始含糊。</p>
+<p>但很多人只会背“SYN、SYN-ACK、ACK”，一问“为什么不能两次”就开始含糊。</p>
 <p>这一篇不只讲流程，重点讲清楚<strong>握手到底在解决什么问题</strong>——理解了这个，两次为什么不行就自然明白了。</p>
 <span id="more"></span>
 
-<h2 id="一、握手之前，双方都是”空白”的"><a href="#一、握手之前，双方都是”空白”的" class="headerlink" title="一、握手之前，双方都是”空白”的"></a>一、握手之前，双方都是”空白”的</h2><p>TCP 要提供可靠传输，靠的是序号和确认号。但连接刚开始时，双方都不知道：</p>
+<h2 id="一、握手之前，双方都是“空白”的"><a href="#一、握手之前，双方都是“空白”的" class="headerlink" title="一、握手之前，双方都是“空白”的"></a>一、握手之前，双方都是“空白”的</h2><p>TCP 要提供可靠传输，靠的是序号和确认号。但连接刚开始时，双方都不知道：</p>
 <ul>
 <li>对方的初始序号（ISN）是多少</li>
 <li>对方是否真的能收到我的包</li>
 <li>对方是否真的能发给我</li>
 </ul>
-<p><strong>握手的本质，就是双方交换初始序号，并确认”双向通路都通”。</strong></p>
+<p><strong>握手的本质，就是双方交换初始序号，并确认“双向通路都通”。</strong></p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;客户端&lt;br/&gt;不知道从哪开始编号&quot;] --&gt; B[&quot;握手&quot;]
     B --&gt; C[&quot;双方都知道&lt;br/&gt;对方的 ISN&quot;]
@@ -246,7 +251,7 @@
     Note over S: 状态 SYN_RCVD → ESTABLISHED
 </code></pre>
 <p>拆开说每一步在干什么：</p>
-<h3 id="2-1-第一次：客户端说”我想连你”"><a href="#2-1-第一次：客户端说”我想连你”" class="headerlink" title="2.1 第一次：客户端说”我想连你”"></a>2.1 第一次：客户端说”我想连你”</h3><pre><code>SYN=1, seq=x
+<h3 id="2-1-第一次：客户端说“我想连你”"><a href="#2-1-第一次：客户端说“我想连你”" class="headerlink" title="2.1 第一次：客户端说“我想连你”"></a>2.1 第一次：客户端说“我想连你”</h3><pre><code>SYN=1, seq=x
 </code></pre>
 <ul>
 <li><code>SYN=1</code>：这是一个连接请求</li>
@@ -254,7 +259,7 @@
 <li>同时<strong>不能携带数据</strong>（SYN 包不传业务数据）</li>
 </ul>
 <p>客户端进入 <code>SYN_SENT</code> 状态。</p>
-<h3 id="2-2-第二次：服务端说”我收到了，我也想连你”"><a href="#2-2-第二次：服务端说”我收到了，我也想连你”" class="headerlink" title="2.2 第二次：服务端说”我收到了，我也想连你”"></a>2.2 第二次：服务端说”我收到了，我也想连你”</h3><pre><code>SYN=1, ACK=1, seq=y, ack=x+1
+<h3 id="2-2-第二次：服务端说“我收到了，我也想连你”"><a href="#2-2-第二次：服务端说“我收到了，我也想连你”" class="headerlink" title="2.2 第二次：服务端说“我收到了，我也想连你”"></a>2.2 第二次：服务端说“我收到了，我也想连你”</h3><pre><code>SYN=1, ACK=1, seq=y, ack=x+1
 </code></pre>
 <p>这个包干了两件事：</p>
 <ul>
@@ -262,8 +267,8 @@
 <li><code>SYN=1, seq=y</code>：同时发出自己的连接请求，我的初始序号是 y</li>
 </ul>
 <p>服务端进入 <code>SYN_RCVD</code> 状态。</p>
-<p><strong>为什么把 SYN 和 ACK 合在一个包里？</strong> 因为这两个动作没有依赖关系，合并能省一个包，也就省了半个 RTT。这是性能优化，不是必须——理论上完全可以分成两个包（那就是”四次握手”）。</p>
-<h3 id="2-3-第三次：客户端说”我也收到你的了”"><a href="#2-3-第三次：客户端说”我也收到你的了”" class="headerlink" title="2.3 第三次：客户端说”我也收到你的了”"></a>2.3 第三次：客户端说”我也收到你的了”</h3><pre><code>ACK=1, seq=x+1, ack=y+1
+<p><strong>为什么把 SYN 和 ACK 合在一个包里？</strong> 因为这两个动作没有依赖关系，合并能省一个包，也就省了半个 RTT。这是性能优化，不是必须——理论上完全可以分成两个包（那就是“四次握手”）。</p>
+<h3 id="2-3-第三次：客户端说“我也收到你的了”"><a href="#2-3-第三次：客户端说“我也收到你的了”" class="headerlink" title="2.3 第三次：客户端说“我也收到你的了”"></a>2.3 第三次：客户端说“我也收到你的了”</h3><pre><code>ACK=1, seq=x+1, ack=y+1
 </code></pre>
 <ul>
 <li>确认收到了服务端的 y</li>
@@ -271,7 +276,7 @@
 </ul>
 <p>双方都进入 <code>ESTABLISHED</code>，连接建立完成。</p>
 <h2 id="三、为什么必须是三次"><a href="#三、为什么必须是三次" class="headerlink" title="三、为什么必须是三次"></a>三、为什么必须是三次</h2><p>这是本文的核心。用两个角度解释。</p>
-<h3 id="3-1-角度一：双方都需要”被确认”"><a href="#3-1-角度一：双方都需要”被确认”" class="headerlink" title="3.1 角度一：双方都需要”被确认”"></a>3.1 角度一：双方都需要”被确认”</h3><p>握手的目标是让<strong>双方</strong>都确认两件事：</p>
+<h3 id="3-1-角度一：双方都需要“被确认”"><a href="#3-1-角度一：双方都需要“被确认”" class="headerlink" title="3.1 角度一：双方都需要“被确认”"></a>3.1 角度一：双方都需要“被确认”</h3><p>握手的目标是让<strong>双方</strong>都确认两件事：</p>
 <table>
 <thead>
 <tr>
@@ -288,7 +293,7 @@
 <td>客户端收到 SYN-ACK 时确认</td>
 </tr>
 <tr>
-<td>服务端知道”客户端收到了我的 SYN”</td>
+<td>服务端知道“客户端收到了我的 SYN”</td>
 <td><strong>只有第三次 ACK 才能确认</strong></td>
 </tr>
 </tbody></table>
@@ -298,7 +303,7 @@
     B --&gt; C[&quot;第3次后：服务端也知道&lt;br/&gt;客户端收到我了&quot;]
 </code></pre>
 <p><strong>两次握手，服务端就永远无法确认自己的 SYN 是否被收到。</strong></p>
-<h3 id="3-2-角度二：防止”历史连接”造成错乱"><a href="#3-2-角度二：防止”历史连接”造成错乱" class="headerlink" title="3.2 角度二：防止”历史连接”造成错乱"></a>3.2 角度二：防止”历史连接”造成错乱</h3><p>这是更本质的原因。</p>
+<h3 id="3-2-角度二：防止“历史连接”造成错乱"><a href="#3-2-角度二：防止“历史连接”造成错乱" class="headerlink" title="3.2 角度二：防止“历史连接”造成错乱"></a>3.2 角度二：防止“历史连接”造成错乱</h3><p>这是更本质的原因。</p>
 <p>设想这样一个场景：客户端之前发过一个 SYN，因为网络拥塞在某个路由器里卡了很久。客户端超时后重发，第二次连接正常建立、传输、关闭了。</p>
 <p>然后那个<strong>迟到的旧 SYN 终于到达</strong>服务端。</p>
 <p><strong>如果是两次握手</strong>：</p>
@@ -313,7 +318,7 @@
 <li>客户端收到后一看：这个 ack 对不上我现在期望的序号，说明是历史连接 → <strong>回 RST 拒绝</strong></li>
 <li>服务端收到 RST，释放资源</li>
 </ol>
-<p><strong>第三次握手给了客户端一次”否决”的机会。</strong> 这是它不可省略的根本原因。</p>
+<p><strong>第三次握手给了客户端一次“否决”的机会。</strong> 这是它不可省略的根本原因。</p>
 <h2 id="四、几个必须搞清的细节"><a href="#四、几个必须搞清的细节" class="headerlink" title="四、几个必须搞清的细节"></a>四、几个必须搞清的细节</h2><h3 id="4-1-ISN-为什么是随机的"><a href="#4-1-ISN-为什么是随机的" class="headerlink" title="4.1 ISN 为什么是随机的"></a>4.1 ISN 为什么是随机的</h3><p>初始序号不是从 0 或 1 开始，而是随机生成。原因有三：</p>
 <table>
 <thead>
@@ -335,7 +340,7 @@
 <td>长时间运行的连接序号会绕回，随机起点能拉开差异</td>
 </tr>
 </tbody></table>
-<p>ISN 不是简单的随机数。现代实现（RFC 6528）用四元组加一个密钥做哈希，保证攻击者无法预测；而”基于时钟、每 4 微秒加 1”是早期 RFC 793 的经典描述，考试和教材里仍然常见。</p>
+<p>ISN 不是简单的随机数。现代实现（RFC 6528）用四元组加一个密钥做哈希，保证攻击者无法预测；而“基于时钟、每 4 微秒加 1”是早期 RFC 793 的经典描述，考试和教材里仍然常见。</p>
 <h3 id="4-2-第三次握手能带数据吗"><a href="#4-2-第三次握手能带数据吗" class="headerlink" title="4.2 第三次握手能带数据吗"></a>4.2 第三次握手能带数据吗</h3><p><strong>能。</strong> 前两次不能，第三次可以。</p>
 <p>但实际中很少这么做：客户端收到 SYN-ACK 后本来就要立刻发请求，把数据塞进第三个 ACK 的收益有限。而 <strong>TCP Fast Open</strong> 就是专门优化这一点：在 SYN 包里携带数据，省掉一个 RTT。</p>
 <h3 id="4-3-半连接队列和全连接队列"><a href="#4-3-半连接队列和全连接队列" class="headerlink" title="4.3 半连接队列和全连接队列"></a>4.3 半连接队列和全连接队列</h3><p>服务端在握手过程中维护两个队列：</p>
@@ -394,14 +399,14 @@
 </code></pre>
 <p>Wireshark 里显示的 seq 通常是相对值（相对于初始序号），所以看起来是 0、1，实际值是随机的大数。</p>
 <p><strong>握手耗时 ≈ 1 个 RTT</strong>（第三个 ACK 不需要等回复就能开始发数据）。</p>
-<h2 id="六、面试高频题"><a href="#六、面试高频题" class="headerlink" title="六、面试高频题"></a>六、面试高频题</h2><h3 id="Q1：为什么-TCP-需要三次握手，两次不行？"><a href="#Q1：为什么-TCP-需要三次握手，两次不行？" class="headerlink" title="Q1：为什么 TCP 需要三次握手，两次不行？"></a>Q1：为什么 TCP 需要三次握手，两次不行？</h3><p><strong>答</strong>：两个原因。第一，两次握手无法让服务端确认”客户端收到了我的 SYN”，也就无法确认自己的发送能力被验证。第二，两次握手时，一个延迟到达的历史 SYN 会让服务端误建连接、浪费资源，第三次 ACK 给了客户端拒绝历史连接的机会。</p>
+<h2 id="六、面试高频题"><a href="#六、面试高频题" class="headerlink" title="六、面试高频题"></a>六、面试高频题</h2><h3 id="Q1：为什么-TCP-需要三次握手，两次不行？"><a href="#Q1：为什么-TCP-需要三次握手，两次不行？" class="headerlink" title="Q1：为什么 TCP 需要三次握手，两次不行？"></a>Q1：为什么 TCP 需要三次握手，两次不行？</h3><p><strong>答</strong>：两个原因。第一，两次握手无法让服务端确认“客户端收到了我的 SYN”，也就无法确认自己的发送能力被验证。第二，两次握手时，一个延迟到达的历史 SYN 会让服务端误建连接、浪费资源，第三次 ACK 给了客户端拒绝历史连接的机会。</p>
 <h3 id="Q2：为什么不是四次？"><a href="#Q2：为什么不是四次？" class="headerlink" title="Q2：为什么不是四次？"></a>Q2：为什么不是四次？</h3><p><strong>答</strong>：因为服务端的 ACK 和 SYN 可以合并在一个包里发送，两者没有依赖关系。理论上拆成四次也能工作，但会多一次传输、多半个 RTT，没有必要。</p>
 <h3 id="Q3：ISN-为什么随机生成？"><a href="#Q3：ISN-为什么随机生成？" class="headerlink" title="Q3：ISN 为什么随机生成？"></a>Q3：ISN 为什么随机生成？</h3><p><strong>答</strong>：防止攻击者预测序号伪造报文注入连接；避免同一四元组的新旧连接之间序号重叠导致旧数据被误接收；时钟驱动的递增还能保证序号不会在短时间内重复。</p>
 <h3 id="Q4：SYN-Flood-是什么？怎么防？"><a href="#Q4：SYN-Flood-是什么？怎么防？" class="headerlink" title="Q4：SYN Flood 是什么？怎么防？"></a>Q4：SYN Flood 是什么？怎么防？</h3><p><strong>答</strong>：攻击者发送大量伪造源地址的 SYN 但不完成握手，占满服务端半连接队列，导致正常请求无法建立连接。主要防御是 SYN Cookie——不预先分配资源，把连接信息编码到序号中，收到 ACK 再校验并恢复。</p>
 <h3 id="Q5：第三次握手可以携带数据吗？"><a href="#Q5：第三次握手可以携带数据吗？" class="headerlink" title="Q5：第三次握手可以携带数据吗？"></a>Q5：第三次握手可以携带数据吗？</h3><p><strong>答</strong>：可以，此时客户端已处于 ESTABLISHED 状态。前两次不能携带数据，避免 SYN Flood 时攻击者用大量数据消耗资源。TCP Fast Open 进一步允许在 SYN 中携带数据，以节省 RTT。</p>
 <h2 id="七、小结"><a href="#七、小结" class="headerlink" title="七、小结"></a>七、小结</h2><ul>
 <li>握手目的是交换初始序号并确认双向可达</li>
-<li>三次才能让双方都确认”对方收到了我的请求”</li>
+<li>三次才能让双方都确认“对方收到了我的请求”</li>
 <li>两次会因历史 SYN 造成资源浪费和连接错乱</li>
 <li>ISN 随机是为了安全，半连接队列是 SYN Flood 的战场</li>
 <li>握手耗时约 1 个 RTT</li>

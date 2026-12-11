@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,24 +226,24 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇讲了两件”让设备跑快点”的事：用缓冲抹平速度差，用调度让磁头少跑路。可那些讨论都建立在一个前提上——设备已经能被操作系统指挥了。</p>
-<p>问题是，操作系统怎么指挥一块它从没见过的硬件？同样叫”读一块数据”，硬盘、U 盘、触摸屏的做法完全不一样，谁把这些差异抹平的？</p>
+        <p>上一篇讲了两件“让设备跑快点”的事：用缓冲抹平速度差，用调度让磁头少跑路。可那些讨论都建立在一个前提上——设备已经能被操作系统指挥了。</p>
+<p>问题是，操作系统怎么指挥一块它从没见过的硬件？同样叫“读一块数据”，硬盘、U 盘、触摸屏的做法完全不一样，谁把这些差异抹平的？</p>
 <p>答案就是<strong>设备驱动</strong>。这一篇先讲驱动在干什么，再看 Linux 怎么把设备伪装成文件，最后看 Android 为什么在驱动之上还要多盖一层 HAL，顺便把整个系列收个尾。</p>
 <span id="more"></span>
 
 <h2 id="一、驱动程序：操作系统和硬件之间的翻译"><a href="#一、驱动程序：操作系统和硬件之间的翻译" class="headerlink" title="一、驱动程序：操作系统和硬件之间的翻译"></a>一、驱动程序：操作系统和硬件之间的翻译</h2><h3 id="1-1-一个让人头大的假设"><a href="#1-1-一个让人头大的假设" class="headerlink" title="1.1 一个让人头大的假设"></a>1.1 一个让人头大的假设</h3><p>假设没有驱动，你想在程序里读硬盘上的一个字节，得自己干这些事：</p>
 <ul>
 <li>查这块硬盘的型号，翻它的手册</li>
-<li>往某个固定的 I&#x2F;O 端口写命令字，告诉它”我要读第几号柱面第几号扇区”</li>
+<li>往某个固定的 I&#x2F;O 端口写命令字，告诉它“我要读第几号柱面第几号扇区”</li>
 <li>轮询状态寄存器，看它读完了没有</li>
 <li>从数据寄存器里一个字节一个字节搬出来</li>
 </ul>
 <p>每一步都依赖具体型号。换块硬盘，代码全废。让每个写程序的人都干这个，计算机早就没人用了。</p>
-<p>所以有了驱动：<strong>把”怎么操作这块具体硬件”这件事，从内核里单独抽出来，写成一段专门的代码。</strong></p>
+<p>所以有了驱动：<strong>把“怎么操作这块具体硬件”这件事，从内核里单独抽出来，写成一段专门的代码。</strong></p>
 <h3 id="1-2-驱动的定位"><a href="#1-2-驱动的定位" class="headerlink" title="1.2 驱动的定位"></a>1.2 驱动的定位</h3><p><strong>设备驱动程序</strong>是内核里（或用户空间里）的一段代码，它懂某一种硬件的脾气，对外提供一套<strong>统一的接口</strong>。</p>
-<p>打个比方：操作系统是个不懂外语的老板，硬件是个只会说方言的老师傅，驱动就是中间那个翻译。老板只管说”把这批货搬进仓库”，翻译负责把它转成老师傅听得懂的具体指令。</p>
+<p>打个比方：操作系统是个不懂外语的老板，硬件是个只会说方言的老师傅，驱动就是中间那个翻译。老板只管说“把这批货搬进仓库”，翻译负责把它转成老师傅听得懂的具体指令。</p>
 <p>这里有个重要的设计原则，叫<strong>策略与机制分离</strong>：操作系统管<strong>策略</strong>，也就是什么时候用设备、给谁用、用完怎么回收，对应设备分配、缓冲管理、磁盘调度、权限检查；驱动只管<strong>机制</strong>，也就是具体怎么让这块硬件动起来，比如写哪个寄存器、等哪个中断、延时多少微秒。</p>
-<p>上一篇讲的缓冲和电梯算法属于”策略”，跟具体是哪块硬盘无关；驱动只管”我说写这个扇区，你就得写进去”。两层分开，换硬件时只换驱动，上层逻辑一行不用改。</p>
+<p>上一篇讲的缓冲和电梯算法属于“策略”，跟具体是哪块硬盘无关；驱动只管“我说写这个扇区，你就得写进去”。两层分开，换硬件时只换驱动，上层逻辑一行不用改。</p>
 <h3 id="1-3-驱动要干的六件事"><a href="#1-3-驱动要干的六件事" class="headerlink" title="1.3 驱动要干的六件事"></a>1.3 驱动要干的六件事</h3><p>不管什么设备，驱动的活大致就这几样：</p>
 <table>
 <thead>
@@ -260,7 +265,7 @@
 </tr>
 <tr>
 <td>注册中断</td>
-<td>告诉内核”这个设备出事时请通知我这个函数”</td>
+<td>告诉内核“这个设备出事时请通知我这个函数”</td>
 <td>留个手机号方便联系</td>
 </tr>
 <tr>
@@ -280,7 +285,7 @@
 </tr>
 </tbody></table>
 <p>外加一件容易被忽略的：<strong>电源管理</strong>。手机休眠时要让设备断电，唤醒时要恢复现场，这些也是驱动负责的。</p>
-<h2 id="二、Linux-的做法：一切皆文件"><a href="#二、Linux-的做法：一切皆文件" class="headerlink" title="二、Linux 的做法：一切皆文件"></a>二、Linux 的做法：一切皆文件</h2><h3 id="2-1-dev-下的那些”文件”"><a href="#2-1-dev-下的那些”文件”" class="headerlink" title="2.1 &#x2F;dev 下的那些”文件”"></a>2.1 &#x2F;dev 下的那些”文件”</h3><p>Linux 有一句名言：<strong>一切皆文件</strong>。设备也不例外。</p>
+<h2 id="二、Linux-的做法：一切皆文件"><a href="#二、Linux-的做法：一切皆文件" class="headerlink" title="二、Linux 的做法：一切皆文件"></a>二、Linux 的做法：一切皆文件</h2><h3 id="2-1-dev-下的那些“文件”"><a href="#2-1-dev-下的那些“文件”" class="headerlink" title="2.1 &#x2F;dev 下的那些“文件”"></a>2.1 &#x2F;dev 下的那些“文件”</h3><p>Linux 有一句名言：<strong>一切皆文件</strong>。设备也不例外。</p>
 <p>打开终端看一眼 <code>/dev</code>：</p>
 <pre><code class="bash">ls -l /dev/null /dev/zero /dev/tty /dev/sda
 </code></pre>
@@ -292,9 +297,9 @@ brw-rw---- 1 root disk   8,   0  /dev/sda
 </code></pre>
 <p>行首那个 <code>c</code> 和 <code>b</code> 很关键：<code>c</code> 是字符设备（character），<code>b</code> 是块设备（block）。中间那两列数字 <code>1, 3</code> 和 <code>8, 0</code>，就是主设备号和次设备号。</p>
 <p>好处非常直接：<strong>操作设备的方法，被退化成了操作文件的四个动作。</strong> 打开设备就是 <code>open(&quot;/dev/tty&quot;)</code>，读数据就是 <code>read(fd, buf, n)</code>，写数据就是 <code>write(fd, buf, n)</code>，用完 <code>close(fd)</code>——跟读写一个普通文件没有半点区别，连参数都一样。</p>
-<p>那设备那些五花八门的特殊操作怎么办？比如设置波特率、查询电池电量、控制闪光灯亮度——这些不是”读”也不是”写”。答案是一个专用系统调用：**<code>ioctl</code>**（I&#x2F;O control），它的作用是”把一条设备专有的命令原样传给驱动”。</p>
+<p>那设备那些五花八门的特殊操作怎么办？比如设置波特率、查询电池电量、控制闪光灯亮度——这些不是“读”也不是“写”。答案是一个专用系统调用：**<code>ioctl</code>**（I&#x2F;O control），它的作用是“把一条设备专有的命令原样传给驱动”。</p>
 <p>所以设备操作 &#x3D; 四个通用动作 + 一个万能的口子。程序员不用学一百种设备，只要会 open&#x2F;read&#x2F;write&#x2F;close&#x2F;ioctl 就够了。</p>
-<h3 id="2-2-主设备号和次设备号"><a href="#2-2-主设备号和次设备号" class="headerlink" title="2.2 主设备号和次设备号"></a>2.2 主设备号和次设备号</h3><p>那两个数字是驱动世界的”身份证号”：</p>
+<h3 id="2-2-主设备号和次设备号"><a href="#2-2-主设备号和次设备号" class="headerlink" title="2.2 主设备号和次设备号"></a>2.2 主设备号和次设备号</h3><p>那两个数字是驱动世界的“身份证号”：</p>
 <table>
 <thead>
 <tr>
@@ -324,7 +329,7 @@ brw-rw---- 1 root disk   8,   0  /dev/sda
 <td>部门里的工号</td>
 </tr>
 </tbody></table>
-<p>一块硬盘 <code>/dev/sda</code> 是 <code>8, 0</code>，它的第一个分区 <code>/dev/sda1</code> 是 <code>8, 1</code>。同一个驱动（主设备号都是 8），靠次设备号区分自己手里这么多”盘”和”分区”。</p>
+<p>一块硬盘 <code>/dev/sda</code> 是 <code>8, 0</code>，它的第一个分区 <code>/dev/sda1</code> 是 <code>8, 1</code>。同一个驱动（主设备号都是 8），靠次设备号区分自己手里这么多“盘”和“分区”。</p>
 <p>这么多设备节点谁建的？现代 Linux 用 <code>devtmpfs</code> 自动建，内核发现一个设备就在 <code>/dev</code> 下挂一个节点，所以插上 U 盘就多了 <code>/dev/sdb</code>，不用手动 <code>mknod</code>。</p>
 <h3 id="2-3-一次读设备，走了几层"><a href="#2-3-一次读设备，走了几层" class="headerlink" title="2.3 一次读设备，走了几层"></a>2.3 一次读设备，走了几层</h3><pre><code class="mermaid">flowchart TD
     A[&quot;应用程序&lt;br/&gt;read 一个设备文件&quot;] --&gt; B[&quot;库函数与系统调用&lt;br/&gt;open / read / write / ioctl&quot;]
@@ -338,11 +343,11 @@ brw-rw---- 1 root disk   8,   0  /dev/sda
 </code></pre>
 <p>几个要点：</p>
 <ul>
-<li>**VFS 是那个”统一门面”**。它不认识具体硬件，只认”文件”这个模型，把 read 转给对应驱动的函数</li>
+<li><strong>VFS 是那个“统一门面”</strong>。它不认识具体硬件，只认“文件”这个模型，把 read 转给对应驱动的函数</li>
 <li><strong>驱动里挂着一堆函数指针</strong>。Linux 用 <code>struct file_operations</code> 这个结构体登记 open、read、write、ioctl 该调哪个函数，VFS 照着表调用</li>
-<li><strong>中断是反方向的路</strong>。CPU 不能一直轮询设备，所以设备干完活主动”喊一声”，驱动的中断处理函数被调用</li>
+<li><strong>中断是反方向的路</strong>。CPU 不能一直轮询设备，所以设备干完活主动“喊一声”，驱动的中断处理函数被调用</li>
 </ul>
-<h3 id="2-4-字符设备和块设备"><a href="#2-4-字符设备和块设备" class="headerlink" title="2.4 字符设备和块设备"></a>2.4 字符设备和块设备</h3><p>这是设备的两大基本分类，区别在于”数据怎么进出”：</p>
+<h3 id="2-4-字符设备和块设备"><a href="#2-4-字符设备和块设备" class="headerlink" title="2.4 字符设备和块设备"></a>2.4 字符设备和块设备</h3><p>这是设备的两大基本分类，区别在于“数据怎么进出”：</p>
 <table>
 <thead>
 <tr>
@@ -382,7 +387,7 @@ brw-rw---- 1 root disk   8,   0  /dev/sda
 <td>和字符设备一样，只是内核在中间做了缓冲和调度</td>
 </tr>
 </tbody></table>
-<p>关键差别是：<strong>块设备的数据要经过页缓存，所以能被缓冲、被合并、被调度</strong>；字符设备是”来多少走多少”的流水线。</p>
+<p>关键差别是：<strong>块设备的数据要经过页缓存，所以能被缓冲、被合并、被调度</strong>；字符设备是“来多少走多少”的流水线。</p>
 <p>这也解释了上一篇的位置：缓冲池、电梯算法这些，服务的主要就是块设备。</p>
 <h2 id="三、驱动在内核里长什么样"><a href="#三、驱动在内核里长什么样" class="headerlink" title="三、驱动在内核里长什么样"></a>三、驱动在内核里长什么样</h2><p>不用写驱动，但知道几个名词，看资料时不会发懵。</p>
 <p><strong>驱动是一个内核模块。</strong> 文件名通常以 <code>.ko</code> 结尾（kernel object），可以运行时加载卸载：</p>
@@ -391,16 +396,16 @@ lsmod                # 看已经加载了哪些
 rmmod hello          # 卸载
 dmesg | tail         # 看内核日志里驱动打印的消息
 </code></pre>
-<p><strong>驱动靠设备树认出硬件。</strong> ARM 平台上，板子上有什么设备、接在哪个地址、用哪个中断号，都写在一个叫<strong>设备树</strong>（Device Tree，<code>.dts</code>&#x2F;<code>.dtb</code>）的文件里。驱动里写一个 <code>compatible</code> 字符串，比如 <code>&quot;vendor,lcd-panel&quot;</code>，内核启动时把设备树里的节点和驱动一一对上号，这就叫”匹配”。这解决了”同一份内核要支持几百种板子”的问题。</p>
-<p><strong>中断处理函数有纪律。</strong> 中断上下文里不能睡眠（不能等 I&#x2F;O、不能申请可能阻塞的内存），因为中断期间系统还有很多事等着。活儿多的驱动会把重活推到”下半部”（softirq、tasklet、工作队列）慢慢做。这是初学者看驱动代码最容易困惑的地方。</p>
-<p><strong>不是所有驱动都在内核里。</strong> 用户空间也能写驱动，比如 UIO、FUSE（把文件系统搬到用户态）、libusb。这样写起来安全（崩了不影响内核）、调试方便，代价是性能差一点、能力受限。**Android 的 HAL，本质上就是”用户空间的驱动”**——记住这句，下一节全靠它。</p>
+<p><strong>驱动靠设备树认出硬件。</strong> ARM 平台上，板子上有什么设备、接在哪个地址、用哪个中断号，都写在一个叫<strong>设备树</strong>（Device Tree，<code>.dts</code>&#x2F;<code>.dtb</code>）的文件里。驱动里写一个 <code>compatible</code> 字符串，比如 <code>&quot;vendor,lcd-panel&quot;</code>，内核启动时把设备树里的节点和驱动一一对上号，这就叫“匹配”。这解决了“同一份内核要支持几百种板子”的问题。</p>
+<p><strong>中断处理函数有纪律。</strong> 中断上下文里不能睡眠（不能等 I&#x2F;O、不能申请可能阻塞的内存），因为中断期间系统还有很多事等着。活儿多的驱动会把重活推到“下半部”（softirq、tasklet、工作队列）慢慢做。这是初学者看驱动代码最容易困惑的地方。</p>
+<p><strong>不是所有驱动都在内核里。</strong> 用户空间也能写驱动，比如 UIO、FUSE（把文件系统搬到用户态）、libusb。这样写起来安全（崩了不影响内核）、调试方便，代价是性能差一点、能力受限。<strong>Android 的 HAL，本质上就是“用户空间的驱动”</strong>——记住这句，下一节全靠它。</p>
 <h2 id="四、Android-为什么还要加一层-HAL"><a href="#四、Android-为什么还要加一层-HAL" class="headerlink" title="四、Android 为什么还要加一层 HAL"></a>四、Android 为什么还要加一层 HAL</h2><h3 id="4-1-如果只有驱动，会怎样"><a href="#4-1-如果只有驱动，会怎样" class="headerlink" title="4.1 如果只有驱动，会怎样"></a>4.1 如果只有驱动，会怎样</h3><p>按理说 Linux 有了驱动，Android 直接用就行了，为什么还要发明一个 HAL（Hardware Abstraction Layer，硬件抽象层）？</p>
 <p>因为 Android 面对的是完全不同的现实：<strong>手机厂商既多又各怀心事。</strong></p>
 <p>三个原因，一个比一个现实：</p>
 <p><strong>第一，厂商不愿意开源。</strong> 摄像头 HAL 里有大量厂商调好的画质参数、降噪算法、双摄同步逻辑，这些是核心竞争力。驱动可以给，这些不能给。</p>
 <p><strong>第二，许可证要隔离。</strong> Linux 内核是 GPLv2，内核里的代码一般要开源。而用户空间可以用 Apache 2.0 这类宽松许可。把厂商的实现放在用户空间，就不必被迫公开。</p>
 <p><strong>第三，上层需要一个统一接口。</strong> 不管底下是高通还是联发科的摄像头，App 调的 <code>CameraManager</code> 必须一模一样。差异必须挡在某一层之下。</p>
-<p>HAL 就是答案：<strong>内核里只留”能跑起来”的最小驱动，真正有厂商秘密的逻辑放到用户空间的 HAL 里，用一套标准接口接住。</strong></p>
+<p>HAL 就是答案：<strong>内核里只留“能跑起来”的最小驱动，真正有厂商秘密的逻辑放到用户空间的 HAL 里，用一套标准接口接住。</strong></p>
 <h3 id="4-2-HAL-的三代形态"><a href="#4-2-HAL-的三代形态" class="headerlink" title="4.2 HAL 的三代形态"></a>4.2 HAL 的三代形态</h3><p>HAL 本身也演化了三代，这条线索能帮你看懂为什么现在的 Android 代码里 HAL 调用都长得像 Binder 调用：</p>
 <table>
 <thead>
@@ -447,7 +452,7 @@ dmesg | tail         # 看内核日志里驱动打印的消息
 <ul>
 <li><strong>App</strong>：调 API、拿照片，应用开发者写的</li>
 <li><strong>Framework（CameraService）</strong>：管理相机资源、协调多个 App 抢相机、把帧分发出去，Google 写的</li>
-<li><strong>HAL 接口</strong>：规定”开相机、配流、出帧”这些动作该怎么描述，Google 写的</li>
+<li><strong>HAL 接口</strong>：规定“开相机、配流、出帧”这些动作该怎么描述，Google 写的</li>
 <li><strong>HAL 实现</strong>：真正按住硬件干活、处理画质算法，手机厂商或芯片厂商写的，可以闭源</li>
 <li><strong>内核驱动</strong>：读写寄存器、搬 DMA 数据、处理中断，芯片厂商写的，通常要开源</li>
 <li><strong>硬件</strong>：感光、成像</li>
@@ -458,7 +463,7 @@ dmesg | tail         # 看内核日志里驱动打印的消息
 <li><strong>传感器</strong>：<code>SensorManager</code> → SensorService → Sensor HAL → 内核 IIO 驱动 → 加速度计&#x2F;陀螺仪出数</li>
 </ul>
 <p>规律完全一样：<strong>每一层只跟相邻的一层说话，每层都只暴露一个稳定接口。</strong></p>
-<h3 id="4-4-这层”多余”的抽象值不值"><a href="#4-4-这层”多余”的抽象值不值" class="headerlink" title="4.4 这层”多余”的抽象值不值"></a>4.4 这层”多余”的抽象值不值</h3><table>
+<h3 id="4-4-这层“多余”的抽象值不值"><a href="#4-4-这层“多余”的抽象值不值" class="headerlink" title="4.4 这层“多余”的抽象值不值"></a>4.4 这层“多余”的抽象值不值</h3><table>
 <thead>
 <tr>
 <th></th>
@@ -554,23 +559,23 @@ dmesg | tail         # 看内核日志里驱动打印的消息
     D --&gt; H
     H --&gt;|&quot;中断与异常&quot;| K
 </code></pre>
-<p>这张图从上往下读，是”我要干活”的路：用户提要求，接口接住，内核分配资源，落到硬件。</p>
-<p>从下往上读，是”硬件出事了”的路：设备发中断，内核处理，通过接口通知回用户。</p>
+<p>这张图从上往下读，是“我要干活”的路：用户提要求，接口接住，内核分配资源，落到硬件。</p>
+<p>从下往上读，是“硬件出事了”的路：设备发中断，内核处理，通过接口通知回用户。</p>
 <h3 id="5-3-三条贯穿始终的线索"><a href="#5-3-三条贯穿始终的线索" class="headerlink" title="5.3 三条贯穿始终的线索"></a>5.3 三条贯穿始终的线索</h3><p>整个系列讲了几十个概念，但背后反复出现的就是三个思路：</p>
 <p><strong>第一，加一层。</strong> 直接操作硬件太难，就加一层虚拟内存；各家设备太杂，就加一层驱动和 HAL；路径太长不好用，就加一层文件系统。<strong>每加一层，就多一份稳定，少一份耦合。</strong></p>
 <p><strong>第二，留个把手。</strong> 打开文件留下 fd，创建进程留下 pid，申请设备留下设备号。复杂的东西一次性处理完，后面只靠一个小整数指代。这是操作系统最漂亮的工程习惯。</p>
 <p><strong>第三，谁慢等谁，谁快别等。</strong> 缓冲、双缓冲、缓冲池、异步 I&#x2F;O、中断代替轮询，全是在干这件事——<strong>让快的部件不被慢的拖住，让慢的部件慢慢干自己的活。</strong></p>
 <h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><ol>
-<li><strong>驱动</strong>是操作系统和硬件之间的翻译，把”怎么操作这块具体硬件”隔离出来，对外只给统一接口</li>
+<li><strong>驱动</strong>是操作系统和硬件之间的翻译，把“怎么操作这块具体硬件”隔离出来，对外只给统一接口</li>
 <li>驱动要干的活：<strong>探测初始化、映射寄存器、注册中断、读写寄存器、响应中断、向上提供接口</strong>，外加电源管理</li>
 <li>Linux <strong>一切皆文件</strong>：设备变成 <code>/dev</code> 下的文件，操作退化成 <code>open/read/write/close</code>，特殊操作交给 <code>ioctl</code></li>
 <li><strong>主设备号</strong>找驱动，<strong>次设备号</strong>找具体设备</li>
 <li>访问链路：<strong>应用 → 系统调用 → VFS → 设备驱动 → 硬件</strong>，中断走反方向</li>
 <li><strong>字符设备</strong>按字节流水，<strong>块设备</strong>按块访问、有缓存、能被调度</li>
-<li>Android 加 <strong>HAL</strong>，是为了让厂商闭源实现、隔离 GPL、给上层统一接口；从 legacy HAL 到 HIDL 再到 AIDL HAL，核心都是”稳定接口 + 独立进程”</li>
+<li>Android 加 <strong>HAL</strong>，是为了让厂商闭源实现、隔离 GPL、给上层统一接口；从 legacy HAL 到 HIDL 再到 AIDL HAL，核心都是“稳定接口 + 独立进程”</li>
 <li>Android 完整链路：<strong>App → Framework → HAL 接口 → HAL 实现 → 内核驱动 → 硬件</strong>，每一层只跟邻居说话</li>
 </ol>
-<p>从”操作系统是什么”，到进程、调度、内存、文件、设备，这一路走下来，你应该能对着手机屏幕上的一次点击，在脑子里还原出底下那几百层配合。</p>
+<p>从“操作系统是什么”，到进程、调度、内存、文件、设备，这一路走下来，你应该能对着手机屏幕上的一次点击，在脑子里还原出底下那几百层配合。</p>
 <p><strong>本系列到此结束。</strong></p>
 
     </div>

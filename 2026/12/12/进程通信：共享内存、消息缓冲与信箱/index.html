@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,15 +226,15 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇讲信号量，进程之间终于能”打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
-<p>但信号量只能表达”有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
+        <p>上一篇讲信号量，进程之间终于能“打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
+<p>但信号量只能表达“有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
 <p>更根本的障碍是：<strong>每个进程的内存空间是隔开的，谁也看不见谁的数据。</strong></p>
 <p>这一篇讲进程之间怎么真正把数据搬过去。</p>
 <span id="more"></span>
 
 <h2 id="一、进程通信要解决什么问题"><a href="#一、进程通信要解决什么问题" class="headerlink" title="一、进程通信要解决什么问题"></a>一、进程通信要解决什么问题</h2><p>这里有两条前提。</p>
 <p>第一，<strong>进程之间确实需要交换数据</strong>。浏览器把网址传给网络进程，输入法把选好的字传给聊天应用，都是这个需求。</p>
-<p>第二，<strong>进程的地址空间是隔离的</strong>。这是操作系统有意设计的：A 不能直接读 B 的内存，否则一个程序写错地址就能毁掉别人。隔离保证了安全，但带来一个问题：<strong>想传数据，没有合法通道。</strong> 好比两户人家住同一栋楼，门都锁着，墙是实心的：想说话可以隔墙喊，但只能喊”开饭了”这种简短信息；想送东西，得走楼道，或者提前在墙上开个口子。</p>
+<p>第二，<strong>进程的地址空间是隔离的</strong>。这是操作系统有意设计的：A 不能直接读 B 的内存，否则一个程序写错地址就能毁掉别人。隔离保证了安全，但带来一个问题：<strong>想传数据，没有合法通道。</strong> 好比两户人家住同一栋楼，门都锁着，墙是实心的：想说话可以隔墙喊，但只能喊“开饭了”这种简短信息；想送东西，得走楼道，或者提前在墙上开个口子。</p>
 <h3 id="1-1-三类方案"><a href="#1-1-三类方案" class="headerlink" title="1.1 三类方案"></a>1.1 三类方案</h3><table>
 <thead>
 <tr>
@@ -267,15 +272,15 @@
 </code></pre>
 <p><strong>为什么最快？因为根本没有搬运数据。</strong> A 往共享区写一个字节，B 立刻就能读到同一个字节，没有复制、没有内核中转。</p>
 <p>对比消息传递：要先把数据从 A 拷进内核缓冲区，再从内核拷到 B，<strong>两次复制、两次陷入内核</strong>。所以共享存储适合大量、高频的数据交换。</p>
-<p><strong>代价是同步得自己管。</strong> 公共区域没人维持秩序，两个进程同时读写就出错。这时候前面讲的东西派上用场：用信号量保证同时只有一个人写，用读写锁允许多读一写，用条件变量通知”数据准备好了”。</p>
-<p><strong>一句话：共享存储是”性能换复杂度”。</strong></p>
+<p><strong>代价是同步得自己管。</strong> 公共区域没人维持秩序，两个进程同时读写就出错。这时候前面讲的东西派上用场：用信号量保证同时只有一个人写，用读写锁允许多读一写，用条件变量通知“数据准备好了”。</p>
+<p><strong>一句话：共享存储是“性能换复杂度”。</strong></p>
 <p>Linux 里的做法有 <code>shmget</code> &#x2F; <code>shmat</code>（System V 那套），也有 <code>/dev/shm</code> 加 mmap。Android 里大量用 <code>mmap</code>：图形缓冲区就是 App 和系统合成进程共享同一块内存，避免每帧都拷一张大图。</p>
 <h2 id="三、消息传递：让系统当邮局"><a href="#三、消息传递：让系统当邮局" class="headerlink" title="三、消息传递：让系统当邮局"></a>三、消息传递：让系统当邮局</h2><p>消息传递有两条路线：</p>
 <ul>
 <li><strong>消息缓冲</strong>：直接把消息挂到对方的消息队列上，消息是一次性的</li>
 <li><strong>信箱</strong>：建一个长期存在的信箱，双方往里放、往外取</li>
 </ul>
-<p>前者像”发快递”，后者像”设一个公共邮箱”。</p>
+<p>前者像“发快递”，后者像“设一个公共邮箱”。</p>
 <h3 id="3-1-消息缓冲的四个步骤"><a href="#3-1-消息缓冲的四个步骤" class="headerlink" title="3.1 消息缓冲的四个步骤"></a>3.1 消息缓冲的四个步骤</h3><pre><code class="mermaid">sequenceDiagram
     participant S as 发送进程
     participant K as 内核
@@ -322,7 +327,7 @@
 </tr>
 <tr>
 <td>非阻塞接收</td>
-<td>信箱空了立刻返回”没有”</td>
+<td>信箱空了立刻返回“没有”</td>
 </tr>
 </tbody></table>
 <p>选哪种看业务：不能丢消息就用阻塞，不能卡住就用非阻塞。</p>
@@ -337,7 +342,7 @@
 <p>它的几个特点：</p>
 <ul>
 <li><strong>单向</strong>：要么读端要么写端，要双向通常得两根</li>
-<li><strong>字节流</strong>：没有消息边界，读的人得自己判断”一条数据到哪儿结束”</li>
+<li><strong>字节流</strong>：没有消息边界，读的人得自己判断“一条数据到哪儿结束”</li>
 <li><strong>有容量</strong>：写满了写进程阻塞，读空了读进程阻塞</li>
 <li><strong>多在亲缘进程之间</strong>：匿名管道通常只用于父子进程</li>
 </ul>
@@ -383,10 +388,10 @@
 <td>信号</td>
 <td>极快</td>
 <td>不能</td>
-<td>只通知”发生了某件事”，不传数据</td>
+<td>只通知“发生了某件事”，不传数据</td>
 </tr>
 </tbody></table>
-<p>关于信号要提醒一句：严格说<strong>它不算进程通信</strong>，因为它不传数据，只表示”发生了某件事”，比如 <code>SIGTERM</code> 让进程退出。记住它的定位：<strong>只传事件，不传内容。</strong></p>
+<p>关于信号要提醒一句：严格说<strong>它不算进程通信</strong>，因为它不传数据，只表示“发生了某件事”，比如 <code>SIGTERM</code> 让进程退出。记住它的定位：<strong>只传事件，不传内容。</strong></p>
 <h2 id="六、Android-里的两种典型实现"><a href="#六、Android-里的两种典型实现" class="headerlink" title="六、Android 里的两种典型实现"></a>六、Android 里的两种典型实现</h2><h3 id="6-1-Binder：消息传递思想的工程化"><a href="#6-1-Binder：消息传递思想的工程化" class="headerlink" title="6.1 Binder：消息传递思想的工程化"></a>6.1 Binder：消息传递思想的工程化</h3><p>Android 进程之间大量通信都走 Binder。比如你的应用要获取位置，就是通过 Binder 调用到系统服务里的。</p>
 <p>它本质还是消息传递，但做了不少工程优化：</p>
 <table>
@@ -406,16 +411,16 @@
 </tr>
 <tr>
 <td>用事务 ID 区分接口</td>
-<td>相当于消息里的”类型”，接收方据此分发</td>
+<td>相当于消息里的“类型”，接收方据此分发</td>
 </tr>
 <tr>
 <td>以同步调用为主</td>
 <td>调用方阻塞等结果，就是阻塞式发送加阻塞式接收</td>
 </tr>
 </tbody></table>
-<p>所以 Binder 不是凭空冒出来的，它是”消息传递 + 共享内存优化”的组合体。</p>
+<p>所以 Binder 不是凭空冒出来的，它是“消息传递 + 共享内存优化”的组合体。</p>
 <h3 id="6-2-Handler：进程内的消息队列"><a href="#6-2-Handler：进程内的消息队列" class="headerlink" title="6.2 Handler：进程内的消息队列"></a>6.2 Handler：进程内的消息队列</h3><p>同一个应用里不同线程之间通常不走 Binder，而是用 Handler：<code>MessageQueue</code> 是一条消息链表，<code>sendMessage</code> 挂到队尾，<code>Looper.loop()</code> 循环从队头取，<code>handleMessage</code> 分发到业务代码。</p>
-<p><strong>你写 Android 时天天用的东西，底层就是课本上这个”消息缓冲队列”。</strong></p>
+<p><strong>你写 Android 时天天用的东西，底层就是课本上这个“消息缓冲队列”。</strong></p>
 <h2 id="七、一张图对比三种方式"><a href="#七、一张图对比三种方式" class="headerlink" title="七、一张图对比三种方式"></a>七、一张图对比三种方式</h2><pre><code class="mermaid">flowchart TD
     subgraph SM[&quot;共享存储&quot;]
         A1[&quot;进程 A&quot;] --&gt; R1[&quot;共享内存区&quot;]

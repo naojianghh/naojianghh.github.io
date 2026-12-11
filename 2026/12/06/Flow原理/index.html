@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,12 +226,12 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么”流”到 UI 层？答案通常是 <code>Flow</code>。</p>
+        <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么“流”到 UI 层？答案通常是 <code>Flow</code>。</p>
 <p>但 Flow 的写法一开始很反直觉：你写了 <code>flow &#123; emit(1) &#125;</code>，它居然什么都不做；必须有人 <code>collect</code>，代码才开始跑。</p>
-<p>这一篇从”数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
+<p>这一篇从“数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
 <span id="more"></span>
 
-<h2 id="一、先分清两种数据"><a href="#一、先分清两种数据" class="headerlink" title="一、先分清两种数据"></a>一、先分清两种数据</h2><p>程序里的数据，按”产生次数”可以分成两类：</p>
+<h2 id="一、先分清两种数据"><a href="#一、先分清两种数据" class="headerlink" title="一、先分清两种数据"></a>一、先分清两种数据</h2><p>程序里的数据，按“产生次数”可以分成两类：</p>
 <table>
 <thead>
 <tr>
@@ -249,7 +254,7 @@
 <p>一次性数据用普通函数就够了：</p>
 <pre><code class="kotlin">fun getConfig(): Config   // 调用，返回，结束
 </code></pre>
-<p>但”持续数据”没法用 return 表达——函数只能返回一次。</p>
+<p>但“持续数据”没法用 return 表达——函数只能返回一次。</p>
 <h2 id="二、传统方案各自的问题"><a href="#二、传统方案各自的问题" class="headerlink" title="二、传统方案各自的问题"></a>二、传统方案各自的问题</h2><h3 id="2-1-回调"><a href="#2-1-回调" class="headerlink" title="2.1 回调"></a>2.1 回调</h3><p>最直觉的做法是传一个回调进去：</p>
 <pre><code class="kotlin">fun watchDatabase(onChange: (List&lt;Item&gt;) -&gt; Unit)
 </code></pre>
@@ -299,8 +304,8 @@
 <td><code>setValue</code> 只能在主线程</td>
 </tr>
 <tr>
-<td>只有”当前值”</td>
-<td>表达”事件流”（比如一次性 Toast）很别扭</td>
+<td>只有“当前值”</td>
+<td>表达“事件流”（比如一次性 Toast）很别扭</td>
 </tr>
 </tbody></table>
 <h3 id="2-3-RxJava"><a href="#2-3-RxJava" class="headerlink" title="2.3 RxJava"></a>2.3 RxJava</h3><p>能力最强，但：</p>
@@ -324,9 +329,9 @@
 <td>对普通 App 偏重</td>
 </tr>
 </tbody></table>
-<p><strong>Flow 的定位</strong>：用 Kotlin 协程原生的方式，提供”够用的数据流”——比回调安全，比 RxJava 轻。</p>
-<h2 id="三、Flow-的本质：一条”按需启动”的管道"><a href="#三、Flow-的本质：一条”按需启动”的管道" class="headerlink" title="三、Flow 的本质：一条”按需启动”的管道"></a>三、Flow 的本质：一条”按需启动”的管道</h2><h3 id="3-1-一句话定义"><a href="#3-1-一句话定义" class="headerlink" title="3.1 一句话定义"></a>3.1 一句话定义</h3><blockquote>
-<p><strong>Flow 描述的是一条数据生产流程。它只是一份”说明书”，真正执行要等有人来收。</strong></p>
+<p><strong>Flow 的定位</strong>：用 Kotlin 协程原生的方式，提供“够用的数据流”——比回调安全，比 RxJava 轻。</p>
+<h2 id="三、Flow-的本质：一条“按需启动”的管道"><a href="#三、Flow-的本质：一条“按需启动”的管道" class="headerlink" title="三、Flow 的本质：一条“按需启动”的管道"></a>三、Flow 的本质：一条“按需启动”的管道</h2><h3 id="3-1-一句话定义"><a href="#3-1-一句话定义" class="headerlink" title="3.1 一句话定义"></a>3.1 一句话定义</h3><blockquote>
+<p><strong>Flow 描述的是一条数据生产流程。它只是一份“说明书”，真正执行要等有人来收。</strong></p>
 </blockquote>
 <p>用生活类比：<strong>菜谱和做菜</strong>。</p>
 <table>
@@ -364,7 +369,7 @@
 </thead>
 <tbody><tr>
 <td>只有 collect</td>
-<td>没有”启动”，只有”收集”</td>
+<td>没有“启动”，只有“收集”</td>
 </tr>
 <tr>
 <td>collect 是 suspend</td>
@@ -372,7 +377,7 @@
 </tr>
 <tr>
 <td>传的是 collector</td>
-<td>数据是”推”给收集者的</td>
+<td>数据是“推”给收集者的</td>
 </tr>
 </tbody></table>
 <h2 id="四、特性一：冷流——每次-collect-都从头来"><a href="#四、特性一：冷流——每次-collect-都从头来" class="headerlink" title="四、特性一：冷流——每次 collect 都从头来"></a>四、特性一：冷流——每次 collect 都从头来</h2><h3 id="4-1-什么是冷"><a href="#4-1-什么是冷" class="headerlink" title="4.1 什么是冷"></a>4.1 什么是冷</h3><pre><code class="kotlin">val flow = flow &#123;
@@ -459,7 +464,7 @@ flow.collect &#123; &#125;   // 第二次：再完整执行一遍
     Note over Down: 处理中（挂起上游）
     Down--&gt;&gt;Up: 处理完
 </code></pre>
-<h3 id="6-2-这就是”背压”的天然解法"><a href="#6-2-这就是”背压”的天然解法" class="headerlink" title="6.2 这就是”背压”的天然解法"></a>6.2 这就是”背压”的天然解法</h3><p><strong>背压</strong>是指”生产速度 &gt; 消费速度”时怎么办。三种常见策略：</p>
+<h3 id="6-2-这就是“背压”的天然解法"><a href="#6-2-这就是“背压”的天然解法" class="headerlink" title="6.2 这就是“背压”的天然解法"></a>6.2 这就是“背压”的天然解法</h3><p><strong>背压</strong>是指“生产速度 &gt; 消费速度”时怎么办。三种常见策略：</p>
 <table>
 <thead>
 <tr>
@@ -485,7 +490,7 @@ flow.collect &#123; &#125;   // 第二次：再完整执行一遍
 </tr>
 </tbody></table>
 <p>Flow 默认用第三种：下游没处理完，上游就挂起等着。因为 <code>emit</code> 是 suspend 的，<strong>不需要额外机制，写代码时就自然带上了</strong>。</p>
-<p>这也是 Flow 相比回调&#x2F;RxJava 的一个明显优势：背压不是”额外配置”，是”语言机制”。</p>
+<p>这也是 Flow 相比回调&#x2F;RxJava 的一个明显优势：背压不是“额外配置”，是“语言机制”。</p>
 <h2 id="七、操作符：在管道上装零件"><a href="#七、操作符：在管道上装零件" class="headerlink" title="七、操作符：在管道上装零件"></a>七、操作符：在管道上装零件</h2><h3 id="7-1-map-做了什么"><a href="#7-1-map-做了什么" class="headerlink" title="7.1 map 做了什么"></a>7.1 map 做了什么</h3><pre><code class="kotlin">val numbers = flow &#123; emit(1); emit(2) &#125;
 val doubled = numbers.map &#123; it * 2 &#125;
 </code></pre>
@@ -496,7 +501,7 @@ val doubled = numbers.map &#123; it * 2 &#125;
     C --&gt;|collect 时| D[&quot;1 → 2&quot;]
     C --&gt;|collect 时| E[&quot;2 → 4&quot;]
 </code></pre>
-<p>可以用”装饰器模式”理解：每加一个操作符，就套一层壳。collect 的时候，数据从最里面流出来，一层层经过这些壳。</p>
+<p>可以用“装饰器模式”理解：每加一个操作符，就套一层壳。collect 的时候，数据从最里面流出来，一层层经过这些壳。</p>
 <h3 id="7-2-常用操作符"><a href="#7-2-常用操作符" class="headerlink" title="7.2 常用操作符"></a>7.2 常用操作符</h3><table>
 <thead>
 <tr>
@@ -559,7 +564,7 @@ val doubled = numbers.map &#123; it * 2 &#125;
 <td>收集者所在的线程（主线程）</td>
 </tr>
 </tbody></table>
-<p><strong>记忆方法</strong>：<code>flowOn</code> 改的是”生产端”，改不了”消费端”。收集方在哪个协程里 collect，就在哪个线程收。</p>
+<p><strong>记忆方法</strong>：<code>flowOn</code> 改的是“生产端”，改不了“消费端”。收集方在哪个协程里 collect，就在哪个线程收。</p>
 <h3 id="8-3-底层怎么做到的"><a href="#8-3-底层怎么做到的" class="headerlink" title="8.3 底层怎么做到的"></a>8.3 底层怎么做到的</h3><p>不是简单切线程，而是<strong>在上游和下游之间插入一个 Channel</strong>：</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;上游 flow&lt;br/&gt;跑在 IO&quot;] --&gt;|emit| B[&quot;Channel&lt;br/&gt;（缓冲区）&quot;]
@@ -593,7 +598,7 @@ flow.catch &#123; e -&gt; emit(fallback) &#125;
 <td><strong>只捕获上游</strong>，捕获不了 collect 里的异常</td>
 </tr>
 </tbody></table>
-<p><strong><code>catch</code> 操作符的位置很重要</strong>：它只处理”它之前”的异常。</p>
+<p><strong><code>catch</code> 操作符的位置很重要</strong>：它只处理“它之前”的异常。</p>
 <h2 id="十、热流：StateFlow-和-SharedFlow"><a href="#十、热流：StateFlow-和-SharedFlow" class="headerlink" title="十、热流：StateFlow 和 SharedFlow"></a>十、热流：StateFlow 和 SharedFlow</h2><h3 id="10-1-冷流-vs-热流"><a href="#10-1-冷流-vs-热流" class="headerlink" title="10.1 冷流 vs 热流"></a>10.1 冷流 vs 热流</h3><table>
 <thead>
 <tr>
@@ -618,7 +623,7 @@ flow.catch &#123; e -&gt; emit(fallback) &#125;
 <td>UI 状态、事件广播</td>
 </tr>
 </tbody></table>
-<h3 id="10-2-StateFlow：为”状态”而生"><a href="#10-2-StateFlow：为”状态”而生" class="headerlink" title="10.2 StateFlow：为”状态”而生"></a>10.2 StateFlow：为”状态”而生</h3><pre><code class="kotlin">private val _count = MutableStateFlow(0)
+<h3 id="10-2-StateFlow：为“状态”而生"><a href="#10-2-StateFlow：为“状态”而生" class="headerlink" title="10.2 StateFlow：为“状态”而生"></a>10.2 StateFlow：为“状态”而生</h3><pre><code class="kotlin">private val _count = MutableStateFlow(0)
 val count: StateFlow&lt;Int&gt; = _count
 </code></pre>
 <p>它的三个特点：</p>
@@ -631,7 +636,7 @@ val count: StateFlow&lt;Int&gt; = _count
 </thead>
 <tbody><tr>
 <td>必须有初始值</td>
-<td>状态不能是”还没有”</td>
+<td>状态不能是“还没有”</td>
 </tr>
 <tr>
 <td>相同值不重复发</td>
@@ -642,8 +647,8 @@ val count: StateFlow&lt;Int&gt; = _count
 <td>新收集者立刻拿到当前值</td>
 </tr>
 </tbody></table>
-<p><strong>为什么适合 UI 状态</strong>：界面任何时候都需要一个”当前值”来渲染，<code>StateFlow</code> 天然满足——晚订阅也能立刻拿到最新状态。</p>
-<h3 id="10-3-SharedFlow：为”事件”而生"><a href="#10-3-SharedFlow：为”事件”而生" class="headerlink" title="10.3 SharedFlow：为”事件”而生"></a>10.3 SharedFlow：为”事件”而生</h3><pre><code class="kotlin">private val _events = MutableSharedFlow&lt;String&gt;()
+<p><strong>为什么适合 UI 状态</strong>：界面任何时候都需要一个“当前值”来渲染，<code>StateFlow</code> 天然满足——晚订阅也能立刻拿到最新状态。</p>
+<h3 id="10-3-SharedFlow：为“事件”而生"><a href="#10-3-SharedFlow：为“事件”而生" class="headerlink" title="10.3 SharedFlow：为“事件”而生"></a>10.3 SharedFlow：为“事件”而生</h3><pre><code class="kotlin">private val _events = MutableSharedFlow&lt;String&gt;()
 val events: SharedFlow&lt;String&gt; = _events
 </code></pre>
 <table>
@@ -655,7 +660,7 @@ val events: SharedFlow&lt;String&gt; = _events
 </thead>
 <tbody><tr>
 <td>可以没有初始值</td>
-<td>事件是”发生了才通知”</td>
+<td>事件是“发生了才通知”</td>
 </tr>
 <tr>
 <td>可配置 replay</td>
@@ -666,7 +671,7 @@ val events: SharedFlow&lt;String&gt; = _events
 <td>老事件不会补给新订阅者</td>
 </tr>
 </tbody></table>
-<p><strong>用途</strong>：弹 Toast、跳转页面、显示 Snackbar 这类”一次性事件”。</p>
+<p><strong>用途</strong>：弹 Toast、跳转页面、显示 Snackbar 这类“一次性事件”。</p>
 <h3 id="10-4-两者怎么选"><a href="#10-4-两者怎么选" class="headerlink" title="10.4 两者怎么选"></a>10.4 两者怎么选</h3><table>
 <thead>
 <tr>
@@ -721,7 +726,7 @@ val events: SharedFlow&lt;String&gt; = _events
 <td>重新启动收集</td>
 </tr>
 </tbody></table>
-<p>**注意”重新启动”**：因为 Flow 是冷流（或 StateFlow 有当前值），重新收集会重新拿到最新数据。</p>
+<p><strong>注意“重新启动”</strong>：因为 Flow 是冷流（或 StateFlow 有当前值），重新收集会重新拿到最新数据。</p>
 <h2 id="十二、结构化并发：取消会一路传下去"><a href="#十二、结构化并发：取消会一路传下去" class="headerlink" title="十二、结构化并发：取消会一路传下去"></a>十二、结构化并发：取消会一路传下去</h2><p>Flow 的 collect 在某个协程里运行。一旦那个协程被取消：</p>
 <ul>
 <li>collect 被取消</li>
@@ -776,7 +781,7 @@ val events: SharedFlow&lt;String&gt; = _events
 </tbody></table>
 <p><strong>最核心的一句</strong>：</p>
 <blockquote>
-<p>Flow 不是”数据的容器”，而是”数据生产流程的描述”。你写的 <code>flow &#123; &#125;</code> 是一份菜谱，<code>collect</code> 才是下单开火。</p>
+<p>Flow 不是“数据的容器”，而是“数据生产流程的描述”。你写的 <code>flow &#123; &#125;</code> 是一份菜谱，<code>collect</code> 才是下单开火。</p>
 </blockquote>
 <p>理解了这一点，<code>map</code> 为什么不执行、<code>flowOn</code> 为什么只改上游、<code>StateFlow</code> 为什么要有初始值，就全都顺了。</p>
 

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,9 +226,9 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇的结论是：并发会带来一堆麻烦，操作系统必须能”看住”每一个正在运行的程序。</p>
-<p>可程序只是磁盘上的一个文件，躺在那儿不会动。操作系统要靠什么来”看住”它？</p>
-<p>于是操作系统造了一个新东西，专门代表”一个正在跑的程序”。这东西叫<strong>进程</strong>。</p>
+        <p>上一篇的结论是：并发会带来一堆麻烦，操作系统必须能“看住”每一个正在运行的程序。</p>
+<p>可程序只是磁盘上的一个文件，躺在那儿不会动。操作系统要靠什么来“看住”它？</p>
+<p>于是操作系统造了一个新东西，专门代表“一个正在跑的程序”。这东西叫<strong>进程</strong>。</p>
 <span id="more"></span>
 
 <h2 id="一、为什么有了程序，还要有进程"><a href="#一、为什么有了程序，还要有进程" class="headerlink" title="一、为什么有了程序，还要有进程"></a>一、为什么有了程序，还要有进程</h2><h3 id="1-1-程序是静态的"><a href="#1-1-程序是静态的" class="headerlink" title="1.1 程序是静态的"></a>1.1 程序是静态的</h3><p>你写好的源码编译出来，就是一个躺在磁盘上的文件，里面是一堆指令和数据。</p>
@@ -236,7 +241,7 @@
 <li>打开了哪些文件</li>
 <li>此刻是在跑，还是在等磁盘</li>
 </ul>
-<p>这些全部跟”这一次运行”绑定，跟文件本身无关。<strong>同一个程序跑两次，是两份不同的状态。</strong></p>
+<p>这些全部跟“这一次运行”绑定，跟文件本身无关。<strong>同一个程序跑两次，是两份不同的状态。</strong></p>
 <h3 id="1-3-两者的区别"><a href="#1-3-两者的区别" class="headerlink" title="1.3 两者的区别"></a>1.3 两者的区别</h3><table>
 <thead>
 <tr>
@@ -266,17 +271,17 @@
 <td>照着菜谱做菜的过程</td>
 </tr>
 </tbody></table>
-<p>一句话：<strong>程序是”做什么”，进程是”正在做”。</strong></p>
+<p>一句话：<strong>程序是“做什么”，进程是“正在做”。</strong></p>
 <h2 id="二、进程的定义"><a href="#二、进程的定义" class="headerlink" title="二、进程的定义"></a>二、进程的定义</h2><blockquote>
 <p>进程是程序在一个数据集合上的一次运行过程，是系统进行资源分配和调度的基本单位。</p>
 </blockquote>
 <p>三个关键词值得拆开：</p>
 <ul>
-<li><strong>一次运行过程</strong>：强调”这一次”，跑完就结束，不是永久对象</li>
+<li><strong>一次运行过程</strong>：强调“这一次”，跑完就结束，不是永久对象</li>
 <li><strong>数据集合</strong>：光有指令不够，还得有数据、有内存才能跑</li>
 <li><strong>分配和调度的基本单位</strong>：操作系统分 CPU、分内存，对象都是进程</li>
 </ul>
-<p>更直观的说法：进程像”一个正在办事的人”——手上有任务书（代码），占着一张桌子（内存），此刻可能在干活，也可能在等人回话，办完就走，桌子让给别人。</p>
+<p>更直观的说法：进程像“一个正在办事的人”——手上有任务书（代码），占着一张桌子（内存），此刻可能在干活，也可能在等人回话，办完就走，桌子让给别人。</p>
 <h2 id="三、进程的四个特征"><a href="#三、进程的四个特征" class="headerlink" title="三、进程的四个特征"></a>三、进程的四个特征</h2><h3 id="3-1-动态性"><a href="#3-1-动态性" class="headerlink" title="3.1 动态性"></a>3.1 动态性</h3><p>进程是活的：会创建、会运行、会等待、会结束。</p>
 <p>这一刻在跑，下一刻可能被切下去；这一刻在等磁盘，下一刻可能被唤醒。<strong>这是它和程序最本质的区别。</strong></p>
 <h3 id="3-2-并发性"><a href="#3-2-并发性" class="headerlink" title="3.2 并发性"></a>3.2 并发性</h3><p>内存里可以同时有多个进程，交替使用 CPU，一起往前推进。</p>
@@ -286,12 +291,12 @@
 <h3 id="3-4-异步性"><a href="#3-4-异步性" class="headerlink" title="3.4 异步性"></a>3.4 异步性</h3><p>每个进程按自己不可预知的速度往前走，走走停停。</p>
 <p><strong>这是所有麻烦的根源</strong>：正因为大家速度不确定、交错顺序不确定，才需要同步机制。</p>
 <p>四个特征合起来看：动态性要求系统记录状态，并发性带来调度需求，独立性带来隔离和通信需求，异步性带来同步需求。</p>
-<h2 id="四、三种基本状态"><a href="#四、三种基本状态" class="headerlink" title="四、三种基本状态"></a>四、三种基本状态</h2><h3 id="4-1-就绪"><a href="#4-1-就绪" class="headerlink" title="4.1 就绪"></a>4.1 就绪</h3><p><strong>万事俱备，只差 CPU。</strong> 内存有了、程序装进来了，唯一等的就是”轮到我上 CPU”。</p>
+<h2 id="四、三种基本状态"><a href="#四、三种基本状态" class="headerlink" title="四、三种基本状态"></a>四、三种基本状态</h2><h3 id="4-1-就绪"><a href="#4-1-就绪" class="headerlink" title="4.1 就绪"></a>4.1 就绪</h3><p><strong>万事俱备，只差 CPU。</strong> 内存有了、程序装进来了，唯一等的就是“轮到我上 CPU”。</p>
 <p>生活类比：菜切好了、锅热了，就等灶台空出来。</p>
 <h3 id="4-2-运行"><a href="#4-2-运行" class="headerlink" title="4.2 运行"></a>4.2 运行</h3><p><strong>正在 CPU 上执行。</strong> 单核上同一时刻只有一个进程处于运行态，其他进程要么就绪要么阻塞。</p>
 <p>生活类比：你正在灶台前炒菜，灶台此刻归你。</p>
 <h3 id="4-3-阻塞"><a href="#4-3-阻塞" class="headerlink" title="4.3 阻塞"></a>4.3 阻塞</h3><p><strong>因为等某个事件，暂时跑不下去了。</strong> 比如等磁盘读完、等网络数据、等用户按键。</p>
-<p>注意：阻塞不是”没轮到 CPU”。<strong>阻塞的进程就算把 CPU 白送它，它也跑不了</strong>，因为它在等的东西还没来。</p>
+<p>注意：阻塞不是“没轮到 CPU”。<strong>阻塞的进程就算把 CPU 白送它，它也跑不了</strong>，因为它在等的东西还没来。</p>
 <p>生活类比：菜要炖，你只能等，灶台空着你也做不了下一步。</p>
 <h3 id="4-4-三态对比"><a href="#4-4-三态对比" class="headerlink" title="4.4 三态对比"></a>4.4 三态对比</h3><table>
 <thead>
@@ -333,7 +338,7 @@
     Run --&gt; [*]: 进程结束
 </code></pre>
 <h3 id="5-1-就绪-→-运行"><a href="#5-1-就绪-→-运行" class="headerlink" title="5.1 就绪 → 运行"></a>5.1 就绪 → 运行</h3><p>场景：点开一个 App，它的进程已经备好资源、排进就绪队列，调度器一看 CPU 空了，把它挑上来。</p>
-<p>这一步是<strong>被动</strong>的，进程自己没法说”我要上 CPU”。</p>
+<p>这一步是<strong>被动</strong>的，进程自己没法说“我要上 CPU”。</p>
 <h3 id="5-2-运行-→-就绪"><a href="#5-2-运行-→-就绪" class="headerlink" title="5.2 运行 → 就绪"></a>5.2 运行 → 就绪</h3><p>场景：正在刷视频，突然来了个电话。系统把视频进程从 CPU 上撤下来，插回就绪队列。</p>
 <p>原因有两种：时间片用完，或者被更高优先级的进程抢占。<strong>它本身没出错，只是还没跑完，要重新排队。</strong></p>
 <h3 id="5-3-运行-→-阻塞"><a href="#5-3-运行-→-阻塞" class="headerlink" title="5.3 运行 → 阻塞"></a>5.3 运行 → 阻塞</h3><p>场景：App 要读一张图片，向磁盘发了请求，于是从运行态转入阻塞态。</p>
@@ -370,9 +375,9 @@
 </tr>
 </tbody></table>
 <h2 id="六、两条不存在的转换"><a href="#六、两条不存在的转换" class="headerlink" title="六、两条不存在的转换"></a>六、两条不存在的转换</h2><h3 id="6-1-阻塞-→-运行：不存在"><a href="#6-1-阻塞-→-运行：不存在" class="headerlink" title="6.1 阻塞 → 运行：不存在"></a>6.1 阻塞 → 运行：不存在</h3><p>它等的事件还没来，把 CPU 直接给它也无事可做。<strong>必须经过就绪这一站。</strong> 好比菜还没炖好，给你灶台也没用。</p>
-<h3 id="6-2-就绪-→-阻塞：不存在"><a href="#6-2-就绪-→-阻塞：不存在" class="headerlink" title="6.2 就绪 → 阻塞：不存在"></a>6.2 就绪 → 阻塞：不存在</h3><p>就绪的进程一条指令都还没执行，怎么可能”请求 I&#x2F;O 然后等待”？<strong>请求 I&#x2F;O 这个动作本身就要在 CPU 上执行。</strong></p>
+<h3 id="6-2-就绪-→-阻塞：不存在"><a href="#6-2-就绪-→-阻塞：不存在" class="headerlink" title="6.2 就绪 → 阻塞：不存在"></a>6.2 就绪 → 阻塞：不存在</h3><p>就绪的进程一条指令都还没执行，怎么可能“请求 I&#x2F;O 然后等待”？<strong>请求 I&#x2F;O 这个动作本身就要在 CPU 上执行。</strong></p>
 <h3 id="6-3-背后的规律"><a href="#6-3-背后的规律" class="headerlink" title="6.3 背后的规律"></a>6.3 背后的规律</h3><blockquote>
-<p>运行态是唯一的”出口”。只有真正在跑的进程，才有资格主动去做”等待”。</p>
+<p>运行态是唯一的“出口”。只有真正在跑的进程，才有资格主动去做“等待”。</p>
 </blockquote>
 <p>所以阻塞只能从运行态进入，就绪只能从运行态或阻塞态出来。</p>
 <h2 id="七、Linux-和-Android-里能看到什么"><a href="#七、Linux-和-Android-里能看到什么" class="headerlink" title="七、Linux 和 Android 里能看到什么"></a>七、Linux 和 Android 里能看到什么</h2><h3 id="7-1-Linux-的进程状态"><a href="#7-1-Linux-的进程状态" class="headerlink" title="7.1 Linux 的进程状态"></a>7.1 Linux 的进程状态</h3><table>
@@ -409,7 +414,7 @@
 <td>终止但未清理</td>
 </tr>
 </tbody></table>
-<p>Linux 把”运行”和”就绪”合并成 R，因为两者只差”有没有拿到 CPU”，管理上算一类。</p>
+<p>Linux 把“运行”和“就绪”合并成 R，因为两者只差“有没有拿到 CPU”，管理上算一类。</p>
 <h3 id="7-2-Android-里能观察到的"><a href="#7-2-Android-里能观察到的" class="headerlink" title="7.2 Android 里能观察到的"></a>7.2 Android 里能观察到的</h3><ul>
 <li>App 切后台还能收推送：进程仍在内存中，处于就绪或阻塞</li>
 <li>打开大图时界面卡一下：主线程阻塞，等磁盘</li>

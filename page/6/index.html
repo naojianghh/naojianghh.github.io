@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -211,7 +216,7 @@
         <div class="content" v-pre>
             
             <p>上一篇讲多道程序设计，说它能让 CPU 不闲着，是操作系统后面一切复杂机制的源头。</p>
-<p>当时只顺口提了一句”两个程序同时改同一个变量，结果不可预测”，没展开。这一篇就把这句话掰开讲清楚：程序单独跑的时候一切正常，一旦凑到一块儿跑，为什么结果就变得没法保证。</p>
+<p>当时只顺口提了一句“两个程序同时改同一个变量，结果不可预测”，没展开。这一篇就把这句话掰开讲清楚：程序单独跑的时候一切正常，一旦凑到一块儿跑，为什么结果就变得没法保证。</p>
 <p>搞明白了这一层，后面讲进程、同步、加锁才有落脚点。</p>
             
         </div>
@@ -226,17 +231,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
@@ -270,7 +275,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>前两篇讲的是”操作系统怎么管人”：用模式划分把程序和硬件隔开，用启动流程把内核搭起来。</p>
+            <p>前两篇讲的是“操作系统怎么管人”：用模式划分把程序和硬件隔开，用启动流程把内核搭起来。</p>
 <p>这一篇换个角度：<strong>我们到底怎么用操作系统？</strong></p>
 <p>你敲一句 <code>ls</code>，是它给你的服务；你在代码里写 <code>read()</code>，也是它给你的服务。两条路看着完全不同，其实走到最后汇到同一个地方。</p>
             
@@ -286,17 +291,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -330,8 +335,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲了用户态和内核态的分界线。但这条线不是天上掉下来的，是系统启动时一层层”搭”出来的。</p>
-<p>按下电源键的那一刻，内存里空空如也，没有任何内核，也没有任何进程。从”什么都没有”到”桌面能用”，中间大概几秒钟，藏着一整套接力赛。</p>
+            <p>上一篇讲了用户态和内核态的分界线。但这条线不是天上掉下来的，是系统启动时一层层“搭”出来的。</p>
+<p>按下电源键的那一刻，内存里空空如也，没有任何内核，也没有任何进程。从“什么都没有”到“桌面能用”，中间大概几秒钟，藏着一整套接力赛。</p>
 <p>这一篇就把这几秒拆开看：到底是谁先跑起来，又把控制权交给了谁。</p>
             
         </div>
@@ -351,12 +356,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
@@ -392,7 +397,7 @@
             
             <p>上一篇讲到多道程序设计，内存里同时躺着好几道程序。这马上冒出一个问题：这些程序凭什么互不干扰？</p>
 <p>如果随便一个程序都能直接改内存、关中断、读写磁盘控制器，那系统一天要崩八百回。所以 CPU 从硬件层面就立了一条规矩：<strong>有些事，普通程序不许干。</strong></p>
-<p>这条规矩落地的方式，就是处理器的工作模式。这一篇把这条”分界线”讲清楚。</p>
+<p>这条规矩落地的方式，就是处理器的工作模式。这一篇把这条“分界线”讲清楚。</p>
             
         </div>
     </div>
@@ -406,12 +411,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
         </span>
         
         <span class="tag">
@@ -466,17 +471,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>

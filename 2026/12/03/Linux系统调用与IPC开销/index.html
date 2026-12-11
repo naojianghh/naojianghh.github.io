@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,16 +226,16 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
+        <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要“陷入内核”。这个“陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
 <p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
 <span id="more"></span>
 
-<h2 id="一、CPU-为什么要分”两态”"><a href="#一、CPU-为什么要分”两态”" class="headerlink" title="一、CPU 为什么要分”两态”"></a>一、CPU 为什么要分”两态”</h2><h3 id="1-1-一个思想实验"><a href="#1-1-一个思想实验" class="headerlink" title="1.1 一个思想实验"></a>1.1 一个思想实验</h3><p>假设 CPU 执行指令时不分级别。你的 App 里随手写一句”修改页表”或者”关掉中断”，会发生什么？</p>
+<h2 id="一、CPU-为什么要分“两态”"><a href="#一、CPU-为什么要分“两态”" class="headerlink" title="一、CPU 为什么要分“两态”"></a>一、CPU 为什么要分“两态”</h2><h3 id="1-1-一个思想实验"><a href="#1-1-一个思想实验" class="headerlink" title="1.1 一个思想实验"></a>1.1 一个思想实验</h3><p>假设 CPU 执行指令时不分级别。你的 App 里随手写一句“修改页表”或者“关掉中断”，会发生什么？</p>
 <ul>
 <li>整个系统直接崩溃</li>
 <li>或者某个恶意 App 偷偷读了另一个 App 的聊天记录</li>
 </ul>
-<p><strong>没有约束的能力等于危险。</strong> 所以 CPU 从硬件层面就规定：指令分两种，一种谁都能执行，一种只有”特权代码”能执行。</p>
+<p><strong>没有约束的能力等于危险。</strong> 所以 CPU 从硬件层面就规定：指令分两种，一种谁都能执行，一种只有“特权代码”能执行。</p>
 <h3 id="1-2-两种状态"><a href="#1-2-两种状态" class="headerlink" title="1.2 两种状态"></a>1.2 两种状态</h3><table>
 <thead>
 <tr>
@@ -261,7 +266,7 @@
 </tr>
 </tbody></table>
 <p>类比：<strong>用户态像普通员工，只能进自己的工位；内核态像管理员，能进机房、能改电闸。</strong> 普通员工要用机房里的东西，必须打申请，由管理员代劳。</p>
-<h3 id="1-3-你天天在用，但没感觉"><a href="#1-3-你天天在用，但没感觉" class="headerlink" title="1.3 你天天在用，但没感觉"></a>1.3 你天天在用，但没感觉</h3><p>你写的每一行 Java&#x2F;Kotlin，只要碰了”资源”，背后都是申请：</p>
+<h3 id="1-3-你天天在用，但没感觉"><a href="#1-3-你天天在用，但没感觉" class="headerlink" title="1.3 你天天在用，但没感觉"></a>1.3 你天天在用，但没感觉</h3><p>你写的每一行 Java&#x2F;Kotlin，只要碰了“资源”，背后都是申请：</p>
 <table>
 <thead>
 <tr>
@@ -286,16 +291,16 @@
 <td>系统调用，进内核创建线程</td>
 </tr>
 </tbody></table>
-<p><strong>用户态程序永远不能直接操作硬件</strong>，只能”请求”内核代劳。</p>
-<h2 id="二、系统调用：用户态向内核”打报告”"><a href="#二、系统调用：用户态向内核”打报告”" class="headerlink" title="二、系统调用：用户态向内核”打报告”"></a>二、系统调用：用户态向内核”打报告”</h2><h3 id="2-1-它是怎么发生的"><a href="#2-1-它是怎么发生的" class="headerlink" title="2.1 它是怎么发生的"></a>2.1 它是怎么发生的</h3><p>系统调用不是普通函数调用。普通函数调用只是在同一个地址空间里跳来跳去；系统调用则要<strong>切换 CPU 的运行级别</strong>。</p>
+<p><strong>用户态程序永远不能直接操作硬件</strong>，只能“请求”内核代劳。</p>
+<h2 id="二、系统调用：用户态向内核“打报告”"><a href="#二、系统调用：用户态向内核“打报告”" class="headerlink" title="二、系统调用：用户态向内核“打报告”"></a>二、系统调用：用户态向内核“打报告”</h2><h3 id="2-1-它是怎么发生的"><a href="#2-1-它是怎么发生的" class="headerlink" title="2.1 它是怎么发生的"></a>2.1 它是怎么发生的</h3><p>系统调用不是普通函数调用。普通函数调用只是在同一个地址空间里跳来跳去；系统调用则要<strong>切换 CPU 的运行级别</strong>。</p>
 <p>过程大致是：</p>
 <ol>
-<li>用户态代码把”要办什么事、参数是什么”放进约定的寄存器</li>
+<li>用户态代码把“要办什么事、参数是什么”放进约定的寄存器</li>
 <li>执行一条特殊指令（x86 上是 <code>syscall</code>，ARM 上是 <code>svc</code>），CPU 收到后<strong>主动切换到内核态</strong></li>
 <li>内核根据编号查系统调用表，找到对应的处理函数</li>
 <li>内核执行完，把结果放回寄存器，再切回用户态</li>
 </ol>
-<p>这个”切过去再切回来”的过程，叫<strong>上下文切换</strong>（context switch）。</p>
+<p>这个“切过去再切回来”的过程，叫<strong>上下文切换</strong>（context switch）。</p>
 <pre><code class="mermaid">sequenceDiagram
     participant U as 用户态
     participant K as 内核态
@@ -306,7 +311,7 @@
     K--&gt;&gt;U: 结果放回寄存器，切回用户态
     U-&gt;&gt;U: 继续执行
 </code></pre>
-<h3 id="2-2-开销花在哪"><a href="#2-2-开销花在哪" class="headerlink" title="2.2 开销花在哪"></a>2.2 开销花在哪</h3><p>一次系统调用看起来”只是切一下”，但实际成本不低：</p>
+<h3 id="2-2-开销花在哪"><a href="#2-2-开销花在哪" class="headerlink" title="2.2 开销花在哪"></a>2.2 开销花在哪</h3><p>一次系统调用看起来“只是切一下”，但实际成本不低：</p>
 <table>
 <thead>
 <tr>
@@ -351,7 +356,7 @@
 <li>Client 被唤醒：又一次调度</li>
 </ul>
 <p><strong>一次简单的远程调用，至少包含 2 次系统调用 + 2 次线程调度。</strong></p>
-<h3 id="3-2-还要加上数据拷贝"><a href="#3-2-还要加上数据拷贝" class="headerlink" title="3.2 还要加上数据拷贝"></a>3.2 还要加上数据拷贝</h3><p>除了”切换”，数据还要搬。传统 IPC 要搬两次：</p>
+<h3 id="3-2-还要加上数据拷贝"><a href="#3-2-还要加上数据拷贝" class="headerlink" title="3.2 还要加上数据拷贝"></a>3.2 还要加上数据拷贝</h3><p>除了“切换”，数据还要搬。传统 IPC 要搬两次：</p>
 <table>
 <thead>
 <tr>
@@ -398,7 +403,7 @@
 <td>微秒到毫秒级</td>
 </tr>
 </tbody></table>
-<p><strong>差了 3 个数量级以上。</strong> 这就是为什么”跨进程调用要少做、要批量做”。</p>
+<p><strong>差了 3 个数量级以上。</strong> 这就是为什么“跨进程调用要少做、要批量做”。</p>
 <h2 id="四、为什么不能干脆全放内核态"><a href="#四、为什么不能干脆全放内核态" class="headerlink" title="四、为什么不能干脆全放内核态"></a>四、为什么不能干脆全放内核态</h2><p>既然内核态这么强，为什么不把 App 也放进内核态跑，省掉切换？</p>
 <p>因为那等于<strong>取消所有保护</strong>：</p>
 <table>
@@ -421,7 +426,7 @@
 <td>系统时钟直接停摆</td>
 </tr>
 </tbody></table>
-<p><strong>用户态的存在，是为了让”一个程序出错”最多只影响它自己。</strong> 这个隔离带来的安全感，远大于切换的开销。</p>
+<p><strong>用户态的存在，是为了让“一个程序出错”最多只影响它自己。</strong> 这个隔离带来的安全感，远大于切换的开销。</p>
 <p>这也是 Android 敢让几十个第三方 App 同时跑的前提。</p>
 <h2 id="五、Android-里怎么减少这个开销"><a href="#五、Android-里怎么减少这个开销" class="headerlink" title="五、Android 里怎么减少这个开销"></a>五、Android 里怎么减少这个开销</h2><p>既然开销不可避免，工程上就绕着走：</p>
 <table>
@@ -463,10 +468,10 @@
 <li><strong>两态是硬件强制的</strong>：用户态只能干普通事，特权操作必须请内核代劳</li>
 <li><strong>系统调用 &#x3D; 切换特权级</strong>：一次切换有几百纳秒到几微秒的成本</li>
 <li><strong>IPC 慢在结构上</strong>：2 次以上系统调用 + 线程调度 + 数据拷贝，缺一不可</li>
-<li><strong>不能取消隔离</strong>：用户态保护的是”一个 App 崩了不影响全机”</li>
+<li><strong>不能取消隔离</strong>：用户态保护的是“一个 App 崩了不影响全机”</li>
 <li><strong>工程上靠绕</strong>：批量、共享内存、异步、缓存</li>
 </ul>
-<p>下一篇讲<strong>虚拟内存和 mmap</strong>，看 Binder 是怎么把”两次拷贝”压缩成”一次”的，以及 MMKV 为什么敢说”写入即持久化”。</p>
+<p>下一篇讲<strong>虚拟内存和 mmap</strong>，看 Binder 是怎么把“两次拷贝”压缩成“一次”的，以及 MMKV 为什么敢说“写入即持久化”。</p>
 
     </div>
     

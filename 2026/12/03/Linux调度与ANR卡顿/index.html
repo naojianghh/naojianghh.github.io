@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,12 +227,12 @@
     
     <div class="content" v-pre>
         <p>上一篇说主线程大部分时间在 <code>epoll_wait</code> 里睡着，不占 CPU。那为什么还会 ANR、还会卡？</p>
-<p>因为”睡着”和”该醒了却醒不来”是两件事。CPU 是所有线程抢的资源，你的主线程想跑，得先抢到 CPU。</p>
+<p>因为“睡着”和“该醒了却醒不来”是两件事。CPU 是所有线程抢的资源，你的主线程想跑，得先抢到 CPU。</p>
 <p>这一篇讲清楚：<strong>调度是怎么分配 CPU 的，以及为什么优先级救不了烂代码。</strong></p>
 <span id="more"></span>
 
-<h2 id="一、CPU-只有几个，线程有几百个"><a href="#一、CPU-只有几个，线程有几百个" class="headerlink" title="一、CPU 只有几个，线程有几百个"></a>一、CPU 只有几个，线程有几百个</h2><h3 id="1-1-并发的真相"><a href="#1-1-并发的真相" class="headerlink" title="1.1 并发的真相"></a>1.1 并发的真相</h3><p>你的手机可能只有 8 个 CPU 核心，但系统里同时有几百上千个线程。它们”同时”运行，其实是<strong>轮流使用</strong>。</p>
-<p>内核里负责”决定谁先跑、跑多久”的模块，叫<strong>调度器</strong>。</p>
+<h2 id="一、CPU-只有几个，线程有几百个"><a href="#一、CPU-只有几个，线程有几百个" class="headerlink" title="一、CPU 只有几个，线程有几百个"></a>一、CPU 只有几个，线程有几百个</h2><h3 id="1-1-并发的真相"><a href="#1-1-并发的真相" class="headerlink" title="1.1 并发的真相"></a>1.1 并发的真相</h3><p>你的手机可能只有 8 个 CPU 核心，但系统里同时有几百上千个线程。它们“同时”运行，其实是<strong>轮流使用</strong>。</p>
+<p>内核里负责“决定谁先跑、跑多久”的模块，叫<strong>调度器</strong>。</p>
 <h3 id="1-2-时间片"><a href="#1-2-时间片" class="headerlink" title="1.2 时间片"></a>1.2 时间片</h3><p>最简单的调度思路：给每个线程一小段时间（时间片），用完就换下一个。</p>
 <table>
 <thead>
@@ -254,8 +259,8 @@
 <blockquote>
 <p><strong>谁过去得到的 CPU 时间少，接下来就优先让它跑。</strong></p>
 </blockquote>
-<p>为了实现”公平”，它给每个线程维护一个”虚拟运行时间”：跑得越多的线程，虚拟时间增长越快，越难被再次选中。</p>
-<h2 id="二、优先级：让”重要”的线程多跑一点"><a href="#二、优先级：让”重要”的线程多跑一点" class="headerlink" title="二、优先级：让”重要”的线程多跑一点"></a>二、优先级：让”重要”的线程多跑一点</h2><h3 id="2-1-nice-值"><a href="#2-1-nice-值" class="headerlink" title="2.1 nice 值"></a>2.1 nice 值</h3><p>Linux 用 <strong>nice 值</strong>表达优先级，范围 <strong>-20 到 19</strong>：</p>
+<p>为了实现“公平”，它给每个线程维护一个“虚拟运行时间”：跑得越多的线程，虚拟时间增长越快，越难被再次选中。</p>
+<h2 id="二、优先级：让“重要”的线程多跑一点"><a href="#二、优先级：让“重要”的线程多跑一点" class="headerlink" title="二、优先级：让“重要”的线程多跑一点"></a>二、优先级：让“重要”的线程多跑一点</h2><h3 id="2-1-nice-值"><a href="#2-1-nice-值" class="headerlink" title="2.1 nice 值"></a>2.1 nice 值</h3><p>Linux 用 <strong>nice 值</strong>表达优先级，范围 <strong>-20 到 19</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -265,7 +270,7 @@
 </thead>
 <tbody><tr>
 <td>-20</td>
-<td>最高优先级，最”不客气”（最不让着别人）</td>
+<td>最高优先级，最“不客气”（最不让着别人）</td>
 </tr>
 <tr>
 <td>0</td>
@@ -273,11 +278,11 @@
 </tr>
 <tr>
 <td>19</td>
-<td>最低优先级，最”nice”（最谦让）</td>
+<td>最低优先级，最“nice”（最谦让）</td>
 </tr>
 </tbody></table>
-<p>名字的由来很有意思：值越高，这个线程越”友善”，越愿意把 CPU 让给别人。</p>
-<p><strong>注意</strong>：调低 nice 值（提高优先级）需要特权。普通进程只能往”更友善”的方向调。</p>
+<p>名字的由来很有意思：值越高，这个线程越“友善”，越愿意把 CPU 让给别人。</p>
+<p><strong>注意</strong>：调低 nice 值（提高优先级）需要特权。普通进程只能往“更友善”的方向调。</p>
 <h3 id="2-2-实时优先级"><a href="#2-2-实时优先级" class="headerlink" title="2.2 实时优先级"></a>2.2 实时优先级</h3><p>除了 CFS，Linux 还有<strong>实时调度</strong>（<code>SCHED_FIFO</code>、<code>SCHED_RR</code>）：</p>
 <table>
 <thead>
@@ -299,7 +304,7 @@
 <td>实时，但同优先级之间轮转</td>
 </tr>
 </tbody></table>
-<p>实时线程优先级高于所有普通线程。<strong>音频、显示合成、输入处理</strong>这类”晚一点就出事”的任务，通常用实时策略。</p>
+<p>实时线程优先级高于所有普通线程。<strong>音频、显示合成、输入处理</strong>这类“晚一点就出事”的任务，通常用实时策略。</p>
 <p><strong>风险</strong>：实时线程如果死循环，会把 CPU 完全占死，普通线程永远得不到执行。所以普通 App 拿不到实时权限。</p>
 <h2 id="三、Android-怎么用这套机制"><a href="#三、Android-怎么用这套机制" class="headerlink" title="三、Android 怎么用这套机制"></a>三、Android 怎么用这套机制</h2><h3 id="3-1-线程优先级的调整"><a href="#3-1-线程优先级的调整" class="headerlink" title="3.1 线程优先级的调整"></a>3.1 线程优先级的调整</h3><p>Android 提供了 <code>Process.setThreadPriority()</code>，底层就是设置 nice 值：</p>
 <pre><code class="java">// 把当前线程调成后台优先级（更友善，更少抢 CPU）
@@ -358,9 +363,9 @@ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 <td>临时提升接收方的优先级</td>
 </tr>
 </tbody></table>
-<p><strong>目的</strong>：让”用户正在感知”的线程优先拿到 CPU。</p>
-<h3 id="3-3-但优先级不是万能的"><a href="#3-3-但优先级不是万能的" class="headerlink" title="3.3 但优先级不是万能的"></a>3.3 但优先级不是万能的</h3><p>优先级只决定”排队顺序”，不能决定”跑多久”。如果你的主线程里有一个 5 秒的耗时计算，<strong>再高的优先级也救不了</strong>——它照样会占着 CPU 5 秒，期间消息队列全部堵住。</p>
-<h2 id="四、ANR：主线程”该醒却醒不来”"><a href="#四、ANR：主线程”该醒却醒不来”" class="headerlink" title="四、ANR：主线程”该醒却醒不来”"></a>四、ANR：主线程”该醒却醒不来”</h2><h3 id="4-1-ANR-是什么"><a href="#4-1-ANR-是什么" class="headerlink" title="4.1 ANR 是什么"></a>4.1 ANR 是什么</h3><p><strong>ANR</strong>（Application Not Responding）：应用无响应。系统弹窗问你”要等待还是关闭”。</p>
+<p><strong>目的</strong>：让“用户正在感知”的线程优先拿到 CPU。</p>
+<h3 id="3-3-但优先级不是万能的"><a href="#3-3-但优先级不是万能的" class="headerlink" title="3.3 但优先级不是万能的"></a>3.3 但优先级不是万能的</h3><p>优先级只决定“排队顺序”，不能决定“跑多久”。如果你的主线程里有一个 5 秒的耗时计算，<strong>再高的优先级也救不了</strong>——它照样会占着 CPU 5 秒，期间消息队列全部堵住。</p>
+<h2 id="四、ANR：主线程“该醒却醒不来”"><a href="#四、ANR：主线程“该醒却醒不来”" class="headerlink" title="四、ANR：主线程“该醒却醒不来”"></a>四、ANR：主线程“该醒却醒不来”</h2><h3 id="4-1-ANR-是什么"><a href="#4-1-ANR-是什么" class="headerlink" title="4.1 ANR 是什么"></a>4.1 ANR 是什么</h3><p><strong>ANR</strong>（Application Not Responding）：应用无响应。系统弹窗问你“要等待还是关闭”。</p>
 <p>触发条件：</p>
 <table>
 <thead>
@@ -392,7 +397,7 @@ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
     F --&gt; G&#123;&quot;超过 5 秒?&quot;&#125;
     G --&gt;|是| H[&quot;ANR&quot;]
 </code></pre>
-<p><strong>ANR 不是”主线程死了”，而是”主线程忙得没空理你”。</strong></p>
+<p><strong>ANR 不是“主线程死了”，而是“主线程忙得没空理你”。</strong></p>
 <h3 id="4-3-三种典型-ANR"><a href="#4-3-三种典型-ANR" class="headerlink" title="4.3 三种典型 ANR"></a>4.3 三种典型 ANR</h3><table>
 <thead>
 <tr>
@@ -421,7 +426,7 @@ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 <h2 id="五、卡顿：掉帧的本质"><a href="#五、卡顿：掉帧的本质" class="headerlink" title="五、卡顿：掉帧的本质"></a>五、卡顿：掉帧的本质</h2><h3 id="5-1-一帧只有-16-6-毫秒"><a href="#5-1-一帧只有-16-6-毫秒" class="headerlink" title="5.1 一帧只有 16.6 毫秒"></a>5.1 一帧只有 16.6 毫秒</h3><p>屏幕刷新率 60Hz，意味着每秒画 60 帧，每帧只有：</p>
 <pre><code>1000ms ÷ 60 ≈ 16.6ms
 </code></pre>
-<p>这 16.6ms 里，主线程要做完：测量、布局、绘制、提交。<strong>任何一环超时，这一帧就画不出来</strong>，用户看到的就是”卡了一下”。</p>
+<p>这 16.6ms 里，主线程要做完：测量、布局、绘制、提交。<strong>任何一环超时，这一帧就画不出来</strong>，用户看到的就是“卡了一下”。</p>
 <h3 id="5-2-卡顿和-ANR-是同一件事的两个程度"><a href="#5-2-卡顿和-ANR-是同一件事的两个程度" class="headerlink" title="5.2 卡顿和 ANR 是同一件事的两个程度"></a>5.2 卡顿和 ANR 是同一件事的两个程度</h3><table>
 <thead>
 <tr>
@@ -467,7 +472,7 @@ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 <td>弥补糟糕的代码设计</td>
 </tr>
 </tbody></table>
-<p><strong>优先级是”分配”，不是”加速”。</strong> 你不可能靠调优先级让一段 O(n²) 的算法变快。</p>
+<p><strong>优先级是“分配”，不是“加速”。</strong> 你不可能靠调优先级让一段 O(n²) 的算法变快。</p>
 <h2 id="六、真正有效的做法"><a href="#六、真正有效的做法" class="headerlink" title="六、真正有效的做法"></a>六、真正有效的做法</h2><table>
 <thead>
 <tr>
@@ -496,12 +501,12 @@ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 <td>合并更新、减少重绘</td>
 </tr>
 </tbody></table>
-<p><strong>一句话</strong>：调度解决”抢不抢得到 CPU”，代码质量决定”需要多久 CPU”。后者才是根本。</p>
+<p><strong>一句话</strong>：调度解决“抢不抢得到 CPU”，代码质量决定“需要多久 CPU”。后者才是根本。</p>
 <h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
-<li><strong>调度器</strong>：CPU 是抢的，CFS 按”谁跑得少谁优先”分配</li>
+<li><strong>调度器</strong>：CPU 是抢的，CFS 按“谁跑得少谁优先”分配</li>
 <li><strong>nice 值</strong>：-20 到 19，越低越优先，调高优先级需要特权</li>
-<li><strong>实时调度</strong>：给”晚一点就出事”的任务用，普通 App 拿不到</li>
-<li><strong>ANR 本质</strong>：主线程忙得没空处理输入，不是”死了”</li>
+<li><strong>实时调度</strong>：给“晚一点就出事”的任务用，普通 App 拿不到</li>
+<li><strong>ANR 本质</strong>：主线程忙得没空处理输入，不是“死了”</li>
 <li><strong>卡顿本质</strong>：16.6ms 内没画完一帧，和 ANR 同源</li>
 <li><strong>优先级不是加速器</strong>：只能调整排队顺序，救不了烂代码</li>
 </ul>

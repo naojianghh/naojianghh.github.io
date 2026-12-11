@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -254,7 +259,7 @@
 <td>我负责分割线和间距</td>
 </tr>
 </tbody></table>
-<p>每个组件可以独立替换。换一个 LayoutManager，线性列表立刻变网格；换一个 ItemAnimator，删除动画立刻变淡入淡出。这就是”乐高”的含义。</p>
+<p>每个组件可以独立替换。换一个 LayoutManager，线性列表立刻变网格；换一个 ItemAnimator，删除动画立刻变淡入淡出。这就是“乐高”的含义。</p>
 <h2 id="RecyclerView-的五大优势"><a href="#RecyclerView-的五大优势" class="headerlink" title="RecyclerView 的五大优势"></a>RecyclerView 的五大优势</h2><p>相比 ListView，RecyclerView 在五个维度上完胜：</p>
 <ol>
 <li><strong>解耦</strong>：Adapter 只管数据，LayoutManager 只管排布，ItemAnimator 只管动画。ListView 把这些全揉在一起，改一处动全身</li>
@@ -325,7 +330,7 @@ public VH onCreateViewHolder(ViewGroup parent, int viewType) &#123;
 &#125;
 </code></pre>
 <p>同一列表，不同 Item 用不同布局，<code>getItemViewType()</code> 就是分拣员。</p>
-<h1 id="四、局部刷新与-DiffUtil"><a href="#四、局部刷新与-DiffUtil" class="headerlink" title="四、局部刷新与 DiffUtil"></a>四、局部刷新与 DiffUtil</h1><p><code>notifyDataSetChanged()</code> 是性能杀手——它会让整个列表全部重新绑定一遍，而且没有动画。正确的做法是告诉 RecyclerView”哪一条变了”：</p>
+<h1 id="四、局部刷新与-DiffUtil"><a href="#四、局部刷新与-DiffUtil" class="headerlink" title="四、局部刷新与 DiffUtil"></a>四、局部刷新与 DiffUtil</h1><p><code>notifyDataSetChanged()</code> 是性能杀手——它会让整个列表全部重新绑定一遍，而且没有动画。正确的做法是告诉 RecyclerView“哪一条变了”：</p>
 <pre><code class="java">adapter.notifyItemInserted(position);   // 第 N 条插入了
 adapter.notifyItemRemoved(position);    // 第 N 条删除了
 adapter.notifyItemChanged(position);    // 第 N 条内容变了
@@ -388,7 +393,7 @@ adapter.notifyItemMoved(from, to);      // 第 N 条从 A 移到了 B
 <li>RecycledViewPool 里捞出来的，需要重新走 <code>onBindViewHolder</code> 绑定新数据</li>
 </ol>
 <p>关键结论：mCachedViews 里的 Item 是<strong>按位置</strong>存的，回到原位置直接复用，省一次 <code>onBindViewHolder</code>。被踢到 RecycledViewPool 的只是按类型存，拿出来必须重新绑定。所以 <code>setItemViewCacheSize(n)</code> 可以调大来减少重绑定。</p>
-<h1 id="六、LayoutManager"><a href="#六、LayoutManager" class="headerlink" title="六、LayoutManager"></a>六、LayoutManager</h1><p>LayoutManager 是 RecyclerView 的灵魂。它决定了”怎么排布”和”什么时候回收&#x2F;创建”。</p>
+<h1 id="六、LayoutManager"><a href="#六、LayoutManager" class="headerlink" title="六、LayoutManager"></a>六、LayoutManager</h1><p>LayoutManager 是 RecyclerView 的灵魂。它决定了“怎么排布”和“什么时候回收&#x2F;创建”。</p>
 <p>以 LinearLayoutManager 为例，滑动时的核心流程：</p>
 <ol>
 <li><code>scrollVerticallyBy(dy)</code> 接收滑动的像素距离</li>
@@ -415,7 +420,7 @@ adapter.notifyItemMoved(from, to);      // 第 N 条从 A 移到了 B
 </code></pre>
 <h1 id="八、总结"><a href="#八、总结" class="headerlink" title="八、总结"></a>八、总结</h1><ul>
 <li>RecyclerView 是解耦的列表框架，Adapter &#x2F; LayoutManager &#x2F; ItemAnimator &#x2F; ItemDecoration 各自独立</li>
-<li>性能核心在四级缓存：越靠近屏幕的缓存，数据越”新鲜”，越不需要重新绑定</li>
+<li>性能核心在四级缓存：越靠近屏幕的缓存，数据越“新鲜”，越不需要重新绑定</li>
 <li>精确刷新用 <code>notifyItemXxx</code> 或 DiffUtil，避免 <code>notifyDataSetChanged</code></li>
 <li>LayoutManager 不仅管排列，还是回收&#x2F;复用策略的执行者——换一个 LayoutManager 等于换了一套排布规则</li>
 <li>ViewHolder 在 RecyclerView 中是强制的，不是优化技巧而是架构基石</li>

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -328,7 +333,7 @@ int main()
 </code></pre>
 <p>十六进制:</p>
 <p>printf(“%x”,x)   &#x2F;&#x2F;以十六进制的方式输出一个十进制的数</p>
-<p>一个数前加上”0x”表示这个数为十六进制的数</p>
+<p>一个数前加上“0x”表示这个数为十六进制的数</p>
 <p> <img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-10%20213757.png"></p>
 <pre><code class="c">#include&lt;stdio.h&gt;
 int main()
@@ -357,7 +362,7 @@ int main()
 <p>} else {                        &#x2F;&#x2F;否则</p>
 <p>​       不符合if条件后执行的程序</p>
 <p>}</p>
-<p>若if(else)后不加”{}”则if(else)关系条件执行到下一个分号</p>
+<p>若if(else)后不加“{}”则if(else)关系条件执行到下一个分号</p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-10%20224941.png"></p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-12%20202340.png"></p>
 <p>注意:else if后面跟的条件要不满足if后跟的条件</p>
@@ -370,7 +375,7 @@ int main()
 <p>注意:case表示进入执行程序的位置</p>
 <h1 id="while循环"><a href="#while循环" class="headerlink" title="while循环"></a>while循环</h1><p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-12%20200902.png"></p>
 <p>注意：while语句是先判断是否符合循环条件再进入循环</p>
-<p>do - while语句是先进入循环再判断是否符合循环条件,且do - while 结束要加”;”</p>
+<p>do - while语句是先进入循环再判断是否符合循环条件,且do - while 结束要加“;”</p>
 <h1 id="rand"><a href="#rand" class="headerlink" title="rand()"></a>rand()</h1><p>随机数:</p>
 <p> 每次召唤一次rand()就得到一个随机的整数</p>
 <p>rand()使用方式:</p>
@@ -468,7 +473,7 @@ int main()
     return 0;
 &#125;
 </code></pre>
-<h1 id="break和continue语句"><a href="#break和continue语句" class="headerlink" title="break和continue语句"></a>break和<strong>continue</strong>语句</h1><p>break:在循环中如果有”break”那就会跳出循环</p>
+<h1 id="break和continue语句"><a href="#break和continue语句" class="headerlink" title="break和continue语句"></a>break和<strong>continue</strong>语句</h1><p>break:在循环中如果有“break”那就会跳出循环</p>
 <p>例:</p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-15%20195231.png"></p>
 <p>continue:跳过循环这一轮剩下的语句进入下一轮(用法与break一样) </p>
@@ -759,7 +764,7 @@ int main()
     return 0;
 &#125;
 </code></pre>
-<p>注意:visual studio中”scanf”要被”scanf_s”代替,或在顶行加上#define _CRT_SECURE_NO_WARNINGS和#pragma warning(disable:6031)</p>
+<p>注意:visual studio中“scanf”要被“scanf_s”代替,或在顶行加上#define _CRT_SECURE_NO_WARNINGS和#pragma warning(disable:6031)</p>
 <p>int 定义类型的数有范围，超过该范围就会变成负数，应用更大范围的类型来表达如:double</p>
 <p>%f用%.2f表示精确到小数点后两位</p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-09-22%20230945.png"></p>
@@ -1313,9 +1318,9 @@ void minmax(int a[], int* min, int* max, int len)
 <p><img src="/../images/c-notes/1728546133500.png" alt="1728546133500"></p>
 <h2 id="字符串数组"><a href="#字符串数组" class="headerlink" title="字符串数组"></a>字符串数组</h2><p><img src="/../images/c-notes/1728546875101.png" alt="1728546875101"></p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-10-10%20155405.png"></p>
-<p><strong>二维数组后一个“ [] “要写宽度</strong></p>
+<p><strong>二维数组后一个“ [] ”要写宽度</strong></p>
 <p><img src="/../images/c-notes/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202024-10-10%20155415.png"></p>
-<p><strong>其中”*”表示最后一个“ [] ”</strong></p>
+<p><strong>其中“*”表示最后一个“ [] ”</strong></p>
 <p><img src="/../images/c-notes/1728546807266.png"></p>
 <h2 id="单字符的输入与输出"><a href="#单字符的输入与输出" class="headerlink" title="单字符的输入与输出"></a>单字符的输入与输出</h2><p><img src="/../images/c-notes/1728547674526.png" alt="1728547674526"></p>
 <p><img src="/../images/c-notes/1728547777802.png" alt="1728547777802"></p>
@@ -1351,16 +1356,11 @@ void minmax(int a[], int* min, int* max, int len)
     
     <nav class="post-nav" aria-label="文章导航">
         
-        <a class="post-nav-item" href="/2025/02/23/Pointer-Topic/">
+        <a class="post-nav-item" href="/2025/02/23/cgg-notes/">
             <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
-            <span class="post-nav-title">Pointer_Topic</span>
+            <span class="post-nav-title">cgg_notes</span>
         </a>
         
-        
-        <a class="post-nav-item next" href="/2025/02/23/buuctf-solutions/">
-            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
-            <span class="post-nav-title">buuctf_solutions</span>
-        </a>
         
     </nav>
     

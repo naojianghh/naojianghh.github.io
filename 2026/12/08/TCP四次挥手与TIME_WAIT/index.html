@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,7 +223,7 @@
     
     <div class="content" v-pre>
         <p>服务器上跑一条命令，经常看到一堆 <code>TIME_WAIT</code> 状态；有时又看到一堆 <code>CLOSE_WAIT</code>，程序看起来还活着但连接全废了。</p>
-<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要”等一会儿”？</p>
+<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要“等一会儿”？</p>
 <p>这一篇把挥手过程和两个高频状态讲清楚。</p>
 <span id="more"></span>
 
@@ -300,8 +305,8 @@
 <p><strong>等待 2MSL，足以让旧连接的所有报文在网络中消失。</strong></p>
 <h3 id="3-3-为什么是-2MSL-而不是-1MSL"><a href="#3-3-为什么是-2MSL-而不是-1MSL" class="headerlink" title="3.3 为什么是 2MSL 而不是 1MSL"></a>3.3 为什么是 2MSL 而不是 1MSL</h3><p>MSL（Maximum Segment Lifetime）是一个报文在网络中能存活的最长时间。</p>
 <ul>
-<li>需要等”我发出去的 ACK”最多活 1 个 MSL</li>
-<li>还需要等”对方重发的 FIN”最多活 1 个 MSL</li>
+<li>需要等“我发出去的 ACK”最多活 1 个 MSL</li>
+<li>还需要等“对方重发的 FIN”最多活 1 个 MSL</li>
 </ul>
 <p>最坏情况是：ACK 走了 1 个 MSL 才丢，对方重发的 FIN 又走 1 个 MSL 才到，所以是 2MSL。</p>
 <p>Linux 上 MSL 通常取 30 秒，所以 TIME_WAIT 是 60 秒。</p>
@@ -424,7 +429,7 @@
 <td><strong>改代码，确保 close</strong></td>
 </tr>
 </tbody></table>
-<h2 id="七、RST：不客气的关闭方式"><a href="#七、RST：不客气的关闭方式" class="headerlink" title="七、RST：不客气的关闭方式"></a>七、RST：不客气的关闭方式</h2><p>有时候连接不是”挥手”关闭，而是被 RST 直接掐断。</p>
+<h2 id="七、RST：不客气的关闭方式"><a href="#七、RST：不客气的关闭方式" class="headerlink" title="七、RST：不客气的关闭方式"></a>七、RST：不客气的关闭方式</h2><p>有时候连接不是“挥手”关闭，而是被 RST 直接掐断。</p>
 <p>常见触发场景：</p>
 <table>
 <thead>
@@ -450,7 +455,7 @@
 <td>主动发 RST</td>
 </tr>
 </tbody></table>
-<p>RST 的特点：<strong>立即终止，不保证数据送达，缓冲区数据可能丢失。</strong> 抓包里看到 RST，往往意味着”某一方认为这个连接已经不该存在了”。</p>
+<p>RST 的特点：<strong>立即终止，不保证数据送达，缓冲区数据可能丢失。</strong> 抓包里看到 RST，往往意味着“某一方认为这个连接已经不该存在了”。</p>
 <h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：为什么挥手是四次，握手是三次？"><a href="#Q1：为什么挥手是四次，握手是三次？" class="headerlink" title="Q1：为什么挥手是四次，握手是三次？"></a>Q1：为什么挥手是四次，握手是三次？</h3><p><strong>答</strong>：握手时服务端的 ACK 和 SYN 可以合并成一个包，因为收到 SYN 后立即就能发出自己的 SYN。挥手时，被动关闭方收到 FIN 只能先 ACK，因为它可能还有数据要发，必须等自己数据发完才能发 FIN，两个动作有时间间隔，无法合并。</p>
 <h3 id="Q2：TIME-WAIT-的作用是什么？"><a href="#Q2：TIME-WAIT-的作用是什么？" class="headerlink" title="Q2：TIME_WAIT 的作用是什么？"></a>Q2：TIME_WAIT 的作用是什么？</h3><p><strong>答</strong>：一是保证最后一个 ACK 能到达对方——如果 ACK 丢失，对方会重发 FIN，处于 TIME_WAIT 的一方还能重新应答；二是让旧连接的所有报文在网络中自然消亡，避免相同四元组的新连接收到历史残留数据。</p>
 <h3 id="Q3：为什么是-2MSL？"><a href="#Q3：为什么是-2MSL？" class="headerlink" title="Q3：为什么是 2MSL？"></a>Q3：为什么是 2MSL？</h3><p><strong>答</strong>：MSL 是报文最大生存时间。需要覆盖两个方向的最坏情况：自己发出的 ACK 最多存活 1 个 MSL，对方因未收到 ACK 而重发的 FIN 又需要 1 个 MSL，所以等待 2MSL 才能确保旧报文全部消失。</p>

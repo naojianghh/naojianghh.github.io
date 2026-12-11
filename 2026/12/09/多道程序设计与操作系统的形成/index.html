@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -233,7 +238,7 @@
 <li>手动拨开关、按按钮，启动程序</li>
 <li>等程序跑完，取走结果，再换下一个人的程序</li>
 </ol>
-<p>这个阶段，机器是”大爷”，人是”仆人”。</p>
+<p>这个阶段，机器是“大爷”，人是“仆人”。</p>
 <h3 id="1-2-三个明显的浪费"><a href="#1-2-三个明显的浪费" class="headerlink" title="1.2 三个明显的浪费"></a>1.2 三个明显的浪费</h3><table>
 <thead>
 <tr>
@@ -261,7 +266,7 @@
 <li>一个作业结束后，监控程序自动装入下一个</li>
 <li>作业之间不需要人操作</li>
 </ul>
-<p>这就是<strong>单道批处理系统</strong>：”单道”指内存里同时只有一道程序，”批处理”指作业成批处理。</p>
+<p>这就是<strong>单道批处理系统</strong>：“单道”指内存里同时只有一道程序，“批处理”指作业成批处理。</p>
 <h3 id="2-2-单道的问题：CPU-还在等"><a href="#2-2-单道的问题：CPU-还在等" class="headerlink" title="2.2 单道的问题：CPU 还在等"></a>2.2 单道的问题：CPU 还在等</h3><p>单道程序运行时，流程是这样的：</p>
 <ol>
 <li>CPU 计算一会儿</li>
@@ -323,7 +328,7 @@
 <td>多道程序可以同时使用不同设备</td>
 </tr>
 </tbody></table>
-<h3 id="3-4-多道不是”免费的午餐”"><a href="#3-4-多道不是”免费的午餐”" class="headerlink" title="3.4 多道不是”免费的午餐”"></a>3.4 多道不是”免费的午餐”</h3><p>内存里同时放多道程序，立刻带来四个新问题：</p>
+<h3 id="3-4-多道不是“免费的午餐”"><a href="#3-4-多道不是“免费的午餐”" class="headerlink" title="3.4 多道不是“免费的午餐”"></a>3.4 多道不是“免费的午餐”</h3><p>内存里同时放多道程序，立刻带来四个新问题：</p>
 <table>
 <thead>
 <tr>
@@ -367,7 +372,7 @@
     C --&gt; D[&quot;时间片 4&lt;br/&gt;用户 A&quot;]
     D --&gt; E[&quot;不断循环&quot;]
 </code></pre>
-<p>分时系统让”交互”成为可能，也是今天所有 PC、手机操作系统的直接祖先。</p>
+<p>分时系统让“交互”成为可能，也是今天所有 PC、手机操作系统的直接祖先。</p>
 <h2 id="五、并发与并行：两个容易混淆的词"><a href="#五、并发与并行：两个容易混淆的词" class="headerlink" title="五、并发与并行：两个容易混淆的词"></a>五、并发与并行：两个容易混淆的词</h2><p>多道程序带来了一个新概念：<strong>并发</strong>。它和<strong>并行</strong>经常被混用，但含义不同。</p>
 <table>
 <thead>
@@ -394,11 +399,11 @@
 </tr>
 <tr>
 <td>本质</td>
-<td>快速切换造成的”同时”假象</td>
+<td>快速切换造成的“同时”假象</td>
 <td>物理上真的同时</td>
 </tr>
 </tbody></table>
-<p><strong>并发是操作系统的核心概念</strong>，因为操作系统要在一颗 CPU 上”制造”出多个程序同时运行的错觉。后面讲的进程、线程、调度、同步，全都建立在并发之上。</p>
+<p><strong>并发是操作系统的核心概念</strong>，因为操作系统要在一颗 CPU 上“制造”出多个程序同时运行的错觉。后面讲的进程、线程、调度、同步，全都建立在并发之上。</p>
 <h2 id="六、Android-里能看到的多道"><a href="#六、Android-里能看到的多道" class="headerlink" title="六、Android 里能看到的多道"></a>六、Android 里能看到的多道</h2><p>多道程序设计不是历史课本里的东西，你手机里每天都在发生：</p>
 <table>
 <thead>
@@ -424,10 +429,10 @@
 <td>进程隔离 + 调度器不会把 CPU 全给一个进程</td>
 </tr>
 </tbody></table>
-<p>所以理解多道，不只是为了考试，而是理解”手机为什么能同时干很多事”的起点。</p>
+<p>所以理解多道，不只是为了考试，而是理解“手机为什么能同时干很多事”的起点。</p>
 <h2 id="七、本篇小结"><a href="#七、本篇小结" class="headerlink" title="七、本篇小结"></a>七、本篇小结</h2><ol>
 <li>早期计算机<strong>手工操作</strong>，CPU 大量空转，催生了监控程序和批处理</li>
-<li><strong>单道批处理</strong>解决了”人要插手”的问题，但解决不了”CPU 等 I&#x2F;O”</li>
+<li><strong>单道批处理</strong>解决了“人要插手”的问题，但解决不了“CPU 等 I&#x2F;O”</li>
 <li><strong>多道程序设计</strong>让多道程序交替使用 CPU，大幅提高利用率，也带来了内存分配、隔离、调度、同步四大新问题</li>
 <li><strong>分时系统</strong>把时间片分给多个用户，让交互成为可能</li>
 <li><strong>并发</strong>是交替推进的假象，<strong>并行</strong>是真正同时，单核只能并发</li>

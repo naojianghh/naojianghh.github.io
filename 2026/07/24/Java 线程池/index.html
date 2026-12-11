@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -323,7 +328,7 @@ new Thread(() -&gt; &#123;
     new SynchronousQueue&lt;&gt;()  // 不存任务，手递手交接
 );
 </code></pre>
-<p><code>SynchronousQueue</code> 是一个容量为 0 的队列——它不存储任务，仅仅作为生产者（提交任务）和消费者（线程取任务）之间的”交接点”。没有空闲线程来接？那就立即创建新线程。</p>
+<p><code>SynchronousQueue</code> 是一个容量为 0 的队列——它不存储任务，仅仅作为生产者（提交任务）和消费者（线程取任务）之间的“交接点”。没有空闲线程来接？那就立即创建新线程。</p>
 <p><strong>行为</strong>：任务来了必须有人立刻接。没人在？当场创建新线程接。一个线程 60 秒没活干就回收。</p>
 <p><strong>风险</strong>：<code>maxPoolSize = Integer.MAX_VALUE</code>，高并发下不停创建线程 → 线程爆炸 → OOM。</p>
 <h2 id="3-3-SingleThreadExecutor-——-单窗口，串行执行"><a href="#3-3-SingleThreadExecutor-——-单窗口，串行执行" class="headerlink" title="3.3 SingleThreadExecutor —— 单窗口，串行执行"></a>3.3 SingleThreadExecutor —— 单窗口，串行执行</h2><pre><code class="java">ExecutorService pool = Executors.newSingleThreadExecutor();
@@ -349,7 +354,7 @@ new Thread(() -&gt; &#123;
     new DelayedWorkQueue()  // 按到期时间排序的堆
 );
 </code></pre>
-<p>它跟前面三个不一样：线程还是那些线程，但任务不是”提交了就立刻执行”的，而是到了设定的时间才执行。</p>
+<p>它跟前面三个不一样：线程还是那些线程，但任务不是“提交了就立刻执行”的，而是到了设定的时间才执行。</p>
 <pre><code class="java">ScheduledExecutorService pool = Executors.newScheduledThreadPool(3);
 
 // 延迟 3 秒执行一次
@@ -361,7 +366,7 @@ pool.scheduleAtFixedRate(() -&gt; System.out.println(&quot;每 2 秒一次&quot;
 // 等 1 秒后开始，上次执行完后再等 2 秒执行
 pool.scheduleWithFixedDelay(() -&gt; System.out.println(&quot;间隔 2 秒&quot;), 1, 2, TimeUnit.SECONDS);
 </code></pre>
-<p><code>DelayedWorkQueue</code> 是一个按到期时间排序的堆，任务在里面不是按提交顺序出队，而是”谁的闹钟先响谁先出来”。线程拿任务时，如果堆顶的任务还没到期，就阻塞等着。</p>
+<p><code>DelayedWorkQueue</code> 是一个按到期时间排序的堆，任务在里面不是按提交顺序出队，而是“谁的闹钟先响谁先出来”。线程拿任务时，如果堆顶的任务还没到期，就阻塞等着。</p>
 <h1 id="四、四种线程池对比"><a href="#四、四种线程池对比" class="headerlink" title="四、四种线程池对比"></a>四、四种线程池对比</h1><table>
 <thead>
 <tr>
@@ -408,7 +413,7 @@ pool.scheduleWithFixedDelay(() -&gt; System.out.println(&quot;间隔 2 秒&quot;
 </tbody></table>
 <p>可以看到，区别就是<strong>核心线程数、最大线程数、队列类型</strong>这三项的参数组合不同。同一个 <code>ThreadPoolExecutor</code>，换一组参数就是完全不同的行为。</p>
 <h1 id="五、阿里为什么禁止用-Executors-创建线程池"><a href="#五、阿里为什么禁止用-Executors-创建线程池" class="headerlink" title="五、阿里为什么禁止用 Executors 创建线程池"></a>五、阿里为什么禁止用 Executors 创建线程池</h1><p>阿里巴巴 Java 开发手册明确规定：<strong>不允许使用 <code>Executors</code> 创建线程池，必须手动 <code>new ThreadPoolExecutor</code>。</strong></p>
-<p>原因就是你上面看到的：<code>Executors</code> 帮你”偷偷”填了有问题的默认值。</p>
+<p>原因就是你上面看到的：<code>Executors</code> 帮你“偷偷”填了有问题的默认值。</p>
 <table>
 <thead>
 <tr>

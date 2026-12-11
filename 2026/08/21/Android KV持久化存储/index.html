@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -219,7 +224,7 @@
         </div>
     
     <div class="content" v-pre>
-        <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
+        <p>做 App 的时候，我们经常需要把一些“小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
 <span id="more"></span>
 
 <h2 id="什么是-KV-持久化存储？"><a href="#什么是-KV-持久化存储？" class="headerlink" title="什么是 KV 持久化存储？"></a>什么是 KV 持久化存储？</h2><p>先拆开看这个词：</p>
@@ -229,14 +234,14 @@
 <li><strong>存储</strong>：数据落盘的地方，本质是一个文件。</li>
 </ul>
 <blockquote>
-<p>类比：KV 存储就像一个小储物柜，每个格子贴了标签（Key），格子里面放东西（Value）。你不需要知道柜子内部长什么样，只需要”按标签存、按标签取”。</p>
+<p>类比：KV 存储就像一个小储物柜，每个格子贴了标签（Key），格子里面放东西（Value）。你不需要知道柜子内部长什么样，只需要“按标签存、按标签取”。</p>
 </blockquote>
 <h3 id="和关系型数据库（SQLite-Room）的区别"><a href="#和关系型数据库（SQLite-Room）的区别" class="headerlink" title="和关系型数据库（SQLite&#x2F;Room）的区别"></a>和关系型数据库（SQLite&#x2F;Room）的区别</h3><ul>
-<li><strong>KV 存储</strong>：按 Key 快速存取，适合存”散装的小配置”，比如 <code>isLogin = true</code>。</li>
-<li><strong>关系型数据库</strong>：有表、有行、有索引，支持复杂查询（<code>WHERE age &gt; 18</code>），适合存”结构化的大数据”，比如用户列表、订单。</li>
+<li><strong>KV 存储</strong>：按 Key 快速存取，适合存“散装的小配置”，比如 <code>isLogin = true</code>。</li>
+<li><strong>关系型数据库</strong>：有表、有行、有索引，支持复杂查询（<code>WHERE age &gt; 18</code>），适合存“结构化的大数据”，比如用户列表、订单。</li>
 </ul>
 <p>一句话：<strong>小配置用 KV，大数据用数据库。</strong></p>
-<h2 id="为什么需要-KV-持久化存储？"><a href="#为什么需要-KV-持久化存储？" class="headerlink" title="为什么需要 KV 持久化存储？"></a>为什么需要 KV 持久化存储？</h2><p>想象一个场景：用户勾选了”深色模式”，关闭 App，第二天打开——如果这个选项只存在内存里，进程一结束就丢了，用户每次都要重新设置，体验极差。KV 存储就是解决这个问题的：<strong>把少量、独立、需要长期保留的数据，以键值对形式存到磁盘。</strong></p>
+<h2 id="为什么需要-KV-持久化存储？"><a href="#为什么需要-KV-持久化存储？" class="headerlink" title="为什么需要 KV 持久化存储？"></a>为什么需要 KV 持久化存储？</h2><p>想象一个场景：用户勾选了“深色模式”，关闭 App，第二天打开——如果这个选项只存在内存里，进程一结束就丢了，用户每次都要重新设置，体验极差。KV 存储就是解决这个问题的：<strong>把少量、独立、需要长期保留的数据，以键值对形式存到磁盘。</strong></p>
 <p>三大方案全家福：</p>
 <pre><code class="mermaid">flowchart LR
     A[Android KV 持久化存储] --&gt; B[SharedPreferences 老牌方案]
@@ -287,9 +292,9 @@ val token = sp.getString(&quot;token&quot;, null)
 </tr>
 </tbody></table>
 <blockquote>
-<p>类比：commit 是”当场看着存折入账才走人”（同步等待）；apply 是”把钱交给柜台，转身就走，后台帮你入账”（异步执行）。</p>
+<p>类比：commit 是“当场看着存折入账才走人”（同步等待）；apply 是“把钱交给柜台，转身就走，后台帮你入账”（异步执行）。</p>
 </blockquote>
-<p><strong>apply() 也有坑</strong>：Activity 进入 <code>onPause</code>&#x2F;<code>onStop</code> 时，系统会通过 <code>QueuedWork</code> 等待尚未完成的 apply 落盘，如果此时主线程还在做别的事，<strong>照样可能 ANR</strong>。所以”异步”不是绝对的，只是不阻塞你写的那一瞬间。</p>
+<p><strong>apply() 也有坑</strong>：Activity 进入 <code>onPause</code>&#x2F;<code>onStop</code> 时，系统会通过 <code>QueuedWork</code> 等待尚未完成的 apply 落盘，如果此时主线程还在做别的事，<strong>照样可能 ANR</strong>。所以“异步”不是绝对的，只是不阻塞你写的那一瞬间。</p>
 <h3 id="SP-的三大局限"><a href="#SP-的三大局限" class="headerlink" title="SP 的三大局限"></a>SP 的三大局限</h3><ol>
 <li><strong>首读卡顿</strong>：第一次访问 SP，主线程要<strong>同步加载整个 XML 文件</strong>并解析，文件越大越卡。</li>
 <li><strong>全量重写</strong>：每次 <code>put</code>，SP 都会把<strong>整个文件重新序列化</strong>写一遍，没有增量写入。数据一多，性能直线下降。</li>
@@ -312,7 +317,7 @@ val isDarkFlow: Flow&lt;Boolean&gt; = context.dataStore.data
     .map &#123; prefs -&gt; prefs[PreferencesKeys.IS_DARK] ?: false &#125;
 </code></pre>
 <blockquote>
-<p>类比：DataStore 像”快递柜里装了监控”，你不仅存进去，还能随时观察它有没有变化（Flow 流式监听）。</p>
+<p>类比：DataStore 像“快递柜里装了监控”，你不仅存进去，还能随时观察它有没有变化（Flow 流式监听）。</p>
 </blockquote>
 <h3 id="DataStore-解决了-SP-的什么问题？"><a href="#DataStore-解决了-SP-的什么问题？" class="headerlink" title="DataStore 解决了 SP 的什么问题？"></a>DataStore 解决了 SP 的什么问题？</h3><ul>
 <li><strong>事务性写入</strong>：<code>edit</code> 要么全部成功、要么全部失败，不会写到一半崩溃导致数据损坏。</li>
@@ -321,7 +326,7 @@ val isDarkFlow: Flow&lt;Boolean&gt; = context.dataStore.data
 </ul>
 <p>不过它也有学习成本：写数据必须在协程里，读数据要消费 Flow。<strong>官方推荐小配置用 DataStore 替代 SP。</strong></p>
 <h2 id="MMKV：高性能方案"><a href="#MMKV：高性能方案" class="headerlink" title="MMKV：高性能方案"></a>MMKV：高性能方案</h2><p>MMKV 是腾讯开源的高性能 KV 库，微信在用。它最大的特点是底层用了 <strong>mmap 内存映射</strong>。</p>
-<h3 id="mmap-是什么？为什么快？"><a href="#mmap-是什么？为什么快？" class="headerlink" title="mmap 是什么？为什么快？"></a>mmap 是什么？为什么快？</h3><p>先做一个类比：普通文件读写像”用 U 盘拷文件”——先打开文件、定位、读写、关闭，每次都要和磁盘打一次交道。而 <strong>mmap（内存映射）</strong> 像”给你的房间开了一扇直通仓库的窗户”——你把<strong>整个文件映射到自己的内存地址空间</strong>，读写内存就相当于读写文件，底层由内核自动把改动写回磁盘。</p>
+<h3 id="mmap-是什么？为什么快？"><a href="#mmap-是什么？为什么快？" class="headerlink" title="mmap 是什么？为什么快？"></a>mmap 是什么？为什么快？</h3><p>先做一个类比：普通文件读写像“用 U 盘拷文件”——先打开文件、定位、读写、关闭，每次都要和磁盘打一次交道。而 <strong>mmap（内存映射）</strong> 像“给你的房间开了一扇直通仓库的窗户”——你把<strong>整个文件映射到自己的内存地址空间</strong>，读写内存就相当于读写文件，底层由内核自动把改动写回磁盘。</p>
 <pre><code class="mermaid">flowchart LR
     subgraph 普通读写
         A1[App 内存] -- 用户态拷贝 --&gt; A2[内核缓冲区] -- 系统调用 --&gt; A3[磁盘文件]

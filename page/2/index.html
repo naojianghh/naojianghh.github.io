@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -212,7 +217,7 @@
             
             <p>前一篇讲目录，文件的位置总算能查到了。但还有个躲不开的问题：<strong>位置是查到了，可这个位置是空的吗？</strong></p>
 <p>磁盘用久了，块有借有还。谁在用一个块、谁已经还回来了，系统必须心里有数。否则两个文件被分到同一块，数据当场互相覆盖。</p>
-<p>这一篇讲”记账”的四种办法，重点讲其中最巧妙的一种：成组链接法。</p>
+<p>这一篇讲“记账”的四种办法，重点讲其中最巧妙的一种：成组链接法。</p>
             
         </div>
     </div>
@@ -226,7 +231,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
@@ -236,7 +241,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
@@ -272,7 +277,7 @@
             
             <p>上一篇讲了数据块怎么摆放。可这里有个前提没交代：<strong>系统凭什么知道文件的数据块藏在哪？</strong></p>
 <p>你只给了一个名字，比如 report.txt。系统手上没有索引，怎么从名字跳到块号？</p>
-<p>靠目录。这一篇讲目录这本”电话簿”是怎么建起来的，以及它为什么从一张平表，慢慢长成了一棵树。</p>
+<p>靠目录。这一篇讲目录这本“电话簿”是怎么建起来的，以及它为什么从一张平表，慢慢长成了一棵树。</p>
             
         </div>
     </div>
@@ -286,17 +291,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
@@ -330,7 +335,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个”块怎么摆、怎么找回来”，就是文件的物理结构。</p>
+            <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个“块怎么摆、怎么找回来”，就是文件的物理结构。</p>
 <p>这问题看着很底层，但它直接决定三件事：文件能不能跳着读、能不能长大、磁盘会不会越用越碎。</p>
 <p>这一篇把四种方案摆开：连续、链接、索引、混合索引。</p>
             
@@ -346,17 +351,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -392,7 +397,7 @@
             
             <p>前面几章我们一直在内存里折腾：进程怎么排队上 CPU，内存怎么分块，页面怎么换进换出。</p>
 <p>但内存有个致命毛病——断电就没了。真正要长期留下来的东西，得放到磁盘上。</p>
-<p>可磁盘本身很笨，它只认块号，不认名字。你没法跟它说”把那个报告给我”，只能说”读第 1024 块”。</p>
+<p>可磁盘本身很笨，它只认块号，不认名字。你没法跟它说“把那个报告给我”，只能说“读第 1024 块”。</p>
 <p>中间的翻译工作，就是<strong>文件系统</strong>干的。这一篇先讲清楚最基本的问题：文件是什么，文件系统替我们做了什么。</p>
             
         </div>
@@ -407,17 +412,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
@@ -467,17 +472,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>

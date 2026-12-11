@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -234,7 +239,7 @@ val intent = Intent().setClassName(&quot;com.example&quot;, &quot;com.example.Se
 startActivity(intent)
 </code></pre>
 <p>显式启动最常用，适合应用内跳转。系统不需要去匹配 IntentFilter，直接通过类名找到目标。</p>
-<h3 id="2-隐式启动"><a href="#2-隐式启动" class="headerlink" title="2. 隐式启动"></a>2. 隐式启动</h3><p>不指定具体 Activity，而是描述”我要做什么”，由系统匹配能处理的 Activity：</p>
+<h3 id="2-隐式启动"><a href="#2-隐式启动" class="headerlink" title="2. 隐式启动"></a>2. 隐式启动</h3><p>不指定具体 Activity，而是描述“我要做什么”，由系统匹配能处理的 Activity：</p>
 <pre><code class="kotlin">// 打开网页
 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://www.baidu.com&quot;)))
 
@@ -571,7 +576,7 @@ createDocument.launch(&quot;my_note.txt&quot;)
 <td><code>TakePicture</code>、<code>GetContent</code>、<code>OpenDocument</code> 等</td>
 </tr>
 </tbody></table>
-<p>核心优势：<strong>生命周期感知 + 类型安全</strong>。launcher 在 <code>onCreate</code> 或 <code>onStart</code> 前注册，在 <code>onDestroy</code> 后自动解绑，不会出现”页面已销毁但回调还触发”导致的内存泄漏或崩溃。</p>
+<p>核心优势：<strong>生命周期感知 + 类型安全</strong>。launcher 在 <code>onCreate</code> 或 <code>onStart</code> 前注册，在 <code>onDestroy</code> 后自动解绑，不会出现“页面已销毁但回调还触发”导致的内存泄漏或崩溃。</p>
 <h3 id="5-Intent-Flag"><a href="#5-Intent-Flag" class="headerlink" title="5. Intent Flag"></a>5. Intent Flag</h3><p>Flag 可以改变 Activity 的任务栈行为：</p>
 <pre><code class="kotlin">// FLAG_ACTIVITY_NEW_TASK：在新 Task 中启动
 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK

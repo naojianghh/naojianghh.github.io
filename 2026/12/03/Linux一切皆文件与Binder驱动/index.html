@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,10 +227,10 @@
     
     <div class="content" v-pre>
         <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
-<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
+<p>为什么它不是一个库、一个 socket，而是一个“驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
 <span id="more"></span>
 
-<h2 id="一、”一切皆文件”到底是什么意思"><a href="#一、”一切皆文件”到底是什么意思" class="headerlink" title="一、”一切皆文件”到底是什么意思"></a>一、”一切皆文件”到底是什么意思</h2><h3 id="1-1-不是比喻，是真实的抽象"><a href="#1-1-不是比喻，是真实的抽象" class="headerlink" title="1.1 不是比喻，是真实的抽象"></a>1.1 不是比喻，是真实的抽象</h3><p>在 Linux 里，”文件”不只是你桌面上那个 <code>.txt</code>。内核把所有能被读写的资源，都统一包装成了”文件”：</p>
+<h2 id="一、“一切皆文件”到底是什么意思"><a href="#一、“一切皆文件”到底是什么意思" class="headerlink" title="一、“一切皆文件”到底是什么意思"></a>一、“一切皆文件”到底是什么意思</h2><h3 id="1-1-不是比喻，是真实的抽象"><a href="#1-1-不是比喻，是真实的抽象" class="headerlink" title="1.1 不是比喻，是真实的抽象"></a>1.1 不是比喻，是真实的抽象</h3><p>在 Linux 里，“文件”不只是你桌面上那个 <code>.txt</code>。内核把所有能被读写的资源，都统一包装成了“文件”：</p>
 <table>
 <thead>
 <tr>
@@ -258,16 +263,16 @@
 <td><code>/proc</code> 下的虚拟文件</td>
 </tr>
 </tbody></table>
-<p>这不是”起个名字好听”，而是<strong>统一了操作方式</strong>。不管背后是什么，你都用同一套函数：</p>
+<p>这不是“起个名字好听”，而是<strong>统一了操作方式</strong>。不管背后是什么，你都用同一套函数：</p>
 <pre><code class="c">int fd = open(&quot;/dev/xxx&quot;, O_RDWR);   // 打开
 read(fd, buf, size);                 // 读
 write(fd, buf, size);                // 写
 ioctl(fd, 命令, 参数);                // 特殊控制
 close(fd);                           // 关闭
 </code></pre>
-<p><strong>同一套 API 操作所有资源</strong>，这就是”一切皆文件”的价值：程序员只需要学一种交互方式。</p>
+<p><strong>同一套 API 操作所有资源</strong>，这就是“一切皆文件”的价值：程序员只需要学一种交互方式。</p>
 <h3 id="1-2-文件描述符-fd-是什么"><a href="#1-2-文件描述符-fd-是什么" class="headerlink" title="1.2 文件描述符 fd 是什么"></a>1.2 文件描述符 fd 是什么</h3><p><code>open()</code> 返回的那个 <code>int</code>，叫<strong>文件描述符</strong>（file descriptor，fd）。</p>
-<p>它本质上是一个<strong>索引</strong>：内核为每个进程维护一张”打开文件表”，fd 就是这张表的行号。你拿着 3 号 fd 去 <code>read</code>，内核就知道”哦，这个进程要读 3 号表项指向的那个东西”。</p>
+<p>它本质上是一个<strong>索引</strong>：内核为每个进程维护一张“打开文件表”，fd 就是这张表的行号。你拿着 3 号 fd 去 <code>read</code>，内核就知道“哦，这个进程要读 3 号表项指向的那个东西”。</p>
 <p>类比：fd 就像储物柜的编号。你不需要知道柜子里到底装了什么，只要报编号，管理员（内核）就能帮你取。</p>
 <h3 id="1-3-设备文件：把硬件也变成文件"><a href="#1-3-设备文件：把硬件也变成文件" class="headerlink" title="1.3 设备文件：把硬件也变成文件"></a>1.3 设备文件：把硬件也变成文件</h3><p>硬件设备在 Linux 里表现为 <code>/dev</code> 目录下的文件。分两类：</p>
 <table>
@@ -293,7 +298,7 @@ close(fd);                           // 关闭
 </tr>
 </tbody></table>
 <p>用 <code>ls -l /dev</code> 看到的第一列是 <code>c</code> 还是 <code>b</code>，就区分了这两类。</p>
-<p><strong>关键点</strong>：设备文件本身不存数据，它是一个”入口”。你 <code>open</code> 它，实际上是让内核找到了背后那个驱动，之后所有读写都由驱动处理。</p>
+<p><strong>关键点</strong>：设备文件本身不存数据，它是一个“入口”。你 <code>open</code> 它，实际上是让内核找到了背后那个驱动，之后所有读写都由驱动处理。</p>
 <h2 id="二、Binder-就是一个字符设备"><a href="#二、Binder-就是一个字符设备" class="headerlink" title="二、Binder 就是一个字符设备"></a>二、Binder 就是一个字符设备</h2><h3 id="2-1-dev-binder-的真身"><a href="#2-1-dev-binder-的真身" class="headerlink" title="2.1 &#x2F;dev&#x2F;binder 的真身"></a>2.1 &#x2F;dev&#x2F;binder 的真身</h3><p>在 Android 设备上执行 <code>ls -l /dev/binder</code>，你会看到类似：</p>
 <pre><code>crw-rw-rw- 1 root root 10, 42 /dev/binder
 </code></pre>
@@ -330,7 +335,7 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 <tr>
 <td><code>mmap</code></td>
 <td>把内核缓冲区映射进进程</td>
-<td><strong>这就是”一次拷贝”的物理基础</strong></td>
+<td><strong>这就是“一次拷贝”的物理基础</strong></td>
 </tr>
 <tr>
 <td><code>ioctl</code></td>
@@ -338,7 +343,7 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 <td>所有 IPC 请求的唯一入口</td>
 </tr>
 </tbody></table>
-<h3 id="2-3-ioctl：设备特有的”自定义命令”"><a href="#2-3-ioctl：设备特有的”自定义命令”" class="headerlink" title="2.3 ioctl：设备特有的”自定义命令”"></a>2.3 ioctl：设备特有的”自定义命令”</h3><p><code>read</code> &#x2F; <code>write</code> 只能传字节流，表达不了”我要调用某个对象的方法”这种语义。所以设备驱动通常用 <code>ioctl</code>（I&#x2F;O control）来接收<strong>自定义命令</strong>。</p>
+<h3 id="2-3-ioctl：设备特有的“自定义命令”"><a href="#2-3-ioctl：设备特有的“自定义命令”" class="headerlink" title="2.3 ioctl：设备特有的“自定义命令”"></a>2.3 ioctl：设备特有的“自定义命令”</h3><p><code>read</code> &#x2F; <code>write</code> 只能传字节流，表达不了“我要调用某个对象的方法”这种语义。所以设备驱动通常用 <code>ioctl</code>（I&#x2F;O control）来接收<strong>自定义命令</strong>。</p>
 <p>Binder 驱动定义了十几种 ioctl 命令，最核心的几个：</p>
 <table>
 <thead>
@@ -361,7 +366,7 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 </tr>
 </tbody></table>
 <p>你在 Java 层调 <code>binderProxy.add(3, 5)</code>，一路往下最终就变成了一个 <code>ioctl(fd, BINDER_WRITE_READ, ...)</code>。</p>
-<h2 id="三、为什么必须是”驱动”，不能是普通库"><a href="#三、为什么必须是”驱动”，不能是普通库" class="headerlink" title="三、为什么必须是”驱动”，不能是普通库"></a>三、为什么必须是”驱动”，不能是普通库</h2><p>这是最容易被忽略的问题：既然 Binder 就是搬数据，为什么不能写成用户态的库？</p>
+<h2 id="三、为什么必须是“驱动”，不能是普通库"><a href="#三、为什么必须是“驱动”，不能是普通库" class="headerlink" title="三、为什么必须是“驱动”，不能是普通库"></a>三、为什么必须是“驱动”，不能是普通库</h2><p>这是最容易被忽略的问题：既然 Binder 就是搬数据，为什么不能写成用户态的库？</p>
 <p>因为<strong>有几件事只有内核态能做</strong>：</p>
 <table>
 <thead>
@@ -393,10 +398,10 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 </tr>
 </tbody></table>
 <p>逐条看：</p>
-<p><strong>1. 内存映射</strong><br>Binder 的”一次拷贝”靠的是把内核里的一块 buffer 映射进 Server 进程。<code>mmap</code> 是系统调用，只有内核能操作页表。用户态库做不到。</p>
+<p><strong>1. 内存映射</strong><br>Binder 的“一次拷贝”靠的是把内核里的一块 buffer 映射进 Server 进程。<code>mmap</code> 是系统调用，只有内核能操作页表。用户态库做不到。</p>
 <p><strong>2. 身份可信</strong><br>如果 pid &#x2F; uid 由发送方自己填在数据包里，那谁都可以伪造成 root。只有内核在陷入（trap）的那一刻记录的身份，才是不可篡改的。</p>
-<p><strong>3. 线程挂起唤醒</strong><br>同步调用要求”调用线程停下来等结果”。让一个线程睡过去、再把它叫醒，这是调度器的活，用户态没有这个权限。</p>
-<p><strong>4. 对象生命周期</strong><br>跨进程传对象时，需要一张全局表记录”谁引用了谁”。这张表必须由内核统一维护，否则两个进程各自记一份，永远对不上。</p>
+<p><strong>3. 线程挂起唤醒</strong><br>同步调用要求“调用线程停下来等结果”。让一个线程睡过去、再把它叫醒，这是调度器的活，用户态没有这个权限。</p>
+<p><strong>4. 对象生命周期</strong><br>跨进程传对象时，需要一张全局表记录“谁引用了谁”。这张表必须由内核统一维护，否则两个进程各自记一份，永远对不上。</p>
 <p><strong>结论</strong>：Binder 需要的每一项能力，都指向同一个地方——<strong>内核</strong>。所以它只能做成驱动。</p>
 <h2 id="四、一次调用在系统层面长什么样"><a href="#四、一次调用在系统层面长什么样" class="headerlink" title="四、一次调用在系统层面长什么样"></a>四、一次调用在系统层面长什么样</h2><p>把上面串起来，一次 Binder 调用在系统层面的路径是：</p>
 <pre><code class="mermaid">sequenceDiagram
@@ -412,8 +417,8 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
     Drv--&gt;&gt;Lib: 目标进程处理完，回传结果
     Lib-&gt;&gt;App: 返回 8
 </code></pre>
-<p>注意中间那个”陷入内核”：<strong>每一次 Binder 调用，都至少有一次用户态到内核态的切换</strong>。这个切换本身有开销，下一篇专门讲。</p>
-<h2 id="五、Android-里还有哪些”一切皆文件”"><a href="#五、Android-里还有哪些”一切皆文件”" class="headerlink" title="五、Android 里还有哪些”一切皆文件”"></a>五、Android 里还有哪些”一切皆文件”</h2><p>Binder 只是其中一个。Android 大量借用了这套抽象：</p>
+<p>注意中间那个“陷入内核”：<strong>每一次 Binder 调用，都至少有一次用户态到内核态的切换</strong>。这个切换本身有开销，下一篇专门讲。</p>
+<h2 id="五、Android-里还有哪些“一切皆文件”"><a href="#五、Android-里还有哪些“一切皆文件”" class="headerlink" title="五、Android 里还有哪些“一切皆文件”"></a>五、Android 里还有哪些“一切皆文件”</h2><p>Binder 只是其中一个。Android 大量借用了这套抽象：</p>
 <table>
 <thead>
 <tr>
@@ -448,7 +453,7 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 <td>读取设备状态、调频</td>
 </tr>
 </tbody></table>
-<p>你在 Android 里遇到的”跨进程传大图要用 ashmem””Looper 靠 eventfd 唤醒”，本质都是”打开一个设备文件，然后读写它”。</p>
+<p>你在 Android 里遇到的“跨进程传大图要用 ashmem”“Looper 靠 eventfd 唤醒”，本质都是“打开一个设备文件，然后读写它”。</p>
 <h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><ul>
 <li><strong>一切皆文件</strong>：Linux 用统一的 <code>open/read/write/ioctl</code> 抽象了所有资源</li>
 <li><strong>fd 是索引</strong>：指向内核里的打开文件表，你只报编号，内核帮你找</li>
@@ -457,7 +462,7 @@ ioctl(fd, BINDER_WRITE_READ, &amp;binder_write_read);
 <li><strong>必须是驱动</strong>：内存映射、身份可信、线程调度、对象管理，四件事都只有内核能做</li>
 <li><strong>代价是系统调用</strong>：每次调用都要陷入内核，这个开销是下一篇的主题</li>
 </ul>
-<p>下一篇我们从”用户态和内核态”讲起，看看这一次”陷入”到底付出了什么代价，以及为什么 IPC 天生就比本地调用慢。</p>
+<p>下一篇我们从“用户态和内核态”讲起，看看这一次“陷入”到底付出了什么代价，以及为什么 IPC 天生就比本地调用慢。</p>
 
     </div>
     

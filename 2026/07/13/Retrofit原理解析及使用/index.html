@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -602,8 +607,8 @@ callAdapter.adapt() → 返回 Call&lt;LoginResult&gt;
 </code></pre>
 <h1 id="八、与-OkHttp-的关系"><a href="#八、与-OkHttp-的关系" class="headerlink" title="八、与 OkHttp 的关系"></a>八、与 OkHttp 的关系</h1><p>Retrofit 和 OkHttp 的分工：</p>
 <ul>
-<li><strong>Retrofit</strong> 负责”翻译”：把接口方法 → HTTP 请求的配置（URL、方法、请求体、响应解析）</li>
-<li><strong>OkHttp</strong> 负责”执行”：真正的网络 IO、连接池、拦截器链</li>
+<li><strong>Retrofit</strong> 负责“翻译”：把接口方法 → HTTP 请求的配置（URL、方法、请求体、响应解析）</li>
+<li><strong>OkHttp</strong> 负责“执行”：真正的网络 IO、连接池、拦截器链</li>
 </ul>
 <p>OkHttp 实例可以共享给 Retrofit：</p>
 <pre><code class="java">OkHttpClient client = new OkHttpClient.Builder()
@@ -632,7 +637,7 @@ Retrofit retrofit = new Retrofit.Builder()
 <h1 id="十、总结"><a href="#十、总结" class="headerlink" title="十、总结"></a>十、总结</h1><ul>
 <li>Retrofit 的核心是<strong>动态代理</strong>：你用接口定义请求，它在背后生成实现</li>
 <li><code>Converter</code> 处理序列化，<code>CallAdapter</code> 处理返回值适配，OkHttp 负责真正执行</li>
-<li>Retrofit 本身不做网络请求，它是 OkHttp 的”翻译官”，把方法调用翻译成 HTTP 配置</li>
+<li>Retrofit 本身不做网络请求，它是 OkHttp 的“翻译官”，把方法调用翻译成 HTTP 配置</li>
 <li>理解动态代理 + 注解解析，就理解了 Retrofit 的全部原理</li>
 </ul>
 

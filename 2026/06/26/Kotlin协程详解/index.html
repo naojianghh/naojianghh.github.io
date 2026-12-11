@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -228,7 +233,7 @@
 <h3 id="协程-vs-线程的本质区别"><a href="#协程-vs-线程的本质区别" class="headerlink" title="协程 vs 线程的本质区别"></a>协程 vs 线程的本质区别</h3><ul>
 <li>线程 ：操作系统内核调度的执行单元，每个线程有独立的调用栈（JVM 默认 1MB 左右），线程切换由内核完成，涉及用户态&#x2F;内核态切换、寄存器&#x2F;程序计数器等上下文保存。</li>
 <li>协程 ：不是操作系统实体， 在 JVM 层面它本质还是跑在线程上的 。一个线程上可以挂成千上万个协程。协程对象本身只有几十到几百字节，因为它 没有自己的栈 ，复用的是所在线程的调用栈。</li>
-<li>所以”轻量”指的是： 内存占用小、创建成本低、切换成本低 。</li>
+<li>所以“轻量”指的是： 内存占用小、创建成本低、切换成本低 。</li>
 </ul>
 <h2 id="为什么需要协程？"><a href="#为什么需要协程？" class="headerlink" title="为什么需要协程？"></a>为什么需要协程？</h2><h3 id="1-解决回调地狱"><a href="#1-解决回调地狱" class="headerlink" title="1. 解决回调地狱"></a>1. 解决回调地狱</h3><p>传统回调嵌套层层深入，可读性极差：</p>
 <pre><code class="kotlin">// 回调地狱
@@ -274,7 +279,7 @@ val deferred = scope.async &#123;
 &#125;
 val result = deferred.await()  // 等待并获取结果
 </code></pre>
-<p><strong>核心区别</strong>：<code>launch</code> 是”发射后不管”，<code>async</code> 是”执行并等待结果”。</p>
+<p><strong>核心区别</strong>：<code>launch</code> 是“发射后不管”，<code>async</code> 是“执行并等待结果”。</p>
 <h3 id="2-挂起函数-suspend"><a href="#2-挂起函数-suspend" class="headerlink" title="2. 挂起函数 suspend"></a>2. 挂起函数 suspend</h3><p><code>suspend</code> 关键字标记的函数可以被挂起和恢复，只能在协程或其他挂起函数中调用：</p>
 <pre><code class="kotlin">suspend fun fetchUser(): User &#123;
     delay(1000)  // 挂起，不阻塞线程
@@ -410,7 +415,7 @@ supervisorScope &#123;
 <ul>
 <li>coroutineScope ：快速失败。任何一个子协程抛异常，整个作用域立刻取消，其他还在跑的兄弟协程全部被取消。</li>
 <li>supervisorScope ：兄弟独立。某个子协程失败，不影响其他子协程继续执行；失败异常向上抛给父级处理。</li>
-<li>典型场景：页面三个互不相关的接口（头像、列表、配置），用 supervisorScope 并行拉取，一个失败不该拖垮另外两个；而”整体任务，一荣俱荣一损俱损”（比如先拉 token 再拉数据的强依赖流程）用 coroutineScope 。</li>
+<li>典型场景：页面三个互不相关的接口（头像、列表、配置），用 supervisorScope 并行拉取，一个失败不该拖垮另外两个；而“整体任务，一荣俱荣一损俱损”（比如先拉 token 再拉数据的强依赖流程）用 coroutineScope 。</li>
 </ul>
 <h2 id="协程的取消与会话"><a href="#协程的取消与会话" class="headerlink" title="协程的取消与会话"></a>协程的取消与会话</h2><h3 id="取消协程"><a href="#取消协程" class="headerlink" title="取消协程"></a>取消协程</h3><pre><code class="kotlin">val job = scope.launch &#123;
     repeat(1000) &#123; i -&gt;
@@ -470,9 +475,9 @@ launch &#123;
     &#125;
 &#125;
 </code></pre>
-<h3 id="协作式取消的原理：为什么-cancel-有时候”取消不了”？"><a href="#协作式取消的原理：为什么-cancel-有时候”取消不了”？" class="headerlink" title="协作式取消的原理：为什么 cancel() 有时候”取消不了”？"></a>协作式取消的原理：为什么 cancel() 有时候”取消不了”？</h3><p>前面提到取消是”协作式”的，那么<strong>到底什么是协作式？为什么 <code>cancel()</code> 之后协程不一定会立刻停下来？</strong></p>
-<h4 id="1-取消是”通知”，不是”强制中断”"><a href="#1-取消是”通知”，不是”强制中断”" class="headerlink" title="1. 取消是”通知”，不是”强制中断”"></a>1. 取消是”通知”，不是”强制中断”</h4><p><code>job.cancel()</code> 做的事情是：把 Job 的状态从”活跃”改为”取消中”。<strong>它不会打断正在执行的代码</strong>——协程里正在跑的代码会继续执行完当前这一步。</p>
-<p>那什么时候真正停下来？答案是：<strong>协程下一次执行到”挂起点”时</strong>。协程执行到挂起点（<code>delay</code>、<code>withContext</code> 等挂起函数）会检查自己是否已被取消，如果是，就抛出 <code>CancellationException</code> 终止协程。</p>
+<h3 id="协作式取消的原理：为什么-cancel-有时候“取消不了”？"><a href="#协作式取消的原理：为什么-cancel-有时候“取消不了”？" class="headerlink" title="协作式取消的原理：为什么 cancel() 有时候“取消不了”？"></a>协作式取消的原理：为什么 cancel() 有时候“取消不了”？</h3><p>前面提到取消是“协作式”的，那么<strong>到底什么是协作式？为什么 <code>cancel()</code> 之后协程不一定会立刻停下来？</strong></p>
+<h4 id="1-取消是“通知”，不是“强制中断”"><a href="#1-取消是“通知”，不是“强制中断”" class="headerlink" title="1. 取消是“通知”，不是“强制中断”"></a>1. 取消是“通知”，不是“强制中断”</h4><p><code>job.cancel()</code> 做的事情是：把 Job 的状态从“活跃”改为“取消中”。<strong>它不会打断正在执行的代码</strong>——协程里正在跑的代码会继续执行完当前这一步。</p>
+<p>那什么时候真正停下来？答案是：<strong>协程下一次执行到“挂起点”时</strong>。协程执行到挂起点（<code>delay</code>、<code>withContext</code> 等挂起函数）会检查自己是否已被取消，如果是，就抛出 <code>CancellationException</code> 终止协程。</p>
 <table>
 <thead>
 <tr>
@@ -489,9 +494,9 @@ launch &#123;
 <td>取消不生效，循环会一直跑完</td>
 </tr>
 </tbody></table>
-<p>这就是”协作式”的含义：<strong>取消需要协程里的代码主动配合检查</strong>。协程没有挂起点，就没有人”看”取消状态。</p>
-<h4 id="2-CancellationException：取消的信号，不是-bug"><a href="#2-CancellationException：取消的信号，不是-bug" class="headerlink" title="2. CancellationException：取消的信号，不是 bug"></a>2. CancellationException：取消的信号，不是 bug</h4><p><code>CancellationException</code> 是取消机制的”信号载体”，它被抛出代表”我被取消了”，属于<strong>正常流程</strong>，不是代码出错了。</p>
-<p><strong>高频坑</strong>：如果协程里写 <code>catch (e: Exception)</code>，会把 <code>CancellationException</code> 一起吞掉，破坏取消机制，导致协程”取消不了”。正确做法是用 <code>finally</code> 做清理，不要捕获所有异常：</p>
+<p>这就是“协作式”的含义：<strong>取消需要协程里的代码主动配合检查</strong>。协程没有挂起点，就没有人“看”取消状态。</p>
+<h4 id="2-CancellationException：取消的信号，不是-bug"><a href="#2-CancellationException：取消的信号，不是-bug" class="headerlink" title="2. CancellationException：取消的信号，不是 bug"></a>2. CancellationException：取消的信号，不是 bug</h4><p><code>CancellationException</code> 是取消机制的“信号载体”，它被抛出代表“我被取消了”，属于<strong>正常流程</strong>，不是代码出错了。</p>
+<p><strong>高频坑</strong>：如果协程里写 <code>catch (e: Exception)</code>，会把 <code>CancellationException</code> 一起吞掉，破坏取消机制，导致协程“取消不了”。正确做法是用 <code>finally</code> 做清理，不要捕获所有异常：</p>
 <pre><code class="kotlin">// 错误：catch (e: Exception) 连取消异常也吞了
 launch &#123;
     try &#123;
@@ -512,7 +517,7 @@ launch &#123;
 </code></pre>
 <h4 id="3-为什么-delay、withContext-能响应取消？"><a href="#3-为什么-delay、withContext-能响应取消？" class="headerlink" title="3. 为什么 delay、withContext 能响应取消？"></a>3. 为什么 delay、withContext 能响应取消？</h4><ul>
 <li><code>delay()</code> 底层会注册一个<strong>取消回调</strong>：协程被取消时，回调立刻触发，通过抛 <code>CancellationException</code> 唤醒并终止协程。</li>
-<li><code>withContext()</code> 进入作用域时会先调用 <code>ensureActive()</code>（相当于”检查有没有被取消”），已取消则直接抛异常，根本不会执行块内代码。</li>
+<li><code>withContext()</code> 进入作用域时会先调用 <code>ensureActive()</code>（相当于“检查有没有被取消”），已取消则直接抛异常，根本不会执行块内代码。</li>
 </ul>
 <h4 id="4-取消的传播：父协程取消，子协程全取消"><a href="#4-取消的传播：父协程取消，子协程全取消" class="headerlink" title="4. 取消的传播：父协程取消，子协程全取消"></a>4. 取消的传播：父协程取消，子协程全取消</h4><pre><code class="kotlin">scope.launch &#123;        // 父协程
     launch &#123; ... &#125;    // 子协程 A

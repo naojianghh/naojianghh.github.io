@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -217,10 +222,10 @@
         </div>
     
     <div class="content" v-pre>
-        <p>这一篇讲两个看似无关、但都在解决”距离”和”实时”问题的技术：</p>
+        <p>这一篇讲两个看似无关、但都在解决“距离”和“实时”问题的技术：</p>
 <ul>
 <li><strong>CDN</strong>：把内容提前搬到离你最近的机房</li>
-<li><strong>WebSocket</strong>：把”请求-响应”变成双向实时通道</li>
+<li><strong>WebSocket</strong>：把“请求-响应”变成双向实时通道</li>
 </ul>
 <span id="more"></span>
 
@@ -258,7 +263,7 @@
     F --&gt; E
     E --&gt; D
 </code></pre>
-<h2 id="二、CDN-怎么把用户”导”到最近的节点"><a href="#二、CDN-怎么把用户”导”到最近的节点" class="headerlink" title="二、CDN 怎么把用户”导”到最近的节点"></a>二、CDN 怎么把用户”导”到最近的节点</h2><p>这是 CDN 最巧的地方：<strong>靠 DNS。</strong></p>
+<h2 id="二、CDN-怎么把用户“导”到最近的节点"><a href="#二、CDN-怎么把用户“导”到最近的节点" class="headerlink" title="二、CDN 怎么把用户“导”到最近的节点"></a>二、CDN 怎么把用户“导”到最近的节点</h2><p>这是 CDN 最巧的地方：<strong>靠 DNS。</strong></p>
 <h3 id="2-1-流程"><a href="#2-1-流程" class="headerlink" title="2.1 流程"></a>2.1 流程</h3><ol>
 <li>你把 <code>static.example.com</code> 的 DNS 解析 <strong>CNAME</strong> 到 CDN 厂商的域名，比如 <code>static.example.com.cdn.com</code></li>
 <li>用户请求时，本地 DNS 会继续解析这个 CDN 域名</li>
@@ -274,7 +279,7 @@
     C--&gt;&gt;L: 返回广州节点 IP
     L--&gt;&gt;U: 广州节点 IP
 </code></pre>
-<p>**这就是”智能 DNS 调度”**。用户完全无感，以为自己在访问源站。</p>
+<p><strong>这就是“智能 DNS 调度”</strong>。用户完全无感，以为自己在访问源站。</p>
 <h3 id="2-2-调度的依据"><a href="#2-2-调度的依据" class="headerlink" title="2.2 调度的依据"></a>2.2 调度的依据</h3><table>
 <thead>
 <tr>
@@ -386,7 +391,7 @@
 <td>让缓存更快过期</td>
 </tr>
 </tbody></table>
-<p>**最佳实践是”版本化文件名”**：不需要刷新，也不会出现新旧混用的问题。</p>
+<p><strong>最佳实践是“版本化文件名”</strong>：不需要刷新，也不会出现新旧混用的问题。</p>
 <h2 id="四、CDN-的进阶能力"><a href="#四、CDN-的进阶能力" class="headerlink" title="四、CDN 的进阶能力"></a>四、CDN 的进阶能力</h2><table>
 <thead>
 <tr>
@@ -411,7 +416,7 @@
 <td>在边缘节点做裁剪、压缩、格式转换</td>
 </tr>
 </tbody></table>
-<p>现代 CDN 已经不只是”缓存静态文件”，而是”离用户最近的一层服务”。</p>
+<p>现代 CDN 已经不只是“缓存静态文件”，而是“离用户最近的一层服务”。</p>
 <h2 id="五、WebSocket：为什么需要它"><a href="#五、WebSocket：为什么需要它" class="headerlink" title="五、WebSocket：为什么需要它"></a>五、WebSocket：为什么需要它</h2><h3 id="5-1-HTTP-的根本限制"><a href="#5-1-HTTP-的根本限制" class="headerlink" title="5.1 HTTP 的根本限制"></a>5.1 HTTP 的根本限制</h3><p>HTTP 是<strong>请求-响应</strong>模型：客户端不问，服务器不能说。</p>
 <p>聊天、实时行情、协同编辑这些场景，都需要服务器主动推消息。</p>
 <h3 id="5-2-早期的凑合方案"><a href="#5-2-早期的凑合方案" class="headerlink" title="5.2 早期的凑合方案"></a>5.2 早期的凑合方案</h3><table>
@@ -438,7 +443,7 @@
 <td>只能服务器→客户端，不能双向</td>
 </tr>
 </tbody></table>
-<p><strong>这些方案的本质都是”用 HTTP 模拟双向通信”，效率不高。</strong></p>
+<p><strong>这些方案的本质都是“用 HTTP 模拟双向通信”，效率不高。</strong></p>
 <h2 id="六、WebSocket-的建立过程"><a href="#六、WebSocket-的建立过程" class="headerlink" title="六、WebSocket 的建立过程"></a>六、WebSocket 的建立过程</h2><p>WebSocket 复用了 HTTP 的握手，然后升级协议。</p>
 <pre><code class="mermaid">sequenceDiagram
     participant C as 客户端
@@ -557,7 +562,7 @@
 <td>HTTP&#x2F;2 或 HTTP&#x2F;3</td>
 </tr>
 </tbody></table>
-<p>HTTP&#x2F;2 也有服务端推送能力，但它推的是”资源”，不是”消息”，且已被废弃。<strong>真正的双向通信还是 WebSocket。</strong></p>
+<p>HTTP&#x2F;2 也有服务端推送能力，但它推的是“资源”，不是“消息”，且已被废弃。<strong>真正的双向通信还是 WebSocket。</strong></p>
 <p>HTTP&#x2F;3 之上也有 WebTransport，是 WebSocket 的替代方案，支持多流和不可靠传输，但目前生态还不成熟。</p>
 <h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：CDN-是怎么把用户调度到最近节点的？"><a href="#Q1：CDN-是怎么把用户调度到最近节点的？" class="headerlink" title="Q1：CDN 是怎么把用户调度到最近节点的？"></a>Q1：CDN 是怎么把用户调度到最近节点的？</h3><p><strong>答</strong>：主要靠 DNS。源站域名 CNAME 到 CDN 厂商域名，CDN 的智能 DNS 根据请求者的 IP 归属地、运营商、节点负载和链路质量，返回就近节点的 IP。用户无感知，实际访问的是边缘节点。</p>
 <h3 id="Q2：CDN-缓存命中率怎么提高？"><a href="#Q2：CDN-缓存命中率怎么提高？" class="headerlink" title="Q2：CDN 缓存命中率怎么提高？"></a>Q2：CDN 缓存命中率怎么提高？</h3><p><strong>答</strong>：合理设置 Cache-Control 的 max-age；静态资源使用带 hash 的文件名并设置长缓存；减少 URL 参数差异导致的多份缓存；预热热点内容；对动态内容使用边缘计算或动态加速。</p>

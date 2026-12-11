@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,7 +215,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>作业调度把作业搬进了内存，变成了进程。但从这一刻起，真正的忙碌才开始：内存里一堆进程都举着手说”我要 CPU”，而 CPU 只有一个。</p>
+            <p>作业调度把作业搬进了内存，变成了进程。但从这一刻起，真正的忙碌才开始：内存里一堆进程都举着手说“我要 CPU”，而 CPU 只有一个。</p>
 <p>这一级调度每秒要做几百次决定，直接决定你的手机卡不卡、音乐断不断、点击有没有延迟。</p>
             
         </div>
@@ -225,17 +230,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -270,7 +275,7 @@
         <div class="content" v-pre>
             
             <p>上一篇把三级调度的框架搭好了：高级调度决定谁进内存。这一篇专门拆开这一级，看它到底在挑什么、挑的时候有哪些套路。</p>
-<p>别急着觉得”作业调度”是老古董。你在服务器上跑一个批量任务、手机深夜自动备份相册，背后都是同一套取舍：先来的先干，还是短的先干？</p>
+<p>别急着觉得“作业调度”是老古董。你在服务器上跑一个批量任务、手机深夜自动备份相册，背后都是同一套取舍：先来的先干，还是短的先干？</p>
             
         </div>
     </div>
@@ -294,7 +299,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -329,7 +334,7 @@
         <div class="content" v-pre>
             
             <p>前面几篇我们认识了进程：程序跑起来就有了进程，进程有状态、有队列。可问题来了——就绪队列里排着一堆进程，CPU 只有一个，到底让谁先跑？</p>
-<p>这个”谁先跑”的决定，就是<strong>调度</strong>。这一篇先把框架搭起来：调度在决定什么，为什么分三级，以及怎么判断调度做得好不好。</p>
+<p>这个“谁先跑”的决定，就是<strong>调度</strong>。这一篇先把框架搭起来：调度在决定什么，为什么分三级，以及怎么判断调度做得好不好。</p>
             
         </div>
     </div>
@@ -348,7 +353,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
         </span>
         
         <span class="tag">
@@ -388,8 +393,8 @@
         <div class="content" v-pre>
             
             <p>上一篇讲进程通信，你会发现一个规律：进程之间传个数据，要么靠共享内存自己管同步，要么走内核复制一遍，都不轻松。</p>
-<p>那如果我就是想在一个程序里”同时干三件事”呢？开三个进程？代价太大了——每个都要独立内存、独立地址空间，切换一次还得换页表。</p>
-<p>有没有更轻量的”执行流”，能共享同一份数据，又不需要那么重的切换？有，这就是<strong>线程</strong>。</p>
+<p>那如果我就是想在一个程序里“同时干三件事”呢？开三个进程？代价太大了——每个都要独立内存、独立地址空间，切换一次还得换页表。</p>
+<p>有没有更轻量的“执行流”，能共享同一份数据，又不需要那么重的切换？有，这就是<strong>线程</strong>。</p>
             
         </div>
     </div>
@@ -408,7 +413,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
@@ -447,8 +452,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲信号量，进程之间终于能”打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
-<p>但信号量只能表达”有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
+            <p>上一篇讲信号量，进程之间终于能“打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
+<p>但信号量只能表达“有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
 <p>更根本的障碍是：<strong>每个进程的内存空间是隔开的，谁也看不见谁的数据。</strong></p>
 <p>这一篇讲进程之间怎么真正把数据搬过去。</p>
             
@@ -464,17 +469,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>

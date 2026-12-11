@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,9 +215,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>流量控制解决的是”别把接收方撑死”。但还有一个更麻烦的问题：</p>
+            <p>流量控制解决的是“别把接收方撑死”。但还有一个更麻烦的问题：</p>
 <p><strong>中间的路由器也会撑死。</strong></p>
-<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠”试探”——发得快一点，看看会不会出问题。</p>
+<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠“试探”——发得快一点，看看会不会出问题。</p>
 <p>这一篇讲清楚这套试探机制：慢启动、拥塞避免、快重传、快恢复，以及为什么后来出现了 BBR。</p>
             
         </div>
@@ -262,7 +267,7 @@
         <div class="content" v-pre>
             
             <p>如果 TCP 每发一个包都要等确认再发下一个，会怎样？</p>
-<p>假设往返 50ms，每个包 1460 字节，那每秒只能传 1460 ÷ 0.05 ≈ 29KB——比 3G 还慢。<strong>带宽再多也没用，瓶颈在”等”。</strong></p>
+<p>假设往返 50ms，每个包 1460 字节，那每秒只能传 1460 ÷ 0.05 ≈ 29KB——比 3G 还慢。<strong>带宽再多也没用，瓶颈在“等”。</strong></p>
 <p>滑动窗口就是解决这个问题的：<strong>允许连续发多个包，不用一个个等确认。</strong></p>
             
         </div>
@@ -277,7 +282,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -311,9 +316,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>IP 层是”尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供”看起来完全可靠”的字节流。</p>
+            <p>IP 层是“尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供“看起来完全可靠”的字节流。</p>
 <p>它是怎么做到的？</p>
-<p>这一篇讲可靠传输的四个支柱，以及”超时重传”和”快速重传”两套机制。</p>
+<p>这一篇讲可靠传输的四个支柱，以及“超时重传”和“快速重传”两套机制。</p>
             
         </div>
     </div>
@@ -362,7 +367,7 @@
         <div class="content" v-pre>
             
             <p>服务器上跑一条命令，经常看到一堆 <code>TIME_WAIT</code> 状态；有时又看到一堆 <code>CLOSE_WAIT</code>，程序看起来还活着但连接全废了。</p>
-<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要”等一会儿”？</p>
+<p>这两个状态到底什么区别？为什么断开连接要四次，而且断完之后还要“等一会儿”？</p>
 <p>这一篇把挥手过程和两个高频状态讲清楚。</p>
             
         </div>
@@ -377,7 +382,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -412,7 +417,7 @@
         <div class="content" v-pre>
             
             <p>“TCP 三次握手”大概是面试里被问得最多的网络问题。</p>
-<p>但很多人只会背”SYN、SYN-ACK、ACK”，一问”为什么不能两次”就开始含糊。</p>
+<p>但很多人只会背“SYN、SYN-ACK、ACK”，一问“为什么不能两次”就开始含糊。</p>
 <p>这一篇不只讲流程，重点讲清楚<strong>握手到底在解决什么问题</strong>——理解了这个，两次为什么不行就自然明白了。</p>
             
         </div>
@@ -427,7 +432,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>

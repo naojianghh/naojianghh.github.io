@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -217,9 +222,9 @@
         </div>
     
     <div class="content" v-pre>
-        <p>UDP 经常被介绍成”TCP 的简化版”、”不可靠的协议”，听起来像是个半成品。</p>
+        <p>UDP 经常被介绍成“TCP 的简化版”、“不可靠的协议”，听起来像是个半成品。</p>
 <p>但事实是：<strong>DNS 用它、视频通话用它、在线游戏用它、HTTP&#x2F;3 也用它。</strong></p>
-<p>一个”不可靠”的协议凭什么被这么多关键场景选中？</p>
+<p>一个“不可靠”的协议凭什么被这么多关键场景选中？</p>
 <span id="more"></span>
 
 <h2 id="一、UDP-到底有多简单"><a href="#一、UDP-到底有多简单" class="headerlink" title="一、UDP 到底有多简单"></a>一、UDP 到底有多简单</h2><p>UDP 头部只有 <strong>8 个字节</strong>，四个字段：</p>
@@ -252,7 +257,7 @@
 <td>数据有没有损坏</td>
 </tr>
 </tbody></table>
-<p>就这些。对比 TCP 的 20 字节头部加一堆状态机，UDP 几乎等于”把数据装进信封直接寄出去”。</p>
+<p>就这些。对比 TCP 的 20 字节头部加一堆状态机，UDP 几乎等于“把数据装进信封直接寄出去”。</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;应用数据&quot;] --&gt; B[&quot;加 8 字节 UDP 头&quot;]
     B --&gt; C[&quot;交给 IP 层&quot;]
@@ -292,10 +297,10 @@
 </tr>
 </tbody></table>
 <p><strong>它只做一件事：把数据报交给目标进程。剩下的全交给应用自己。</strong></p>
-<h2 id="二、为什么”简单”反而是优势"><a href="#二、为什么”简单”反而是优势" class="headerlink" title="二、为什么”简单”反而是优势"></a>二、为什么”简单”反而是优势</h2><h3 id="2-1-没有握手，省一个往返"><a href="#2-1-没有握手，省一个往返" class="headerlink" title="2.1 没有握手，省一个往返"></a>2.1 没有握手，省一个往返</h3><p>TCP 建立连接至少要 1 个 RTT 的握手（三次握手中，客户端发 SYN 到收到 SYN-ACK 是 1 个 RTT）。</p>
-<p>UDP 不需要。对于”一问一答就结束”的场景，这个差别巨大。</p>
+<h2 id="二、为什么“简单”反而是优势"><a href="#二、为什么“简单”反而是优势" class="headerlink" title="二、为什么“简单”反而是优势"></a>二、为什么“简单”反而是优势</h2><h3 id="2-1-没有握手，省一个往返"><a href="#2-1-没有握手，省一个往返" class="headerlink" title="2.1 没有握手，省一个往返"></a>2.1 没有握手，省一个往返</h3><p>TCP 建立连接至少要 1 个 RTT 的握手（三次握手中，客户端发 SYN 到收到 SYN-ACK 是 1 个 RTT）。</p>
+<p>UDP 不需要。对于“一问一答就结束”的场景，这个差别巨大。</p>
 <h3 id="2-2-没有队头阻塞"><a href="#2-2-没有队头阻塞" class="headerlink" title="2.2 没有队头阻塞"></a>2.2 没有队头阻塞</h3><p>TCP 保证顺序，所以如果第 1 个包丢了，即使第 2、3 个包已经到了，也必须等着重传第 1 个，应用才能读到数据。</p>
-<p>UDP 没有这个约束，谁先到就先用谁。<strong>在实时场景里，”旧的数据”往往已经没有价值了。</strong></p>
+<p>UDP 没有这个约束，谁先到就先用谁。<strong>在实时场景里，“旧的数据”往往已经没有价值了。</strong></p>
 <h3 id="2-3-头部开销小"><a href="#2-3-头部开销小" class="headerlink" title="2.3 头部开销小"></a>2.3 头部开销小</h3><p>8 字节 vs 20 字节，每个包省 12 字节。对每秒发几千个小包的游戏来说，这个比例不容忽视。</p>
 <h3 id="2-4-支持广播和组播"><a href="#2-4-支持广播和组播" class="headerlink" title="2.4 支持广播和组播"></a>2.4 支持广播和组播</h3><p>TCP 只能一对一。UDP 可以一对多（组播、广播），适合服务发现、直播分发、局域网发现协议。</p>
 <h2 id="三、典型场景为什么选-UDP"><a href="#三、典型场景为什么选-UDP" class="headerlink" title="三、典型场景为什么选 UDP"></a>三、典型场景为什么选 UDP</h2><h3 id="3-1-DNS：一次问答，快最重要"><a href="#3-1-DNS：一次问答，快最重要" class="headerlink" title="3.1 DNS：一次问答，快最重要"></a>3.1 DNS：一次问答，快最重要</h3><p>查一个域名，正常流程就是：</p>
@@ -315,17 +320,17 @@
 <li><strong>TCP 的做法</strong>：等重传，后面的帧全卡住 → 画面卡成 PPT</li>
 <li><strong>UDP 的做法</strong>：丢掉这一帧，继续播下一帧 → 画面短暂花一下，但流畅</li>
 </ul>
-<p>人眼对”偶尔糊一下”的容忍度远高于”卡住不动”。<strong>这就是实时性优先于完整性的场景。</strong></p>
-<h3 id="3-3-在线游戏：延迟就是体验"><a href="#3-3-在线游戏：延迟就是体验" class="headerlink" title="3.3 在线游戏：延迟就是体验"></a>3.3 在线游戏：延迟就是体验</h3><p>射击游戏里，你位置的同步包延迟 200ms，结果就是”明明打中了却判定没中”。</p>
+<p>人眼对“偶尔糊一下”的容忍度远高于“卡住不动”。<strong>这就是实时性优先于完整性的场景。</strong></p>
+<h3 id="3-3-在线游戏：延迟就是体验"><a href="#3-3-在线游戏：延迟就是体验" class="headerlink" title="3.3 在线游戏：延迟就是体验"></a>3.3 在线游戏：延迟就是体验</h3><p>射击游戏里，你位置的同步包延迟 200ms，结果就是“明明打中了却判定没中”。</p>
 <p>丢一个位置更新包，下一帧（几十毫秒后）就补上了，影响很小。但如果为了等一个旧包而阻塞后续所有包，体验会直接崩掉。</p>
-<h3 id="3-4-HTTP-3-和-QUIC"><a href="#3-4-HTTP-3-和-QUIC" class="headerlink" title="3.4 HTTP&#x2F;3 和 QUIC"></a>3.4 HTTP&#x2F;3 和 QUIC</h3><p>QUIC 就是”在 UDP 之上重新实现了一套可靠的传输”。</p>
+<h3 id="3-4-HTTP-3-和-QUIC"><a href="#3-4-HTTP-3-和-QUIC" class="headerlink" title="3.4 HTTP&#x2F;3 和 QUIC"></a>3.4 HTTP&#x2F;3 和 QUIC</h3><p>QUIC 就是“在 UDP 之上重新实现了一套可靠的传输”。</p>
 <p>为什么不直接用 TCP？因为 TCP 在内核里，改进极慢，而且 TCP 的队头阻塞问题无法在协议层面消除。<strong>在 UDP 上自己实现，可以做到：</strong></p>
 <ul>
 <li>用户态可控，升级不用改内核</li>
 <li>每个流独立，一个流丢包不影响其他流</li>
 <li>握手和加密合并，减少 RTT</li>
 </ul>
-<h2 id="四、UDP-的”不可靠”不等于”不能用”"><a href="#四、UDP-的”不可靠”不等于”不能用”" class="headerlink" title="四、UDP 的”不可靠”不等于”不能用”"></a>四、UDP 的”不可靠”不等于”不能用”</h2><p>关键认知：<strong>UDP 把可靠性从传输层移到了应用层。</strong></p>
+<h2 id="四、UDP-的“不可靠”不等于“不能用”"><a href="#四、UDP-的“不可靠”不等于“不能用”" class="headerlink" title="四、UDP 的“不可靠”不等于“不能用”"></a>四、UDP 的“不可靠”不等于“不能用”</h2><p>关键认知：<strong>UDP 把可靠性从传输层移到了应用层。</strong></p>
 <table>
 <thead>
 <tr>
@@ -360,7 +365,7 @@
 <td>自己实现（如 QUIC 的算法）</td>
 </tr>
 </tbody></table>
-<p>所以”用 UDP 做可靠传输”完全可行，只是工作量转移给了开发者。QUIC、KCP、很多游戏协议都是这么干的。</p>
+<p>所以“用 UDP 做可靠传输”完全可行，只是工作量转移给了开发者。QUIC、KCP、很多游戏协议都是这么干的。</p>
 <h2 id="五、UDP-的常见误解"><a href="#五、UDP-的常见误解" class="headerlink" title="五、UDP 的常见误解"></a>五、UDP 的常见误解</h2><h3 id="5-1-“UDP-一定比-TCP-快”"><a href="#5-1-“UDP-一定比-TCP-快”" class="headerlink" title="5.1 “UDP 一定比 TCP 快”"></a>5.1 “UDP 一定比 TCP 快”</h3><p><strong>不一定。</strong> UDP 省掉的是握手和确认的开销，但如果应用自己在上面实现重传和拥塞控制，开销会补回来。</p>
 <p>UDP 的真正优势是<strong>可控</strong>：延迟敏感的场景可以不要重传，需要可靠时可以自己设计更高效的机制。</p>
 <h3 id="5-2-“UDP-不校验数据”"><a href="#5-2-“UDP-不校验数据”" class="headerlink" title="5.2 “UDP 不校验数据”"></a>5.2 “UDP 不校验数据”</h3><p>它<strong>有</strong>校验和字段，会校验。区别在于：校验失败时直接丢弃，不会通知发送方重传。</p>
@@ -420,7 +425,7 @@
 <h3 id="Q4：视频为什么用-UDP-而不是-TCP？"><a href="#Q4：视频为什么用-UDP-而不是-TCP？" class="headerlink" title="Q4：视频为什么用 UDP 而不是 TCP？"></a>Q4：视频为什么用 UDP 而不是 TCP？</h3><p><strong>答</strong>：视频是实时流，TCP 的重传和顺序保证会导致队头阻塞——一个包丢失会卡住后续所有包，画面直接停顿。UDP 允许丢弃过时的帧继续播放，虽然偶尔花屏，但整体流畅度更好。</p>
 <h3 id="Q5：HTTP-3-为什么基于-UDP？"><a href="#Q5：HTTP-3-为什么基于-UDP？" class="headerlink" title="Q5：HTTP&#x2F;3 为什么基于 UDP？"></a>Q5：HTTP&#x2F;3 为什么基于 UDP？</h3><p><strong>答</strong>：TCP 的队头阻塞无法在协议层消除，且 TCP 实现在内核中、升级缓慢。基于 UDP 的 QUIC 在用户态实现可靠传输，支持流级别的独立重传、0-RTT 建连、连接迁移，并能随应用快速迭代。</p>
 <h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
-<li>UDP 只做”把数据报交给进程”，8 字节头，其余一概不管</li>
+<li>UDP 只做“把数据报交给进程”，8 字节头，其余一概不管</li>
 <li>它的优势是：无握手、无队头阻塞、开销小、支持组播</li>
 <li>DNS 图快、音视频图实时、游戏图低延迟，都选它</li>
 <li>“不可靠”不代表不能用，可靠性可以搬到应用层</li>

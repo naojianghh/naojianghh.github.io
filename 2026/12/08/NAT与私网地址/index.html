@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -248,7 +253,7 @@
 <td>事实上最成功的方案</td>
 </tr>
 </tbody></table>
-<p>NAT（Network Address Translation，网络地址转换）本来是”过渡方案”，结果用了三十年还在用。</p>
+<p>NAT（Network Address Translation，网络地址转换）本来是“过渡方案”，结果用了三十年还在用。</p>
 <h2 id="二、NAT-的基本思路"><a href="#二、NAT-的基本思路" class="headerlink" title="二、NAT 的基本思路"></a>二、NAT 的基本思路</h2><p>核心一句话：<strong>在私网和公网的交界处，改写 IP 包里的地址。</strong></p>
 <pre><code class="mermaid">flowchart LR
     subgraph 私网[&quot;家庭私网 192.168.1.0/24&quot;]
@@ -290,7 +295,7 @@
 </tr>
 </tbody></table>
 <p>三台设备的源端口恰好都是 50000，但路由器给它们分配了<strong>不同的公网端口</strong>，所以回来的包一看端口就知道给谁。</p>
-<p>这种”IP + 端口一起转换”的技术叫 <strong>NAPT</strong>（Network Address Port Translation），日常说的 NAT 大多指它。</p>
+<p>这种“IP + 端口一起转换”的技术叫 <strong>NAPT</strong>（Network Address Port Translation），日常说的 NAT 大多指它。</p>
 <h3 id="3-2-完整过程"><a href="#3-2-完整过程" class="headerlink" title="3.2 完整过程"></a>3.2 完整过程</h3><pre><code class="mermaid">sequenceDiagram
     participant P as 手机 192.168.1.101:50000
     participant N as 路由器 NAT
@@ -303,7 +308,7 @@
     N--&gt;&gt;P: 源 203.0.113.5:80 → 目的 192.168.1.101:50000
 </code></pre>
 <p>对服务器来说，它以为在跟 <code>1.2.3.4:60001</code> 通信，<strong>完全不知道后面还有一台手机</strong>。私网对整个互联网是透明的。</p>
-<h3 id="3-3-为什么需要”连接”状态"><a href="#3-3-为什么需要”连接”状态" class="headerlink" title="3.3 为什么需要”连接”状态"></a>3.3 为什么需要”连接”状态</h3><p>NAT 表是有状态的：只有先由内网发出过包、建立了映射，回来的包才能被正确转回去。</p>
+<h3 id="3-3-为什么需要“连接”状态"><a href="#3-3-为什么需要“连接”状态" class="headerlink" title="3.3 为什么需要“连接”状态"></a>3.3 为什么需要“连接”状态</h3><p>NAT 表是有状态的：只有先由内网发出过包、建立了映射，回来的包才能被正确转回去。</p>
 <p><strong>这直接导致了一个重要后果：外网不能主动连内网设备。</strong></p>
 <p>因为外网发来的包，NAT 表里没有对应记录，不知道转给谁，只能丢掉。</p>
 <h2 id="四、NAT-的几种类型"><a href="#四、NAT-的几种类型" class="headerlink" title="四、NAT 的几种类型"></a>四、NAT 的几种类型</h2><table>
@@ -335,7 +340,7 @@
 <td>内网架设网站、远程桌面</td>
 </tr>
 </tbody></table>
-<p>端口映射就是”主动在 NAT 表里写一条永久记录”，这样外网访问 <code>1.2.3.4:8080</code> 时就知道该转给内网的 <code>192.168.1.50:80</code>。</p>
+<p>端口映射就是“主动在 NAT 表里写一条永久记录”，这样外网访问 <code>1.2.3.4:8080</code> 时就知道该转给内网的 <code>192.168.1.50:80</code>。</p>
 <h2 id="五、NAT-带来的麻烦"><a href="#五、NAT-带来的麻烦" class="headerlink" title="五、NAT 带来的麻烦"></a>五、NAT 带来的麻烦</h2><p>NAT 解决了地址问题，但也埋了不少坑。</p>
 <h3 id="5-1-外网无法主动访问内网"><a href="#5-1-外网无法主动访问内网" class="headerlink" title="5.1 外网无法主动访问内网"></a>5.1 外网无法主动访问内网</h3><p>这是最直接的代价。家里想搭个网站给别人访问，必须做端口映射或者用内网穿透工具。</p>
 <h3 id="5-2-P2P-变难了"><a href="#5-2-P2P-变难了" class="headerlink" title="5.2 P2P 变难了"></a>5.2 P2P 变难了</h3><p>两个都在 NAT 后面的设备想直连（比如视频通话、BT 下载），双方都不知道对方的公网映射，无法直接建立连接。</p>
@@ -347,12 +352,12 @@
     S --&gt; B
     A -.-&gt;|同时向对方公网地址发包，在 NAT 上打出洞| B
 </code></pre>
-<p>原理是：双方先通过公网服务器知道自己被映射成了什么地址，然后同时向对方的公网地址发一个包，各自在 NAT 上”打出洞”，之后就能直连。这也是 WebRTC 能工作的基础。</p>
-<p>如果打洞失败（比如遇到对称型 NAT），就只能走 TURN 中继服务器转发，也就是”退化为经服务器转发”。</p>
+<p>原理是：双方先通过公网服务器知道自己被映射成了什么地址，然后同时向对方的公网地址发一个包，各自在 NAT 上“打出洞”，之后就能直连。这也是 WebRTC 能工作的基础。</p>
+<p>如果打洞失败（比如遇到对称型 NAT），就只能走 TURN 中继服务器转发，也就是“退化为经服务器转发”。</p>
 <h3 id="5-3-长连接容易断"><a href="#5-3-长连接容易断" class="headerlink" title="5.3 长连接容易断"></a>5.3 长连接容易断</h3><p>NAT 表项有老化时间（UDP 通常几十秒到几分钟）。长时间没有数据往来，表项被清除，连接就断了。</p>
 <p><strong>解决办法：心跳保活。</strong> App 里定时发一个空包，维持 NAT 映射不被回收。很多即时通讯软件都要处理这个。</p>
 <h3 id="5-4-破坏了端到端透明性"><a href="#5-4-破坏了端到端透明性" class="headerlink" title="5.4 破坏了端到端透明性"></a>5.4 破坏了端到端透明性</h3><p>中间设备改写了地址，某些协议（把 IP 写进载荷的，比如老的 FTP、SIP）会因此出问题，需要专门的 ALG（应用层网关）来打补丁。</p>
-<p><strong>这也违背了互联网最开始的端到端设计原则</strong>，所以 IPv6 的设计目标之一就是”不再需要 NAT”。</p>
+<p><strong>这也违背了互联网最开始的端到端设计原则</strong>，所以 IPv6 的设计目标之一就是“不再需要 NAT”。</p>
 <h2 id="六、NAT-和防火墙不是一回事"><a href="#六、NAT-和防火墙不是一回事" class="headerlink" title="六、NAT 和防火墙不是一回事"></a>六、NAT 和防火墙不是一回事</h2><p>经常被混为一谈：</p>
 <table>
 <thead>
@@ -374,23 +379,23 @@
 </tr>
 <tr>
 <td>副作用</td>
-<td>外网不能主动访问内网（”看起来像安全”）</td>
+<td>外网不能主动访问内网（“看起来像安全”）</td>
 <td>阻断流量</td>
 </tr>
 </tbody></table>
-<p>NAT 带来的”外网进不来”只是<strong>副作用</strong>，不是设计目的。不能把它当安全手段用。</p>
+<p>NAT 带来的“外网进不来”只是<strong>副作用</strong>，不是设计目的。不能把它当安全手段用。</p>
 <h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：NAT-是怎么工作的？"><a href="#Q1：NAT-是怎么工作的？" class="headerlink" title="Q1：NAT 是怎么工作的？"></a>Q1：NAT 是怎么工作的？</h3><p><strong>答</strong>：在私网出口处改写 IP 包的源 IP 和源端口，把私网地址映射为公网地址加一个新端口，并在设备内维护映射表；回包到达时按目的端口反查，改回原始私网地址和端口。因为是有状态的，所以只能由内向外先发起。</p>
-<h3 id="Q2：为什么需要-NAPT-而不是只做-NAT？"><a href="#Q2：为什么需要-NAPT-而不是只做-NAT？" class="headerlink" title="Q2：为什么需要 NAPT 而不是只做 NAT？"></a>Q2：为什么需要 NAPT 而不是只做 NAT？</h3><p><strong>答</strong>：如果只改 IP，多台内网设备映射到同一个公网 IP 后，回包无法区分该给谁。加上端口转换后，用”公网 IP + 端口”这个组合唯一标识每条会话，才能实现多对一复用。</p>
+<h3 id="Q2：为什么需要-NAPT-而不是只做-NAT？"><a href="#Q2：为什么需要-NAPT-而不是只做-NAT？" class="headerlink" title="Q2：为什么需要 NAPT 而不是只做 NAT？"></a>Q2：为什么需要 NAPT 而不是只做 NAT？</h3><p><strong>答</strong>：如果只改 IP，多台内网设备映射到同一个公网 IP 后，回包无法区分该给谁。加上端口转换后，用“公网 IP + 端口”这个组合唯一标识每条会话，才能实现多对一复用。</p>
 <h3 id="Q3：为什么外网不能主动连内网设备？"><a href="#Q3：为什么外网不能主动连内网设备？" class="headerlink" title="Q3：为什么外网不能主动连内网设备？"></a>Q3：为什么外网不能主动连内网设备？</h3><p><strong>答</strong>：因为 NAT 表项是内网主动发起连接时才动态建立的。外网主动发来的包在映射表里找不到对应条目，无法确定内网目标，只能丢弃。要支持就得手工配置端口映射。</p>
 <h3 id="Q4：NAT-穿透的原理是什么？"><a href="#Q4：NAT-穿透的原理是什么？" class="headerlink" title="Q4：NAT 穿透的原理是什么？"></a>Q4：NAT 穿透的原理是什么？</h3><p><strong>答</strong>：借助公网 STUN 服务器，双方先获知自己被 NAT 映射后的公网地址和端口，再同时向对方的公网地址发包，各自在 NAT 上建立出站映射，形成可双向通信的通道。若 NAT 类型过于严格（对称型），则退化为中继转发。</p>
-<h3 id="Q5：IPv6-为什么不需要-NAT？"><a href="#Q5：IPv6-为什么不需要-NAT？" class="headerlink" title="Q5：IPv6 为什么不需要 NAT？"></a>Q5：IPv6 为什么不需要 NAT？</h3><p><strong>答</strong>：IPv6 地址空间足够大，可以让每台设备都拥有全球唯一的地址，不需要复用。同时 NAT 破坏了端到端的透明性，阻碍 P2P 和某些应用，因此 IPv6 的设计回归了”每台设备可直接寻址”的模型。</p>
+<h3 id="Q5：IPv6-为什么不需要-NAT？"><a href="#Q5：IPv6-为什么不需要-NAT？" class="headerlink" title="Q5：IPv6 为什么不需要 NAT？"></a>Q5：IPv6 为什么不需要 NAT？</h3><p><strong>答</strong>：IPv6 地址空间足够大，可以让每台设备都拥有全球唯一的地址，不需要复用。同时 NAT 破坏了端到端的透明性，阻碍 P2P 和某些应用，因此 IPv6 的设计回归了“每台设备可直接寻址”的模型。</p>
 <h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
 <li>NAT 在私网与公网交界处改写地址，NAPT 连端口一起改</li>
 <li>靠映射表实现多对一复用，映射表是有状态的</li>
 <li>代价：外网不能主动访问、P2P 困难、长连接需保活</li>
 <li>NAT 不是防火墙，安全性只是副作用</li>
 </ul>
-<p>下一篇讲 IP 层的”辅助工具”：<strong>ICMP</strong>。<code>ping</code> 和 <code>traceroute</code> 到底怎么实现的，以及 MTU 分片为什么会带来麻烦。</p>
+<p>下一篇讲 IP 层的“辅助工具”：<strong>ICMP</strong>。<code>ping</code> 和 <code>traceroute</code> 到底怎么实现的，以及 MTU 分片为什么会带来麻烦。</p>
 
     </div>
     

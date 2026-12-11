@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,7 +223,7 @@
     
     <div class="content" v-pre>
         <p>前面讲了 23 篇原理。但原理这东西，不看一眼真实的数据流，总觉得是纸上谈兵。</p>
-<p>这一篇讲怎么抓包、怎么看懂抓到的内容，以及遇到”连不上 &#x2F; 很慢 &#x2F; 老断”时按什么顺序排查。</p>
+<p>这一篇讲怎么抓包、怎么看懂抓到的内容，以及遇到“连不上 &#x2F; 很慢 &#x2F; 老断”时按什么顺序排查。</p>
 <span id="more"></span>
 
 <h2 id="一、先选对工具"><a href="#一、先选对工具" class="headerlink" title="一、先选对工具"></a>一、先选对工具</h2><table>
@@ -407,7 +412,7 @@ curl http://example.com
 <ol>
 <li>握手确实只有三个包</li>
 <li>第三个 ACK 之后立刻发请求，不浪费 RTT</li>
-<li>第 2 个包的 <code>ack=1</code> 表示”期待你发序号 1”</li>
+<li>第 2 个包的 <code>ack=1</code> 表示“期待你发序号 1”</li>
 </ol>
 <h3 id="3-3-关掉连接时的挥手"><a href="#3-3-关掉连接时的挥手" class="headerlink" title="3.3 关掉连接时的挥手"></a>3.3 关掉连接时的挥手</h3><table>
 <thead>
@@ -445,7 +450,7 @@ Checksum: 0x1234
 </code></pre>
 <p><strong>把这里的字段和之前背的概念一一对应，理解会牢固很多。</strong></p>
 <p>比如 <code>Window Size</code> 就是接收方通告的窗口，<code>Flags</code> 里的 SYN&#x2F;ACK&#x2F;FIN&#x2F;RST 就是各种标志位。</p>
-<h2 id="五、排查路径一：连不上"><a href="#五、排查路径一：连不上" class="headerlink" title="五、排查路径一：连不上"></a>五、排查路径一：连不上</h2><p>按”从下往上”的顺序查：</p>
+<h2 id="五、排查路径一：连不上"><a href="#五、排查路径一：连不上" class="headerlink" title="五、排查路径一：连不上"></a>五、排查路径一：连不上</h2><p>按“从下往上”的顺序查：</p>
 <pre><code class="mermaid">flowchart TB
     A[&quot;连不上&quot;] --&gt; B&#123;&quot;能 ping 通吗&quot;&#125;
     B --&gt;|不能| C[&quot;网络层问题&lt;br/&gt;检查 IP、网关、路由&quot;]
@@ -574,7 +579,7 @@ sudo tcpdump -i eth0 -w slow.pcap
 # 然后用 Wireshark 过滤
 tcp.analysis.retransmission
 </code></pre>
-<p><strong>重传多说明链路丢包</strong>，此时 TCP 会频繁重传和降窗，表现为”带宽没跑满但就是慢”。</p>
+<p><strong>重传多说明链路丢包</strong>，此时 TCP 会频繁重传和降窗，表现为“带宽没跑满但就是慢”。</p>
 <h2 id="七、排查路径三：连接老断"><a href="#七、排查路径三：连接老断" class="headerlink" title="七、排查路径三：连接老断"></a>七、排查路径三：连接老断</h2><table>
 <thead>
 <tr>
@@ -669,7 +674,7 @@ tcp.analysis.retransmission
 <td>大量 429 响应，或连接被 RST</td>
 </tr>
 </tbody></table>
-<p><strong>“MTU 黑洞”值得一提</strong>：表现为 ping 小包通、大包不通，网页打不开但 SSH 能连。抓包能看到大包一直重传，且收不到 ICMP”需要分片”的消息——因为 ICMP 被禁了。</p>
+<p><strong>“MTU 黑洞”值得一提</strong>：表现为 ping 小包通、大包不通，网页打不开但 SSH 能连。抓包能看到大包一直重传，且收不到 ICMP“需要分片”的消息——因为 ICMP 被禁了。</p>
 <h2 id="九、一份实用的排查清单"><a href="#九、一份实用的排查清单" class="headerlink" title="九、一份实用的排查清单"></a>九、一份实用的排查清单</h2><pre><code class="mermaid">flowchart TB
     A[&quot;网络异常&quot;] --&gt; B[&quot;1. ping 目标&lt;br/&gt;网络层通不通&quot;]
     B --&gt; C[&quot;2. nc/telnet 端口&lt;br/&gt;传输层通不通&quot;]
@@ -681,7 +686,7 @@ tcp.analysis.retransmission
 </code></pre>
 <p><strong>核心原则：从下层往上层查，每层用最轻量的工具先排除。</strong></p>
 <ul>
-<li>先确认”通不通”，再确认”快不快”，最后确认”对不对”</li>
+<li>先确认“通不通”，再确认“快不快”，最后确认“对不对”</li>
 <li>不要一上来就抓包，先用 curl 和 DevTools 缩小范围</li>
 </ul>
 <h2 id="十、面试高频题"><a href="#十、面试高频题" class="headerlink" title="十、面试高频题"></a>十、面试高频题</h2><h3 id="Q1：怎么判断一个网络问题出在哪一层？"><a href="#Q1：怎么判断一个网络问题出在哪一层？" class="headerlink" title="Q1：怎么判断一个网络问题出在哪一层？"></a>Q1：怎么判断一个网络问题出在哪一层？</h3><p><strong>答</strong>：分层排查。ping 验证网络层可达性；nc&#x2F;telnet 验证传输层端口是否开放；curl -v 看应用层状态码和响应；dig 检查 DNS；ss 看本地连接状态；最后用 tcpdump 抓包确认丢包、重传或 RST。每层用对应工具快速排除。</p>

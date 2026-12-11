@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -217,9 +222,9 @@
         </div>
     
     <div class="content" v-pre>
-        <p>流量控制解决的是”别把接收方撑死”。但还有一个更麻烦的问题：</p>
+        <p>流量控制解决的是“别把接收方撑死”。但还有一个更麻烦的问题：</p>
 <p><strong>中间的路由器也会撑死。</strong></p>
-<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠”试探”——发得快一点，看看会不会出问题。</p>
+<p>发送方看不见网络内部，不知道链路有多宽、路由器缓存还剩多少。它只能靠“试探”——发得快一点，看看会不会出问题。</p>
 <p>这一篇讲清楚这套试探机制：慢启动、拥塞避免、快重传、快恢复，以及为什么后来出现了 BBR。</p>
 <span id="more"></span>
 
@@ -249,7 +254,7 @@
 <p>实际发送量取较小值：</p>
 <pre><code>实际可发送 = min(rwnd, cwnd)
 </code></pre>
-<p><strong>cwnd 是发送方对”网络容量”的估计，完全靠自己试探出来的。</strong></p>
+<p><strong>cwnd 是发送方对“网络容量”的估计，完全靠自己试探出来的。</strong></p>
 <h2 id="三、四个阶段"><a href="#三、四个阶段" class="headerlink" title="三、四个阶段"></a>三、四个阶段</h2><pre><code class="mermaid">flowchart TD
     A[&quot;连接建立，cwnd=1&quot;] --&gt; B[&quot;慢启动&lt;br/&gt;指数增长&quot;]
     B --&gt;|&quot;cwnd 达到 ssthresh&quot;| C[&quot;拥塞避免&lt;br/&gt;线性增长&quot;]
@@ -293,15 +298,15 @@
 <td>32</td>
 </tr>
 </tbody></table>
-<p>名字叫”慢启动”，其实增长很快——它是”起点低”，不是”增速慢”。</p>
+<p>名字叫“慢启动”，其实增长很快——它是“起点低”，不是“增速慢”。</p>
 <p><strong>为什么从 1 开始？</strong> 因为不知道网络状况，一上来发太多会直接造成拥塞。指数增长能快速逼近可用带宽，同时风险可控。</p>
 <h3 id="3-2-慢启动阈值-ssthresh"><a href="#3-2-慢启动阈值-ssthresh" class="headerlink" title="3.2 慢启动阈值 ssthresh"></a>3.2 慢启动阈值 ssthresh</h3><p>指数增长不能一直持续，否则很快就会撞墙。所以设一个阈值：</p>
 <ul>
 <li><code>cwnd &lt; ssthresh</code>：慢启动，指数增长</li>
 <li><code>cwnd &gt;= ssthresh</code>：进入拥塞避免，线性增长</li>
 </ul>
-<p><code>ssthresh</code> 初始值通常很大（比如 65535 字节），第一次拥塞后会被设为”当时 cwnd 的一半”。</p>
-<h3 id="3-3-拥塞避免：每个-RTT-加-1"><a href="#3-3-拥塞避免：每个-RTT-加-1" class="headerlink" title="3.3 拥塞避免：每个 RTT 加 1"></a>3.3 拥塞避免：每个 RTT 加 1</h3><p>进入这个阶段后，增长策略从”翻倍”改成”每个 RTT 加 1 个 MSS”。</p>
+<p><code>ssthresh</code> 初始值通常很大（比如 65535 字节），第一次拥塞后会被设为“当时 cwnd 的一半”。</p>
+<h3 id="3-3-拥塞避免：每个-RTT-加-1"><a href="#3-3-拥塞避免：每个-RTT-加-1" class="headerlink" title="3.3 拥塞避免：每个 RTT 加 1"></a>3.3 拥塞避免：每个 RTT 加 1</h3><p>进入这个阶段后，增长策略从“翻倍”改成“每个 RTT 加 1 个 MSS”。</p>
 <table>
 <thead>
 <tr>
@@ -349,7 +354,7 @@
 <p>因为 3 个重复 ACK 说明<strong>网络还在传数据</strong>（ACK 能回来），只是丢了个别包，不必像超时那样激进。</p>
 <p><strong>超时</strong>则被视为更严重的拥塞信号：cwnd 直接回到 1。</p>
 <h2 id="四、为什么把丢包当成拥塞信号"><a href="#四、为什么把丢包当成拥塞信号" class="headerlink" title="四、为什么把丢包当成拥塞信号"></a>四、为什么把丢包当成拥塞信号</h2><p>这是传统 TCP 的核心假设：<strong>丢包 ≈ 拥塞</strong>。</p>
-<p>逻辑是：路由器的队列是有限的，只有在队列满了、新来的包无处可放时才会丢弃。所以丢包说明”你发得太快了”。</p>
+<p>逻辑是：路由器的队列是有限的，只有在队列满了、新来的包无处可放时才会丢弃。所以丢包说明“你发得太快了”。</p>
 <p>这个假设在早期的有线网络里基本成立，但有两个明显的反例：</p>
 <table>
 <thead>
@@ -387,8 +392,8 @@
 </tr>
 </tbody></table>
 <p>理论最优吞吐 &#x3D; 瓶颈带宽，理论最优 RTT &#x3D; 最小 RTT。</p>
-<p><strong>BBR 持续测量这两个值，把发送速率控制在这条”管道”的容量上。</strong></p>
-<h3 id="5-2-和传统算法的对比"><a href="#5-2-和传统算法的对比" class="headerlink" title="5.2 和传统算法的对比"></a>5.2 和传统算法的对比</h3><p>（表里的 Reno 是最早的”慢启动 + 拥塞避免 + 快恢复”实现；CUBIC 是 Linux 的默认算法，把窗口增长改成了三次函数曲线，在高带宽长距离链路上恢复更快。）</p>
+<p><strong>BBR 持续测量这两个值，把发送速率控制在这条“管道”的容量上。</strong></p>
+<h3 id="5-2-和传统算法的对比"><a href="#5-2-和传统算法的对比" class="headerlink" title="5.2 和传统算法的对比"></a>5.2 和传统算法的对比</h3><p>（表里的 Reno 是最早的“慢启动 + 拥塞避免 + 快恢复”实现；CUBIC 是 Linux 的默认算法，把窗口增长改成了三次函数曲线，在高带宽长距离链路上恢复更快。）</p>
 <table>
 <thead>
 <tr>
@@ -424,7 +429,7 @@
 </tr>
 </tbody></table>
 <p>BBR 在 YouTube 上部署后，全球平均吞吐提升了 4% 以上，部分地区的延迟明显下降。</p>
-<h3 id="5-3-BBR-的代价"><a href="#5-3-BBR-的代价" class="headerlink" title="5.3 BBR 的代价"></a>5.3 BBR 的代价</h3><p>它更”激进”——倾向于占满带宽，和传统算法共存时可能抢占更多份额。这也是它一直有争议的原因。后来的 BBRv2 就是为了改善公平性。</p>
+<h3 id="5-3-BBR-的代价"><a href="#5-3-BBR-的代价" class="headerlink" title="5.3 BBR 的代价"></a>5.3 BBR 的代价</h3><p>它更“激进”——倾向于占满带宽，和传统算法共存时可能抢占更多份额。这也是它一直有争议的原因。后来的 BBRv2 就是为了改善公平性。</p>
 <h2 id="六、一个完整的拥塞过程"><a href="#六、一个完整的拥塞过程" class="headerlink" title="六、一个完整的拥塞过程"></a>六、一个完整的拥塞过程</h2><pre><code class="mermaid">sequenceDiagram
     participant S as 发送方
     participant N as 网络
@@ -440,12 +445,12 @@
     Note over N: 再次拥塞，超时
     S-&gt;&gt;S: cwnd=1，重新慢启动
 </code></pre>
-<p>TCP 的吞吐量曲线就是这样一个<strong>锯齿状</strong>：线性上升 → 丢包 → 砍半 → 再上升。这种”探测-退让”的循环是传统拥塞控制的本质特征。</p>
+<p>TCP 的吞吐量曲线就是这样一个<strong>锯齿状</strong>：线性上升 → 丢包 → 砍半 → 再上升。这种“探测-退让”的循环是传统拥塞控制的本质特征。</p>
 <h2 id="七、面试高频题"><a href="#七、面试高频题" class="headerlink" title="七、面试高频题"></a>七、面试高频题</h2><h3 id="Q1：流量控制和拥塞控制的区别？"><a href="#Q1：流量控制和拥塞控制的区别？" class="headerlink" title="Q1：流量控制和拥塞控制的区别？"></a>Q1：流量控制和拥塞控制的区别？</h3><p><strong>答</strong>：流量控制关注接收方的处理能力，通过接收方通告的窗口限制发送量，防止撑爆接收缓冲区；拥塞控制关注整个网络的承载能力，发送方通过 cwnd 自我调节，防止把中间链路压垮。实际发送量取两者的较小值。</p>
-<h3 id="Q2：慢启动为什么叫”慢”启动？"><a href="#Q2：慢启动为什么叫”慢”启动？" class="headerlink" title="Q2：慢启动为什么叫”慢”启动？"></a>Q2：慢启动为什么叫”慢”启动？</h3><p><strong>答</strong>：因为起点低——cwnd 从 1 个 MSS 开始，而不是一开始就发很多。实际上它是指数增长的，增长并不慢。名字强调的是”谨慎起步”，避免一开始就给网络造成冲击。</p>
+<h3 id="Q2：慢启动为什么叫“慢”启动？"><a href="#Q2：慢启动为什么叫“慢”启动？" class="headerlink" title="Q2：慢启动为什么叫“慢”启动？"></a>Q2：慢启动为什么叫“慢”启动？</h3><p><strong>答</strong>：因为起点低——cwnd 从 1 个 MSS 开始，而不是一开始就发很多。实际上它是指数增长的，增长并不慢。名字强调的是“谨慎起步”，避免一开始就给网络造成冲击。</p>
 <h3 id="Q3：慢启动和拥塞避免的区别？"><a href="#Q3：慢启动和拥塞避免的区别？" class="headerlink" title="Q3：慢启动和拥塞避免的区别？"></a>Q3：慢启动和拥塞避免的区别？</h3><p><strong>答</strong>：慢启动阶段 cwnd 每个 RTT 翻倍（指数增长），用于快速逼近可用带宽；达到 ssthresh 后进入拥塞避免，每个 RTT 只加 1 个 MSS（线性增长），用于小心探测，避免过冲。</p>
 <h3 id="Q4：快重传和快恢复分别解决什么问题？"><a href="#Q4：快重传和快恢复分别解决什么问题？" class="headerlink" title="Q4：快重传和快恢复分别解决什么问题？"></a>Q4：快重传和快恢复分别解决什么问题？</h3><p><strong>答</strong>：快重传让发送方在收到 3 个重复 ACK 时立即重传，不必等超时；快恢复让 cwnd 只减半而不是归 1，直接从一半继续线性增长，避免因个别丢包导致吞吐量断崖式下跌。</p>
-<h3 id="Q5：BBR-和传统拥塞控制有什么本质区别？"><a href="#Q5：BBR-和传统拥塞控制有什么本质区别？" class="headerlink" title="Q5：BBR 和传统拥塞控制有什么本质区别？"></a>Q5：BBR 和传统拥塞控制有什么本质区别？</h3><p><strong>答</strong>：传统算法以丢包作为拥塞信号，通过”增长-丢包-减半”的锯齿模型试探容量，在无线误码和高 BDP 链路上表现差。BBR 不依赖丢包，而是持续测量瓶颈带宽和最小 RTT，直接按链路容量控制发送速率，避免把队列填满。</p>
+<h3 id="Q5：BBR-和传统拥塞控制有什么本质区别？"><a href="#Q5：BBR-和传统拥塞控制有什么本质区别？" class="headerlink" title="Q5：BBR 和传统拥塞控制有什么本质区别？"></a>Q5：BBR 和传统拥塞控制有什么本质区别？</h3><p><strong>答</strong>：传统算法以丢包作为拥塞信号，通过“增长-丢包-减半”的锯齿模型试探容量，在无线误码和高 BDP 链路上表现差。BBR 不依赖丢包，而是持续测量瓶颈带宽和最小 RTT，直接按链路容量控制发送速率，避免把队列填满。</p>
 <h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ul>
 <li>拥塞控制是发送方对网络容量的自我估计，用 cwnd 表示</li>
 <li>慢启动指数增长，拥塞避免线性增长，ssthresh 是分界</li>
@@ -453,7 +458,7 @@
 <li>传统算法把丢包当拥塞信号，在无线和高 BDP 场景有缺陷</li>
 <li>BBR 改为测量带宽和 RTT，不再依赖丢包</li>
 </ul>
-<p>传输层讲完了。下一篇回到应用视角，讲一个几乎每个后端都踩过的坑：<strong>TCP 是字节流，为什么会出现”粘包”？</strong></p>
+<p>传输层讲完了。下一篇回到应用视角，讲一个几乎每个后端都踩过的坑：<strong>TCP 是字节流，为什么会出现“粘包”？</strong></p>
 
     </div>
     

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,7 +215,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇算出了”目标在哪个网段”。但知道网段没用，数据总得真的从网卡发出去。</p>
+            <p>上一篇算出了“目标在哪个网段”。但知道网段没用，数据总得真的从网卡发出去。</p>
 <p>问题来了：网卡只能把帧发给<strong>同一根线、同一个 WiFi 里的邻居</strong>，它不认识 IP 地址。这一篇讲清楚：IP 怎么找到隔壁设备的物理地址，以及为什么跨网段时目的 MAC 根本不是最终目标。</p>
             
         </div>
@@ -225,7 +230,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
@@ -259,7 +264,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你肯定见过 <code>192.168.1.1</code> 和 <code>255.255.255.0</code> 这种数字。它们不是随便写的，而是”网络结构”的编码。</p>
+            <p>你肯定见过 <code>192.168.1.1</code> 和 <code>255.255.255.0</code> 这种数字。它们不是随便写的，而是“网络结构”的编码。</p>
 <p>这一篇讲三件事：IP 地址为什么分成网络号和主机号、掩码怎么参与计算、<code>192.168.1.0/24</code> 这种写法到底表示什么。</p>
             
         </div>
@@ -274,7 +279,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>
@@ -309,8 +314,8 @@
         <div class="content" v-pre>
             
             <p>网络世界里最反直觉的一件事是：<strong>IP 协议不保证数据能送到。</strong></p>
-<p>它不建立连接、不确认、不重传、不排序，丢了就丢了。可互联网就是建在这么”不靠谱”的协议上的，而且跑得挺好。</p>
-<p>这一篇讲清楚 IP 到底做了什么、故意不做什么，以及为什么这种”摆烂”式设计反而是它成功的原因。</p>
+<p>它不建立连接、不确认、不重传、不排序，丢了就丢了。可互联网就是建在这么“不靠谱”的协议上的，而且跑得挺好。</p>
+<p>这一篇讲清楚 IP 到底做了什么、故意不做什么，以及为什么这种“摆烂”式设计反而是它成功的原因。</p>
             
         </div>
     </div>
@@ -324,7 +329,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
@@ -359,7 +364,7 @@
         <div class="content" v-pre>
             
             <p>上一篇讲了网络分四层，每层干一件事。但有个问题没解决：<strong>四层怎么协作？</strong></p>
-<p>答案藏在”加壳”这件事里。你在聊天框里发一句”在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
+<p>答案藏在“加壳”这件事里。你在聊天框里发一句“在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
             
         </div>
     </div>
@@ -373,7 +378,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
@@ -407,10 +412,10 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>你在手机上点了一下”登录”，大概半秒后，页面提示”登录成功”。</p>
+            <p>你在手机上点了一下“登录”，大概半秒后，页面提示“登录成功”。</p>
 <p>这半秒里，你的账号密码穿越了家里的 WiFi、路由器、光猫、运营商的骨干网、机房里的交换机，最后落到了一台你可能永远不知道在哪的服务器上，再原路返回一个结果。</p>
 <p><strong>中间要经过几十台设备，它们由不同厂商生产、跑着不同的系统，凭什么能配合得这么默契？</strong></p>
-<p>答案是：它们遵守同一套”分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
+<p>答案是：它们遵守同一套“分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
             
         </div>
     </div>
@@ -424,7 +429,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>

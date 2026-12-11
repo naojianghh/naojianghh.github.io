@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -219,7 +224,7 @@
         <p>Binder IPC 的本质是<strong>数据结构在用户空间和内核空间之间的流转</strong>。从 Client 的 Parcel 序列化开始，经过 flat_binder_object 的扁平化转换，封装成 binder_transaction_data 交给驱动，驱动创建 binder_transaction 完成跨进程传递。</p>
 <span id="more"></span>
 
-<h2 id="零、新手必读：3-个前置概念"><a href="#零、新手必读：3-个前置概念" class="headerlink" title="零、新手必读：3 个前置概念"></a>零、新手必读：3 个前置概念</h2><h3 id="0-1-什么是”扁平化”（Flatten）"><a href="#0-1-什么是”扁平化”（Flatten）" class="headerlink" title="0.1 什么是”扁平化”（Flatten）"></a>0.1 什么是”扁平化”（Flatten）</h3><p><strong>扁平化</strong>是将复杂的嵌套对象结构转换成<strong>连续的字节流</strong>，以便跨进程传输。因为进程间无法直接传递对象引用（地址空间不同），必须把对象”拍扁”成字节序列。</p>
+<h2 id="零、新手必读：3-个前置概念"><a href="#零、新手必读：3-个前置概念" class="headerlink" title="零、新手必读：3 个前置概念"></a>零、新手必读：3 个前置概念</h2><h3 id="0-1-什么是“扁平化”（Flatten）"><a href="#0-1-什么是“扁平化”（Flatten）" class="headerlink" title="0.1 什么是“扁平化”（Flatten）"></a>0.1 什么是“扁平化”（Flatten）</h3><p><strong>扁平化</strong>是将复杂的嵌套对象结构转换成<strong>连续的字节流</strong>，以便跨进程传输。因为进程间无法直接传递对象引用（地址空间不同），必须把对象“拍扁”成字节序列。</p>
 <p><strong>类比</strong>：把立体玩具拆开压平装进快递箱，对端收到后再按说明书重新组装。</p>
 <h3 id="0-2-用户空间-vs-内核空间"><a href="#0-2-用户空间-vs-内核空间" class="headerlink" title="0.2 用户空间 vs 内核空间"></a>0.2 用户空间 vs 内核空间</h3><table>
 <thead>
@@ -322,7 +327,7 @@ status_t flatten_binder(const sp&lt;ProcessState&gt;&amp; proc,
     return parcel-&gt;writeObject(obj);                    // 写入 Parcel 的 mObjects 数组
 &#125;
 </code></pre>
-<h2 id="三、flat-binder-object-——-Binder-对象的扁平化"><a href="#三、flat-binder-object-——-Binder-对象的扁平化" class="headerlink" title="三、flat_binder_object —— Binder 对象的扁平化"></a>三、flat_binder_object —— Binder 对象的扁平化</h2><p>进程间无法直接传递指针，必须把 Binder 对象”拍扁”成一个只含类型和必要数据的结构体。</p>
+<h2 id="三、flat-binder-object-——-Binder-对象的扁平化"><a href="#三、flat-binder-object-——-Binder-对象的扁平化" class="headerlink" title="三、flat_binder_object —— Binder 对象的扁平化"></a>三、flat_binder_object —— Binder 对象的扁平化</h2><p>进程间无法直接传递指针，必须把 Binder 对象“拍扁”成一个只含类型和必要数据的结构体。</p>
 <h3 id="3-1-结构定义"><a href="#3-1-结构定义" class="headerlink" title="3.1 结构定义"></a>3.1 结构定义</h3><pre><code class="cpp">struct flat_binder_object &#123;
     __u32   type;         // 类型：BINDER_TYPE_BINDER / HANDLE / FD
     __u32   flags;
@@ -358,7 +363,7 @@ status_t flatten_binder(const sp&lt;ProcessState&gt;&amp; proc,
 </tr>
 </tbody></table>
 <p><strong>关键</strong>：本地对象 → <code>BINDER_TYPE_BINDER</code> → 驱动为对端创建 handle → <code>BINDER_TYPE_HANDLE</code> → 接收方用 handle 访问远程对象。</p>
-<h2 id="四、binder-transaction-data-——-事务的”快递单”"><a href="#四、binder-transaction-data-——-事务的”快递单”" class="headerlink" title="四、binder_transaction_data —— 事务的”快递单”"></a>四、binder_transaction_data —— 事务的”快递单”</h2><p>这是用户空间和内核空间<strong>交换数据的包装结构</strong>，像快递单一样包含收件人、内容描述、实际数据。</p>
+<h2 id="四、binder-transaction-data-——-事务的“快递单”"><a href="#四、binder-transaction-data-——-事务的“快递单”" class="headerlink" title="四、binder_transaction_data —— 事务的“快递单”"></a>四、binder_transaction_data —— 事务的“快递单”</h2><p>这是用户空间和内核空间<strong>交换数据的包装结构</strong>，像快递单一样包含收件人、内容描述、实际数据。</p>
 <h3 id="4-1-结构定义"><a href="#4-1-结构定义" class="headerlink" title="4.1 结构定义"></a>4.1 结构定义</h3><pre><code class="cpp">struct binder_transaction_data &#123;
     union &#123;
         __u32 handle;               // 目标 Binder 句柄

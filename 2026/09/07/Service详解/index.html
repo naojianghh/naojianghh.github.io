@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,17 +227,17 @@
         <p>Service（服务）是 Android 四大组件之一，负责在后台执行不依赖界面的任务。很多初学者对它有两个根深蒂固的误解：以为 Service 会自动开线程、以为它的生命周期里也有 <code>onStart</code>&#x2F;<code>onStop</code>。这篇文章会用最简单的方式把 Service 讲透：它是什么、为什么需要它、怎么正确使用它，以及那些让人踩坑的版本限制。</p>
 <span id="more"></span>
 
-<h2 id="1-什么是-Service？"><a href="#1-什么是-Service？" class="headerlink" title="1. 什么是 Service？"></a>1. 什么是 Service？</h2><p>先看一个生活中的例子。你点了一份外卖，商家在后厨把菜做好（这就是”后台任务”），然后骑手送到你手上。整个过程中，<strong>你不需要站在后厨盯着</strong>，商家也不会因为你不看了就停止做菜。</p>
-<p>Android 里的 Service 就扮演了”后厨”的角色：它是<strong>在后台执行长时间操作、且不提供用户界面的应用组件</strong>。典型场景有：</p>
+<h2 id="1-什么是-Service？"><a href="#1-什么是-Service？" class="headerlink" title="1. 什么是 Service？"></a>1. 什么是 Service？</h2><p>先看一个生活中的例子。你点了一份外卖，商家在后厨把菜做好（这就是“后台任务”），然后骑手送到你手上。整个过程中，<strong>你不需要站在后厨盯着</strong>，商家也不会因为你不看了就停止做菜。</p>
+<p>Android 里的 Service 就扮演了“后厨”的角色：它是<strong>在后台执行长时间操作、且不提供用户界面的应用组件</strong>。典型场景有：</p>
 <ul>
 <li>播放音乐（即使你退出播放界面，音乐还要继续放）</li>
 <li>下载文件（切到其他 App，下载不能断）</li>
 <li>后台定位、数据同步</li>
 </ul>
-<p>关键点：**Service 运行在 App 自己的进程里，和你的 Activity 共享同一个”家”**。</p>
+<p>关键点：<strong>Service 运行在 App 自己的进程里，和你的 Activity 共享同一个“家”</strong>。</p>
 <h2 id="2-Service-不等于后台线程"><a href="#2-Service-不等于后台线程" class="headerlink" title="2. Service 不等于后台线程"></a>2. Service 不等于后台线程</h2><p>这是新手最容易搞混的概念。先记住一句话：</p>
 <blockquote>
-<p><strong>Service 本身不执行任何耗时任务，它只是一个”后台运行的容器”；真正干活的是线程。</strong></p>
+<p><strong>Service 本身不执行任何耗时任务，它只是一个“后台运行的容器”；真正干活的是线程。</strong></p>
 </blockquote>
 <p>为什么这样说？因为 Service <strong>默认运行在 App 的主线程（UI 线程）</strong>上！</p>
 <table>
@@ -335,7 +340,7 @@ startService(intent)
 <td>释放所有资源</td>
 </tr>
 </tbody></table>
-<p><strong>⚠️ 重点纠错（很多人在这里栽跟头）</strong>：Service 的生命周期里 <strong>没有 <code>onStart</code>、没有 <code>onStop</code><strong>！这两个回调属于 Activity。网上很多老文章会出现 <code>onStart</code>，是因为 Android 2.0 之前 <code>startService</code> 确实回调 <code>onStart</code>，后来被废弃、由 <code>onStartCommand</code> 取代。</strong>看到”Service 回调链里有 onStart”的文章可以直接关掉。</strong></p>
+<p><strong>⚠️ 重点纠错（很多人在这里栽跟头）</strong>：Service 的生命周期里 <strong>没有 <code>onStart</code>、没有 <code>onStop</code><strong>！这两个回调属于 Activity。网上很多老文章会出现 <code>onStart</code>，是因为 Android 2.0 之前 <code>startService</code> 确实回调 <code>onStart</code>，后来被废弃、由 <code>onStartCommand</code> 取代。</strong>看到“Service 回调链里有 onStart”的文章可以直接关掉。</strong></p>
 <p>一个基础的 startService 示例：</p>
 <pre><code class="kotlin">class MyService : Service() &#123;
 
@@ -364,8 +369,8 @@ startService(intent)
     &#125;
 &#125;
 </code></pre>
-<h3 id="3-3-方式二：bindService-——-“绑定式”启动"><a href="#3-3-方式二：bindService-——-“绑定式”启动" class="headerlink" title="3.3 方式二：bindService —— “绑定式”启动"></a>3.3 方式二：bindService —— “绑定式”启动</h3><p><code>bindService</code> 适合<strong>需要和服务持续通信</strong>的场景，比如 Activity 想查询下载进度、控制音乐播放。它的特点：**服务与绑定它的组件”同生共死”**。</p>
-<p>为什么能通信？因为绑定成功后，系统会把 Service 内部创建的一个 <code>IBinder</code> 对象交给你，你就能通过它”远程呼叫”Service 的方法了。整个过程是这样的：</p>
+<h3 id="3-3-方式二：bindService-——-“绑定式”启动"><a href="#3-3-方式二：bindService-——-“绑定式”启动" class="headerlink" title="3.3 方式二：bindService —— “绑定式”启动"></a>3.3 方式二：bindService —— “绑定式”启动</h3><p><code>bindService</code> 适合<strong>需要和服务持续通信</strong>的场景，比如 Activity 想查询下载进度、控制音乐播放。它的特点：<strong>服务与绑定它的组件“同生共死”</strong>。</p>
+<p>为什么能通信？因为绑定成功后，系统会把 Service 内部创建的一个 <code>IBinder</code> 对象交给你，你就能通过它“远程呼叫”Service 的方法了。整个过程是这样的：</p>
 <pre><code class="mermaid">sequenceDiagram
     participant A as Activity
     participant S as MyService
@@ -382,8 +387,8 @@ startService(intent)
 <p><strong>几个关键角色</strong>：</p>
 <ul>
 <li>**<code>ServiceConnection</code>**：负责监听绑定结果。绑定成功回调 <code>onServiceConnected</code>，服务所在进程崩溃时回调 <code>onServiceDisconnected</code>。</li>
-<li>**<code>IBinder</code>**：Service 返回的”通信管道”，Activity 通过它调用服务方法。</li>
-<li>**<code>BIND_AUTO_CREATE</code>**：绑定标志，表示”如果服务还没创建，就自动创建它”。</li>
+<li>**<code>IBinder</code>**：Service 返回的“通信管道”，Activity 通过它调用服务方法。</li>
+<li>**<code>BIND_AUTO_CREATE</code>**：绑定标志，表示“如果服务还没创建，就自动创建它”。</li>
 </ul>
 <p>最常见的绑定写法（<strong>本地绑定</strong>，即 Service 和 Activity 在同一个 App、同一个进程）：</p>
 <pre><code class="kotlin">class BoundService : Service() &#123;
@@ -440,10 +445,10 @@ class MainActivity : AppCompatActivity() &#123;
 <li><code>onServiceDisconnected</code> 只在 <strong>Service 所在进程崩溃&#x2F;被杀</strong>时触发；<strong>正常 <code>unbindService</code> 不会触发它</strong>。</li>
 <li>在 <code>onUnbind</code> 里返回 <code>true</code>，下次再有客户端绑定时会回调 <code>onRebind</code> 而不是 <code>onBind</code>。</li>
 </ul>
-<h3 id="3-4-方式三：混合模式-——-两种方式同时用"><a href="#3-4-方式三：混合模式-——-两种方式同时用" class="headerlink" title="3.4 方式三：混合模式 —— 两种方式同时用"></a>3.4 方式三：混合模式 —— 两种方式同时用</h3><p>现实中常见”既要后台常驻、又要能通信”的需求，比如音乐播放器：既用 <code>startService</code> 保证切后台还能放，又用 <code>bindService</code> 让界面能点暂停&#x2F;切歌。</p>
-<p>两种方式可以同时作用于<strong>同一个服务</strong>。这时服务内部的”停止条件”要记牢：</p>
+<h3 id="3-4-方式三：混合模式-——-两种方式同时用"><a href="#3-4-方式三：混合模式-——-两种方式同时用" class="headerlink" title="3.4 方式三：混合模式 —— 两种方式同时用"></a>3.4 方式三：混合模式 —— 两种方式同时用</h3><p>现实中常见“既要后台常驻、又要能通信”的需求，比如音乐播放器：既用 <code>startService</code> 保证切后台还能放，又用 <code>bindService</code> 让界面能点暂停&#x2F;切歌。</p>
+<p>两种方式可以同时作用于<strong>同一个服务</strong>。这时服务内部的“停止条件”要记牢：</p>
 <blockquote>
-<p><strong>只有当 <code>startService</code> 产生的”启动计数”被 <code>stopService</code> 清零，并且所有绑定者都 <code>unbindService</code> 了，服务才会走 <code>onDestroy</code>。只满足一个条件，服务都不会销毁。</strong></p>
+<p><strong>只有当 <code>startService</code> 产生的“启动计数”被 <code>stopService</code> 清零，并且所有绑定者都 <code>unbindService</code> 了，服务才会走 <code>onDestroy</code>。只满足一个条件，服务都不会销毁。</strong></p>
 </blockquote>
 <pre><code class="mermaid">flowchart TD
     S[同一个 Service 实例] --&gt; F1&#123;还有绑定者吗?&#125;
@@ -457,7 +462,7 @@ class MainActivity : AppCompatActivity() &#123;
     C2 --&gt;|是| DESTROY
     C2 --&gt;|否| KEEP
 </code></pre>
-<p>一句话概括：**<code>stopService</code> 只停掉”start 出来的那份”，解绑只释放”bind 出来的那份”，两边都清零才真正结束。**</p>
+<p>一句话概括：**<code>stopService</code> 只停掉“start 出来的那份”，解绑只释放“bind 出来的那份”，两边都清零才真正结束。**</p>
 <h3 id="3-5-两种方式生命周期总对比"><a href="#3-5-两种方式生命周期总对比" class="headerlink" title="3.5 两种方式生命周期总对比"></a>3.5 两种方式生命周期总对比</h3><table>
 <thead>
 <tr>
@@ -474,7 +479,7 @@ class MainActivity : AppCompatActivity() &#123;
 <tr>
 <td>与调用者关系</td>
 <td>无关，Activity 销毁服务照常运行</td>
-<td>关联，绑定者是服务运行的”支撑”之一</td>
+<td>关联，绑定者是服务运行的“支撑”之一</td>
 </tr>
 <tr>
 <td>多次调用</td>
@@ -512,7 +517,7 @@ class MainActivity : AppCompatActivity() &#123;
 <td><code>START_STICKY</code></td>
 <td><strong>会</strong>重建服务</td>
 <td><code>intent</code> 为 <strong>null</strong>（原始指令丢了）</td>
-<td>音乐播放等”必须活着，但不需要原任务”的服务</td>
+<td>音乐播放等“必须活着，但不需要原任务”的服务</td>
 </tr>
 <tr>
 <td><code>START_NOT_STICKY</code></td>
@@ -524,18 +529,18 @@ class MainActivity : AppCompatActivity() &#123;
 <td><code>START_REDELIVER_INTENT</code></td>
 <td><strong>会</strong>重建</td>
 <td><strong>重新投递</strong>原始 intent</td>
-<td>下载、上传等”必须把活干完”的任务</td>
+<td>下载、上传等“必须把活干完”的任务</td>
 </tr>
 </tbody></table>
 <p>举个例子：上传文件的场景，进程被系统杀了，如果返回 <code>START_NOT_STICKY</code>，这次上传就无声无息地失败了；返回 <code>START_REDELIVER_INTENT</code>，系统重建服务后会把上传任务再交给你一次。</p>
 <blockquote>
-<p><strong>注意</strong>：这里说的”被杀重建”是<strong>系统回收进程</strong>的情况，和主动 <code>stopSelf()</code>&#x2F;<code>stopService()</code> 完全不同——主动停止后服务不会回来。</p>
+<p><strong>注意</strong>：这里说的“被杀重建”是<strong>系统回收进程</strong>的情况，和主动 <code>stopSelf()</code>&#x2F;<code>stopService()</code> 完全不同——主动停止后服务不会回来。</p>
 </blockquote>
 <h2 id="6-前台服务与-Android-8-0-后台限制"><a href="#6-前台服务与-Android-8-0-后台限制" class="headerlink" title="6. 前台服务与 Android 8.0+ 后台限制"></a>6. 前台服务与 Android 8.0+ 后台限制</h2><h3 id="6-1-为什么要限制后台服务"><a href="#6-1-为什么要限制后台服务" class="headerlink" title="6.1 为什么要限制后台服务"></a>6.1 为什么要限制后台服务</h3><p>Android 8.0（API 26）之前，App 可以随意在后台长时间运行 Service，导致大量 App 常驻后台疯狂耗电。于是系统加了一条铁律：</p>
 <blockquote>
 <p><strong>从 Android 8.0 开始，应用处于后台时，禁止直接调用 <code>startService()</code> 启动服务</strong>（会抛 <code>IllegalStateException</code>）。只有一种普通服务能绕过限制——<strong>前台服务（Foreground Service）</strong>。</p>
 </blockquote>
-<h3 id="6-2-什么是前台服务"><a href="#6-2-什么是前台服务" class="headerlink" title="6.2 什么是前台服务"></a>6.2 什么是前台服务</h3><p>前台服务是”用户能明确感知到它在运行”的服务，因为系统会强制在通知栏显示一条常驻通知（比如音乐播放器的悬浮通知）。用前台服务，App 就向系统”声明”：这个服务很重要，别杀它。</p>
+<h3 id="6-2-什么是前台服务"><a href="#6-2-什么是前台服务" class="headerlink" title="6.2 什么是前台服务"></a>6.2 什么是前台服务</h3><p>前台服务是“用户能明确感知到它在运行”的服务，因为系统会强制在通知栏显示一条常驻通知（比如音乐播放器的悬浮通知）。用前台服务，App 就向系统“声明”：这个服务很重要，别杀它。</p>
 <p><strong>正确的启动姿势（8.0+ 的标准写法）</strong>：</p>
 <pre><code class="kotlin">// 1. 用 startForegroundService 替代 startService（仅 API 26+ 需要）
 if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.O) &#123;
@@ -579,7 +584,7 @@ class MyForegroundService : Service() &#123;
 <li>下载大文件、数据同步</li>
 <li>后台定位</li>
 </ul>
-<p>如果只是”想在后台跑个定时任务”，现代 Android 推荐 <strong>WorkManager</strong>，而不是 Service。</p>
+<p>如果只是“想在后台跑个定时任务”，现代 Android 推荐 <strong>WorkManager</strong>，而不是 Service。</p>
 <h2 id="7-绑定服务的三种通信方式"><a href="#7-绑定服务的三种通信方式" class="headerlink" title="7. 绑定服务的三种通信方式"></a>7. 绑定服务的三种通信方式</h2><table>
 <thead>
 <tr>
@@ -608,8 +613,8 @@ class MyForegroundService : Service() &#123;
 <td>复杂跨进程接口</td>
 </tr>
 </tbody></table>
-<p>三种方式都属于 Binder 家族。想深入理解它们背后”一次拷贝、跨进程调用”的原理，可以看站内另一篇《Binder 数据结构流转》，这里不展开。</p>
-<h2 id="8-内存泄漏与”忘停止”的坑"><a href="#8-内存泄漏与”忘停止”的坑" class="headerlink" title="8. 内存泄漏与”忘停止”的坑"></a>8. 内存泄漏与”忘停止”的坑</h2><p>Service 用不对，最常见的两个内存问题：</p>
+<p>三种方式都属于 Binder 家族。想深入理解它们背后“一次拷贝、跨进程调用”的原理，可以看站内另一篇《Binder 数据结构流转》，这里不展开。</p>
+<h2 id="8-内存泄漏与“忘停止”的坑"><a href="#8-内存泄漏与“忘停止”的坑" class="headerlink" title="8. 内存泄漏与“忘停止”的坑"></a>8. 内存泄漏与“忘停止”的坑</h2><p>Service 用不对，最常见的两个内存问题：</p>
 <h3 id="8-1-绑定了却没解绑（Activity-泄漏）"><a href="#8-1-绑定了却没解绑（Activity-泄漏）" class="headerlink" title="8.1 绑定了却没解绑（Activity 泄漏）"></a>8.1 绑定了却没解绑（Activity 泄漏）</h3><p><code>bindService</code> 后，Service 会持有 Activity 的 <code>ServiceConnection</code> 引用；如果 Activity 销毁前不 <code>unbindService</code>，Service 及其引用的 Activity 都无法被回收，就泄漏了。</p>
 <p><strong>标准做法</strong>：<code>bind</code> 和 <code>unbind</code> 必须配对。</p>
 <pre><code class="kotlin">override fun onStart() &#123;
@@ -622,7 +627,7 @@ override fun onStop() &#123;
     unbindService(connection) // 成对出现
 &#125;
 </code></pre>
-<h3 id="8-2-start-了却永远不-stop"><a href="#8-2-start-了却永远不-stop" class="headerlink" title="8.2 start 了却永远不 stop"></a>8.2 start 了却永远不 stop</h3><p>用 <code>startService</code> 启动的服务会一直活着。如果下载完成后忘记 <code>stopSelf()</code>，服务就悄悄在后台”空转”，白白耗电。</p>
+<h3 id="8-2-start-了却永远不-stop"><a href="#8-2-start-了却永远不-stop" class="headerlink" title="8.2 start 了却永远不 stop"></a>8.2 start 了却永远不 stop</h3><p>用 <code>startService</code> 启动的服务会一直活着。如果下载完成后忘记 <code>stopSelf()</code>，服务就悄悄在后台“空转”，白白耗电。</p>
 <p><strong>修复</strong>：任务执行完，在 Service 内部主动调用 <code>stopSelf()</code>。</p>
 <pre><code class="kotlin">override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int &#123;
     Thread &#123;
@@ -632,8 +637,8 @@ override fun onStop() &#123;
     return START_NOT_STICKY
 &#125;
 </code></pre>
-<h3 id="8-3-能不开服务就不开"><a href="#8-3-能不开服务就不开" class="headerlink" title="8.3 能不开服务就不开"></a>8.3 能不开服务就不开</h3><p>很多”假后台任务”其实用协程或 WorkManager 更合适。开 Service 前先问自己：这个任务<strong>需要脱离界面长期运行</strong>吗？需要 → 前台服务；不需要 → 协程&#x2F;WorkManager 更轻量。</p>
-<h2 id="9-综合示例：一个带进度查询的下载服务"><a href="#9-综合示例：一个带进度查询的下载服务" class="headerlink" title="9. 综合示例：一个带进度查询的下载服务"></a>9. 综合示例：一个带进度查询的下载服务</h2><p>把前 8 章的知识串起来，写一个完整可运行的小例子：<strong>用前台服务下载文件，Activity 通过绑定查询下载进度</strong>。它会同时用到 <code>startForegroundService</code>（保活）和 <code>bindService</code>（通信），即第 3.4 节的”混合模式”。</p>
+<h3 id="8-3-能不开服务就不开"><a href="#8-3-能不开服务就不开" class="headerlink" title="8.3 能不开服务就不开"></a>8.3 能不开服务就不开</h3><p>很多“假后台任务”其实用协程或 WorkManager 更合适。开 Service 前先问自己：这个任务<strong>需要脱离界面长期运行</strong>吗？需要 → 前台服务；不需要 → 协程&#x2F;WorkManager 更轻量。</p>
+<h2 id="9-综合示例：一个带进度查询的下载服务"><a href="#9-综合示例：一个带进度查询的下载服务" class="headerlink" title="9. 综合示例：一个带进度查询的下载服务"></a>9. 综合示例：一个带进度查询的下载服务</h2><p>把前 8 章的知识串起来，写一个完整可运行的小例子：<strong>用前台服务下载文件，Activity 通过绑定查询下载进度</strong>。它会同时用到 <code>startForegroundService</code>（保活）和 <code>bindService</code>（通信），即第 3.4 节的“混合模式”。</p>
 <h3 id="第-1-步：Service-本体"><a href="#第-1-步：Service-本体" class="headerlink" title="第 1 步：Service 本体"></a>第 1 步：Service 本体</h3><pre><code class="kotlin">class DownloadService : Service() &#123;
 
     // ---- 给 Activity 用的本地 Binder ----
@@ -746,22 +751,22 @@ override fun onStop() &#123;
 </code></pre>
 <p><strong>注意理解这个例子的生命周期流转</strong>：</p>
 <ol>
-<li>点击”开始下载” → <code>startForegroundService</code> + <code>bindService</code>；</li>
+<li>点击“开始下载” → <code>startForegroundService</code> + <code>bindService</code>；</li>
 <li>服务先 <code>onCreate</code> → <code>onStartCommand</code>（变前台、开始下载）→ <code>onBind</code>；</li>
-<li>用户随时点”查进度”→ 通过 binder 调 <code>getProgress()</code>；</li>
+<li>用户随时点“查进度”→ 通过 binder 调 <code>getProgress()</code>；</li>
 <li>下载到 100% → Service 内部 <code>stopSelf()</code>；</li>
-<li>此时”start 计数”已清零，但界面若还绑着，服务仍不销毁；当 Activity <code>onStop</code> 解绑后，条件全清零 → <code>onDestroy</code>。</li>
+<li>此时“start 计数”已清零，但界面若还绑着，服务仍不销毁；当 Activity <code>onStop</code> 解绑后，条件全清零 → <code>onDestroy</code>。</li>
 </ol>
 <h2 id="10-面试高频问答速查"><a href="#10-面试高频问答速查" class="headerlink" title="10. 面试高频问答速查"></a>10. 面试高频问答速查</h2><p><strong>Q1：Service 里可以直接做耗时操作吗？</strong><br>不能。Service 默认跑在主线程，直接做耗时操作会卡 UI 甚至 ANR。必须在 Service 内部开线程或使用协程。</p>
 <p><strong>Q2：Service 会自动开子线程吗？</strong><br>不会。它只是一个后台运行的生命周期容器，自身不创建任何线程。</p>
 <p><strong>Q3：startService 和 bindService 的生命周期有什么不同？</strong><br>startService：<code>onCreate</code>（一次）→ <code>onStartCommand</code>（每次）→ <code>onDestroy</code>（stop 时）；bindService：<code>onCreate</code> → <code>onBind</code> → <code>onUnbind</code> → <code>onDestroy</code>。前者与调用者无关，后者依赖绑定者存在。</p>
-<p><strong>Q4：先 bindService 再 startService，只调 stopService 会销毁吗？</strong><br>不会。必须”start 计数清零 + 所有绑定者解绑”同时满足，服务才销毁。</p>
+<p><strong>Q4：先 bindService 再 startService，只调 stopService 会销毁吗？</strong><br>不会。必须“start 计数清零 + 所有绑定者解绑”同时满足，服务才销毁。</p>
 <p><strong>Q5：Service 生命周期里有 onStart 和 onStop 吗？</strong><br>没有。这是 Activity 的回调。Service 是 <code>onCreate</code> &#x2F; <code>onStartCommand</code> &#x2F; <code>onBind</code> &#x2F; <code>onUnbind</code> &#x2F; <code>onDestroy</code>。老资料里的 <code>onStart</code> 是 Android 2.0 前的废弃回调。</p>
 <p><strong>Q6：onStartCommand 的三个返回值怎么选？</strong><br>音乐播放选 <code>START_STICKY</code>（重建但 intent 为 null）；一次性的可选 <code>START_NOT_STICKY</code>；必须完成的任务选 <code>START_REDELIVER_INTENT</code>（重建且重投 intent）。</p>
 <p><strong>Q7：Android 8.0 之后怎么在后台启动服务？</strong><br>后台不能直接 <code>startService</code>。用 <code>startForegroundService</code> 启动，并保证 Service 在 5 秒内调用 <code>startForeground()</code> 转为前台服务，否则崩溃。</p>
 <p><strong>Q8：bindService 后怎么知道服务进程挂了？</strong><br>实现 <code>ServiceConnection.onServiceDisconnected()</code>，它只在服务所在进程被杀&#x2F;崩溃时回调；主动 unbind 不触发。</p>
 <p><strong>Q9：Service 和 IntentService 什么关系？</strong><br><code>IntentService</code> 是 Service 的一个已废弃子类，内部自带工作线程 + 队列，按顺序处理完自动 <code>stopSelf</code>。现在官方推荐用协程或 WorkManager 替代它。</p>
-<p><strong>Q10：什么时候根本不该用 Service？</strong><br>定时任务、可延迟的后台任务优先考虑 WorkManager；短时异步操作直接用协程。Service（尤其前台服务）是”重武器”，需要持续运行才使用。</p>
+<p><strong>Q10：什么时候根本不该用 Service？</strong><br>定时任务、可延迟的后台任务优先考虑 WorkManager；短时异步操作直接用协程。Service（尤其前台服务）是“重武器”，需要持续运行才使用。</p>
 <h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>最后用一张图把整篇文章压缩起来：</p>
 <pre><code class="mermaid">flowchart TB
     R[决定用 Service 了吗] --&gt;|否| ALT[协程 / WorkManager]

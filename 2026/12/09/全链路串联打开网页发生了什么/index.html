@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -382,7 +387,7 @@ Cache-Control: max-age=60
     G --&gt; H[&quot;合成 Composite&lt;br/&gt;显示到屏幕&quot;]
 </code></pre>
 <p><strong>关键点</strong>：HTML 里引用的 CSS、JS、图片都要<strong>再发起一轮请求</strong>。</p>
-<p>这就是为什么前面讲 HTTP&#x2F;1.1 时那么在意”请求数”——一个页面可能有几十个资源。</p>
+<p>这就是为什么前面讲 HTTP&#x2F;1.1 时那么在意“请求数”——一个页面可能有几十个资源。</p>
 <table>
 <thead>
 <tr>

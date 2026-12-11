@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,7 +227,7 @@
 <li>客户端发了两次 “hello” 和 “world”，服务端一次读到了 “helloworld”</li>
 <li>客户端发了一次长消息，服务端分两次才读完</li>
 </ul>
-<p>这就是所谓的”粘包”和”拆包”。</p>
+<p>这就是所谓的“粘包”和“拆包”。</p>
 <p>但先说结论：<strong>这不是 TCP 的 bug，是使用者的误解。</strong> 理解这一点，问题就解决了一半。</p>
 <span id="more"></span>
 
@@ -233,17 +238,17 @@
 服务端：recv() → &quot;hello world, th&quot;
        recv() → &quot;is is a long message&quot;   ← 一条消息被拆成两次
 </code></pre>
-<h2 id="二、根因：TCP-没有”消息”这个概念"><a href="#二、根因：TCP-没有”消息”这个概念" class="headerlink" title="二、根因：TCP 没有”消息”这个概念"></a>二、根因：TCP 没有”消息”这个概念</h2><p>这是最核心的一句话：</p>
-<p><strong>TCP 提供的是”有序的字节流”，不是”消息序列”。</strong></p>
+<h2 id="二、根因：TCP-没有“消息”这个概念"><a href="#二、根因：TCP-没有“消息”这个概念" class="headerlink" title="二、根因：TCP 没有“消息”这个概念"></a>二、根因：TCP 没有“消息”这个概念</h2><p>这是最核心的一句话：</p>
+<p><strong>TCP 提供的是“有序的字节流”，不是“消息序列”。</strong></p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;应用写入&lt;br/&gt;hello&quot;] --&gt; B[&quot;发送缓冲区&lt;br/&gt;helloworld&quot;]
     B --&gt; C[&quot;TCP 按 MSS 切分&lt;br/&gt;不关心业务边界&quot;]
     C --&gt; D[&quot;接收缓冲区&lt;br/&gt;hellowor&quot;]
     D --&gt; E[&quot;应用读取&lt;br/&gt;读到多少算多少&quot;]
 </code></pre>
-<p>在 TCP 看来，”hello” 和 “world” 只是 10 个字节。它把这 10 个字节按自己的节奏切成段、发出去，接收方按顺序拼回来。</p>
-<p><strong>至于”哪几个字节属于同一条业务消息”，TCP 完全不知道，也不负责。</strong></p>
-<p>所以严格说，不存在”粘包”这个动作——是应用层把两次写入的数据当成了两条消息，而 TCP 从来没这么承诺过。</p>
+<p>在 TCP 看来，“hello” 和 “world” 只是 10 个字节。它把这 10 个字节按自己的节奏切成段、发出去，接收方按顺序拼回来。</p>
+<p><strong>至于“哪几个字节属于同一条业务消息”，TCP 完全不知道，也不负责。</strong></p>
+<p>所以严格说，不存在“粘包”这个动作——是应用层把两次写入的数据当成了两条消息，而 TCP 从来没这么承诺过。</p>
 <h2 id="三、具体是什么造成的"><a href="#三、具体是什么造成的" class="headerlink" title="三、具体是什么造成的"></a>三、具体是什么造成的</h2><p>虽然有上面这个本质原因，但操作层面有几个具体诱因。</p>
 <h3 id="3-1-发送端合并"><a href="#3-1-发送端合并" class="headerlink" title="3.1 发送端合并"></a>3.1 发送端合并</h3><table>
 <thead>
@@ -265,7 +270,7 @@
 <td>一次写入大数据，被按 MSS 切成多个段</td>
 </tr>
 </tbody></table>
-<h3 id="3-2-接收端合并"><a href="#3-2-接收端合并" class="headerlink" title="3.2 接收端合并"></a>3.2 接收端合并</h3><p>接收缓冲区是连续的内存，应用调用 <code>read()</code> 时，<strong>内核只是把当前缓冲区里已有的数据给你</strong>，不保证是”一条完整消息”。</p>
+<h3 id="3-2-接收端合并"><a href="#3-2-接收端合并" class="headerlink" title="3.2 接收端合并"></a>3.2 接收端合并</h3><p>接收缓冲区是连续的内存，应用调用 <code>read()</code> 时，<strong>内核只是把当前缓冲区里已有的数据给你</strong>，不保证是“一条完整消息”。</p>
 <p>如果两次消息几乎同时到达缓冲区，一次 <code>read()</code> 就全读出来了。</p>
 <h3 id="3-3-网络层面的拆分"><a href="#3-3-网络层面的拆分" class="headerlink" title="3.3 网络层面的拆分"></a>3.3 网络层面的拆分</h3><p>即使发送方一次发出，中间的 MTU 限制、分片、路由也可能导致接收端分多次收到。</p>
 <p><strong>结论：粘包和拆包是必然现象，不是偶发 bug。</strong></p>
@@ -300,7 +305,7 @@
 </tr>
 </tbody></table>
 <p><strong>代价</strong>：UDP 单个数据报受 16 位长度字段限制，最大约 64KB；超过链路 MTU 时由 IP 层分片。</p>
-<h2 id="五、三种解决方案"><a href="#五、三种解决方案" class="headerlink" title="五、三种解决方案"></a>五、三种解决方案</h2><p>既然边界需要应用层自己维护，就要在协议里加”如何切分”的规则。</p>
+<h2 id="五、三种解决方案"><a href="#五、三种解决方案" class="headerlink" title="五、三种解决方案"></a>五、三种解决方案</h2><p>既然边界需要应用层自己维护，就要在协议里加“如何切分”的规则。</p>
 <h3 id="5-1-方案一：固定长度"><a href="#5-1-方案一：固定长度" class="headerlink" title="5.1 方案一：固定长度"></a>5.1 方案一：固定长度</h3><p>每条消息长度固定，比如都是 100 字节。</p>
 <pre><code>[100 字节][100 字节][100 字节]
 </code></pre>
@@ -397,7 +402,7 @@ pipeline.addLast(new LengthFieldBasedFrameDecoder(
 pipeline.addLast(new DelimiterBasedFrameDecoder(8192,
         Delimiters.lineDelimiter()));
 </code></pre>
-<p><code>LengthFieldBasedFrameDecoder</code> 内部就是”缓存 + 判断够不够一帧 + 够了就切出来”的逻辑，把上面那些坑都处理好了。</p>
+<p><code>LengthFieldBasedFrameDecoder</code> 内部就是“缓存 + 判断够不够一帧 + 够了就切出来”的逻辑，把上面那些坑都处理好了。</p>
 <h2 id="七、为什么-HTTP-不需要你操心"><a href="#七、为什么-HTTP-不需要你操心" class="headerlink" title="七、为什么 HTTP 不需要你操心"></a>七、为什么 HTTP 不需要你操心</h2><p>因为 HTTP 协议自己定义了边界规则：</p>
 <table>
 <thead>
@@ -419,14 +424,14 @@ pipeline.addLast(new DelimiterBasedFrameDecoder(8192,
 <td>头部结束（<code>\r\n\r\n</code>）即结束</td>
 </tr>
 </tbody></table>
-<p><strong>所以”粘包”问题不是 TCP 的锅，是”你的协议没有定义边界”。</strong> HTTP 定义了，所以用 HTTP 的人从来不用考虑这事。</p>
+<p><strong>所以“粘包”问题不是 TCP 的锅，是“你的协议没有定义边界”。</strong> HTTP 定义了，所以用 HTTP 的人从来不用考虑这事。</p>
 <h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：TCP-粘包是怎么产生的？"><a href="#Q1：TCP-粘包是怎么产生的？" class="headerlink" title="Q1：TCP 粘包是怎么产生的？"></a>Q1：TCP 粘包是怎么产生的？</h3><p><strong>答</strong>：根本上是因为 TCP 是面向字节流的协议，不保留应用层的消息边界。应用连续写入的数据可能被发送缓冲区合并、被 Nagle 算法攒在一起发出，接收方一次 read 也可能读到多条或半条消息。所以粘包不是 TCP 的缺陷，而是应用层没有定义消息边界导致的。</p>
 <h3 id="Q2：为什么-UDP-不会粘包？"><a href="#Q2：为什么-UDP-不会粘包？" class="headerlink" title="Q2：为什么 UDP 不会粘包？"></a>Q2：为什么 UDP 不会粘包？</h3><p><strong>答</strong>：UDP 是面向报文的，一次 send 对应一个独立数据报，内核保留报文边界，接收方一次 recvfrom 就拿到一条完整报文（除非缓冲区太小导致截断）。代价是报文大小受限，且不能保证可靠和顺序。</p>
 <h3 id="Q3：常见的解决粘包的方案有哪些？"><a href="#Q3：常见的解决粘包的方案有哪些？" class="headerlink" title="Q3：常见的解决粘包的方案有哪些？"></a>Q3：常见的解决粘包的方案有哪些？</h3><p><strong>答</strong>：三种。固定长度——实现简单但浪费空间；分隔符——可读性好但有转义问题、扫描效率低；长度字段——最通用高效，先读长度头再按长度读内容，需注意长度上限校验和 read 可能读不满要循环。</p>
 <h3 id="Q4：用长度字段方案要注意什么？"><a href="#Q4：用长度字段方案要注意什么？" class="headerlink" title="Q4：用长度字段方案要注意什么？"></a>Q4：用长度字段方案要注意什么？</h3><p><strong>答</strong>：一是 <code>read</code> 不保证一次读满，必须循环直到读够指定长度；二是必须校验长度上限，防止恶意超长长度导致内存耗尽；三是长度字段本身的字节序要双方约定一致（大端&#x2F;小端）。</p>
 <h3 id="Q5：HTTP-是怎么解决这个问题的？"><a href="#Q5：HTTP-是怎么解决这个问题的？" class="headerlink" title="Q5：HTTP 是怎么解决这个问题的？"></a>Q5：HTTP 是怎么解决这个问题的？</h3><p><strong>答</strong>：HTTP 在协议层定义了消息边界：有 Content-Length 时按长度读取；使用 chunked 编码时每个分块自带长度并以 0 块结束；无 body 的请求以空行结束。因此使用 HTTP 的应用不需要自己处理粘包。</p>
 <h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
-<li>TCP 是字节流，没有消息边界，”粘包”是应用层的概念问题</li>
+<li>TCP 是字节流，没有消息边界，“粘包”是应用层的概念问题</li>
 <li>成因：Nagle、缓冲区合并、MSS 拆分、接收缓冲区连读</li>
 <li>三种解法：固定长度、分隔符、长度字段（首选）</li>
 <li><code>read</code> 可能读不满，必须循环；长度必须校验上限</li>

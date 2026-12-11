@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,9 +215,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>UDP 经常被介绍成”TCP 的简化版”、”不可靠的协议”，听起来像是个半成品。</p>
+            <p>UDP 经常被介绍成“TCP 的简化版”、“不可靠的协议”，听起来像是个半成品。</p>
 <p>但事实是：<strong>DNS 用它、视频通话用它、在线游戏用它、HTTP&#x2F;3 也用它。</strong></p>
-<p>一个”不可靠”的协议凭什么被这么多关键场景选中？</p>
+<p>一个“不可靠”的协议凭什么被这么多关键场景选中？</p>
             
         </div>
     </div>
@@ -226,7 +231,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
@@ -262,7 +267,7 @@
             
             <p>数据包到了服务器，IP 头里只有一个目的 IP。但这台服务器上同时跑着网站、数据库、SSH、消息队列……</p>
 <p><strong>包该交给谁？</strong></p>
-<p>答案你肯定听过：端口。但”端口”到底是什么、为什么一个 80 端口能同时服务几万个客户端，这两个问题很多人说不清。</p>
+<p>答案你肯定听过：端口。但“端口”到底是什么、为什么一个 80 端口能同时服务几万个客户端，这两个问题很多人说不清。</p>
             
         </div>
     </div>
@@ -276,7 +281,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
@@ -310,7 +315,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p><code>ping</code> 谁都会用，<code>traceroute</code> 很多人用过但说不清原理。它们俩都不传业务数据，却能把网络的”体检报告”给你。</p>
+            <p><code>ping</code> 谁都会用，<code>traceroute</code> 很多人用过但说不清原理。它们俩都不传业务数据，却能把网络的“体检报告”给你。</p>
 <p>这一篇讲三个方面：ICMP 是什么、ping 和 traceroute 靠什么工作、以及 MTU 分片为什么会成为一个麻烦事。</p>
             
         </div>
@@ -325,7 +330,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
         </span>
         
     </div>
@@ -375,7 +380,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
@@ -410,8 +415,8 @@
         <div class="content" v-pre>
             
             <p>数据包到了路由器，路由器要做一个决定：<strong>从哪个口发出去，交给谁。</strong></p>
-<p>这个决定全靠路由表。但路由表里通常有几万甚至几十万条记录，匹配规则如果靠”逐条比对”，转发性能根本撑不住。</p>
-<p>这一篇讲清楚路由表长什么样、”最长前缀匹配”怎么算、以及 RIP&#x2F;OSPF&#x2F;BGP 各自在什么位置。</p>
+<p>这个决定全靠路由表。但路由表里通常有几万甚至几十万条记录，匹配规则如果靠“逐条比对”，转发性能根本撑不住。</p>
+<p>这一篇讲清楚路由表长什么样、“最长前缀匹配”怎么算、以及 RIP&#x2F;OSPF&#x2F;BGP 各自在什么位置。</p>
             
         </div>
     </div>
@@ -425,7 +430,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>

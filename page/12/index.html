@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,9 +215,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么”流”到 UI 层？答案通常是 <code>Flow</code>。</p>
+            <p>上一篇讲了 ViewModel 怎么存状态。那状态怎么“流”到 UI 层？答案通常是 <code>Flow</code>。</p>
 <p>但 Flow 的写法一开始很反直觉：你写了 <code>flow &#123; emit(1) &#125;</code>，它居然什么都不做；必须有人 <code>collect</code>，代码才开始跑。</p>
-<p>这一篇从”数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
+<p>这一篇从“数据流”这个抽象讲起，把 Flow 的<strong>冷、惰性、挂起、背压</strong>四个特性一次讲清。</p>
             
         </div>
     </div>
@@ -226,17 +231,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/kotlin/" style="color: #00a596">kotlin</a>
+            <a href="/tags/kotlin/" style="color: #03a9f4">kotlin</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Jetpack/" style="color: #03a9f4">Jetpack</a>
+            <a href="/tags/Jetpack/" style="color: #00a596">Jetpack</a>
         </span>
         
     </div>
@@ -271,7 +276,7 @@
         <div class="content" v-pre>
             
             <p>每个 Android 开发者都写过这样的代码：把计数器放进 <code>ViewModel</code>，旋转屏幕，数字还在；但切到后台久了再回来，数字又归零了。</p>
-<p>同样是”Activity 重建”，为什么一次能保住、一次保不住？<code>ViewModel</code> 到底存在哪？</p>
+<p>同样是“Activity 重建”，为什么一次能保住、一次保不住？<code>ViewModel</code> 到底存在哪？</p>
 <p>这一篇从<strong>存储位置</strong>入手，把它的生命周期讲透。</p>
             
         </div>
@@ -291,12 +296,12 @@
         
         <span class="tag">
             
-            <a href="/tags/kotlin/" style="color: #ffa2c4">kotlin</a>
+            <a href="/tags/kotlin/" style="color: #00a596">kotlin</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Jetpack/" style="color: #00bcd4">Jetpack</a>
+            <a href="/tags/Jetpack/" style="color: #03a9f4">Jetpack</a>
         </span>
         
     </div>
@@ -345,17 +350,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -389,9 +394,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇结尾提到，App 被杀是因为”不重要”。那换个角度：<strong>为什么一个 App 读不到另一个 App 的聊天记录？</strong></p>
-<p>内存隔离解释了”读不到内存”，但文件呢？数据库文件、SP 文件都存在磁盘上，凭什么一个 App 打不开另一个的？</p>
-<p>答案是一套两层防御：<strong>UID 管”你是谁”，SELinux 管”你能干什么”。</strong></p>
+            <p>上一篇结尾提到，App 被杀是因为“不重要”。那换个角度：<strong>为什么一个 App 读不到另一个 App 的聊天记录？</strong></p>
+<p>内存隔离解释了“读不到内存”，但文件呢？数据库文件、SP 文件都存在磁盘上，凭什么一个 App 打不开另一个的？</p>
+<p>答案是一套两层防御：<strong>UID 管“你是谁”，SELinux 管“你能干什么”。</strong></p>
             
         </div>
     </div>
@@ -405,12 +410,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
         </span>
         
         <span class="tag">
@@ -450,7 +455,7 @@
         <div class="content" v-pre>
             
             <p>上一篇说主线程大部分时间在 <code>epoll_wait</code> 里睡着，不占 CPU。那为什么还会 ANR、还会卡？</p>
-<p>因为”睡着”和”该醒了却醒不来”是两件事。CPU 是所有线程抢的资源，你的主线程想跑，得先抢到 CPU。</p>
+<p>因为“睡着”和“该醒了却醒不来”是两件事。CPU 是所有线程抢的资源，你的主线程想跑，得先抢到 CPU。</p>
 <p>这一篇讲清楚：<strong>调度是怎么分配 CPU 的，以及为什么优先级救不了烂代码。</strong></p>
             
         </div>
@@ -465,12 +470,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">

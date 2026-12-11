@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -445,7 +450,7 @@ Message next() &#123;
 </code></pre>
 <p><code>nativePollOnce</code> 底层用的是 Linux <strong>epoll</strong> 机制：没有消息时线程在 native 层被挂起，CPU 完全释放。有消息进来时（<code>enqueueMessage</code> → <code>nativeWake</code>），管道写入一个字节唤醒 <code>epoll_wait</code>，线程立刻恢复。</p>
 <p><code>epoll</code>：epoll 是 Linux 内核提供的一种 I&#x2F;O 多路复用 机制。名字拆开就是 event poll （事件轮询）。它可以同时监控多个文件描述符（fd），哪个 fd 有数据来了就通知你，不用你一个个去轮询。</p>
-<p>所以主线程的”死循环”并不是在反复检查——它<strong>绝大部分时间是在睡觉</strong>。这也是为什么屏幕触摸事件也能唤醒主线程：触摸事件和 Handler 消息注册在同一个 epoll 里，硬件中断同样通过 fd 唤醒 <code>epoll_wait</code>。</p>
+<p>所以主线程的“死循环”并不是在反复检查——它<strong>绝大部分时间是在睡觉</strong>。这也是为什么屏幕触摸事件也能唤醒主线程：触摸事件和 Handler 消息注册在同一个 epoll 里，硬件中断同样通过 fd 唤醒 <code>epoll_wait</code>。</p>
 <h3 id="同步屏障与异步消息"><a href="#同步屏障与异步消息" class="headerlink" title="同步屏障与异步消息"></a>同步屏障与异步消息</h3><p>同步屏障可以拦截同步消息，只让异步消息通过，用于 UI 绘制的优先级提升。</p>
 <pre><code class="java">// 发送异步消息
 Message msg = Message.obtain();

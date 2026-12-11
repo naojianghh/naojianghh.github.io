@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -256,7 +261,7 @@
 </tr>
 </tbody></table>
 <p>注意第 3 步：负责接收输入的线程，也在 <code>epoll_wait</code> 里睡眠，有事件才被叫醒。<strong>和 Looper 是同一套机制。</strong></p>
-<h2 id="二、第二步：启动-App-进程"><a href="#二、第二步：启动-App-进程" class="headerlink" title="二、第二步：启动 App 进程"></a>二、第二步：启动 App 进程</h2><p>输入落到桌面 Launcher 上，Launcher 判断”这是打开微信”，于是请求系统启动。</p>
+<h2 id="二、第二步：启动-App-进程"><a href="#二、第二步：启动-App-进程" class="headerlink" title="二、第二步：启动 App 进程"></a>二、第二步：启动 App 进程</h2><p>输入落到桌面 Launcher 上，Launcher 判断“这是打开微信”，于是请求系统启动。</p>
 <table>
 <thead>
 <tr>
@@ -453,7 +458,7 @@
 <td>fork + COW 重来一遍</td>
 </tr>
 </tbody></table>
-<p><strong>这就是”切回来页面没了”的完整解释</strong>（第五篇）。</p>
+<p><strong>这就是“切回来页面没了”的完整解释</strong>（第五篇）。</p>
 <h2 id="七、八篇的总览"><a href="#七、八篇的总览" class="headerlink" title="七、八篇的总览"></a>七、八篇的总览</h2><table>
 <thead>
 <tr>
@@ -503,7 +508,7 @@
 <td>身份隔离 + 策略强制，root 也绕不过 MAC</td>
 </tr>
 </tbody></table>
-<h2 id="八、给-Android-开发者的三条实践结论"><a href="#八、给-Android-开发者的三条实践结论" class="headerlink" title="八、给 Android 开发者的三条实践结论"></a>八、给 Android 开发者的三条实践结论</h2><h3 id="8-1-主线程只做”轻活”"><a href="#8-1-主线程只做”轻活”" class="headerlink" title="8.1 主线程只做”轻活”"></a>8.1 主线程只做”轻活”</h3><p>主线程的模型是”睡 - 醒 - 干活”（第六篇）。它的价值是<strong>快速响应</strong>，不是<strong>大量计算</strong>。</p>
+<h2 id="八、给-Android-开发者的三条实践结论"><a href="#八、给-Android-开发者的三条实践结论" class="headerlink" title="八、给 Android 开发者的三条实践结论"></a>八、给 Android 开发者的三条实践结论</h2><h3 id="8-1-主线程只做“轻活”"><a href="#8-1-主线程只做“轻活”" class="headerlink" title="8.1 主线程只做“轻活”"></a>8.1 主线程只做“轻活”</h3><p>主线程的模型是“睡 - 醒 - 干活”（第六篇）。它的价值是<strong>快速响应</strong>，不是<strong>大量计算</strong>。</p>
 <table>
 <thead>
 <tr>
@@ -525,7 +530,7 @@
 </tr>
 </tbody></table>
 <p>一旦主线程干了重活，消息排队、掉帧、ANR 全部找上门（第七篇）。</p>
-<h3 id="8-2-状态要”存得住”"><a href="#8-2-状态要”存得住”" class="headerlink" title="8.2 状态要”存得住”"></a>8.2 状态要”存得住”</h3><p>进程随时可能被杀（第五篇），这不是异常，是常态。</p>
+<h3 id="8-2-状态要“存得住”"><a href="#8-2-状态要“存得住”" class="headerlink" title="8.2 状态要“存得住”"></a>8.2 状态要“存得住”</h3><p>进程随时可能被杀（第五篇），这不是异常，是常态。</p>
 <table>
 <thead>
 <tr>
@@ -550,7 +555,7 @@
 <td><code>ViewModel</code>（但进程被杀会丢）</td>
 </tr>
 </tbody></table>
-<h3 id="8-3-跨进程调用要”少而精”"><a href="#8-3-跨进程调用要”少而精”" class="headerlink" title="8.3 跨进程调用要”少而精”"></a>8.3 跨进程调用要”少而精”</h3><p>一次 IPC 至少 2 次系统调用 + 1 次拷贝 + 2 次调度（第三篇）。</p>
+<h3 id="8-3-跨进程调用要“少而精”"><a href="#8-3-跨进程调用要“少而精”" class="headerlink" title="8.3 跨进程调用要“少而精”"></a>8.3 跨进程调用要“少而精”</h3><p>一次 IPC 至少 2 次系统调用 + 1 次拷贝 + 2 次调度（第三篇）。</p>
 <table>
 <thead>
 <tr>
@@ -573,7 +578,7 @@
 </tbody></table>
 <h2 id="九、总结"><a href="#九、总结" class="headerlink" title="九、总结"></a>九、总结</h2><p>这九篇文章想说明的其实是一件事：</p>
 <blockquote>
-<p><strong>Android 的每一个”上层行为”，底下都站着一个 Linux 机制。</strong></p>
+<p><strong>Android 的每一个“上层行为”，底下都站着一个 Linux 机制。</strong></p>
 </blockquote>
 <ul>
 <li>启动慢？去看 fork 和 COW</li>
@@ -582,8 +587,8 @@
 <li>数据读不到？去看 UID 和 SELinux</li>
 <li>IPC 慢？去看系统调用和内存拷贝</li>
 </ul>
-<p>反过来也成立：<strong>理解了这些机制，你就能从”知道怎么写”变成”知道为什么这么写”。</strong></p>
-<p>这就是一个 Android 开发者学 Linux 底层原理的全部意义——不是为了去写驱动，而是为了在遇到”为什么”的时候，能一路追到底。</p>
+<p>反过来也成立：<strong>理解了这些机制，你就能从“知道怎么写”变成“知道为什么这么写”。</strong></p>
+<p>这就是一个 Android 开发者学 Linux 底层原理的全部意义——不是为了去写驱动，而是为了在遇到“为什么”的时候，能一路追到底。</p>
 
     </div>
     

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -211,8 +216,8 @@
         <div class="content" v-pre>
             
             <p>每个 Android 开发者都背过一句话：<code>Looper.loop()</code> 是一个死循环，不断从 <code>MessageQueue</code> 里取消息。</p>
-<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。**它显然不是”傻转”**。</p>
-<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个”睡 - 醒”机制。</p>
+<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。<strong>它显然不是“傻转”</strong>。</p>
+<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个“睡 - 醒”机制。</p>
             
         </div>
     </div>
@@ -226,17 +231,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
         </span>
         
     </div>
@@ -271,7 +276,7 @@
         <div class="content" v-pre>
             
             <p>你有没有这样的经历：切到别的 App 逛了两分钟，切回来时发现原来的页面被重置了，进度全没了。</p>
-<p>这不是 App bug，是系统<strong>主动杀掉了你的进程</strong>。这一篇讲清楚：内存不够时，Linux 和 Android 是怎么决定”杀谁”的。</p>
+<p>这不是 App bug，是系统<strong>主动杀掉了你的进程</strong>。这一篇讲清楚：内存不够时，Linux 和 Android 是怎么决定“杀谁”的。</p>
             
         </div>
     </div>
@@ -285,17 +290,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
@@ -329,7 +334,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称”写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
+            <p>上一篇说 Binder 省掉了一次拷贝，靠的是 <code>mmap</code>。而 MMKV 敢宣称“写入即持久化、进程被杀也不丢”，靠的也是 <code>mmap</code>。</p>
 <p>同一个机制，撑起了 Android 里两个最重要的组件。这一篇把它讲透。</p>
             
         </div>
@@ -349,12 +354,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
         </span>
         
     </div>
@@ -388,7 +393,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要”陷入内核”。这个”陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
+            <p>上一篇说到，Binder 的每一次调用，最终都变成一个 <code>ioctl</code>，中间要“陷入内核”。这个“陷入”到底发生了什么？为什么跨进程调用就一定比本地方法调用慢？</p>
 <p>答案在<strong>用户态和内核态</strong>的分界线上。</p>
             
         </div>
@@ -403,7 +408,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
@@ -413,7 +418,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -448,7 +453,7 @@
         <div class="content" v-pre>
             
             <p>上一篇我们把 App 进程是怎么被 <code>fork</code> 出来的讲清了。但进程之间是隔离的，想传数据就必须走 IPC。Android 选了 Binder，而 Binder 在 Linux 里表现为一个<strong>设备文件</strong>：<code>/dev/binder</code>。</p>
-<p>为什么它不是一个库、一个 socket，而是一个”驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
+<p>为什么它不是一个库、一个 socket，而是一个“驱动”？答案藏在 Linux 的一句名言里：<strong>一切皆文件</strong>。</p>
             
         </div>
     </div>
@@ -462,17 +467,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>

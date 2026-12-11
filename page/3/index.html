@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -211,7 +216,7 @@
         <div class="content" v-pre>
             
             <p>上一篇说到，分页顺手撑起了虚拟存储器：程序不用全部装进内存就能跑，缺的页用到时再调。</p>
-<p>但”调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
+<p>但“调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
 <p>这一篇把缺页中断和页面置换讲透——它们决定了你的手机会不会卡成 PPT。</p>
             
         </div>
@@ -226,17 +231,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
@@ -271,7 +276,7 @@
         <div class="content" v-pre>
             
             <p>上一篇讲到可变分区：内存明明还有 290KB 空闲，一个 180KB 的作业却装不进去，因为空闲的地方不挨着。</p>
-<p>问题不在于”空间不够”，而在于”必须连续”。那能不能干脆不要求连续？</p>
+<p>问题不在于“空间不够”，而在于“必须连续”。那能不能干脆不要求连续？</p>
 <p>这一篇讲分页——把内存切碎来用的办法，以及它顺手带来的大礼包：虚拟存储器。</p>
             
         </div>
@@ -286,17 +291,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -330,7 +335,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看”具体怎么分内存”。</p>
+            <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看“具体怎么分内存”。</p>
 <p>最早的思路很朴素：<strong>一个程序占一整块连续的内存</strong>。听起来合理，但一路走下来，人们被碎片折磨了三代。</p>
 <p>这三代是单一连续区、固定分区、可变分区，今天一次讲完，也讲清楚它们为什么最终被分页取代。</p>
             
@@ -351,12 +356,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -390,9 +395,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>前面几篇一直在讲”谁来跑”：进程怎么排队、怎么上 CPU。可进程要被调度，有个前提——它得先在内存里躺好。</p>
+            <p>前面几篇一直在讲“谁来跑”：进程怎么排队、怎么上 CPU。可进程要被调度，有个前提——它得先在内存里躺好。</p>
 <p>内存就一条，程序却有很多个。谁占哪一块、程序里写的地址到底指向哪儿、两个程序会不会互相踩，这些都得有人管。</p>
-<p>这一篇先把地基打牢：存储器怎么分层、虚拟地址和物理地址差在哪、地址为什么要”重定位”。</p>
+<p>这一篇先把地基打牢：存储器怎么分层、虚拟地址和物理地址差在哪、地址为什么要“重定位”。</p>
             
         </div>
     </div>
@@ -411,12 +416,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -450,7 +455,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲调度，核心是”抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
+            <p>上一篇讲调度，核心是“抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
 <p>这时候排队没用——因为每个人都攥着自己的那一半，又在等别人的那一半。谁都不肯先松手，谁也都动不了。这就是<strong>死锁</strong>。</p>
             
         </div>
@@ -470,12 +475,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,24 +226,24 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇说进程有三种状态，随时会变。那操作系统是怎么”知道”某个进程现在是就绪还是阻塞的？</p>
+        <p>上一篇说进程有三种状态，随时会变。那操作系统是怎么“知道”某个进程现在是就绪还是阻塞的？</p>
 <p>它不可能每次都去翻程序代码，也不可能靠猜。真实的做法很朴素：<strong>给每个进程建一份档案，把该记的全记在里面。</strong></p>
 <p>这份档案就是本篇的主角——进程控制块，简称 PCB。</p>
 <span id="more"></span>
 
-<h2 id="一、PCB-是什么"><a href="#一、PCB-是什么" class="headerlink" title="一、PCB 是什么"></a>一、PCB 是什么</h2><h3 id="1-1-一句话说清"><a href="#1-1-一句话说清" class="headerlink" title="1.1 一句话说清"></a>1.1 一句话说清</h3><p><strong>PCB 是操作系统为每个进程建立的一张”信息表”，记录这个进程的一切运行状态。</strong></p>
+<h2 id="一、PCB-是什么"><a href="#一、PCB-是什么" class="headerlink" title="一、PCB 是什么"></a>一、PCB 是什么</h2><h3 id="1-1-一句话说清"><a href="#1-1-一句话说清" class="headerlink" title="1.1 一句话说清"></a>1.1 一句话说清</h3><p><strong>PCB 是操作系统为每个进程建立的一张“信息表”，记录这个进程的一切运行状态。</strong></p>
 <p>它有多重要？一句话就能说明：<strong>PCB 是进程存在的唯一标志。</strong></p>
-<p>意思是：操作系统判断”这个进程还在不在”，看的不是内存里有没有那段代码，而是<strong>有没有它的 PCB</strong>。</p>
+<p>意思是：操作系统判断“这个进程还在不在”，看的不是内存里有没有那段代码，而是<strong>有没有它的 PCB</strong>。</p>
 <p>PCB 一旦被撤销，这个进程在操作系统眼里就等于不存在了，哪怕它的代码和数据还躺在内存里。</p>
 <h3 id="1-2-用生活类比"><a href="#1-2-用生活类比" class="headerlink" title="1.2 用生活类比"></a>1.2 用生活类比</h3><p>去医院看病的流程很适合类比：</p>
 <ul>
 <li>你挂号之后，医院给你建一份<strong>病历档案</strong></li>
 <li>档案里写着：你是谁、什么病、现在在哪个科室、做过哪些检查、开了哪些药</li>
 <li>医生、护士、收费处都靠这份档案来协作</li>
-<li>你出院了，档案归档，医院系统里你就”不在了”</li>
+<li>你出院了，档案归档，医院系统里你就“不在了”</li>
 </ul>
 <p>PCB 就是这个档案，操作系统就是医院。<strong>没有档案的病人，医院根本没法处理。</strong></p>
-<h3 id="1-3-PCB-存在哪儿"><a href="#1-3-PCB-存在哪儿" class="headerlink" title="1.3 PCB 存在哪儿"></a>1.3 PCB 存在哪儿</h3><p>PCB 通常放在操作系统内核的一块专门区域里，不在用户程序的内存空间内。因为如果放在用户能改的地方，程序随手把自己的状态改成”运行中”，系统就乱套了。<strong>管理信息必须放在被管理者碰不到的地方。</strong></p>
+<h3 id="1-3-PCB-存在哪儿"><a href="#1-3-PCB-存在哪儿" class="headerlink" title="1.3 PCB 存在哪儿"></a>1.3 PCB 存在哪儿</h3><p>PCB 通常放在操作系统内核的一块专门区域里，不在用户程序的内存空间内。因为如果放在用户能改的地方，程序随手把自己的状态改成“运行中”，系统就乱套了。<strong>管理信息必须放在被管理者碰不到的地方。</strong></p>
 <h2 id="二、PCB-里到底记了什么"><a href="#二、PCB-里到底记了什么" class="headerlink" title="二、PCB 里到底记了什么"></a>二、PCB 里到底记了什么</h2><p>内容很多，但可以归成几类。</p>
 <table>
 <thead>
@@ -251,7 +256,7 @@
 <tbody><tr>
 <td>进程标识</td>
 <td>进程 ID（PID）、父进程 ID、用户 ID</td>
-<td>区分”你是谁”，决定权限和归属</td>
+<td>区分“你是谁”，决定权限和归属</td>
 </tr>
 <tr>
 <td>进程状态</td>
@@ -294,13 +299,13 @@
 <h3 id="2-2-CPU-现场：最容易被忽略但最关键"><a href="#2-2-CPU-现场：最容易被忽略但最关键" class="headerlink" title="2.2 CPU 现场：最容易被忽略但最关键"></a>2.2 CPU 现场：最容易被忽略但最关键</h3><p>进程被切走的时候，CPU 里还留着一堆值：执行到第几条指令、寄存器里是什么数、栈顶在哪。</p>
 <p><strong>这些值必须原样存进 PCB</strong>，否则等它被切回来时，就不知道该从哪儿继续，只能从头再来。</p>
 <p>生活类比：你看书看到一半被叫走，得夹个书签。回来一翻就接着看。<strong>PCB 里的现场信息就是那个书签。</strong></p>
-<p>这一块也是”进程切换开销大”的主要原因之一：要存一堆寄存器，还要恢复另一堆。</p>
+<p>这一块也是“进程切换开销大”的主要原因之一：要存一堆寄存器，还要恢复另一堆。</p>
 <h3 id="2-3-内存信息：它在哪块地盘"><a href="#2-3-内存信息：它在哪块地盘" class="headerlink" title="2.3 内存信息：它在哪块地盘"></a>2.3 内存信息：它在哪块地盘</h3><p>PCB 里会记录这个进程的代码段、数据段、堆、栈分别在哪、多大。</p>
 <p>有了这些信息，操作系统在切换进程时才能把内存映射切过去，让新进程看到的是自己的地址空间，而不是上一个进程的。</p>
 <h3 id="2-4-资源清单：结束时好算账"><a href="#2-4-资源清单：结束时好算账" class="headerlink" title="2.4 资源清单：结束时好算账"></a>2.4 资源清单：结束时好算账</h3><p>一个进程跑了半天，可能打开了好几个文件、占了设备、拿了锁。它结束时如果只把内存收了，文件句柄没关，那这些资源就漏了。</p>
 <p><strong>PCB 里记着这份清单，撤销时才能一项项还回去。</strong></p>
 <h3 id="2-5-调度与记账"><a href="#2-5-调度与记账" class="headerlink" title="2.5 调度与记账"></a>2.5 调度与记账</h3><p>还有优先级、已用 CPU 时间、等待时长。调度算法靠它们决定谁优先、谁该被抢占。</p>
-<h2 id="三、PCB-怎么组织：队列"><a href="#三、PCB-怎么组织：队列" class="headerlink" title="三、PCB 怎么组织：队列"></a>三、PCB 怎么组织：队列</h2><p>光有单张档案没用，操作系统还得能快速找到”现在该让谁上 CPU”。</p>
+<h2 id="三、PCB-怎么组织：队列"><a href="#三、PCB-怎么组织：队列" class="headerlink" title="三、PCB 怎么组织：队列"></a>三、PCB 怎么组织：队列</h2><p>光有单张档案没用，操作系统还得能快速找到“现在该让谁上 CPU”。</p>
 <p>办法是把 PCB 串成<strong>队列</strong>。</p>
 <h3 id="3-1-就绪队列"><a href="#3-1-就绪队列" class="headerlink" title="3.1 就绪队列"></a>3.1 就绪队列</h3><p>所有处于就绪态的进程，PCB 按某种顺序排成一队。</p>
 <p>调度器要选进程时，直接从队头取一个就行，不用满内存去找。</p>
@@ -331,7 +336,7 @@
 </tr>
 </tbody></table>
 <p>为什么要分开？因为事件发生时，系统只需要唤醒<strong>等这个事件的那批进程</strong>，不用把所有人的档案都翻一遍。</p>
-<p>比如磁盘读完，只要去”磁盘 I&#x2F;O 队列”里把相关进程拎出来扔回就绪队列，其他队列里的人一概不动。</p>
+<p>比如磁盘读完，只要去“磁盘 I&#x2F;O 队列”里把相关进程拎出来扔回就绪队列，其他队列里的人一概不动。</p>
 <h3 id="3-3-一张图看清关系"><a href="#3-3-一张图看清关系" class="headerlink" title="3.3 一张图看清关系"></a>3.3 一张图看清关系</h3><pre><code class="mermaid">flowchart TD
     New[&quot;新创建的进程&quot;] --&gt;|&quot;创建原语&quot;| PCB[&quot;分配一个 PCB&quot;]
     PCB --&gt; RQ[&quot;就绪队列&lt;br/&gt;按优先级排序&quot;]
@@ -347,10 +352,10 @@
 </code></pre>
 <p>这张图里有两个要点：</p>
 <ol>
-<li>**所有的移动都是”PCB 在队列之间搬家”**，进程的代码和数据一直待在内存里没动</li>
+<li><strong>所有的移动都是“PCB 在队列之间搬家”</strong>，进程的代码和数据一直待在内存里没动</li>
 <li><strong>阻塞队列是分门别类的</strong>，事件完成时只唤醒相关的那个队列</li>
 </ol>
-<h3 id="3-4-一个进程的-PCB-只挂在一个队列上"><a href="#3-4-一个进程的-PCB-只挂在一个队列上" class="headerlink" title="3.4 一个进程的 PCB 只挂在一个队列上"></a>3.4 一个进程的 PCB 只挂在一个队列上</h3><p>一个进程同一时刻只处于一种状态，所以它的 PCB 只出现在一个队列里。等待多个事件的进程在处理上会借助额外结构，但基本模型还是”一个状态、一个队列”。</p>
+<h3 id="3-4-一个进程的-PCB-只挂在一个队列上"><a href="#3-4-一个进程的-PCB-只挂在一个队列上" class="headerlink" title="3.4 一个进程的 PCB 只挂在一个队列上"></a>3.4 一个进程的 PCB 只挂在一个队列上</h3><p>一个进程同一时刻只处于一种状态，所以它的 PCB 只出现在一个队列里。等待多个事件的进程在处理上会借助额外结构，但基本模型还是“一个状态、一个队列”。</p>
 <h2 id="四、进程管理到底管什么"><a href="#四、进程管理到底管什么" class="headerlink" title="四、进程管理到底管什么"></a>四、进程管理到底管什么</h2><p>有了 PCB，操作系统围绕它提供了一整套操作。</p>
 <table>
 <thead>
@@ -387,7 +392,7 @@
 </tr>
 <tr>
 <td>查询</td>
-<td>回答”现在有哪些进程”</td>
+<td>回答“现在有哪些进程”</td>
 <td>遍历 PCB 集合</td>
 </tr>
 </tbody></table>
@@ -397,8 +402,8 @@
 <li>文件读完，是磁盘中断把它的 PCB 挪回就绪队列，它自己完全不知情</li>
 </ul>
 <p>这个不对称非常关键，下一篇讲原语时还会强调。</p>
-<h3 id="4-2-为什么要”改状态-挪队列”一起做"><a href="#4-2-为什么要”改状态-挪队列”一起做" class="headerlink" title="4.2 为什么要”改状态 + 挪队列”一起做"></a>4.2 为什么要”改状态 + 挪队列”一起做</h3><p>如果只改状态不挪队列，就会出现”状态是阻塞，但人还在就绪队列里”的怪事。调度器可能把它选中，然后发现它根本跑不了。</p>
-<p>所以这些操作必须<strong>一次做完，中间不能被打断</strong>。这就引出了下一篇的”原语”。</p>
+<h3 id="4-2-为什么要“改状态-挪队列”一起做"><a href="#4-2-为什么要“改状态-挪队列”一起做" class="headerlink" title="4.2 为什么要“改状态 + 挪队列”一起做"></a>4.2 为什么要“改状态 + 挪队列”一起做</h3><p>如果只改状态不挪队列，就会出现“状态是阻塞，但人还在就绪队列里”的怪事。调度器可能把它选中，然后发现它根本跑不了。</p>
+<p>所以这些操作必须<strong>一次做完，中间不能被打断</strong>。这就引出了下一篇的“原语”。</p>
 <h2 id="五、真实系统里长什么样：Linux-的-task-struct"><a href="#五、真实系统里长什么样：Linux-的-task-struct" class="headerlink" title="五、真实系统里长什么样：Linux 的 task_struct"></a>五、真实系统里长什么样：Linux 的 task_struct</h2><p>Linux 里没有直接叫 PCB 的结构，对应物叫 <strong>task_struct</strong>。</p>
 <p>它就是一个巨大的 C 结构体，一个进程一份，由内核统一管理。</p>
 <h3 id="5-1-里面大概有什么"><a href="#5-1-里面大概有什么" class="headerlink" title="5.1 里面大概有什么"></a>5.1 里面大概有什么</h3><table>
@@ -441,15 +446,15 @@
 <td><code>utime</code>、<code>stime</code>，用户态和内核态耗时</td>
 </tr>
 </tbody></table>
-<h3 id="5-2-队列在-Linux-里怎么体现"><a href="#5-2-队列在-Linux-里怎么体现" class="headerlink" title="5.2 队列在 Linux 里怎么体现"></a>5.2 队列在 Linux 里怎么体现</h3><p>Linux 没有一张”就绪队列”的实体表，而是用<strong>运行队列</strong>（runqueue）来管理：每个 CPU 一个运行队列，里面放所有可运行的进程（包括正在跑的那个），内核从中挑一个，用得最多的是 CFS 这套公平调度算法。而阻塞的进程会被从运行队列里摘掉，挂到某个等待队列上，比如 <code>wait_queue_head_t</code>。</p>
+<h3 id="5-2-队列在-Linux-里怎么体现"><a href="#5-2-队列在-Linux-里怎么体现" class="headerlink" title="5.2 队列在 Linux 里怎么体现"></a>5.2 队列在 Linux 里怎么体现</h3><p>Linux 没有一张“就绪队列”的实体表，而是用<strong>运行队列</strong>（runqueue）来管理：每个 CPU 一个运行队列，里面放所有可运行的进程（包括正在跑的那个），内核从中挑一个，用得最多的是 CFS 这套公平调度算法。而阻塞的进程会被从运行队列里摘掉，挂到某个等待队列上，比如 <code>wait_queue_head_t</code>。</p>
 <p><strong>你会发现：概念完全对得上，只是名字换了、结构更复杂了。</strong></p>
-<h3 id="5-3-你在-Android-上能摸到的痕迹"><a href="#5-3-你在-Android-上能摸到的痕迹" class="headerlink" title="5.3 你在 Android 上能摸到的痕迹"></a>5.3 你在 Android 上能摸到的痕迹</h3><p>设置里”正在运行的服务”是遍历进程信息汇总出来的；<code>adb shell ps -A</code> 的长串输出就是遍历任务链表的产物；应用被系统杀掉，本质是内核挑一个进程撤销它的 PCB。</p>
-<p>所以 PCB 不是课本里的虚构，你在手机上看到的每个”进程管理”界面，背后都是它在撑。</p>
+<h3 id="5-3-你在-Android-上能摸到的痕迹"><a href="#5-3-你在-Android-上能摸到的痕迹" class="headerlink" title="5.3 你在 Android 上能摸到的痕迹"></a>5.3 你在 Android 上能摸到的痕迹</h3><p>设置里“正在运行的服务”是遍历进程信息汇总出来的；<code>adb shell ps -A</code> 的长串输出就是遍历任务链表的产物；应用被系统杀掉，本质是内核挑一个进程撤销它的 PCB。</p>
+<p>所以 PCB 不是课本里的虚构，你在手机上看到的每个“进程管理”界面，背后都是它在撑。</p>
 <h2 id="六、本篇小结"><a href="#六、本篇小结" class="headerlink" title="六、本篇小结"></a>六、本篇小结</h2><ol>
 <li><strong>PCB 是进程存在的唯一标志</strong>，是操作系统为每个进程建的一份档案</li>
 <li>里面记：标识、状态、CPU 现场、内存信息、资源清单、调度记账、同步信息</li>
 <li>PCB 靠<strong>队列</strong>组织：就绪队列一个，阻塞队列按等待的事件分开多个</li>
-<li>进程管理的核心动作就是”<strong>改状态 + 挪 PCB</strong>“，而且必须一次做完</li>
+<li>进程管理的核心动作就是“<strong>改状态 + 挪 PCB</strong>”，而且必须一次做完</li>
 <li>Linux 里的 PCB 叫 <strong>task_struct</strong>，概念一一对应，只是字段更多</li>
 </ol>
 <p>“改状态 + 挪 PCB 必须一次做完”这句话，就是下一篇的主题：进程控制原语。</p>

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,11 +227,11 @@
     
     <div class="content" v-pre>
         <p>每个 Android 开发者都背过一句话：<code>Looper.loop()</code> 是一个死循环，不断从 <code>MessageQueue</code> 里取消息。</p>
-<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。**它显然不是”傻转”**。</p>
-<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个”睡 - 醒”机制。</p>
+<p>但如果只是死循环，主线程会 100% 占满一个 CPU 核心，手机十分钟就没电了。<strong>它显然不是“傻转”</strong>。</p>
+<p>真相是：主线程大部分时间在 <code>epoll_wait</code> 里<strong>睡着</strong>，有消息时被<strong>叫醒</strong>。这一篇讲清楚这个“睡 - 醒”机制。</p>
 <span id="more"></span>
 
-<h2 id="一、先理解”阻塞”"><a href="#一、先理解”阻塞”" class="headerlink" title="一、先理解”阻塞”"></a>一、先理解”阻塞”</h2><h3 id="1-1-阻塞-I-O-是什么"><a href="#1-1-阻塞-I-O-是什么" class="headerlink" title="1.1 阻塞 I&#x2F;O 是什么"></a>1.1 阻塞 I&#x2F;O 是什么</h3><p>想象你去柜台办事，工作人员说”结果要等一会儿”。你有两种做法：</p>
+<h2 id="一、先理解“阻塞”"><a href="#一、先理解“阻塞”" class="headerlink" title="一、先理解“阻塞”"></a>一、先理解“阻塞”</h2><h3 id="1-1-阻塞-I-O-是什么"><a href="#1-1-阻塞-I-O-是什么" class="headerlink" title="1.1 阻塞 I&#x2F;O 是什么"></a>1.1 阻塞 I&#x2F;O 是什么</h3><p>想象你去柜台办事，工作人员说“结果要等一会儿”。你有两种做法：</p>
 <table>
 <thead>
 <tr>
@@ -247,7 +252,7 @@
 </tr>
 </tbody></table>
 <p>阻塞的意思是：<strong>调用方停下来，直到条件满足</strong>。对程序来说，就是线程被操作系统挂起，不占 CPU。</p>
-<h3 id="1-2-但”一个线程等一件事”太浪费"><a href="#1-2-但”一个线程等一件事”太浪费" class="headerlink" title="1.2 但”一个线程等一件事”太浪费"></a>1.2 但”一个线程等一件事”太浪费</h3><p>如果你的程序要同时等 100 个连接的数据，用阻塞 I&#x2F;O 就得开 100 个线程。每个线程占 1MB 栈，还要被操作系统调度——开销巨大。</p>
+<h3 id="1-2-但“一个线程等一件事”太浪费"><a href="#1-2-但“一个线程等一件事”太浪费" class="headerlink" title="1.2 但“一个线程等一件事”太浪费"></a>1.2 但“一个线程等一件事”太浪费</h3><p>如果你的程序要同时等 100 个连接的数据，用阻塞 I&#x2F;O 就得开 100 个线程。每个线程占 1MB 栈，还要被操作系统调度——开销巨大。</p>
 <p>这就引出了多路复用。</p>
 <h2 id="二、多路复用：一个线程等很多件事"><a href="#二、多路复用：一个线程等很多件事" class="headerlink" title="二、多路复用：一个线程等很多件事"></a>二、多路复用：一个线程等很多件事</h2><h3 id="2-1-核心思想"><a href="#2-1-核心思想" class="headerlink" title="2.1 核心思想"></a>2.1 核心思想</h3><p><strong>与其开 100 个线程各等各的，不如开 1 个线程统一等，谁好了就处理谁。</strong></p>
 <p>这就是 I&#x2F;O 多路复用：一个线程监听多个文件描述符（fd），哪个有事件就返回哪个。</p>
@@ -271,11 +276,11 @@
 </tr>
 <tr>
 <td><code>epoll</code></td>
-<td>内核维护一个”关注列表”，事件就绪才通知</td>
+<td>内核维护一个“关注列表”，事件就绪才通知</td>
 <td>几乎无遍历开销，数量无上限</td>
 </tr>
 </tbody></table>
-<p><strong>epoll 的关键改进</strong>：把”我要关注哪些 fd”这个登记动作，只做一次。之后内核自己维护，有事件才叫你。</p>
+<p><strong>epoll 的关键改进</strong>：把“我要关注哪些 fd”这个登记动作，只做一次。之后内核自己维护，有事件才叫你。</p>
 <pre><code class="c">int epfd = epoll_create1(0);                    // 1. 创建一个 epoll 实例
 epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &amp;event);     // 2. 登记要关注的 fd
 epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
@@ -285,7 +290,7 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <h2 id="三、Looper-和-epoll-的关系"><a href="#三、Looper-和-epoll-的关系" class="headerlink" title="三、Looper 和 epoll 的关系"></a>三、Looper 和 epoll 的关系</h2><h3 id="3-1-一个关键事实：消息队列在用户态"><a href="#3-1-一个关键事实：消息队列在用户态" class="headerlink" title="3.1 一个关键事实：消息队列在用户态"></a>3.1 一个关键事实：消息队列在用户态</h3><p>很多人以为 Android 的消息队列在内核里。<strong>并不是</strong>。</p>
 <p><code>MessageQueue</code> 就是 Java 层的一个链表，完全在用户态。内核根本不知道你有哪些消息。</p>
 <p>那 <code>epoll</code> 在这里干什么？</p>
-<h3 id="3-2-epoll-只负责”睡”和”醒”"><a href="#3-2-epoll-只负责”睡”和”醒”" class="headerlink" title="3.2 epoll 只负责”睡”和”醒”"></a>3.2 epoll 只负责”睡”和”醒”</h3><p>Looper 的机制可以拆成两部分：</p>
+<h3 id="3-2-epoll-只负责“睡”和“醒”"><a href="#3-2-epoll-只负责“睡”和“醒”" class="headerlink" title="3.2 epoll 只负责“睡”和“醒”"></a>3.2 epoll 只负责“睡”和“醒”</h3><p>Looper 的机制可以拆成两部分：</p>
 <table>
 <thead>
 <tr>
@@ -305,7 +310,7 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <td>负责让主线程睡着、被叫醒</td>
 </tr>
 </tbody></table>
-<p><strong>epoll 不管理消息，它只管理”什么时候该醒”。</strong></p>
+<p><strong>epoll 不管理消息，它只管理“什么时候该醒”。</strong></p>
 <h3 id="3-3-用值班室打个比方"><a href="#3-3-用值班室打个比方" class="headerlink" title="3.3 用值班室打个比方"></a>3.3 用值班室打个比方</h3><table>
 <thead>
 <tr>
@@ -348,8 +353,8 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
     G --&gt; B
 </code></pre>
 <h3 id="3-4-为什么必须有个-pipe"><a href="#3-4-为什么必须有个-pipe" class="headerlink" title="3.4 为什么必须有个 pipe"></a>3.4 为什么必须有个 pipe</h3><p>问题来了：消息在用户态，内核不知道什么时候有新消息。那 <code>epoll_wait</code> 靠什么被唤醒？</p>
-<p>答案：<strong>靠一个专门的”门铃” fd</strong>。</p>
-<p>主线程的 Looper 初始化时，会创建一个 <code>pipe</code>（或 <code>eventfd</code>），把它的读端注册到 <code>epoll</code>。当有新消息入队时，代码会往 pipe 写一个字节——内核立刻感知到”这个 fd 有事件了”，把 <code>epoll_wait</code> 唤醒。</p>
+<p>答案：<strong>靠一个专门的“门铃” fd</strong>。</p>
+<p>主线程的 Looper 初始化时，会创建一个 <code>pipe</code>（或 <code>eventfd</code>），把它的读端注册到 <code>epoll</code>。当有新消息入队时，代码会往 pipe 写一个字节——内核立刻感知到“这个 fd 有事件了”，把 <code>epoll_wait</code> 唤醒。</p>
 <table>
 <thead>
 <tr>
@@ -370,7 +375,7 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <td><code>epoll_wait</code> 返回，<code>next()</code> 重新检查链表</td>
 </tr>
 </tbody></table>
-<p><strong>消息本身永远在用户态，pipe 只传递”有活了”这个信号。</strong> 这就是为什么必须多一个 pipe。</p>
+<p><strong>消息本身永远在用户态，pipe 只传递“有活了”这个信号。</strong> 这就是为什么必须多一个 pipe。</p>
 <h2 id="四、完整链路：从-sendMessage-到-handleMessage"><a href="#四、完整链路：从-sendMessage-到-handleMessage" class="headerlink" title="四、完整链路：从 sendMessage 到 handleMessage"></a>四、完整链路：从 sendMessage 到 handleMessage</h2><pre><code class="mermaid">sequenceDiagram
     participant T as 工作线程
     participant MQ as MessageQueue（用户态）
@@ -384,8 +389,8 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
     MQ--&gt;&gt;L: 返回队头消息
     L-&gt;&gt;L: dispatchMessage → handleMessage
 </code></pre>
-<p>注意那个”按时间插入链表”：<code>MessageQueue</code> 是按 <code>when</code>（执行时间）排序的。<code>next()</code> 取消息时如果队头还没到时间，会算出还差多少毫秒，作为 <code>epoll_wait</code> 的超时时间——<strong>睡到该执行的那一刻自动醒来</strong>，不需要别人叫。</p>
-<p>这就是 <code>postDelayed</code> 的底层实现：不是定时器，是”算好时间睡过去”。</p>
+<p>注意那个“按时间插入链表”：<code>MessageQueue</code> 是按 <code>when</code>（执行时间）排序的。<code>next()</code> 取消息时如果队头还没到时间，会算出还差多少毫秒，作为 <code>epoll_wait</code> 的超时时间——<strong>睡到该执行的那一刻自动醒来</strong>，不需要别人叫。</p>
+<p>这就是 <code>postDelayed</code> 的底层实现：不是定时器，是“算好时间睡过去”。</p>
 <h2 id="五、几个开发时必须知道的结论"><a href="#五、几个开发时必须知道的结论" class="headerlink" title="五、几个开发时必须知道的结论"></a>五、几个开发时必须知道的结论</h2><table>
 <thead>
 <tr>
@@ -398,7 +403,7 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <td>它睡在 <code>epoll_wait</code> 里，不消耗 CPU</td>
 </tr>
 <tr>
-<td><strong>主线程卡死不是因为”在等”，而是因为”在算”</strong></td>
+<td><strong>主线程卡死不是因为“在等”，而是因为“在算”</strong></td>
 <td>真正卡住主线程的是耗时计算，不是 <code>loop()</code> 本身</td>
 </tr>
 <tr>
@@ -415,8 +420,8 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 </tr>
 </tbody></table>
 <h3 id="一个常见误解"><a href="#一个常见误解" class="headerlink" title="一个常见误解"></a>一个常见误解</h3><p>“主线程一直在死循环，为什么不会 ANR？”</p>
-<p>因为 <strong><code>epoll_wait</code> 是阻塞的，不占 CPU</strong>。主线程只是在”待命”，有消息才干活。真正导致 ANR 的是：<strong>消息处理函数里做了耗时操作，导致下一条消息迟迟得不到处理</strong>。</p>
-<h2 id="六、为什么不用-Thread-阻塞读"><a href="#六、为什么不用-Thread-阻塞读" class="headerlink" title="六、为什么不用 Thread + 阻塞读"></a>六、为什么不用 Thread + 阻塞读</h2><p>那为什么不干脆用”一个线程阻塞读一个 socket”的模型？</p>
+<p>因为 <strong><code>epoll_wait</code> 是阻塞的，不占 CPU</strong>。主线程只是在“待命”，有消息才干活。真正导致 ANR 的是：<strong>消息处理函数里做了耗时操作，导致下一条消息迟迟得不到处理</strong>。</p>
+<h2 id="六、为什么不用-Thread-阻塞读"><a href="#六、为什么不用-Thread-阻塞读" class="headerlink" title="六、为什么不用 Thread + 阻塞读"></a>六、为什么不用 Thread + 阻塞读</h2><p>那为什么不干脆用“一个线程阻塞读一个 socket”的模型？</p>
 <table>
 <thead>
 <tr>
@@ -433,8 +438,8 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <td>1 个线程 + 1 张关注表</td>
 </tr>
 </tbody></table>
-<p>线程是有成本的：栈内存、调度切换、上下文保存。epoll 用”事件驱动”把这份成本压到最低。</p>
-<p><strong>这也是 Android 主线程能”只用一个线程处理所有 UI 消息”的底气。</strong></p>
+<p>线程是有成本的：栈内存、调度切换、上下文保存。epoll 用“事件驱动”把这份成本压到最低。</p>
+<p><strong>这也是 Android 主线程能“只用一个线程处理所有 UI 消息”的底气。</strong></p>
 <h2 id="七、总结"><a href="#七、总结" class="headerlink" title="七、总结"></a>七、总结</h2><ul>
 <li><strong>阻塞</strong>：线程被挂起，不占 CPU</li>
 <li><strong>多路复用</strong>：一个线程等多个 fd，<code>epoll</code> 是其中最高效的</li>
@@ -444,7 +449,7 @@ epoll_wait(epfd, events, MAX, timeout);         // 3. 睡在这里等事件
 <li>**<code>postDelayed</code>**：把剩余时间作为超时传给 <code>epoll_wait</code>，睡到点自动醒</li>
 <li><strong>主线程不卡</strong>：因为它在睡，不是在做</li>
 </ul>
-<p>下一篇讲<strong>调度和优先级</strong>：既然主线程是”睡醒干活”的模型，那当它该醒却醒不来（CPU 被别的线程占着）时，会发生什么——ANR 和卡顿的真正来源。</p>
+<p>下一篇讲<strong>调度和优先级</strong>：既然主线程是“睡醒干活”的模型，那当它该醒却醒不来（CPU 被别的线程占着）时，会发生什么——ANR 和卡顿的真正来源。</p>
 
     </div>
     

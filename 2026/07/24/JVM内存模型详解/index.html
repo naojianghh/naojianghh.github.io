@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,7 +223,7 @@
     <div class="content" v-pre>
         <p>你写了一段 Java 代码，点下运行，它就执行了。但在这个过程中，你 <code>new</code> 出来的对象放在哪里？方法里的局部变量又在哪里？为什么递归太深会报 <code>StackOverflowError</code>？答案都在 <strong>JVM 内存模型</strong> 里。</p>
 <blockquote>
-<p>先澄清一个容易混淆的概念：本文说的”JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
+<p>先澄清一个容易混淆的概念：本文说的“JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
 </blockquote>
 <span id="more"></span>
 
@@ -273,7 +278,7 @@
 <p><strong>线程私有 vs 线程共享</strong>：线程私有的意思是每个线程都有自己独立的一份，和其他线程互不干扰。线程共享的意思是所有线程都在同一块区域里操作，所以多个线程同时访问同一个堆对象时，必须用 <code>synchronized</code> 这类机制加锁，否则会有并发安全问题。</p>
 </blockquote>
 <p>下面逐一展开。</p>
-<h2 id="三、程序计数器（Program-Counter-Register）"><a href="#三、程序计数器（Program-Counter-Register）" class="headerlink" title="三、程序计数器（Program Counter Register）"></a>三、程序计数器（Program Counter Register）</h2><p><strong>最”透明”的区域，你平常根本感觉不到它的存在，但它不可或缺。</strong></p>
+<h2 id="三、程序计数器（Program-Counter-Register）"><a href="#三、程序计数器（Program-Counter-Register）" class="headerlink" title="三、程序计数器（Program Counter Register）"></a>三、程序计数器（Program Counter Register）</h2><p><strong>最“透明”的区域，你平常根本感觉不到它的存在，但它不可或缺。</strong></p>
 <p>你可以把它理解为<strong>一个行号指示器</strong>：记录当前线程正在执行哪一行字节码指令。CPU 在执行一个线程时，随时可能切去执行另一个线程，切回来的时候靠什么知道上次执行到哪了？就靠程序计数器。</p>
 <table>
 <thead>
@@ -288,7 +293,7 @@
 </tr>
 <tr>
 <td>2</td>
-<td>CPU 把线程 A 切换走，程序计数器记下”第 5 行”</td>
+<td>CPU 把线程 A 切换走，程序计数器记下“第 5 行”</td>
 </tr>
 <tr>
 <td>3</td>
@@ -328,12 +333,12 @@
 <tr>
 <td><strong>动态链接</strong></td>
 <td>指向运行时常量池中该方法的引用</td>
-<td>方法”身份证”，标明这个方法是哪个类的</td>
+<td>方法“身份证”，标明这个方法是哪个类的</td>
 </tr>
 <tr>
 <td><strong>返回地址</strong></td>
 <td>方法执行完后回到哪里</td>
-<td>回家地址，走之前记下”办完事回这里”</td>
+<td>回家地址，走之前记下“办完事回这里”</td>
 </tr>
 </tbody></table>
 <h3 id="4-2-用一段代码走一遍流程"><a href="#4-2-用一段代码走一遍流程" class="headerlink" title="4.2 用一段代码走一遍流程"></a>4.2 用一段代码走一遍流程</h3><pre><code class="java">public int add(int a, int b) &#123;
@@ -363,7 +368,7 @@
 <h3 id="6-1-堆是干什么的？"><a href="#6-1-堆是干什么的？" class="headerlink" title="6.1 堆是干什么的？"></a>6.1 堆是干什么的？</h3><p>一句话：<strong>所有用 <code>new</code> 创建的对象和数组，都放在堆里。</strong> 不管你在哪个线程里 <code>new</code> 的，都扔到这里。</p>
 <pre><code class="java">Person p = new Person(&quot;张三&quot;);  // p 是引用（在栈里），new Person(&quot;张三&quot;) 这个对象（在堆里）
 </code></pre>
-<p>两者是”引用 → 对象”的关系：</p>
+<p>两者是“引用 → 对象”的关系：</p>
 <table>
 <thead>
 <tr>
@@ -436,7 +441,7 @@
 <td>默认无限，可用 <code>-XX:MaxMetaspaceSize</code> 限制</td>
 </tr>
 </tbody></table>
-<p>**这个区域存的是类的”档案”**：类的元数据（字段名、方法签名、父类、接口）、运行时常量池等。每当加载一个新类，它的”档案”就被写入方法区。</p>
+<p><strong>这个区域存的是类的“档案”</strong>：类的元数据（字段名、方法签名、父类、接口）、运行时常量池等。每当加载一个新类，它的“档案”就被写入方法区。</p>
 <pre><code class="java">public class Student &#123;
     private String name;     // 字段名、类型等元数据 → 存入方法区
     public void study() &#123;&#125;   // 方法签名、字节码指令 → 存入方法区
@@ -444,7 +449,7 @@
 &#125;
 </code></pre>
 <blockquote>
-<p><strong>一个常考细节</strong>：JDK 7 起，<strong>字符串常量池</strong>和<strong>静态变量</strong>都已经从方法区挪到了堆里（静态变量随 Class 对象存放）。所以严格来说，方法区（元空间）里只剩类的元数据和运行时常量池的符号信息。很多老资料说”静态变量在方法区”，那是 JDK 7 之前的说法。</p>
+<p><strong>一个常考细节</strong>：JDK 7 起，<strong>字符串常量池</strong>和<strong>静态变量</strong>都已经从方法区挪到了堆里（静态变量随 Class 对象存放）。所以严格来说，方法区（元空间）里只剩类的元数据和运行时常量池的符号信息。很多老资料说“静态变量在方法区”，那是 JDK 7 之前的说法。</p>
 </blockquote>
 <p><strong>为什么 JDK 8 要把永久代挪到本地内存？</strong> 因为永久代大小固定，类加载多了容易 <code>java.lang.OutOfMemoryError: PermGen space</code>。改用本地内存后，只要操作系统还有空闲内存，元空间就可以一直扩展，这个问题基本消失。</p>
 <h2 id="八、一张图理清所有区域的关系"><a href="#八、一张图理清所有区域的关系" class="headerlink" title="八、一张图理清所有区域的关系"></a>八、一张图理清所有区域的关系</h2><p>以 <code>Person p = new Person(&quot;张三&quot;)</code> 为例，整行代码在执行时各区域的协作过程：</p>
@@ -464,7 +469,7 @@
 <tr>
 <td>2. 加载类</td>
 <td>JVM 读取 Person 类的字段、方法签名等信息</td>
-<td><strong>方法区</strong>（存入类”档案”）</td>
+<td><strong>方法区</strong>（存入类“档案”）</td>
 </tr>
 <tr>
 <td>3. 创建对象</td>

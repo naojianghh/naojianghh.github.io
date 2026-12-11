@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,9 +226,9 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇讲的是”设备怎么分到手”：进程拿着逻辑设备名，系统一路查表，最后占了设备、控制器、通道，层层都记上了账。</p>
+        <p>上一篇讲的是“设备怎么分到手”：进程拿着逻辑设备名，系统一路查表，最后占了设备、控制器、通道，层层都记上了账。</p>
 <p>可分到手只是拿到了使用权，真正干活时还有个大问题：<strong>CPU 怎么把数据交给设备，又怎么把数据从设备取回来？</strong></p>
-<p>CPU 一秒钟能跑几十亿条指令，机械硬盘一次读写要几毫秒。这几毫秒里让 CPU 干等着，等于让大厨站在门口等外卖。这一篇就讲这四种”等法”，从最笨的等到最聪明的。</p>
+<p>CPU 一秒钟能跑几十亿条指令，机械硬盘一次读写要几毫秒。这几毫秒里让 CPU 干等着，等于让大厨站在门口等外卖。这一篇就讲这四种“等法”，从最笨的等到最聪明的。</p>
 <span id="more"></span>
 
 <h2 id="一、核心矛盾：一个快，一个慢"><a href="#一、核心矛盾：一个快，一个慢" class="headerlink" title="一、核心矛盾：一个快，一个慢"></a>一、核心矛盾：一个快，一个慢</h2><p>先把矛盾的量级摆出来：</p>
@@ -261,13 +266,13 @@
 <td>客人慢慢点菜</td>
 </tr>
 </tbody></table>
-<p>如果 CPU 亲自一个字节一个字节地从设备搬到内存，那么搬 1MB 数据，硬盘只需要几十毫秒，CPU 却要花掉远超这个的时间在”搬”上，还什么都干不了。</p>
+<p>如果 CPU 亲自一个字节一个字节地从设备搬到内存，那么搬 1MB 数据，硬盘只需要几十毫秒，CPU 却要花掉远超这个的时间在“搬”上，还什么都干不了。</p>
 <p>所以四种 I&#x2F;O 控制方式，本质上是在回答同一个问题：</p>
 <blockquote>
 <p><strong>传输数据这件事，CPU 到底要参与多深？</strong></p>
 </blockquote>
 <p>参与的深度从深到浅：全程陪着（程序查询）→ 每个字节陪一下（中断）→ 只在开始和结束露个面（DMA）→ 连开始都不用管那么细（通道）。</p>
-<h2 id="二、程序查询方式：死等"><a href="#二、程序查询方式：死等" class="headerlink" title="二、程序查询方式：死等"></a>二、程序查询方式：死等</h2><h3 id="2-1-怎么工作"><a href="#2-1-怎么工作" class="headerlink" title="2.1 怎么工作"></a>2.1 怎么工作</h3><p>设备上有一组寄存器，其中一个是<strong>状态寄存器</strong>，里面有一位叫”完成位”（或者”忙位”）。设备干完一件事，硬件会自动把这一位置 1。</p>
+<h2 id="二、程序查询方式：死等"><a href="#二、程序查询方式：死等" class="headerlink" title="二、程序查询方式：死等"></a>二、程序查询方式：死等</h2><h3 id="2-1-怎么工作"><a href="#2-1-怎么工作" class="headerlink" title="2.1 怎么工作"></a>2.1 怎么工作</h3><p>设备上有一组寄存器，其中一个是<strong>状态寄存器</strong>，里面有一位叫“完成位”（或者“忙位”）。设备干完一件事，硬件会自动把这一位置 1。</p>
 <p>程序查询方式就是：<strong>CPU 不停地去读这个状态寄存器，看那一位变了没有。</strong> 变了就读数据，没变就再读，如此循环。</p>
 <p>这个循环有个专门的名字：<strong>忙等待</strong>（busy waiting），也叫轮询（polling）。</p>
 <h3 id="2-2-流程图"><a href="#2-2-流程图" class="headerlink" title="2.2 流程图"></a>2.2 流程图</h3><pre><code class="mermaid">flowchart TD
@@ -318,15 +323,15 @@ for (i = 0; i &lt; len; i++) &#123;
 <td>设备越多，CPU 越忙，完全没法同时管多台设备</td>
 </tr>
 </tbody></table>
-<p>判断”多久查一次”本身也是个难题：查得太勤，纯浪费；查得太稀，设备早就准备好了你还不知道，反而变慢。</p>
+<p>判断“多久查一次”本身也是个难题：查得太勤，纯浪费；查得太稀，设备早就准备好了你还不知道，反而变慢。</p>
 <h3 id="2-5-它还没死"><a href="#2-5-它还没死" class="headerlink" title="2.5 它还没死"></a>2.5 它还没死</h3><p>别看它笨，程序查询至今还在用：</p>
 <ul>
 <li><strong>系统刚上电、中断还没配置好</strong>的时候，只能用轮询</li>
 <li><strong>等待时间极短的场合</strong>，比如读一个几乎立刻就能返回的板载寄存器，配中断的开销比轮询还大</li>
 <li><strong>极低成本的单片机</strong>，省掉中断控制器能省几毛钱</li>
 </ul>
-<p>这里有个通用的工程直觉：<strong>如果预计等待时间比”切换过去再切换回来”的开销还短，那就别切换，直接等。</strong></p>
-<h2 id="三、中断驱动方式：干完叫我"><a href="#三、中断驱动方式：干完叫我" class="headerlink" title="三、中断驱动方式：干完叫我"></a>三、中断驱动方式：干完叫我</h2><h3 id="3-1-换个思路"><a href="#3-1-换个思路" class="headerlink" title="3.1 换个思路"></a>3.1 换个思路</h3><p>既然干等很傻，那就约定一个信号：<strong>设备准备好了，主动”敲一下” CPU。</strong> 这个”敲一下”就是<strong>中断</strong>。</p>
+<p>这里有个通用的工程直觉：<strong>如果预计等待时间比“切换过去再切换回来”的开销还短，那就别切换，直接等。</strong></p>
+<h2 id="三、中断驱动方式：干完叫我"><a href="#三、中断驱动方式：干完叫我" class="headerlink" title="三、中断驱动方式：干完叫我"></a>三、中断驱动方式：干完叫我</h2><h3 id="3-1-换个思路"><a href="#3-1-换个思路" class="headerlink" title="3.1 换个思路"></a>3.1 换个思路</h3><p>既然干等很傻，那就约定一个信号：<strong>设备准备好了，主动“敲一下” CPU。</strong> 这个“敲一下”就是<strong>中断</strong>。</p>
 <p>CPU 发完启动命令就回去执行别的进程，完全不管这台设备。等设备把数据准备好了，硬件拉一根中断线，CPU 在两条指令之间检查到这个信号，就暂停当前工作，跳到中断处理程序去把数据取走，取完再回来接着干。</p>
 <h3 id="3-2-完整时序"><a href="#3-2-完整时序" class="headerlink" title="3.2 完整时序"></a>3.2 完整时序</h3><pre><code class="mermaid">sequenceDiagram
     participant CPU
@@ -414,8 +419,8 @@ for (i = 0; i &lt; len; i++) &#123;
 <td>不到 1 毫秒</td>
 </tr>
 </tbody></table>
-<p>结论很清楚：<strong>光是处理中断的开销，就是数据传输本身的好几倍。</strong> CPU 的时间几乎全花在”进门出门”上，真正搬数据的活没干多少。</p>
-<p>这就是中断方式的死穴：<strong>它减少了”等待”，但没有减少”干预次数”。</strong> 每传一个字节，CPU 还是得亲自跑一趟。</p>
+<p>结论很清楚：<strong>光是处理中断的开销，就是数据传输本身的好几倍。</strong> CPU 的时间几乎全花在“进门出门”上，真正搬数据的活没干多少。</p>
+<p>这就是中断方式的死穴：<strong>它减少了“等待”，但没有减少“干预次数”。</strong> 每传一个字节，CPU 还是得亲自跑一趟。</p>
 <h3 id="3-5-中断适合什么"><a href="#3-5-中断适合什么" class="headerlink" title="3.5 中断适合什么"></a>3.5 中断适合什么</h3><table>
 <thead>
 <tr>
@@ -437,7 +442,7 @@ for (i = 0; i &lt; len; i++) &#123;
 </tr>
 </tbody></table>
 <p>你敲一下键盘，产生一个中断，传一个字节，完全合理。让硬盘这么干就荒唐了。</p>
-<h2 id="四、DMA-方式：让硬件自己搬"><a href="#四、DMA-方式：让硬件自己搬" class="headerlink" title="四、DMA 方式：让硬件自己搬"></a>四、DMA 方式：让硬件自己搬</h2><h3 id="4-1-核心思路"><a href="#4-1-核心思路" class="headerlink" title="4.1 核心思路"></a>4.1 核心思路</h3><p>中断方式的问题是”每传一个字节 CPU 都要跑一趟”。那就再退一步：<strong>干脆别让 CPU 搬数据了，找个专门搬数据的小工。</strong></p>
+<h2 id="四、DMA-方式：让硬件自己搬"><a href="#四、DMA-方式：让硬件自己搬" class="headerlink" title="四、DMA 方式：让硬件自己搬"></a>四、DMA 方式：让硬件自己搬</h2><h3 id="4-1-核心思路"><a href="#4-1-核心思路" class="headerlink" title="4.1 核心思路"></a>4.1 核心思路</h3><p>中断方式的问题是“每传一个字节 CPU 都要跑一趟”。那就再退一步：<strong>干脆别让 CPU 搬数据了，找个专门搬数据的小工。</strong></p>
 <p>这个小工叫 <strong>DMA 控制器</strong>（DMAC，Direct Memory Access Controller）。它挂在内存总线上，能在设备和内存之间直接搬数据，全程不需要 CPU 插手。</p>
 <p>CPU 只需要做三件事：<strong>开头交代任务、中间什么都不管、结束收个尾。</strong></p>
 <h3 id="4-2-三个阶段"><a href="#4-2-三个阶段" class="headerlink" title="4.2 三个阶段"></a>4.2 三个阶段</h3><p><strong>第一阶段：预处理</strong></p>
@@ -466,7 +471,7 @@ for (i = 0; i &lt; len; i++) &#123;
 <td>传输方向（读还是写）、每次搬几个字节、是否循环</td>
 </tr>
 </tbody></table>
-<p>写完，CPU 说一句”开始”，然后就走人了。</p>
+<p>写完，CPU 说一句“开始”，然后就走人了。</p>
 <p><strong>第二阶段：数据传送</strong></p>
 <p>DMA 控制器接管总线，开始一个字节（或一个字）一个字节地搬：</p>
 <ol>
@@ -477,7 +482,7 @@ for (i = 0; i &lt; len; i++) &#123;
 </ol>
 <p>整个过程 CPU <strong>完全不参与</strong>。它继续跑自己的进程，根本不知道 DMA 在背后搬东西。</p>
 <p><strong>第三阶段：后处理</strong></p>
-<p>DC 减到 0，DMA 控制器发一个中断：”搬完了。” CPU 响应中断，做几件事：校验数据对不对、把这块内存标记为可用、唤醒等着这份数据的进程。</p>
+<p>DC 减到 0，DMA 控制器发一个中断：“搬完了。” CPU 响应中断，做几件事：校验数据对不对、把这块内存标记为可用、唤醒等着这份数据的进程。</p>
 <p><strong>4096 次中断变成 1 次中断，这就是 DMA 的威力。</strong></p>
 <h3 id="4-3-时序对比"><a href="#4-3-时序对比" class="headerlink" title="4.3 时序对比"></a>4.3 时序对比</h3><pre><code class="mermaid">sequenceDiagram
     participant CPU
@@ -497,7 +502,7 @@ for (i = 0; i &lt; len; i++) &#123;
     DMA-&gt;&gt;CPU: DC 归零，发中断
     CPU-&gt;&gt;CPU: 校验数据，唤醒进程
 </code></pre>
-<h3 id="4-4-和中断方式的本质区别"><a href="#4-4-和中断方式的本质区别" class="headerlink" title="4.4 和中断方式的本质区别"></a>4.4 和中断方式的本质区别</h3><p>很多人以为 DMA 只是”更快的中断”，其实两者差的是<strong>两件根本不同的事</strong>：</p>
+<h3 id="4-4-和中断方式的本质区别"><a href="#4-4-和中断方式的本质区别" class="headerlink" title="4.4 和中断方式的本质区别"></a>4.4 和中断方式的本质区别</h3><p>很多人以为 DMA 只是“更快的中断”，其实两者差的是<strong>两件根本不同的事</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -537,15 +542,15 @@ for (i = 0; i &lt; len; i++) &#123;
 <td>还要额外一个 DMA 控制器</td>
 </tr>
 </tbody></table>
-<p>最能说明问题的是那一行”数据经过哪”：<strong>中断方式的数据必须流经 CPU 的寄存器，DMA 方式的数据绕着 CPU 走。</strong> 所以 DMA 不只是省了指令，还省了两次总线传输。</p>
+<p>最能说明问题的是那一行“数据经过哪”：<strong>中断方式的数据必须流经 CPU 的寄存器，DMA 方式的数据绕着 CPU 走。</strong> 所以 DMA 不只是省了指令，还省了两次总线传输。</p>
 <h3 id="4-5-代价：抢总线"><a href="#4-5-代价：抢总线" class="headerlink" title="4.5 代价：抢总线"></a>4.5 代价：抢总线</h3><p>DMA 控制器搬数据要用内存总线，CPU 取指令、读写内存也要用内存总线。一条总线，两个人抢。</p>
-<p>解决办法叫<strong>周期挪用</strong>（cycle stealing）：DMA 每次只”偷”一个总线周期，偷完立刻还给 CPU。因为 DMA 只在有数据要搬时才抢，而且一次只抢一两个周期，CPU 感觉不到明显的变慢。</p>
+<p>解决办法叫<strong>周期挪用</strong>（cycle stealing）：DMA 每次只“偷”一个总线周期，偷完立刻还给 CPU。因为 DMA 只在有数据要搬时才抢，而且一次只抢一两个周期，CPU 感觉不到明显的变慢。</p>
 <p>但如果 DMA 占用的带宽太大（比如显卡满负荷刷屏），CPU 访问内存确实会变慢。这就是为什么高性能系统要给内存做多通道、提高总线带宽。</p>
 <h3 id="4-6-DMA-也不是终点"><a href="#4-6-DMA-也不是终点" class="headerlink" title="4.6 DMA 也不是终点"></a>4.6 DMA 也不是终点</h3><p>DMA 有个局限：<strong>一个 DMA 控制器通常只管一块或几块设备，而且一次只能处理一个传输任务。</strong> 如果系统里有几十台设备同时要传数据，CPU 还是得为每一台分别设置参数、分别响应中断。</p>
-<p>而且 DMA 控制器只会”搬”，不会”想”——它不能自己判断该搬哪块、搬完该干什么。要做更复杂的事，就得把”判断”也外包出去。</p>
-<h2 id="五、通道方式：请一个专职的-I-O-管家"><a href="#五、通道方式：请一个专职的-I-O-管家" class="headerlink" title="五、通道方式：请一个专职的 I&#x2F;O 管家"></a>五、通道方式：请一个专职的 I&#x2F;O 管家</h2><h3 id="5-1-思路再进一步"><a href="#5-1-思路再进一步" class="headerlink" title="5.1 思路再进一步"></a>5.1 思路再进一步</h3><p>既然 CPU 连”设置参数、逐个启动”都嫌烦，那就再雇一个人：<strong>通道</strong>（Channel），也叫 <strong>I&#x2F;O 处理机</strong>。</p>
+<p>而且 DMA 控制器只会“搬”，不会“想”——它不能自己判断该搬哪块、搬完该干什么。要做更复杂的事，就得把“判断”也外包出去。</p>
+<h2 id="五、通道方式：请一个专职的-I-O-管家"><a href="#五、通道方式：请一个专职的-I-O-管家" class="headerlink" title="五、通道方式：请一个专职的 I&#x2F;O 管家"></a>五、通道方式：请一个专职的 I&#x2F;O 管家</h2><h3 id="5-1-思路再进一步"><a href="#5-1-思路再进一步" class="headerlink" title="5.1 思路再进一步"></a>5.1 思路再进一步</h3><p>既然 CPU 连“设置参数、逐个启动”都嫌烦，那就再雇一个人：<strong>通道</strong>（Channel），也叫 <strong>I&#x2F;O 处理机</strong>。</p>
 <p>通道是一个<strong>简化版的处理器</strong>：它有自己的指令系统（叫通道指令），能执行一段存在内存里的<strong>通道程序</strong>，能同时控制好几台设备。</p>
-<p>CPU 只需要在内存里写好一段通道程序，然后跟通道说一句”照这个执行”，就可以彻底不管了。</p>
+<p>CPU 只需要在内存里写好一段通道程序，然后跟通道说一句“照这个执行”，就可以彻底不管了。</p>
 <h3 id="5-2-通道程序长什么样"><a href="#5-2-通道程序长什么样" class="headerlink" title="5.2 通道程序长什么样"></a>5.2 通道程序长什么样</h3><p>通道指令（也叫通道命令字 CCW）比 CPU 指令简单得多，一条大致包含：</p>
 <table>
 <thead>
@@ -601,7 +606,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <td>多块磁盘，兼顾速度和并行</td>
 </tr>
 </tbody></table>
-<p>名字不好记，抓住区别就行：**”字节多路”是按字节轮着来，”数组选择”是整块独占，”数组多路”是整块轮着来。**</p>
+<p>名字不好记，抓住区别就行：<strong>“字节多路”是按字节轮着来，“数组选择”是整块独占，“数组多路”是整块轮着来。</strong></p>
 <h3 id="5-4-通道和-DMA-差在哪"><a href="#5-4-通道和-DMA-差在哪" class="headerlink" title="5.4 通道和 DMA 差在哪"></a>5.4 通道和 DMA 差在哪</h3><table>
 <thead>
 <tr>
@@ -641,8 +646,8 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <td>大型机、高端服务器</td>
 </tr>
 </tbody></table>
-<p>一句话：<strong>DMA 是”你告诉它搬什么，它就搬什么”；通道是”你给它一个任务清单，它自己按清单干完”。</strong></p>
-<h3 id="5-5-个人电脑上没有”通道”"><a href="#5-5-个人电脑上没有”通道”" class="headerlink" title="5.5 个人电脑上没有”通道”"></a>5.5 个人电脑上没有”通道”</h3><p>严格意义上的通道是大型机的产物，PC 上几乎见不到。但<strong>同样的思想以别的名字存在着</strong>：</p>
+<p>一句话：<strong>DMA 是“你告诉它搬什么，它就搬什么”；通道是“你给它一个任务清单，它自己按清单干完”。</strong></p>
+<h3 id="5-5-个人电脑上没有“通道”"><a href="#5-5-个人电脑上没有“通道”" class="headerlink" title="5.5 个人电脑上没有“通道”"></a>5.5 个人电脑上没有“通道”</h3><p>严格意义上的通道是大型机的产物，PC 上几乎见不到。但<strong>同样的思想以别的名字存在着</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -652,7 +657,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 </thead>
 <tbody><tr>
 <td>NVMe 固态硬盘</td>
-<td>主机在内存里排一圈”提交队列”，硬盘自己取命令、自己执行、写”完成队列”</td>
+<td>主机在内存里排一圈“提交队列”，硬盘自己取命令、自己执行、写“完成队列”</td>
 </tr>
 <tr>
 <td>显卡的命令队列</td>
@@ -663,7 +668,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <td>每个 CPU 核一个队列，硬件自己分发</td>
 </tr>
 </tbody></table>
-<p>它们都不是”通道”，但都在做同一件事：<strong>把一串任务交给硬件，让硬件自己去跑，CPU 只在最后处理结果。</strong></p>
+<p>它们都不是“通道”，但都在做同一件事：<strong>把一串任务交给硬件，让硬件自己去跑，CPU 只在最后处理结果。</strong></p>
 <h2 id="六、四种方式放一起比"><a href="#六、四种方式放一起比" class="headerlink" title="六、四种方式放一起比"></a>六、四种方式放一起比</h2><h3 id="6-1-一张总表"><a href="#6-1-一张总表" class="headerlink" title="6.1 一张总表"></a>6.1 一张总表</h3><table>
 <thead>
 <tr>
@@ -731,7 +736,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <td>你看着办</td>
 </tr>
 </tbody></table>
-<h3 id="6-2-演进的主线"><a href="#6-2-演进的主线" class="headerlink" title="6.2 演进的主线"></a>6.2 演进的主线</h3><p>看这张表，能看出一条清晰的主线：<strong>CPU 一步步从”干活的人”变成”下命令的人”。</strong></p>
+<h3 id="6-2-演进的主线"><a href="#6-2-演进的主线" class="headerlink" title="6.2 演进的主线"></a>6.2 演进的主线</h3><p>看这张表，能看出一条清晰的主线：<strong>CPU 一步步从“干活的人”变成“下命令的人”。</strong></p>
 <table>
 <thead>
 <tr>
@@ -761,7 +766,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <td>给搬家公司一张清单，他们全包了</td>
 </tr>
 </tbody></table>
-<p>每一次进步，都是<strong>把”重复劳动”外包给硬件</strong>，让 CPU 回去干它擅长的事——算数。</p>
+<p>每一次进步，都是<strong>把“重复劳动”外包给硬件</strong>，让 CPU 回去干它擅长的事——算数。</p>
 <h3 id="6-3-现实中是混着用的"><a href="#6-3-现实中是混着用的" class="headerlink" title="6.3 现实中是混着用的"></a>6.3 现实中是混着用的</h3><p>现实系统不会只用一种方式，而是按设备特点挑：</p>
 <table>
 <thead>
@@ -788,7 +793,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 </tr>
 </tbody></table>
 <p>最后一条值得单独说。高性能网卡用的是 <strong>NAPI</strong> 机制：第一个包来了发中断，驱动收到中断后<strong>主动关掉中断，改成轮询</strong>，一次把队列里攒下的几十个包全取走，等队列空了再打开中断。</p>
-<p>这叫”<strong>中断打头，轮询收尾</strong>“。它同时避开了两个坑：一直中断，开销爆炸；一直轮询，CPU 空转。<strong>最好的方案往往是把两种极端方案的优点拼起来。</strong></p>
+<p>这叫“<strong>中断打头，轮询收尾</strong>”。它同时避开了两个坑：一直中断，开销爆炸；一直轮询，CPU 空转。<strong>最好的方案往往是把两种极端方案的优点拼起来。</strong></p>
 <h2 id="七、Android-和-Linux-里到处是-DMA"><a href="#七、Android-和-Linux-里到处是-DMA" class="headerlink" title="七、Android 和 Linux 里到处是 DMA"></a>七、Android 和 Linux 里到处是 DMA</h2><p>手机上每个高速设备后面都站着一个 DMA 引擎。</p>
 <table>
 <thead>
@@ -822,7 +827,7 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <p><strong>看一眼中断次数。</strong> 在 Linux 上执行 <code>cat /proc/interrupts</code>，会看到每个 CPU 核上各种中断的计数。刷一会儿网页再看，网卡那一行的数字涨了几万——但你的网卡收发的字节数远不止这个量，<strong>因为一次中断对应一整个 DMA 块，不是一字节一次。</strong></p>
 <p><strong>为什么相机会发烫。</strong> 录 4K 视频时，传感器每秒产出几百 MB 数据，全靠 DMA 连续搬运，ISP 满负荷工作，DMA 长时间占着内存总线，内存和 SoC 的功耗一起上去。这也是为什么录像时手机比看视频时热得多。</p>
 <p><strong>为什么老式 PIO 硬盘那么卡。</strong> 早期 IDE 硬盘用 <strong>PIO 模式</strong>（Programmed I&#x2F;O，就是程序查询&#x2F;中断那一套），CPU 亲自搬数据。那时候拷个大文件，整台电脑都会卡住——因为 CPU 全在搬数据，没空干别的。后来全面转向 DMA，这个问题才消失。<strong>历史已经替我们做过一次对比实验。</strong></p>
-<p><strong>Android 的 Camera HAL 为什么按”帧”回调。</strong> Camera HAL 给上层的接口是 <code>process_capture_result</code>，一帧调一次。这不是随便定的，底层就是一帧传完 DMA 才发一次中断，<strong>接口的粒度天然跟着硬件的粒度走</strong>。</p>
+<p><strong>Android 的 Camera HAL 为什么按“帧”回调。</strong> Camera HAL 给上层的接口是 <code>process_capture_result</code>，一帧调一次。这不是随便定的，底层就是一帧传完 DMA 才发一次中断，<strong>接口的粒度天然跟着硬件的粒度走</strong>。</p>
 <h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
 <li>四种方式回答同一个问题：<strong>传输数据时 CPU 参与多深</strong></li>
 <li><strong>程序查询</strong>：CPU 循环读状态寄存器，全程忙等，最简单也最浪费</li>
@@ -830,8 +835,8 @@ CCW3: 读 磁盘0 的第 102 号柱面 → 内存 0x3000，传 4096 字节，本
 <li><strong>DMA</strong>：DMA 控制器直接搬数据，CPU 只在开头设参数、结尾收中断，<strong>4096 次中断变 1 次</strong></li>
 <li>DMA 与中断的本质区别有两条：<strong>谁搬数据</strong>（CPU 还是 DMA 控制器）、<strong>数据经不经过 CPU</strong></li>
 <li><strong>通道</strong>是简化版 I&#x2F;O 处理器，能执行通道程序、同时管多台设备，是大型机的方案，思想活在 NVMe 队列和 GPU 命令队列里</li>
-<li>演进主线：<strong>CPU 从”干活的人”变成”下命令的人”</strong></li>
-<li>现实系统混着用，**NAPI 的”中断打头、轮询收尾”**是最好的例子</li>
+<li>演进主线：<strong>CPU 从“干活的人”变成“下命令的人”</strong></li>
+<li>现实系统混着用，<strong>NAPI 的“中断打头、轮询收尾”</strong>是最好的例子</li>
 </ol>
 <p>设备能自己搬数据了，可还有个老问题没解决：CPU 送数据的速度和设备收数据的速度差太多，中间总得有个地方存一下。这就是下一篇要讲的缓冲技术，顺便看看磁盘上那一堆等待的读写请求该怎么排队。</p>
 <p>下一篇：<a href="/2026/12/18/%E7%BC%93%E5%86%B2%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A3%81%E7%9B%98%E9%A9%B1%E5%8A%A8%E8%B0%83%E5%BA%A6/" title="缓冲技术与磁盘驱动调度">缓冲技术与磁盘驱动调度</a></p>

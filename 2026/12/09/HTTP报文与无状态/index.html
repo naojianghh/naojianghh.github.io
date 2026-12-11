@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -220,7 +225,7 @@
         <p>HTTP 有一个非常鲜明的设计：<strong>无状态</strong>。</p>
 <p>服务器处理完一个请求，就把你忘得一干二净。下一个请求来了，它完全不认识你。</p>
 <p>听起来很糟糕——那登录状态怎么保持？购物车怎么记住？</p>
-<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被”逼”出来的。</p>
+<p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被“逼”出来的。</p>
 <span id="more"></span>
 
 <h2 id="一、HTTP-报文的结构"><a href="#一、HTTP-报文的结构" class="headerlink" title="一、HTTP 报文的结构"></a>一、HTTP 报文的结构</h2><p>HTTP 是纯文本协议（HTTP&#x2F;2 之前），格式非常规整。</p>
@@ -334,7 +339,7 @@ Content-Length: 42
 <td>重试会转两次</td>
 </tr>
 <tr>
-<td>设置昵称为”张三”（PUT）</td>
+<td>设置昵称为“张三”（PUT）</td>
 <td>幂等</td>
 <td>重试结果一样</td>
 </tr>
@@ -345,7 +350,7 @@ Content-Length: 42
 </tr>
 </tbody></table>
 <p><strong>这直接决定了网络超时后能不能自动重试。</strong> 不幂等的接口重试必须做去重（比如用请求 ID）。</p>
-<h3 id="2-3-GET-和-POST-的真实区别"><a href="#2-3-GET-和-POST-的真实区别" class="headerlink" title="2.3 GET 和 POST 的真实区别"></a>2.3 GET 和 POST 的真实区别</h3><p>网上流传的”GET 有长度限制””POST 更安全”其实都不准确。</p>
+<h3 id="2-3-GET-和-POST-的真实区别"><a href="#2-3-GET-和-POST-的真实区别" class="headerlink" title="2.3 GET 和 POST 的真实区别"></a>2.3 GET 和 POST 的真实区别</h3><p>网上流传的“GET 有长度限制”“POST 更安全”其实都不准确。</p>
 <table>
 <thead>
 <tr>
@@ -428,7 +433,7 @@ Content-Length: 42
 </tr>
 <tr>
 <td>401 vs 403</td>
-<td>401 是”你没登录”，403 是”你登录了但没权限”</td>
+<td>401 是“你没登录”，403 是“你登录了但没权限”</td>
 </tr>
 <tr>
 <td>502 vs 504</td>
@@ -440,7 +445,7 @@ Content-Length: 42
 </tr>
 </tbody></table>
 <p><strong>304 特别值得注意</strong>：它没有 body，靠协商缓存省流量。这是 HTTP 缓存机制的核心（后面 CDN 那篇会讲）。</p>
-<h2 id="四、无状态：HTTP-最核心的设计"><a href="#四、无状态：HTTP-最核心的设计" class="headerlink" title="四、无状态：HTTP 最核心的设计"></a>四、无状态：HTTP 最核心的设计</h2><h3 id="4-1-什么是无状态"><a href="#4-1-什么是无状态" class="headerlink" title="4.1 什么是无状态"></a>4.1 什么是无状态</h3><p><strong>服务器不保存任何关于客户端的历史信息。</strong> 每个请求都是独立的，服务器不需要知道”这个请求是谁发的、之前发过什么”。</p>
+<h2 id="四、无状态：HTTP-最核心的设计"><a href="#四、无状态：HTTP-最核心的设计" class="headerlink" title="四、无状态：HTTP 最核心的设计"></a>四、无状态：HTTP 最核心的设计</h2><h3 id="4-1-什么是无状态"><a href="#4-1-什么是无状态" class="headerlink" title="4.1 什么是无状态"></a>4.1 什么是无状态</h3><p><strong>服务器不保存任何关于客户端的历史信息。</strong> 每个请求都是独立的，服务器不需要知道“这个请求是谁发的、之前发过什么”。</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;请求1：登录&quot;] --&gt; S[&quot;服务器&quot;]
     S --&gt; B[&quot;响应：登录成功&quot;]
@@ -472,7 +477,7 @@ Content-Length: 42
 </tr>
 </tbody></table>
 <p><strong>这是 HTTP 能支撑起今天这种规模的根本原因之一。</strong> 如果每个请求都要绑定到某台服务器的内存状态，水平扩展会变得极其困难。</p>
-<h3 id="4-3-但业务需要状态"><a href="#4-3-但业务需要状态" class="headerlink" title="4.3 但业务需要状态"></a>4.3 但业务需要状态</h3><p>问题来了：用户登录后，下一个请求服务器怎么知道”这是我”？</p>
+<h3 id="4-3-但业务需要状态"><a href="#4-3-但业务需要状态" class="headerlink" title="4.3 但业务需要状态"></a>4.3 但业务需要状态</h3><p>问题来了：用户登录后，下一个请求服务器怎么知道“这是我”？</p>
 <p><strong>HTTP 本身不解决这个问题，解决方案是在协议之上加一层。</strong></p>
 <h2 id="五、Cookie：让浏览器帮忙带信息"><a href="#五、Cookie：让浏览器帮忙带信息" class="headerlink" title="五、Cookie：让浏览器帮忙带信息"></a>五、Cookie：让浏览器帮忙带信息</h2><p>Cookie 的思路很直接：<strong>服务器让浏览器存一小段数据，之后每次请求自动带上。</strong></p>
 <h3 id="5-1-流程"><a href="#5-1-流程" class="headerlink" title="5.1 流程"></a>5.1 流程</h3><pre><code class="mermaid">sequenceDiagram
@@ -518,7 +523,7 @@ Content-Length: 42
 </tr>
 </tbody></table>
 <p><strong>这几个属性是安全的关键</strong>，尤其是 <code>HttpOnly</code> 和 <code>SameSite</code>，能挡掉大部分常见攻击。</p>
-<h2 id="六、Session：状态存在服务端"><a href="#六、Session：状态存在服务端" class="headerlink" title="六、Session：状态存在服务端"></a>六、Session：状态存在服务端</h2><p>Cookie 只是”带个编号”，真正的状态存在服务端。</p>
+<h2 id="六、Session：状态存在服务端"><a href="#六、Session：状态存在服务端" class="headerlink" title="六、Session：状态存在服务端"></a>六、Session：状态存在服务端</h2><p>Cookie 只是“带个编号”，真正的状态存在服务端。</p>
 <pre><code>session_id=abc123  →  服务器内存里 &#123; userId: 1001, 登录时间: ... &#125;
 </code></pre>
 <table>
@@ -550,7 +555,7 @@ Content-Length: 42
 <td><strong>差，需共享存储</strong></td>
 </tr>
 </tbody></table>
-<h3 id="6-1-Session-的扩展性问题"><a href="#6-1-Session-的扩展性问题" class="headerlink" title="6.1 Session 的扩展性问题"></a>6.1 Session 的扩展性问题</h3><p>如果服务端有 10 台机器，用户在 A 机器登录，下一个请求被负载均衡分到 B 机器，B 上没有这个 session——<strong>用户就”掉线”了</strong>。</p>
+<h3 id="6-1-Session-的扩展性问题"><a href="#6-1-Session-的扩展性问题" class="headerlink" title="6.1 Session 的扩展性问题"></a>6.1 Session 的扩展性问题</h3><p>如果服务端有 10 台机器，用户在 A 机器登录，下一个请求被负载均衡分到 B 机器，B 上没有这个 session——<strong>用户就“掉线”了</strong>。</p>
 <p>解决办法：</p>
 <table>
 <thead>
@@ -609,7 +614,7 @@ Content-Length: 42
 <li>Cookie 存标识、Session 存状态、JWT 把状态交给客户端</li>
 <li>状态码要分清 301&#x2F;302、401&#x2F;403、502&#x2F;504</li>
 </ul>
-<p>下一篇讲 HTTP&#x2F;1.1 的性能问题：<strong>为什么浏览器对同一个域名只开 6 个连接？</strong> 以及”队头阻塞”到底是什么。</p>
+<p>下一篇讲 HTTP&#x2F;1.1 的性能问题：<strong>为什么浏览器对同一个域名只开 6 个连接？</strong> 以及“队头阻塞”到底是什么。</p>
 
     </div>
     

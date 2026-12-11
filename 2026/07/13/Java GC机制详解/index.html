@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -226,7 +231,7 @@
 <li><strong>忘记释放</strong>：内存泄漏，程序越跑越慢，最终 OOM</li>
 <li><strong>提前释放</strong>：别的代码还在用这块内存，被你 free 了——野指针，程序崩溃</li>
 </ul>
-<p>GC 的目标就是自动识别”没人用的对象”并回收，让开发者从内存管理中解放出来。</p>
+<p>GC 的目标就是自动识别“没人用的对象”并回收，让开发者从内存管理中解放出来。</p>
 <h1 id="二、怎么判断对象死了"><a href="#二、怎么判断对象死了" class="headerlink" title="二、怎么判断对象死了"></a>二、怎么判断对象死了</h1><h2 id="引用计数法"><a href="#引用计数法" class="headerlink" title="引用计数法"></a>引用计数法</h2><p>每个对象维护一个计数器，被引用一次 +1，引用失效 -1。计数器归零就回收。</p>
 <pre><code class="java">A a = new A();  // 引用计数 = 1
 B b = a;        // 引用计数 = 2
@@ -260,7 +265,7 @@ b = null;    // b 引用计数 = 1，不是 0，漏了
   对象D ← 对象E（互相指着，但 GC Roots 到不了 → 死）
 </code></pre>
 <p>循环引用 A 和 B 互相指着没用——如果从 GC Roots 走不到它们，照样回收。</p>
-<h2 id="2-1-四大引用类型"><a href="#2-1-四大引用类型" class="headerlink" title="2.1 四大引用类型"></a>2.1 四大引用类型</h2><p>并非所有引用都一视同仁。Java 提供四种引用类型，给 GC 精细化控制”哪些对象可以更早被回收”的能力。强度从高到低：</p>
+<h2 id="2-1-四大引用类型"><a href="#2-1-四大引用类型" class="headerlink" title="2.1 四大引用类型"></a>2.1 四大引用类型</h2><p>并非所有引用都一视同仁。Java 提供四种引用类型，给 GC 精细化控制“哪些对象可以更早被回收”的能力。强度从高到低：</p>
 <h3 id="强引用（Strong-Reference）"><a href="#强引用（Strong-Reference）" class="headerlink" title="强引用（Strong Reference）"></a>强引用（Strong Reference）</h3><p>最常见的引用。只要强引用还在，GC 永远不会回收这个对象。</p>
 <pre><code class="java">Object obj = new Object();  // 强引用
 obj = null;                 // 强引用消失，对象变为可回收
@@ -269,14 +274,14 @@ obj = null;                 // 强引用消失，对象变为可回收
 <pre><code class="java">SoftReference&lt;byte[]&gt; cache = new SoftReference&lt;&gt;(new byte[10 * 1024 * 1024]);
 byte[] data = cache.get();  // 内存充足时拿到数据，紧张时返回 null
 </code></pre>
-<p>注意：软引用对象被回收的时机是”即将 OOM 之前”，不是每次 GC 都回收。所以适合存放”丢了可惜但可以重新加载”的数据，比如图片缓存、数据库查询结果缓存。</p>
+<p>注意：软引用对象被回收的时机是“即将 OOM 之前”，不是每次 GC 都回收。所以适合存放“丢了可惜但可以重新加载”的数据，比如图片缓存、数据库查询结果缓存。</p>
 <h3 id="弱引用（Weak-Reference）"><a href="#弱引用（Weak-Reference）" class="headerlink" title="弱引用（Weak Reference）"></a>弱引用（Weak Reference）</h3><p>弱引用关联的对象，<strong>下一次 GC 时必定被回收</strong>，不管内存是否充足。</p>
 <pre><code class="java">WeakReference&lt;Object&gt; ref = new WeakReference&lt;&gt;(new Object());
 System.gc();
 Object obj = ref.get();  // null，已经没了
 </code></pre>
 <p>典型应用是 ThreadLocal 的内部结构。ThreadLocalMap 的 Entry 继承自 WeakReference，key 是弱引用，避免了线程池场景下的内存泄漏。</p>
-<h3 id="虚引用（Phantom-Reference）"><a href="#虚引用（Phantom-Reference）" class="headerlink" title="虚引用（Phantom Reference）"></a>虚引用（Phantom Reference）</h3><p>最弱的引用。<code>get()</code> 永远返回 null，它的唯一作用是在对象被 GC 回收时，收到一个<strong>通知</strong>——告诉你”这个对象没了”。</p>
+<h3 id="虚引用（Phantom-Reference）"><a href="#虚引用（Phantom-Reference）" class="headerlink" title="虚引用（Phantom Reference）"></a>虚引用（Phantom Reference）</h3><p>最弱的引用。<code>get()</code> 永远返回 null，它的唯一作用是在对象被 GC 回收时，收到一个<strong>通知</strong>——告诉你“这个对象没了”。</p>
 <pre><code class="java">ReferenceQueue&lt;Object&gt; queue = new ReferenceQueue&lt;&gt;();
 PhantomReference&lt;Object&gt; ref = new PhantomReference&lt;&gt;(new Object(), queue);
 // ref.get() 永远返回 null
@@ -312,7 +317,7 @@ PhantomReference&lt;Object&gt; ref = new PhantomReference&lt;&gt;(new Object(), 
 <td>管理堆外内存</td>
 </tr>
 </tbody></table>
-<p>四种引用本质上是给 GC 提供了四个不同的”关系深浅”级别。普通对象是铁关系不回收，软引用是弹性关系内存紧张可以让位，弱引用是一次性的用完就清，虚引用是断了关系但希望被通知一声。</p>
+<p>四种引用本质上是给 GC 提供了四个不同的“关系深浅”级别。普通对象是铁关系不回收，软引用是弹性关系内存紧张可以让位，弱引用是一次性的用完就清，虚引用是断了关系但希望被通知一声。</p>
 <h1 id="三、垃圾回收算法"><a href="#三、垃圾回收算法" class="headerlink" title="三、垃圾回收算法"></a>三、垃圾回收算法</h1><h2 id="3-1-标记-清除"><a href="#3-1-标记-清除" class="headerlink" title="3.1 标记-清除"></a>3.1 标记-清除</h2><p>分两步：先标记所有活的对象，再把没标记的都清了。</p>
 <p>优点：简单。缺点：产生大量内存碎片。你申请 4KB 连续空间时，总空闲明明够 4KB，但全是零散碎片，塞不下。</p>
 <h2 id="3-2-标记-复制"><a href="#3-2-标记-复制" class="headerlink" title="3.2 标记-复制"></a>3.2 标记-复制</h2><p>把内存分成两半，每次只用一半。GC 时把活的复制到另一半，然后整个清掉当前这一半。</p>
@@ -397,7 +402,7 @@ PhantomReference&lt;Object&gt; ref = new PhantomReference&lt;&gt;(new Object(), 
 <li>并发清除（无 STW）：清除垃圾</li>
 </ol>
 <p>问题：老年代碎片化，若干次 GC 后用 Serial Old 做一次标记-整理兜底，那次 STW 很长。</p>
-<h2 id="G1：Java-9-后的默认"><a href="#G1：Java-9-后的默认" class="headerlink" title="G1：Java 9 后的默认"></a>G1：Java 9 后的默认</h2><p>G1 不按新生代&#x2F;老年代分块，而是把堆切成一堆大小相等的 <strong>Region</strong>。每次 GC 只选”垃圾最多的 Region”回收，控制停顿时间。</p>
+<h2 id="G1：Java-9-后的默认"><a href="#G1：Java-9-后的默认" class="headerlink" title="G1：Java 9 后的默认"></a>G1：Java 9 后的默认</h2><p>G1 不按新生代&#x2F;老年代分块，而是把堆切成一堆大小相等的 <strong>Region</strong>。每次 GC 只选“垃圾最多的 Region”回收，控制停顿时间。</p>
 <p>不再区分物理上的新生代和老年代——一个 Region 这次是 Eden，下次可以是 Old。这种灵活性让 G1 能精确控制每次 GC 的时间。</p>
 <h1 id="七、什么时候触发-GC"><a href="#七、什么时候触发-GC" class="headerlink" title="七、什么时候触发 GC"></a>七、什么时候触发 GC</h1><p><strong>Minor GC（新生代 GC）</strong>：Eden 区满了就触发。频繁但极快，通常几十毫秒。</p>
 <p><strong>Full GC（老年代 GC）</strong>：以下情况触发：</p>

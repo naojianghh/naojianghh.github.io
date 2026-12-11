@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -365,7 +370,7 @@ public void blockMethod() &#123;
 <blockquote>
 <p><strong>“阻塞”到底阻塞了什么？</strong> 阻塞的是<strong>线程本身</strong>。操作系统把该线程从 CPU 调度队列中移除，线程不再消耗任何 CPU 时间片，进入休眠状态。线程卡在获取锁的那一行，<strong>后续所有代码都不会执行</strong>，直到被唤醒并重新抢到锁后，才从卡住的地方继续往下走。这和自旋完全不同——自旋的线程仍然占着 CPU 在空转（while 循环），而阻塞的线程<strong>完全不占用 CPU</strong>，代价是阻塞和唤醒涉及内核态切换，有一定开销。<br>4. Owner 执行完毕释放锁后，从 EntryList 中唤醒线程重新竞争</p>
 </blockquote>
-<p><strong>唤醒策略是非公平的</strong>：被唤醒的线程不会直接拿到锁，而是要和 EntryList 中其他等待线程、甚至新来的线程一起重新竞争。这意味着新线程有可能”插队”先抢到锁（因为 <code>synchronized</code> 默认非公平）。</p>
+<p><strong>唤醒策略是非公平的</strong>：被唤醒的线程不会直接拿到锁，而是要和 EntryList 中其他等待线程、甚至新来的线程一起重新竞争。这意味着新线程有可能“插队”先抢到锁（因为 <code>synchronized</code> 默认非公平）。</p>
 <p>如果线程在临界区内调用了 <code>wait()</code>，它会被移入 <strong>WaitSet</strong> 释放锁；等别的线程调用 <code>notify()</code> 后，它从 WaitSet 移回 EntryList 重新排队竞争——同样不保证立刻获取锁。</p>
 <h2 id="2-3-锁升级机制（JDK-1-6-优化）"><a href="#2-3-锁升级机制（JDK-1-6-优化）" class="headerlink" title="2.3 锁升级机制（JDK 1.6 优化）"></a>2.3 锁升级机制（JDK 1.6 优化）</h2><p>JDK 1.6 之前，<code>synchronized</code> 直接使用重量级锁，每次加锁都要切入内核态，性能极差。1.6 引入了<strong>偏向锁、轻量级锁</strong>逐步升级的策略，中间阶段用 CAS 自旋来避免阻塞：</p>
 <pre><code>无锁 → 偏向锁 → 轻量级锁（CAS 自旋）→ 重量级锁（OS 互斥量）
@@ -460,7 +465,7 @@ try &#123;
 <td>略优，实际开发可忽略</td>
 </tr>
 </tbody></table>
-<h3 id="AQS-是什么"><a href="#AQS-是什么" class="headerlink" title="AQS 是什么"></a>AQS 是什么</h3><p>上表中 <code>ReentrantLock</code> 的实现写的是”基于 AQS”，AQS 全称 <code>AbstractQueuedSynchronizer</code>，中文叫<strong>抽象队列同步器</strong>。可以把它理解成一幅锁的<strong>骨架</strong>——它帮你处理了排队、阻塞、唤醒这些最麻烦的事，你只需要重写几个方法告诉它”什么情况下算抢到锁、什么情况下算释放锁”就行。</p>
+<h3 id="AQS-是什么"><a href="#AQS-是什么" class="headerlink" title="AQS 是什么"></a>AQS 是什么</h3><p>上表中 <code>ReentrantLock</code> 的实现写的是“基于 AQS”，AQS 全称 <code>AbstractQueuedSynchronizer</code>，中文叫<strong>抽象队列同步器</strong>。可以把它理解成一幅锁的<strong>骨架</strong>——它帮你处理了排队、阻塞、唤醒这些最麻烦的事，你只需要重写几个方法告诉它“什么情况下算抢到锁、什么情况下算释放锁”就行。</p>
 <p>AQS 内部只维护三样东西：</p>
 <table>
 <thead>
@@ -570,7 +575,7 @@ if (ready) &#123;
 <pre><code class="java">volatile int count = 0;
 count++;  // 分三步：读 → +1 → 写，不是原子操作，多线程会出事
 </code></pre>
-<p><code>volatile</code> 只适合”一写多读”的简单场景（如开关标志位），复杂操作必须用 <code>synchronized</code> 或 <code>AtomicInteger</code>。</p>
+<p><code>volatile</code> 只适合“一写多读”的简单场景（如开关标志位），复杂操作必须用 <code>synchronized</code> 或 <code>AtomicInteger</code>。</p>
 <h2 id="3-2-CAS-原理"><a href="#3-2-CAS-原理" class="headerlink" title="3.2 CAS 原理"></a>3.2 CAS 原理</h2><p>CAS（Compare And Swap）是无锁算法的核心，CPU 级别的原子指令。它不加锁，先操作，提交时再检查冲突。</p>
 <pre><code>CAS(V, E, N):
   if V == E:

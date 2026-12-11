@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -280,7 +285,7 @@
 <li><strong>中断</strong>：最早的触发点。触摸屏控制器发出硬件中断，内核 input 驱动接收后写入设备节点</li>
 <li><strong>InputReader</strong>：IMS 里的 native 线程，负责读原始事件，加工成 <code>MotionEvent</code></li>
 <li><strong>InputDispatcher</strong>：IMS 里的 native 线程，决定事件投给哪个窗口</li>
-<li><strong>WMS</strong>：不是事件的”搬运工”，它在 <code>addWindow</code> 时<strong>注册</strong>窗口信息和 <code>InputChannel</code>，<code>InputDispatcher</code> 靠这些信息找目标</li>
+<li><strong>WMS</strong>：不是事件的“搬运工”，它在 <code>addWindow</code> 时<strong>注册</strong>窗口信息和 <code>InputChannel</code>，<code>InputDispatcher</code> 靠这些信息找目标</li>
 <li><strong>InputChannel</strong>：一对 Unix domain socket，事件靠它跨进程从 IMS 送到应用</li>
 </ul>
 <p>所以严格说：<strong>AMS 不参与，但 IMS 和 WMS 都参与，而且真正的起点是硬件中断。</strong></p>
@@ -289,8 +294,8 @@
 <li>第一次：作为窗口事件的入口，把事件转给 Activity</li>
 <li>第二次：Activity 转给 PhoneWindow 后，PhoneWindow 又转回 DecorView 的父类实现（<code>FrameLayout</code>），这时才真正开始 View 树分发</li>
 </ul>
-<p>所以 Activity 和 PhoneWindow 不是”分发起点”，而是 DecorView 主动回调出去、再绕回来的一段路。另外，<code>Activity.onTouchEvent()</code> 是<strong>最后一层兜底</strong>——只有整个 View 树都没人消费时才会调到它。</p>
-<p>面试时能说出”绕一圈”这个细节，比只说”从 ViewGroup 开始”更有竞争力。</p>
+<p>所以 Activity 和 PhoneWindow 不是“分发起点”，而是 DecorView 主动回调出去、再绕回来的一段路。另外，<code>Activity.onTouchEvent()</code> 是<strong>最后一层兜底</strong>——只有整个 View 树都没人消费时才会调到它。</p>
+<p>面试时能说出“绕一圈”这个细节，比只说“从 ViewGroup 开始”更有竞争力。</p>
 <h2 id="二、分发的三个方法各管什么"><a href="#二、分发的三个方法各管什么" class="headerlink" title="二、分发的三个方法各管什么"></a>二、分发的三个方法各管什么</h2><p>事件传递路上有三个关键方法，它们的职责完全不同：</p>
 <table>
 <thead>
@@ -326,10 +331,10 @@
 <p>两个容易忽略的细节：</p>
 <ol>
 <li><strong><code>onInterceptTouchEvent</code> 只有 ViewGroup 有</strong>，普通 View（Button、TextView）根本没有这个方法。</li>
-<li><strong>普通 View 不消费事件会向上回传</strong>：子 View 的 <code>onTouchEvent</code> 返回 false，父 View 的 <code>onTouchEvent</code> 就会被调用——这就是”递归 + 逐层回溯”。</li>
+<li><strong>普通 View 不消费事件会向上回传</strong>：子 View 的 <code>onTouchEvent</code> 返回 false，父 View 的 <code>onTouchEvent</code> 就会被调用——这就是“递归 + 逐层回溯”。</li>
 </ol>
-<h2 id="三、DOWN-事件决定事件序列归属"><a href="#三、DOWN-事件决定事件序列归属" class="headerlink" title="三、DOWN 事件决定事件序列归属"></a>三、DOWN 事件决定事件序列归属</h2><h3 id="为什么-DOWN-是”风向标”？"><a href="#为什么-DOWN-是”风向标”？" class="headerlink" title="为什么 DOWN 是”风向标”？"></a>为什么 DOWN 是”风向标”？</h3><p>因为<strong>归属只在 DOWN 时确定一次</strong>。整个事件序列必须由同一个 View 处理到底，不允许中途换人。所以 DOWN 就是签约仪式——它决定接下来所有 MOVE&#x2F;UP 归谁。</p>
-<h3 id="归属逻辑与-mFirstTouchTarget"><a href="#归属逻辑与-mFirstTouchTarget" class="headerlink" title="归属逻辑与 mFirstTouchTarget"></a>归属逻辑与 mFirstTouchTarget</h3><p><code>mFirstTouchTarget</code> 是 ViewGroup 内部的一个引用，记录”当前事件序列归谁”。它的取值直接决定后续事件走向，对应源码分支（简化）：</p>
+<h2 id="三、DOWN-事件决定事件序列归属"><a href="#三、DOWN-事件决定事件序列归属" class="headerlink" title="三、DOWN 事件决定事件序列归属"></a>三、DOWN 事件决定事件序列归属</h2><h3 id="为什么-DOWN-是“风向标”？"><a href="#为什么-DOWN-是“风向标”？" class="headerlink" title="为什么 DOWN 是“风向标”？"></a>为什么 DOWN 是“风向标”？</h3><p>因为<strong>归属只在 DOWN 时确定一次</strong>。整个事件序列必须由同一个 View 处理到底，不允许中途换人。所以 DOWN 就是签约仪式——它决定接下来所有 MOVE&#x2F;UP 归谁。</p>
+<h3 id="归属逻辑与-mFirstTouchTarget"><a href="#归属逻辑与-mFirstTouchTarget" class="headerlink" title="归属逻辑与 mFirstTouchTarget"></a>归属逻辑与 mFirstTouchTarget</h3><p><code>mFirstTouchTarget</code> 是 ViewGroup 内部的一个引用，记录“当前事件序列归谁”。它的取值直接决定后续事件走向，对应源码分支（简化）：</p>
 <pre><code class="java">// ViewGroup.dispatchTouchEvent() 中的关键判断
 if (actionMasked == ACTION_DOWN || mFirstTouchTarget != null) &#123;
     // 是 DOWN，或已经有归属 → 正常询问 onInterceptTouchEvent
@@ -353,9 +358,9 @@ if (actionMasked == ACTION_DOWN || mFirstTouchTarget != null) &#123;
 <p>两个关键结论：</p>
 <ol>
 <li><strong>DOWN 没被任何子 View 消费</strong> → <code>mFirstTouchTarget == null</code> → 后续 MOVE&#x2F;UP 一律被拦截，整个序列作废。所以想让某个 View 接收滑动，<strong>必须让它处理 DOWN</strong>。</li>
-<li><strong>DOWN 被消费了</strong> → 后续事件只发给 target 链上的 View，不再逐个问”谁要这个事件”，省去重复的命中测试。</li>
+<li><strong>DOWN 被消费了</strong> → 后续事件只发给 target 链上的 View，不再逐个问“谁要这个事件”，省去重复的命中测试。</li>
 </ol>
-<h3 id="父-View-还能中途夺回吗？"><a href="#父-View-还能中途夺回吗？" class="headerlink" title="父 View 还能中途夺回吗？"></a>父 View 还能中途夺回吗？</h3><p>能。在<strong>非 DOWN 阶段</strong>，父 View 的 <code>onInterceptTouchEvent</code> 一旦返回 true，子 View 会收到 <code>ACTION_CANCEL</code>（相当于”你被裁员了”），事件序列被父 View 接管。</p>
+<h3 id="父-View-还能中途夺回吗？"><a href="#父-View-还能中途夺回吗？" class="headerlink" title="父 View 还能中途夺回吗？"></a>父 View 还能中途夺回吗？</h3><p>能。在<strong>非 DOWN 阶段</strong>，父 View 的 <code>onInterceptTouchEvent</code> 一旦返回 true，子 View 会收到 <code>ACTION_CANCEL</code>（相当于“你被裁员了”），事件序列被父 View 接管。</p>
 <p>唯一的例外是子 View 主动调用：</p>
 <pre><code class="java">child.requestDisallowInterceptTouchEvent(true);  // 禁止父 View 拦截
 </code></pre>
@@ -366,8 +371,8 @@ if (actionMasked == ACTION_DOWN || mFirstTouchTarget != null) &#123;
 </blockquote>
 <h2 id="四、滑动冲突"><a href="#四、滑动冲突" class="headerlink" title="四、滑动冲突"></a>四、滑动冲突</h2><h3 id="冲突的本质"><a href="#冲突的本质" class="headerlink" title="冲突的本质"></a>冲突的本质</h3><p>典型场景：竖向 ScrollView 里面放了一个横向滑动的 ViewGroup。手指一滑，到底是让父 View 上下滚，还是让子 View 左右滑？<strong>父子都想抢这个事件序列</strong>，这就是滑动冲突。</p>
 <p>问题在于：<strong>DOWN 签约的时候还不知道滑动方向</strong>，方向要到 MOVE 阶段才能判断出来。所以冲突的核心矛盾是：签约时无法预知，拆约时已经晚了。</p>
-<h3 id="“上下滑偶发卡住”是什么原因？"><a href="#“上下滑偶发卡住”是什么原因？" class="headerlink" title="“上下滑偶发卡住”是什么原因？"></a>“上下滑偶发卡住”是什么原因？</h3><p>如果你遇到”竖向列表里偶尔划不动、卡住”的诡异 bug，多半是<strong>事件黑洞</strong>：</p>
-<p>子 View 吞掉了 DOWN（签约成功），但它不消费垂直方向的 MOVE（因为它只处理横向）。此时 <code>mFirstTouchTarget != null</code>，父 View 的 <code>onTouchEvent</code> <strong>根本不会执行</strong>——父 View 想滚也滚不了。结果就是这段 MOVE 事件像掉进了黑洞，既没人处理，也没人拦截，滑动就”卡住”了。</p>
+<h3 id="“上下滑偶发卡住”是什么原因？"><a href="#“上下滑偶发卡住”是什么原因？" class="headerlink" title="“上下滑偶发卡住”是什么原因？"></a>“上下滑偶发卡住”是什么原因？</h3><p>如果你遇到“竖向列表里偶尔划不动、卡住”的诡异 bug，多半是<strong>事件黑洞</strong>：</p>
+<p>子 View 吞掉了 DOWN（签约成功），但它不消费垂直方向的 MOVE（因为它只处理横向）。此时 <code>mFirstTouchTarget != null</code>，父 View 的 <code>onTouchEvent</code> <strong>根本不会执行</strong>——父 View 想滚也滚不了。结果就是这段 MOVE 事件像掉进了黑洞，既没人处理，也没人拦截，滑动就“卡住”了。</p>
 <h3 id="外部拦截法（推荐，父-View-说了算）"><a href="#外部拦截法（推荐，父-View-说了算）" class="headerlink" title="外部拦截法（推荐，父 View 说了算）"></a>外部拦截法（推荐，父 View 说了算）</h3><p>父 View 重写 <code>onInterceptTouchEvent</code>，在 MOVE 中判断方向：</p>
 <pre><code class="java">@Override
 public boolean onInterceptTouchEvent(MotionEvent ev) &#123;
@@ -388,7 +393,7 @@ public boolean onInterceptTouchEvent(MotionEvent ev) &#123;
     B -- 垂直 \|dy\| &gt; \|dx\| --&gt; D[父 View 拦截, 自己纵向滚动]
 </code></pre>
 <p>要点：<strong>DOWN 不能拦截</strong>——拦截 DOWN 会导致整个序列直接作废，子 View 永远拿不到事件。</p>
-<h3 id="内部拦截法（子-View-说了算）"><a href="#内部拦截法（子-View-说了算）" class="headerlink" title="内部拦截法（子 View 说了算）"></a>内部拦截法（子 View 说了算）</h3><p>换一个思路，由子 View 主动申请”父 View 别拦我”：</p>
+<h3 id="内部拦截法（子-View-说了算）"><a href="#内部拦截法（子-View-说了算）" class="headerlink" title="内部拦截法（子 View 说了算）"></a>内部拦截法（子 View 说了算）</h3><p>换一个思路，由子 View 主动申请“父 View 别拦我”：</p>
 <pre><code class="java">// 子 View：DOWN 时申请禁止父 View 拦截，MOVE 中按方向决定放不放
 @Override
 public boolean dispatchTouchEvent(MotionEvent ev) &#123;
@@ -432,7 +437,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) &#123;
 </tr>
 </tbody></table>
 <h2 id="五、常见问题"><a href="#五、常见问题" class="headerlink" title="五、常见问题"></a>五、常见问题</h2><p><strong>Q1：为什么子 View 一定要消费 DOWN？</strong><br>DOWN 决定了事件序列归属。子 View 不消费 DOWN，<code>mFirstTouchTarget</code> 保持 null，后续所有 MOVE&#x2F;UP 都被父 View 直接拦截，整个序列作废，子 View 永远拿不到滑动事件。</p>
-<p><strong>Q2：父 View 拦截后子 View 会收到什么？</strong><br>子 View 收到 <code>ACTION_CANCEL</code>，代表”事件序列被夺走了”。子 View 应该把状态还原（比如停止高亮、复位动画）。</p>
+<p><strong>Q2：父 View 拦截后子 View 会收到什么？</strong><br>子 View 收到 <code>ACTION_CANCEL</code>，代表“事件序列被夺走了”。子 View 应该把状态还原（比如停止高亮、复位动画）。</p>
 <p><strong>Q3：requestDisallowInterceptTouchEvent 为什么每次 DOWN 要重新申请？</strong><br><code>FLAG_DISALLOW_INTERCEPT</code> 标志在每次 DOWN 时都会被系统重置，这是为了给父 View 重新决策的机会。所以子 View 必须在每个新事件序列的 DOWN 里重新申请。</p>
 <p><strong>Q4：为什么推荐外部拦截法？</strong><br>外部拦截法只在父 View 一个地方改代码，逻辑集中、代码量少、好维护；内部拦截法需要父子配合，两处都要改，还要考虑标志位重置问题。</p>
 <p><strong>Q5：ListView 嵌套横向滑动为什么偶尔卡？</strong><br>多半是事件黑洞：子 View 消费了 DOWN 但不消费垂直 MOVE，父 View 的 onTouchEvent 又被 target 机制挡住执行不了，MOVE 事件丢失导致卡顿。用外部拦截法在父 View 判方向即可解决。</p>
@@ -442,7 +447,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) &#123;
 <li><strong>三个方法</strong>：dispatch 负责分发、onIntercept 负责拦截（仅 ViewGroup）、onTouch 负责消费</li>
 <li><strong>DOWN 决定归属</strong>：DOWN 消费 → 挂到 <code>mFirstTouchTarget</code>，后续事件只发给它；DOWN 没消费 → 整个序列作废</li>
 <li><strong>中途拦截</strong>：父 View 拦截 → 子 View 收 <code>ACTION_CANCEL</code>；子 View 可 <code>requestDisallowInterceptTouchEvent</code> 反制，但每次 DOWN 重置</li>
-<li><strong>滑动冲突</strong>：优先外部拦截法，父 View 在 MOVE 里判方向；”偶发卡住”是事件黑洞</li>
+<li><strong>滑动冲突</strong>：优先外部拦截法，父 View 在 MOVE 里判方向；“偶发卡住”是事件黑洞</li>
 </ul>
 <blockquote>
 <p>相关阅读：<a href="../source/_posts/View%E7%BB%98%E5%88%B6%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3.md">View绘制流程详解</a> — 触摸事件经 ViewRootImpl 分发，绘制三阶段详解</p>

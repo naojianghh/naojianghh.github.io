@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -235,12 +240,12 @@
 <tbody><tr>
 <td><strong>BBinder</strong></td>
 <td>服务端进程</td>
-<td>服务对象的”真身”，真正干活的那段代码</td>
+<td>服务对象的“真身”，真正干活的那段代码</td>
 </tr>
 <tr>
 <td><strong>BinderProxy</strong></td>
 <td>客户端进程</td>
-<td>服务对象的”替身”，只记着一个编号，方法调用都转发出去</td>
+<td>服务对象的“替身”，只记着一个编号，方法调用都转发出去</td>
 </tr>
 <tr>
 <td><strong>binder 驱动</strong></td>
@@ -248,7 +253,7 @@
 <td>中间人，负责搬运数据、调度线程、管理引用</td>
 </tr>
 </tbody></table>
-<p>你在客户端调 <code>binderProxy.add(3, 5)</code>，感觉像调本地方法，其实方法体根本没在本地执行——请求被送到了另一个进程的 BBinder 上。让这个”错觉”成立的，就是驱动。</p>
+<p>你在客户端调 <code>binderProxy.add(3, 5)</code>，感觉像调本地方法，其实方法体根本没在本地执行——请求被送到了另一个进程的 BBinder 上。让这个“错觉”成立的，就是驱动。</p>
 <h2 id="第一层：进程隔离，为什么必须有个中间人"><a href="#第一层：进程隔离，为什么必须有个中间人" class="headerlink" title="第一层：进程隔离，为什么必须有个中间人"></a>第一层：进程隔离，为什么必须有个中间人</h2><p>Android 每个 App 默认跑在独立进程里，而每个进程都有自己独立的虚拟地址空间。这句话的实际含义是：<strong>A 进程里的一个变量地址 <code>0x7f001200</code>，在 B 进程里可能指向完全不相干的东西，甚至根本没映射</strong>。所以 A 进程不可能直接拿到 B 进程里的对象指针去调用。</p>
 <p>用房子打个比方：两个进程像两间互不相通的房间，各自的东西只能自己碰。想递东西，只能通过中间那间公共的传达室——也就是内核空间。</p>
 <pre><code class="mermaid">flowchart TB
@@ -267,10 +272,10 @@
     B -- 唤醒并回传 --&gt; A
 </code></pre>
 <p>那问题来了：Linux 已经有管道和 Socket，为什么 Android 还要自己写一个 binder 驱动？</p>
-<p>因为管道和 Socket 搬运的是<strong>字节流</strong>。内核只负责把这些字节从 A 送到 B，至于这段字节是”调用 add 方法”还是”传一个字符串”，内核完全不知道，全靠通信双方自己约定协议、自己解析。</p>
-<p>Binder 的设计目标不一样：它要让<strong>远程调用看起来像本地函数调用</strong>。这就要求内核不只知道”有数据要送”，还得知道”这是对哪个对象的哪次调用、调用方是谁、要不要等结果”。这些语义，只有专门的驱动才能理解。</p>
+<p>因为管道和 Socket 搬运的是<strong>字节流</strong>。内核只负责把这些字节从 A 送到 B，至于这段字节是“调用 add 方法”还是“传一个字符串”，内核完全不知道，全靠通信双方自己约定协议、自己解析。</p>
+<p>Binder 的设计目标不一样：它要让<strong>远程调用看起来像本地函数调用</strong>。这就要求内核不只知道“有数据要送”，还得知道“这是对哪个对象的哪次调用、调用方是谁、要不要等结果”。这些语义，只有专门的驱动才能理解。</p>
 <h2 id="第二层：驱动做的四件事"><a href="#第二层：驱动做的四件事" class="headerlink" title="第二层：驱动做的四件事"></a>第二层：驱动做的四件事</h2><p>这是全文的重点。驱动做的事情可以拆成四件：省拷贝、管事务、传对象、报身份。</p>
-<h3 id="2-1-内存：把两次拷贝压成一次"><a href="#2-1-内存：把两次拷贝压成一次" class="headerlink" title="2.1 内存：把两次拷贝压成一次"></a>2.1 内存：把两次拷贝压成一次</h3><p>先说清楚”拷贝次数”指什么：数据从<strong>一个用户进程的内存</strong>送到<strong>另一个用户进程的内存</strong>，中间要经过内核，搬了几次。</p>
+<h3 id="2-1-内存：把两次拷贝压成一次"><a href="#2-1-内存：把两次拷贝压成一次" class="headerlink" title="2.1 内存：把两次拷贝压成一次"></a>2.1 内存：把两次拷贝压成一次</h3><p>先说清楚“拷贝次数”指什么：数据从<strong>一个用户进程的内存</strong>送到<strong>另一个用户进程的内存</strong>，中间要经过内核，搬了几次。</p>
 <p>Socket 的做法是老老实实搬两次：发送方用户空间 → 内核缓冲区，内核缓冲区 → 接收方用户空间。</p>
 <pre><code class="mermaid">flowchart LR
     subgraph Socket的两次拷贝
@@ -287,14 +292,14 @@
 </code></pre>
 <p>实现这套映射的手段叫 <strong>mmap</strong>：Server 进程启动时会把自己的地址空间划出一块，和内核里的 binder 缓冲区绑定。之后驱动往这块缓冲区写完数据，Server 那边就能直接看见。</p>
 <blockquote>
-<p>⚠️ 这里有个很多人答错的点：<strong>一次拷贝只是内存上的优化，不是 Binder 最核心的能力</strong>。共享内存的拷贝次数比 Binder 还少，但 Android 没选它，因为共享内存不解决”调用语义”和”对象传递”。Binder 真正的杀手锏在 2.3。</p>
+<p>⚠️ 这里有个很多人答错的点：<strong>一次拷贝只是内存上的优化，不是 Binder 最核心的能力</strong>。共享内存的拷贝次数比 Binder 还少，但 Android 没选它，因为共享内存不解决“调用语义”和“对象传递”。Binder 真正的杀手锏在 2.3。</p>
 </blockquote>
-<h3 id="2-2-事务调度：同步调用是怎么”等”出来的"><a href="#2-2-事务调度：同步调用是怎么”等”出来的" class="headerlink" title="2.2 事务调度：同步调用是怎么”等”出来的"></a>2.2 事务调度：同步调用是怎么”等”出来的</h3><p>本地调用 <code>add(3, 5)</code>，线程执行到那一行就拿到了返回值。跨进程时，返回值在另一个进程里，调用线程必须停下来等。</p>
+<h3 id="2-2-事务调度：同步调用是怎么“等”出来的"><a href="#2-2-事务调度：同步调用是怎么“等”出来的" class="headerlink" title="2.2 事务调度：同步调用是怎么“等”出来的"></a>2.2 事务调度：同步调用是怎么“等”出来的</h3><p>本地调用 <code>add(3, 5)</code>，线程执行到那一行就拿到了返回值。跨进程时，返回值在另一个进程里，调用线程必须停下来等。</p>
 <p>驱动把每次调用包装成一个<strong>事务（transaction）</strong>，并负责整个过程里的线程调度：</p>
 <ol>
 <li>Client 发起调用时，事务被送进内核，驱动按目标对象找到对应的 Server 进程，把事务挂到它的 <strong>todo 队列</strong>上；</li>
 <li>同时，Client 的<strong>调用线程被挂起</strong>——注意挂起的是发起调用的这个线程，不是整个进程；</li>
-<li>Server 侧专门有一批 <strong>binder 线程</strong>在循环地问驱动”有没有活干”，发现有事务就取走执行；</li>
+<li>Server 侧专门有一批 <strong>binder 线程</strong>在循环地问驱动“有没有活干”，发现有事务就取走执行；</li>
 <li>Server 把返回值打包成 reply 事务交回驱动，驱动再唤醒 Client 那个被挂起的线程，把结果递回去。</li>
 </ol>
 <pre><code class="mermaid">sequenceDiagram
@@ -316,11 +321,11 @@
 <li><strong>服务端的 onTransact 跑在 binder 线程里</strong>，不是服务端主线程，改 UI 要自己切回去；</li>
 <li>每个进程的 binder 线程数量有上限（常见是 16 个），并发请求一多就会排队。</li>
 </ul>
-<p>如果方法声明成 <code>oneway</code>，驱动就不等 reply，调用线程发完立刻返回。但注意：**”不等”只是调用方的事，服务端该处理还是要处理**，只是调用方拿不到结果、也拿不到异常。</p>
-<h3 id="2-3-跨进程传递-Binder-对象：Binder-最大的特色"><a href="#2-3-跨进程传递-Binder-对象：Binder-最大的特色" class="headerlink" title="2.3 跨进程传递 Binder 对象：Binder 最大的特色"></a>2.3 跨进程传递 Binder 对象：Binder 最大的特色</h3><p>前面三件事，其他 IPC 或多或少能凑合替代。这一件事替代不了——<strong>把一个”可以调用的对象”从一个进程传到另一个进程，传过去之后还能调它的方法</strong>。</p>
-<p>典型场景是回调：客户端把 <code>IMyCallback</code> 传给服务端，服务端在合适的时候反过来调客户端的 <code>onMessage()</code>。这不是传一段数据，是传一个”活的”引用。</p>
-<h4 id="为什么不能直接传指针"><a href="#为什么不能直接传指针" class="headerlink" title="为什么不能直接传指针"></a>为什么不能直接传指针</h4><p>指针的本质是”虚拟地址 + 该地址在当前进程的含义”。Client 里 BBinder 的地址是 <code>0x7f001200</code>，这个数字拿到 Server 进程毫无意义——那片地址在 Server 里可能是别人的数据。所以指针绝对不能跨进程直接用。</p>
-<p>那怎么办？思路和”异地寄快递”一样：寄出去的不能是实物，得是一个<strong>单号</strong>。收件方拿着单号，通过系统（驱动）就能查到这件东西在哪。Binder 里的”单号”叫 <strong>handle</strong>。</p>
+<p>如果方法声明成 <code>oneway</code>，驱动就不等 reply，调用线程发完立刻返回。但注意：<strong>“不等”只是调用方的事，服务端该处理还是要处理</strong>，只是调用方拿不到结果、也拿不到异常。</p>
+<h3 id="2-3-跨进程传递-Binder-对象：Binder-最大的特色"><a href="#2-3-跨进程传递-Binder-对象：Binder-最大的特色" class="headerlink" title="2.3 跨进程传递 Binder 对象：Binder 最大的特色"></a>2.3 跨进程传递 Binder 对象：Binder 最大的特色</h3><p>前面三件事，其他 IPC 或多或少能凑合替代。这一件事替代不了——<strong>把一个“可以调用的对象”从一个进程传到另一个进程，传过去之后还能调它的方法</strong>。</p>
+<p>典型场景是回调：客户端把 <code>IMyCallback</code> 传给服务端，服务端在合适的时候反过来调客户端的 <code>onMessage()</code>。这不是传一段数据，是传一个“活的”引用。</p>
+<h4 id="为什么不能直接传指针"><a href="#为什么不能直接传指针" class="headerlink" title="为什么不能直接传指针"></a>为什么不能直接传指针</h4><p>指针的本质是“虚拟地址 + 该地址在当前进程的含义”。Client 里 BBinder 的地址是 <code>0x7f001200</code>，这个数字拿到 Server 进程毫无意义——那片地址在 Server 里可能是别人的数据。所以指针绝对不能跨进程直接用。</p>
+<p>那怎么办？思路和“异地寄快递”一样：寄出去的不能是实物，得是一个<strong>单号</strong>。收件方拿着单号，通过系统（驱动）就能查到这件东西在哪。Binder 里的“单号”叫 <strong>handle</strong>。</p>
 <h4 id="三个核心结构"><a href="#三个核心结构" class="headerlink" title="三个核心结构"></a>三个核心结构</h4><p>驱动在中间维护了两样东西，加上用户侧看到的一个编号，就是全部关键：</p>
 <table>
 <thead>
@@ -340,7 +345,7 @@
 <tr>
 <td><strong>binder_ref</strong></td>
 <td>内核，属于某个进程</td>
-<td>表示”这个进程引用了那个 node”，并记录该进程用哪个编号指向它</td>
+<td>表示“这个进程引用了那个 node”，并记录该进程用哪个编号指向它</td>
 <td>某个买家手里的购买记录</td>
 </tr>
 <tr>
@@ -351,7 +356,7 @@
 </tr>
 </tbody></table>
 <p>一定要理解 <strong>handle 是进程局部的</strong>。同一个服务，在 A 进程里可能是 handle&#x3D;1，在 B 进程里可能是 handle&#x3D;7，互不相干。就像同一个商品，在不同买家的订单里单号肯定不同。</p>
-<h4 id="handle-是怎么拿到的：走一遍-ServiceManager"><a href="#handle-是怎么拿到的：走一遍-ServiceManager" class="headerlink" title="handle 是怎么拿到的：走一遍 ServiceManager"></a>handle 是怎么拿到的：走一遍 ServiceManager</h4><p>Client 不可能凭空知道 handle，这个编号是向 <strong>ServiceManager</strong> 查询得到的。ServiceManager 是系统启动时最先注册的服务，它的 handle 在所有进程里固定为 0，相当于整个 Binder 世界的”总服务台”。</p>
+<h4 id="handle-是怎么拿到的：走一遍-ServiceManager"><a href="#handle-是怎么拿到的：走一遍-ServiceManager" class="headerlink" title="handle 是怎么拿到的：走一遍 ServiceManager"></a>handle 是怎么拿到的：走一遍 ServiceManager</h4><p>Client 不可能凭空知道 handle，这个编号是向 <strong>ServiceManager</strong> 查询得到的。ServiceManager 是系统启动时最先注册的服务，它的 handle 在所有进程里固定为 0，相当于整个 Binder 世界的“总服务台”。</p>
 <p>一次典型的服务注册与查询过程：</p>
 <pre><code class="mermaid">sequenceDiagram
     participant C as Client
@@ -384,7 +389,7 @@
     A -- 以 BINDER_TYPE_BINDER 形式发出 --&gt; N
     R -- 以 BINDER_TYPE_HANDLE 形式交付 --&gt; P
 </code></pre>
-<h4 id="flat-binder-object：Binder-对象在包裹里的样子"><a href="#flat-binder-object：Binder-对象在包裹里的样子" class="headerlink" title="flat_binder_object：Binder 对象在包裹里的样子"></a>flat_binder_object：Binder 对象在包裹里的样子</h4><p>Parcel 里不能直接塞指针，所以 Binder 对象会被”拍扁”成一个固定结构，叫 <strong>flat_binder_object</strong>（扁平化，就是把带地址的对象压成一个只含类型和编号的小卡片）。这里只需要关注它的 <code>type</code> 字段，因为驱动就是靠它判断该怎么处理：</p>
+<h4 id="flat-binder-object：Binder-对象在包裹里的样子"><a href="#flat-binder-object：Binder-对象在包裹里的样子" class="headerlink" title="flat_binder_object：Binder 对象在包裹里的样子"></a>flat_binder_object：Binder 对象在包裹里的样子</h4><p>Parcel 里不能直接塞指针，所以 Binder 对象会被“拍扁”成一个固定结构，叫 <strong>flat_binder_object</strong>（扁平化，就是把带地址的对象压成一个只含类型和编号的小卡片）。这里只需要关注它的 <code>type</code> 字段，因为驱动就是靠它判断该怎么处理：</p>
 <table>
 <thead>
 <tr>
@@ -407,15 +412,15 @@
 <td>仍然是 <code>BINDER_TYPE_HANDLE</code></td>
 </tr>
 </tbody></table>
-<p>一句话记忆：**发”真身”会被换成”单号”，发”单号”还是”单号”**。真身永远只在自己进程里，跨进程流动的始终是 handle。</p>
-<h4 id="引用计数和死亡通知"><a href="#引用计数和死亡通知" class="headerlink" title="引用计数和死亡通知"></a>引用计数和死亡通知</h4><p>既然 node 记录着”被多少个进程引用”，就能做到两件事：</p>
+<p>一句话记忆：<strong>发“真身”会被换成“单号”，发“单号”还是“单号”</strong>。真身永远只在自己进程里，跨进程流动的始终是 handle。</p>
+<h4 id="引用计数和死亡通知"><a href="#引用计数和死亡通知" class="headerlink" title="引用计数和死亡通知"></a>引用计数和死亡通知</h4><p>既然 node 记录着“被多少个进程引用”，就能做到两件事：</p>
 <ul>
 <li><strong>生命周期管理</strong>：每个 ref 被释放，node 的计数就减一；所有 ref 都没了，计数归零，驱动通知服务端销毁这个 BBinder，不会留下没人管的僵尸对象。</li>
-<li><strong>死亡通知</strong>：服务进程挂了，驱动能立刻感知，然后遍历所有指向它的 ref，通知每个客户端——这就是 <code>binderDied()</code> 回调的由来。所以客户端不需要轮询”服务还活着吗”。</li>
+<li><strong>死亡通知</strong>：服务进程挂了，驱动能立刻感知，然后遍历所有指向它的 ref，通知每个客户端——这就是 <code>binderDied()</code> 回调的由来。所以客户端不需要轮询“服务还活着吗”。</li>
 </ul>
 <h4 id="顺带说清：同进程调用根本不过驱动"><a href="#顺带说清：同进程调用根本不过驱动" class="headerlink" title="顺带说清：同进程调用根本不过驱动"></a>顺带说清：同进程调用根本不过驱动</h4><p>如果调用方和服务对象在同一个进程里，<code>transact()</code> 会直接调用本地 BBinder 的方法，一个字节都不进内核。这也解释了一个常见疑问：为什么同一个 Binder 对象在进程内拿到的是 BBinder 本身，跨进程拿到的却是 BinderProxy。判断依据就是对象里有没有那个 handle。</p>
 <h3 id="2-4-携带-pid-uid：身份是内核填的"><a href="#2-4-携带-pid-uid：身份是内核填的" class="headerlink" title="2.4 携带 pid &#x2F; uid：身份是内核填的"></a>2.4 携带 pid &#x2F; uid：身份是内核填的</h3><p>驱动在处理每个事务时，会自动把调用方的 <strong>pid（进程号）和 uid（用户号）</strong> 写进事务信息里。</p>
-<p>关键在于”自动”：这两个值由内核填写，客户端在 Parcel 里伪造不了。服务端拿到的调用者身份一定可信，于是才敢基于它做权限判断——Android 的权限体系、系统服务的越权拦截，底层都依赖这一点。</p>
+<p>关键在于“自动”：这两个值由内核填写，客户端在 Parcel 里伪造不了。服务端拿到的调用者身份一定可信，于是才敢基于它做权限判断——Android 的权限体系、系统服务的越权拦截，底层都依赖这一点。</p>
 <h2 id="第三层：一次同步调用的完整过程"><a href="#第三层：一次同步调用的完整过程" class="headerlink" title="第三层：一次同步调用的完整过程"></a>第三层：一次同步调用的完整过程</h2><p>把上面四件事串起来，一次普通调用（不带 Binder 对象参数）的完整路径是这样：</p>
 <pre><code class="mermaid">sequenceDiagram
     autonumber
@@ -435,7 +440,7 @@
     C-&gt;&gt;C: 从 reply 中读出返回值
 </code></pre>
 <p>整条链路里，开发者只需要写 <code>binderProxy.add(3, 5)</code>。打包、寻址、挂起、唤醒、解包，全被 AIDL 生成的代码和驱动包掉了。</p>
-<h2 id="第四层：和其他-IPC-对比"><a href="#第四层：和其他-IPC-对比" class="headerlink" title="第四层：和其他 IPC 对比"></a>第四层：和其他 IPC 对比</h2><p>如果面试官追问”和 Socket 比有什么好”，可以按这张表答：</p>
+<h2 id="第四层：和其他-IPC-对比"><a href="#第四层：和其他-IPC-对比" class="headerlink" title="第四层：和其他 IPC 对比"></a>第四层：和其他 IPC 对比</h2><p>如果面试官追问“和 Socket 比有什么好”，可以按这张表答：</p>
 <table>
 <thead>
 <tr>
@@ -480,7 +485,7 @@
 <td><strong>有 pid &#x2F; uid</strong></td>
 </tr>
 </tbody></table>
-<p>注意共享内存那一栏：它的拷贝次数确实最少，但”没有同步机制、没有调用语义、没有身份校验”这三个短板，在系统服务这种高频、要求安全的场景里是致命伤。</p>
+<p>注意共享内存那一栏：它的拷贝次数确实最少，但“没有同步机制、没有调用语义、没有身份校验”这三个短板，在系统服务这种高频、要求安全的场景里是致命伤。</p>
 <h2 id="第五层：优缺点"><a href="#第五层：优缺点" class="headerlink" title="第五层：优缺点"></a>第五层：优缺点</h2><p><strong>优点</strong></p>
 <table>
 <thead>
@@ -499,7 +504,7 @@
 </tr>
 <tr>
 <td>原生同步调用</td>
-<td>调用方能直接拿到返回值，不用自己设计”请求 - 响应”协议</td>
+<td>调用方能直接拿到返回值，不用自己设计“请求 - 响应”协议</td>
 </tr>
 <tr>
 <td>自带死亡通知</td>
@@ -539,7 +544,7 @@
 <td>音视频、大图这类场景应走共享内存或文件描述符传递</td>
 </tr>
 </tbody></table>
-<h2 id="几个最容易答错的点"><a href="#几个最容易答错的点" class="headerlink" title="几个最容易答错的点"></a>几个最容易答错的点</h2><p>这些是面试里区分”背过”和”懂了”的地方：</p>
+<h2 id="几个最容易答错的点"><a href="#几个最容易答错的点" class="headerlink" title="几个最容易答错的点"></a>几个最容易答错的点</h2><p>这些是面试里区分“背过”和“懂了”的地方：</p>
 <ol>
 <li><strong>“Binder 的核心优势是一次拷贝”——错。</strong> 一次拷贝只是内存优化，核心是能跨进程传递可调用对象。</li>
 <li><strong>“handle 是全局唯一的 ID”——错。</strong> handle 是进程局部编号，同一个服务在不同进程里 handle 不同。</li>
@@ -557,7 +562,7 @@
 </thead>
 <tbody><tr>
 <td>一次拷贝怎么实现的？</td>
-<td>Server 进程启动时用 mmap 把内核 binder 缓冲区映射进自己的地址空间，驱动写完数据后 Server 直接读，省掉”内核 → 接收方”那次拷贝</td>
+<td>Server 进程启动时用 mmap 把内核 binder 缓冲区映射进自己的地址空间，驱动写完数据后 Server 直接读，省掉“内核 → 接收方”那次拷贝</td>
 </tr>
 <tr>
 <td>binder_node 和 binder_ref 什么区别？</td>
@@ -565,7 +570,7 @@
 </tr>
 <tr>
 <td>flat_binder_object 的 type 有什么用？</td>
-<td>让驱动区分”发送方给的是本地真身”还是”发送方给的也是别人的引用”，前者要新建 node 并改 type，后者只分配 handle 不改 type</td>
+<td>让驱动区分“发送方给的是本地真身”还是“发送方给的也是别人的引用”，前者要新建 node 并改 type，后者只分配 handle 不改 type</td>
 </tr>
 <tr>
 <td>为什么不能直接传 BBinder 指针？</td>
@@ -588,7 +593,7 @@
 <td>单个事务有大小上限，应该用文件描述符或共享内存传递，而不是把内容塞进 Parcel</td>
 </tr>
 </tbody></table>
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>用一句话概括这篇的内容：<strong>Binder 驱动做的事，就是把”远程调用”伪装成”本地调用”，并且伪装得足够快、足够安全。</strong></p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>用一句话概括这篇的内容：<strong>Binder 驱动做的事，就是把“远程调用”伪装成“本地调用”，并且伪装得足够快、足够安全。</strong></p>
 <p>拆开看是四件事：</p>
 <ul>
 <li><strong>一次拷贝</strong>：mmap 省掉第二次内存搬运（优化项，不是核心卖点）</li>
@@ -596,7 +601,7 @@
 <li><strong>传对象</strong>：node &#x2F; ref &#x2F; handle 三件套，让回调函数能跨进程传</li>
 <li><strong>带身份</strong>：pid &#x2F; uid 由内核填写，权限校验有可信依据</li>
 </ul>
-<p>下次再被问到”Binder 为什么比 Socket 好”，别只答”快”和”一次拷贝”——真正让它不可替代的，是那句”<strong>能跨进程传一个还能被调用的对象</strong>“。</p>
+<p>下次再被问到“Binder 为什么比 Socket 好”，别只答“快”和“一次拷贝”——真正让它不可替代的，是那句“<strong>能跨进程传一个还能被调用的对象</strong>”。</p>
 
     </div>
     

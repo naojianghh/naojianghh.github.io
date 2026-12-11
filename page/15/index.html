@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,7 +215,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>做 App 的时候，我们经常需要把一些”小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
+            <p>做 App 的时候，我们经常需要把一些“小数据”存下来：用户设置、登录 token、上次阅读的位置……App 关掉再打开，这些数据还在。这就是 <strong>KV 持久化存储</strong>。Android 里最常用的三套方案是 <code>SharedPreferences</code>、<code>DataStore</code> 和 <code>MMKV</code>，本文一次讲清楚它们的用法、原理和怎么选。</p>
             
         </div>
     </div>
@@ -277,7 +282,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
         </span>
         
         <span class="tag">
@@ -330,12 +335,12 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #03a9f4">java</a>
+            <a href="/tags/java/" style="color: #ff7d73">java</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #ffa2c4">并发</a>
+            <a href="/tags/%E5%B9%B6%E5%8F%91/" style="color: #00a596">并发</a>
         </span>
         
     </div>
@@ -371,7 +376,7 @@
             
             <p>你写了一段 Java 代码，点下运行，它就执行了。但在这个过程中，你 <code>new</code> 出来的对象放在哪里？方法里的局部变量又在哪里？为什么递归太深会报 <code>StackOverflowError</code>？答案都在 <strong>JVM 内存模型</strong> 里。</p>
 <blockquote>
-<p>先澄清一个容易混淆的概念：本文说的”JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
+<p>先澄清一个容易混淆的概念：本文说的“JVM 内存模型”指的是 <strong>JVM 运行时数据区</strong>（对象、变量放在哪），不是并发编程里的 <strong>Java 内存模型（JMM）</strong>——后者讲的是 <code>volatile</code>、<code>happens-before</code>、指令重排，是另一个话题。</p>
 </blockquote>
             
         </div>
@@ -386,7 +391,7 @@
         
         <span class="tag">
             
-            <a href="/tags/java/" style="color: #03a9f4">java</a>
+            <a href="/tags/java/" style="color: #00bcd4">java</a>
         </span>
         
         <span class="tag">
@@ -439,12 +444,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #03a9f4">原理</a>
+            <a href="/tags/%E5%8E%9F%E7%90%86/" style="color: #00bcd4">原理</a>
         </span>
         
     </div>

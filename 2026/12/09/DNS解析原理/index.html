@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,13 +223,13 @@
     
     <div class="content" v-pre>
         <p>你输入 <code>www.example.com</code>，浏览器就能打开网页。但网络只认 IP 地址，不认域名。</p>
-<p>这中间必须有一次”翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
+<p>这中间必须有一次“翻译”。这次翻译看起来只是一瞬间，实际上可能跨越了十几个服务器、几大洲。</p>
 <p>这一篇讲清楚 DNS 的完整解析链路、递归和迭代的区别，以及为什么它这么设计。</p>
 <span id="more"></span>
 
 <h2 id="一、为什么需要-DNS"><a href="#一、为什么需要-DNS" class="headerlink" title="一、为什么需要 DNS"></a>一、为什么需要 DNS</h2><p>IP 地址难记（<code>93.184.216.34</code>），而且可能变化（服务器换机房、CDN 调度）。</p>
-<p>所以需要一层”名字到地址”的映射。这就是 DNS（Domain Name System）。</p>
-<p><strong>但它不是一个”服务器”，而是一个分布式的数据库系统</strong>，全球几百万台服务器协作提供服务。</p>
+<p>所以需要一层“名字到地址”的映射。这就是 DNS（Domain Name System）。</p>
+<p><strong>但它不是一个“服务器”，而是一个分布式的数据库系统</strong>，全球几百万台服务器协作提供服务。</p>
 <h2 id="二、域名的层级结构"><a href="#二、域名的层级结构" class="headerlink" title="二、域名的层级结构"></a>二、域名的层级结构</h2><p>域名要从右往左读，每一级只负责它下面那一级：</p>
 <table>
 <thead>
@@ -313,7 +318,7 @@
 </tbody></table>
 <p><strong>缓存的意义</strong>：绝大多数请求在本地 DNS 就解决了，只有少数才会走到根服务器。没有缓存，全球 DNS 系统会被瞬间压垮。</p>
 <h2 id="四、递归查询与迭代查询"><a href="#四、递归查询与迭代查询" class="headerlink" title="四、递归查询与迭代查询"></a>四、递归查询与迭代查询</h2><p>这是最容易混淆的一对概念。</p>
-<h3 id="4-1-递归查询：你帮我查到底"><a href="#4-1-递归查询：你帮我查到底" class="headerlink" title="4.1 递归查询：你帮我查到底"></a>4.1 递归查询：你帮我查到底</h3><p>客户端对本地 DNS 服务器说：”<code>www.example.com</code> 的 IP 是多少？”</p>
+<h3 id="4-1-递归查询：你帮我查到底"><a href="#4-1-递归查询：你帮我查到底" class="headerlink" title="4.1 递归查询：你帮我查到底"></a>4.1 递归查询：你帮我查到底</h3><p>客户端对本地 DNS 服务器说：“<code>www.example.com</code> 的 IP 是多少？”</p>
 <p>本地 DNS 服务器负责<strong>查到底</strong>，最终直接返回结果。客户端只问一次。</p>
 <pre><code class="mermaid">sequenceDiagram
     participant C as 客户端
@@ -359,7 +364,7 @@
 <td>根服务器负载极大，不能替每个客户端跑完整流程</td>
 </tr>
 </tbody></table>
-<p><strong>根服务器全球只有 13 组逻辑地址，靠任播（anycast：多台服务器共用同一个 IP，路由自动把请求送到最近的一台）部署了上千个实例。如果每个查询都要它递归，早就崩了。</strong> 迭代让根服务器只回答”下一步找谁”，负载最小。</p>
+<p><strong>根服务器全球只有 13 组逻辑地址，靠任播（anycast：多台服务器共用同一个 IP，路由自动把请求送到最近的一台）部署了上千个实例。如果每个查询都要它递归，早就崩了。</strong> 迭代让根服务器只回答“下一步找谁”，负载最小。</p>
 <h2 id="五、常见记录类型"><a href="#五、常见记录类型" class="headerlink" title="五、常见记录类型"></a>五、常见记录类型</h2><table>
 <thead>
 <tr>
@@ -399,7 +404,7 @@
 <td>域名验证、SPF 反垃圾邮件</td>
 </tr>
 </tbody></table>
-<p>CNAME 的作用是”别名”：<code>www.example.com</code> 指向 <code>example.com</code>，改 IP 只需要改一处。</p>
+<p>CNAME 的作用是“别名”：<code>www.example.com</code> 指向 <code>example.com</code>，改 IP 只需要改一处。</p>
 <h2 id="六、TTL：缓存多久"><a href="#六、TTL：缓存多久" class="headerlink" title="六、TTL：缓存多久"></a>六、TTL：缓存多久</h2><p>每条 DNS 记录都带一个 TTL（生存时间），单位是秒。</p>
 <table>
 <thead>
@@ -417,7 +422,7 @@
 <td>查询压力小，但变更后要等很久才生效</td>
 </tr>
 </tbody></table>
-<p><strong>这就是”改 DNS 后要等一会儿才生效”的原因</strong>——各地缓存还没过期。</p>
+<p><strong>这就是“改 DNS 后要等一会儿才生效”的原因</strong>——各地缓存还没过期。</p>
 <p>做服务器迁移时，标准操作是：<strong>先把 TTL 调小，等旧 TTL 过期，再切 IP，最后调回大值。</strong> 这样能把切换窗口压到最短。</p>
 <h2 id="七、为什么-DNS-用-UDP"><a href="#七、为什么-DNS-用-UDP" class="headerlink" title="七、为什么 DNS 用 UDP"></a>七、为什么 DNS 用 UDP</h2><p>前面讲过 UDP 的优势，DNS 是典型案例：</p>
 <table>
@@ -471,7 +476,7 @@
 <p><strong>防御</strong>：加密 DNS（把查询藏在 HTTPS 里，中间设备看不到内容）。</p>
 <h3 id="8-3-DDoS-攻击"><a href="#8-3-DDoS-攻击" class="headerlink" title="8.3 DDoS 攻击"></a>8.3 DDoS 攻击</h3><p>攻击者伪造大量源 IP 向 DNS 服务器发查询，或者利用 DNS 放大攻击（小请求换大响应）。</p>
 <h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：DNS-解析的完整过程？"><a href="#Q1：DNS-解析的完整过程？" class="headerlink" title="Q1：DNS 解析的完整过程？"></a>Q1：DNS 解析的完整过程？</h3><p><strong>答</strong>：先查浏览器缓存、系统缓存、hosts 文件，未命中则请求本地 DNS 服务器；本地 DNS 先查自身缓存，未命中则依次向根服务器、顶级域服务器、权威服务器发起查询，拿到结果后逐级缓存并返回给客户端。</p>
-<h3 id="Q2：递归查询和迭代查询的区别？"><a href="#Q2：递归查询和迭代查询的区别？" class="headerlink" title="Q2：递归查询和迭代查询的区别？"></a>Q2：递归查询和迭代查询的区别？</h3><p><strong>答</strong>：递归是”我把任务交给你，你负责给出最终结果”，客户端对本地 DNS 就是这样；迭代是”你告诉我下一步去问谁，我自己去问”，本地 DNS 对根和顶级域服务器就是这样。这样设计是为了减轻根服务器的负载。</p>
+<h3 id="Q2：递归查询和迭代查询的区别？"><a href="#Q2：递归查询和迭代查询的区别？" class="headerlink" title="Q2：递归查询和迭代查询的区别？"></a>Q2：递归查询和迭代查询的区别？</h3><p><strong>答</strong>：递归是“我把任务交给你，你负责给出最终结果”，客户端对本地 DNS 就是这样；迭代是“你告诉我下一步去问谁，我自己去问”，本地 DNS 对根和顶级域服务器就是这样。这样设计是为了减轻根服务器的负载。</p>
 <h3 id="Q3：为什么-DNS-主要用-UDP？"><a href="#Q3：为什么-DNS-主要用-UDP？" class="headerlink" title="Q3：为什么 DNS 主要用 UDP？"></a>Q3：为什么 DNS 主要用 UDP？</h3><p><strong>答</strong>：DNS 通常是一问一答的小数据量查询，UDP 无需握手，能省 1 个 RTT，且客户端自己超时重试的成本很低。当响应超过报文限制或做区域传送时改用 TCP。</p>
 <h3 id="Q4：修改-DNS-记录后为什么不立即生效？"><a href="#Q4：修改-DNS-记录后为什么不立即生效？" class="headerlink" title="Q4：修改 DNS 记录后为什么不立即生效？"></a>Q4：修改 DNS 记录后为什么不立即生效？</h3><p><strong>答</strong>：因为各级缓存会保留记录直到 TTL 过期。旧记录在各地缓存中的剩余时间不同，所以要等最长的那个 TTL 过去才全球生效。迁移服务的标准做法是提前调小 TTL。</p>
 <h3 id="Q5：DNS-劫持和-DNS-污染的区别？"><a href="#Q5：DNS-劫持和-DNS-污染的区别？" class="headerlink" title="Q5：DNS 劫持和 DNS 污染的区别？"></a>Q5：DNS 劫持和 DNS 污染的区别？</h3><p><strong>答</strong>：劫持通常是攻击者控制了链路上的设备或本地配置，主动返回伪造结果；污染是在查询路径上抢先返回伪造响应，利用 UDP 无认证的特点。两者都靠加密 DNS 和 DNSSEC 防御。</p>
@@ -479,10 +484,10 @@
 <li>域名是树状结构，从右往左逐级定位</li>
 <li>解析会先过浏览器、系统、hosts、本地 DNS 四层缓存</li>
 <li>客户端到本地 DNS 是递归，本地 DNS 到各级服务器是迭代</li>
-<li>TTL 决定缓存时长，也是”改 DNS 要等”的原因</li>
+<li>TTL 决定缓存时长，也是“改 DNS 要等”的原因</li>
 <li>DNS 用 UDP 是为了省 RTT，大响应才走 TCP</li>
 </ul>
-<p>域名解析完，拿到 IP，接下来就是发 HTTP 请求了。下一篇讲 HTTP 报文的结构，以及”无状态”这个设计到底意味着什么。</p>
+<p>域名解析完，拿到 IP，接下来就是发 HTTP 请求了。下一篇讲 HTTP 报文的结构，以及“无状态”这个设计到底意味着什么。</p>
 
     </div>
     

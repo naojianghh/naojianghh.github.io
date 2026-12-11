@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -203,7 +208,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    10.2k 字
+                    10.1k 字
                 </span>
                 
                 
@@ -221,13 +226,13 @@
         </div>
     
     <div class="content" v-pre>
-        <p>前两篇讲的是”操作系统怎么管人”：用模式划分把程序和硬件隔开，用启动流程把内核搭起来。</p>
+        <p>前两篇讲的是“操作系统怎么管人”：用模式划分把程序和硬件隔开，用启动流程把内核搭起来。</p>
 <p>这一篇换个角度：<strong>我们到底怎么用操作系统？</strong></p>
 <p>你敲一句 <code>ls</code>，是它给你的服务；你在代码里写 <code>read()</code>，也是它给你的服务。两条路看着完全不同，其实走到最后汇到同一个地方。</p>
 <span id="more"></span>
 
 <h2 id="一、操作系统的两类用户接口"><a href="#一、操作系统的两类用户接口" class="headerlink" title="一、操作系统的两类用户接口"></a>一、操作系统的两类用户接口</h2><p>“接口”这个词听着玄，其实就是<strong>约定的入口</strong>。</p>
-<p>就像餐厅：你可以对着服务员喊”来碗面”（口头），也可以用外卖 App 下单（程序化）。形式不同，后厨干的事一样。</p>
+<p>就像餐厅：你可以对着服务员喊“来碗面”（口头），也可以用外卖 App 下单（程序化）。形式不同，后厨干的事一样。</p>
 <table>
 <thead>
 <tr>
@@ -262,7 +267,7 @@
 </thead>
 <tbody><tr>
 <td>图形界面（点鼠标）</td>
-<td>程序在背后发系统调用，是”命令行”的图形化外衣</td>
+<td>程序在背后发系统调用，是“命令行”的图形化外衣</td>
 </tr>
 <tr>
 <td>Python 的 <code>open()</code></td>
@@ -281,9 +286,9 @@
 <td>隔着数据库进程，最终靠 <code>read</code> &#x2F; <code>write</code> &#x2F; <code>fsync</code> 落盘</td>
 </tr>
 </tbody></table>
-<p>所以”两类接口”不是因为操作系统偷懒，而是因为<strong>只有两种使用者：人和程序。</strong> 界面花样再多，最后都得落到这两条路上。</p>
+<p>所以“两类接口”不是因为操作系统偷懒，而是因为<strong>只有两种使用者：人和程序。</strong> 界面花样再多，最后都得落到这两条路上。</p>
 <h2 id="二、命令接口：给人用的"><a href="#二、命令接口：给人用的" class="headerlink" title="二、命令接口：给人用的"></a>二、命令接口：给人用的</h2><p>命令接口又分两种，区别在于<strong>你是边干边看，还是先写好一堆再一起跑</strong>。</p>
-<h3 id="2-1-联机命令接口：交互式"><a href="#2-1-联机命令接口：交互式" class="headerlink" title="2.1 联机命令接口：交互式"></a>2.1 联机命令接口：交互式</h3><p>“联机”意思是”和系统连着”。你在终端里敲一条命令，系统立刻执行并给你回显，然后等你敲下一条。</p>
+<h3 id="2-1-联机命令接口：交互式"><a href="#2-1-联机命令接口：交互式" class="headerlink" title="2.1 联机命令接口：交互式"></a>2.1 联机命令接口：交互式</h3><p>“联机”意思是“和系统连着”。你在终端里敲一条命令，系统立刻执行并给你回显，然后等你敲下一条。</p>
 <p>比如敲 <code>ls -l</code>，它马上列出当前目录的详细清单；再敲 <code>cp a.txt b.txt</code>，文件立刻被复制。你看到结果满意了，再决定下一步敲什么。</p>
 <p>特点很鲜明：</p>
 <ul>
@@ -292,7 +297,7 @@
 <li><strong>效率看人</strong>：熟练的人飞快，不熟的人查半天</li>
 </ul>
 <p>你平时用的 shell（bash、zsh、PowerShell）就是最典型的联机命令接口。</p>
-<h3 id="2-2-脱机命令接口：批处理"><a href="#2-2-脱机命令接口：批处理" class="headerlink" title="2.2 脱机命令接口：批处理"></a>2.2 脱机命令接口：批处理</h3><p>“脱机”不是”不用机器”，而是<strong>人不在旁边盯着</strong>。</p>
+<h3 id="2-2-脱机命令接口：批处理"><a href="#2-2-脱机命令接口：批处理" class="headerlink" title="2.2 脱机命令接口：批处理"></a>2.2 脱机命令接口：批处理</h3><p>“脱机”不是“不用机器”，而是<strong>人不在旁边盯着</strong>。</p>
 <p>你先写一个脚本，把要做的一堆命令按顺序写进去，然后交给系统一次跑完：</p>
 <pre><code class="bash">#!/bin/bash
 # backup.sh：每天凌晨备份一次
@@ -301,7 +306,7 @@ cp /backup/data.tar.gz /backup/data-$(date +%F).tar.gz
 echo &quot;备份完成&quot;
 </code></pre>
 <p>Windows 上的 <code>.bat</code> 批处理文件、Linux 上的 <code>.sh</code> 脚本，都属于这一类。加进定时任务后，到点自己跑，全程没人管。</p>
-<p>说”脱机”这个词的历史原因：早期计算机很贵，人们用打孔卡片把作业”离线”准备好，再一次性喂给机器。今天你的 CI 流水线、Docker 的 <code>Dockerfile</code>、Ansible 的 playbook，本质上都是同一个思路——<strong>把人的决策提前固化下来。</strong></p>
+<p>说“脱机”这个词的历史原因：早期计算机很贵，人们用打孔卡片把作业“离线”准备好，再一次性喂给机器。今天你的 CI 流水线、Docker 的 <code>Dockerfile</code>、Ansible 的 playbook，本质上都是同一个思路——<strong>把人的决策提前固化下来。</strong></p>
 <h3 id="2-3-两种命令接口对比"><a href="#2-3-两种命令接口对比" class="headerlink" title="2.3 两种命令接口对比"></a>2.3 两种命令接口对比</h3><table>
 <thead>
 <tr>
@@ -336,12 +341,12 @@ echo &quot;备份完成&quot;
 <td>备份脚本、CI 流水线</td>
 </tr>
 </tbody></table>
-<h3 id="2-4-命令接口其实是”壳”"><a href="#2-4-命令接口其实是”壳”" class="headerlink" title="2.4 命令接口其实是”壳”"></a>2.4 命令接口其实是”壳”</h3><p>这里有个容易漏掉的点：<strong>命令接口本身不是内核的一部分。</strong></p>
-<p>你敲的 <code>ls</code> 并不是内核里的命令，它只是 <code>/bin/ls</code> 这个普通程序。真正叫”命令解释程序”的是 shell，它跑在用户态，负责读你的输入、解析出”要跑哪个程序带什么参数”、然后把它跑起来。</p>
-<p>所以 shell 就是个”翻译 + 跑腿”的角色，本身权限很低。</p>
+<h3 id="2-4-命令接口其实是“壳”"><a href="#2-4-命令接口其实是“壳”" class="headerlink" title="2.4 命令接口其实是“壳”"></a>2.4 命令接口其实是“壳”</h3><p>这里有个容易漏掉的点：<strong>命令接口本身不是内核的一部分。</strong></p>
+<p>你敲的 <code>ls</code> 并不是内核里的命令，它只是 <code>/bin/ls</code> 这个普通程序。真正叫“命令解释程序”的是 shell，它跑在用户态，负责读你的输入、解析出“要跑哪个程序带什么参数”、然后把它跑起来。</p>
+<p>所以 shell 就是个“翻译 + 跑腿”的角色，本身权限很低。</p>
 <p>这条结论有个很好用的验证方法：**<code>ls</code> 是可以被替换的。** 你自己写个程序叫 <code>ls</code>，放到 <code>PATH</code> 前面，敲 <code>ls</code> 跑的就是你的。如果命令是内核的一部分，你根本没这个机会。</p>
 <p>还有一点更直接：<code>ls</code> 能执行什么，取决于它自己的权限。你用普通用户跑 <code>ls</code>，它读不到 <code>/root</code>；你用 root 跑，它就能读。<strong>权限跟着进程走，不跟着命令走</strong>——这也说明命令只是普通程序。</p>
-<h3 id="2-5-shell-到底替你做了什么"><a href="#2-5-shell-到底替你做了什么" class="headerlink" title="2.5 shell 到底替你做了什么"></a>2.5 shell 到底替你做了什么</h3><p>看起来只是”把命令跑起来”，实际上一句 <code>ls -l /tmp</code> 背后 shell 干了这些：</p>
+<h3 id="2-5-shell-到底替你做了什么"><a href="#2-5-shell-到底替你做了什么" class="headerlink" title="2.5 shell 到底替你做了什么"></a>2.5 shell 到底替你做了什么</h3><p>看起来只是“把命令跑起来”，实际上一句 <code>ls -l /tmp</code> 背后 shell 干了这些：</p>
 <ol>
 <li><strong>切词</strong>：把这一行拆成 <code>ls</code>、<code>-l</code>、<code>/tmp</code> 三段</li>
 <li><strong>处理引号和转义</strong>：<code>&quot;a b&quot;</code> 算一个参数，<code>\ </code> 是转义</li>
@@ -352,15 +357,15 @@ echo &quot;备份完成&quot;
 <li><strong>换程序</strong>：子进程里 <code>execve(&quot;/bin/ls&quot;, ...)</code>，把目标程序装进这个进程</li>
 <li><strong>等结果</strong>：父进程 <code>wait</code> 子进程结束，拿到退出码，写进 <code>$?</code></li>
 </ol>
-<p>注意第 6、7 步是两件事：**<code>fork</code> 造壳，<code>exec</code> 换芯。** 这是 UNIX 最经典的一招——先复制一个进程，再往里面塞新程序。之所以不搞一个”创建并运行”的单一系统调用，是因为分开之后，你可以在 <code>fork</code> 和 <code>exec</code> 之间干很多事：改文件描述符、改环境变量、设权限、切目录。</p>
-<p><code>echo hi &gt; out.txt</code> 就是这招的典型应用：shell 先 <code>open(&quot;out.txt&quot;)</code> 拿到 fd，再 <code>dup2</code> 到标准输出，然后才 <code>exec</code> 去跑 <code>echo</code>。<strong>所以”重定向”是 shell 干的，<code>echo</code> 自己完全不知道。</strong></p>
+<p>注意第 6、7 步是两件事：**<code>fork</code> 造壳，<code>exec</code> 换芯。** 这是 UNIX 最经典的一招——先复制一个进程，再往里面塞新程序。之所以不搞一个“创建并运行”的单一系统调用，是因为分开之后，你可以在 <code>fork</code> 和 <code>exec</code> 之间干很多事：改文件描述符、改环境变量、设权限、切目录。</p>
+<p><code>echo hi &gt; out.txt</code> 就是这招的典型应用：shell 先 <code>open(&quot;out.txt&quot;)</code> 拿到 fd，再 <code>dup2</code> 到标准输出，然后才 <code>exec</code> 去跑 <code>echo</code>。<strong>所以“重定向”是 shell 干的，<code>echo</code> 自己完全不知道。</strong></p>
 <h2 id="三、程序接口：给程序用的"><a href="#三、程序接口：给程序用的" class="headerlink" title="三、程序接口：给程序用的"></a>三、程序接口：给程序用的</h2><h3 id="3-1-系统调用是什么"><a href="#3-1-系统调用是什么" class="headerlink" title="3.1 系统调用是什么"></a>3.1 系统调用是什么</h3><p>程序想用操作系统的能力（读文件、发网络包、创建进程），靠的就是<strong>系统调用</strong>。</p>
 <blockquote>
 <p>系统调用：操作系统内核对外提供的、可供应用程序调用的那组函数，是程序请求内核服务的唯一正规入口。</p>
 </blockquote>
-<p>这里有两个词要抠一下：”<strong>内核提供</strong>“说明实现全在内核里；”<strong>唯一正规入口</strong>“说明没有第二条路，想绕过就是耍流氓，硬件会拦你。</p>
+<p>这里有两个词要抠一下：“<strong>内核提供</strong>”说明实现全在内核里；“<strong>唯一正规入口</strong>”说明没有第二条路，想绕过就是耍流氓，硬件会拦你。</p>
 <h3 id="3-2-为什么不能直接调内核函数"><a href="#3-2-为什么不能直接调内核函数" class="headerlink" title="3.2 为什么不能直接调内核函数"></a>3.2 为什么不能直接调内核函数</h3><p>因为上一篇讲的那条线：应用程序在用户态，内核代码在内核态。内核函数是能操作硬件、能改页表的代码，如果程序能随意调它，那分模式就白分了。</p>
-<p>所以系统调用的精妙之处在于：<strong>它长得像函数调用，实质上是一次模式切换。</strong> 你写 <code>read(fd, buf, 10)</code> 平平无奇，实际发生的是”陷入内核 → 内核代劳 → 返回”。</p>
+<p>所以系统调用的精妙之处在于：<strong>它长得像函数调用，实质上是一次模式切换。</strong> 你写 <code>read(fd, buf, 10)</code> 平平无奇，实际发生的是“陷入内核 → 内核代劳 → 返回”。</p>
 <h3 id="3-3-系统调用的五大类"><a href="#3-3-系统调用的五大类" class="headerlink" title="3.3 系统调用的五大类"></a>3.3 系统调用的五大类</h3><p>不管哪个系统，系统调用大致都能归到这五类：</p>
 <table>
 <thead>
@@ -396,7 +401,7 @@ echo &quot;备份完成&quot;
 <td><code>pipe</code>、<code>socket</code>、<code>send</code>、<code>recv</code></td>
 </tr>
 </tbody></table>
-<p>这张表不用背，但要能对上号：<strong>你在代码里干的每件”越界”的事，背后都是其中一类。</strong></p>
+<p>这张表不用背，但要能对上号：<strong>你在代码里干的每件“越界”的事，背后都是其中一类。</strong></p>
 <p>再补两类现在挺重要的：</p>
 <table>
 <thead>
@@ -417,8 +422,8 @@ echo &quot;备份完成&quot;
 <td><code>epoll_wait</code>、<code>select</code>、<code>poll</code>、<code>futex</code></td>
 </tr>
 </tbody></table>
-<p><code>futex</code> 是个很有意思的例子：你在代码里写 <code>synchronized</code> 或 <code>std::mutex</code>，听起来完全是用户态的东西。实际上没竞争时确实是纯用户态（原子指令搞定），一旦要等，就得调 <code>futex</code> 陷进内核睡一觉。**”看不见的系统调用”往往是最需要理解的。**</p>
-<h3 id="3-4-常见系统调用速查"><a href="#3-4-常见系统调用速查" class="headerlink" title="3.4 常见系统调用速查"></a>3.4 常见系统调用速查</h3><p>把最常用的挑出来，配一句”什么时候会用”：</p>
+<p><code>futex</code> 是个很有意思的例子：你在代码里写 <code>synchronized</code> 或 <code>std::mutex</code>，听起来完全是用户态的东西。实际上没竞争时确实是纯用户态（原子指令搞定），一旦要等，就得调 <code>futex</code> 陷进内核睡一觉。<strong>“看不见的系统调用”往往是最需要理解的。</strong></p>
+<h3 id="3-4-常见系统调用速查"><a href="#3-4-常见系统调用速查" class="headerlink" title="3.4 常见系统调用速查"></a>3.4 常见系统调用速查</h3><p>把最常用的挑出来，配一句“什么时候会用”：</p>
 <table>
 <thead>
 <tr>
@@ -445,7 +450,7 @@ echo &quot;备份完成&quot;
 <tr>
 <td><code>lseek</code></td>
 <td>移动读写位置</td>
-<td>实现”随机读”</td>
+<td>实现“随机读”</td>
 </tr>
 <tr>
 <td><code>fstat</code></td>
@@ -535,11 +540,11 @@ echo &quot;备份完成&quot;
 <tr>
 <td><code>getpid</code></td>
 <td>取进程号</td>
-<td>日志里标记”我是谁”</td>
+<td>日志里标记“我是谁”</td>
 </tr>
 </tbody></table>
 <p>Linux 上系统调用总共有三百多个，还按架构不同有各自的编号。查编号最方便的入口是 <code>man 2 syscall名</code> 和 <code>/usr/include/asm/unistd_64.h</code>。</p>
-<h3 id="3-5-库函数和系统调用不是一回事"><a href="#3-5-库函数和系统调用不是一回事" class="headerlink" title="3.5 库函数和系统调用不是一回事"></a>3.5 库函数和系统调用不是一回事</h3><p>初学者最容易混的就是这个。<code>printf</code> 和 <code>write</code> 都”往屏幕输出”，但它们是两个层次的东西：</p>
+<h3 id="3-5-库函数和系统调用不是一回事"><a href="#3-5-库函数和系统调用不是一回事" class="headerlink" title="3.5 库函数和系统调用不是一回事"></a>3.5 库函数和系统调用不是一回事</h3><p>初学者最容易混的就是这个。<code>printf</code> 和 <code>write</code> 都“往屏幕输出”，但它们是两个层次的东西：</p>
 <table>
 <thead>
 <tr>
@@ -574,8 +579,8 @@ echo &quot;备份完成&quot;
 <td>差，各系统编号和语义不同</td>
 </tr>
 </tbody></table>
-<p><code>printf</code> 的真实流程是：先把字符攒进用户态的缓冲区，攒够了（或者遇到 <code>\n</code> 且是行缓冲、或者手动 <code>fflush</code>）才调一次 <code>write</code>。<strong>这就是”输出没显示出来、程序崩了就丢了”的原因</strong>——数据还在你进程的缓冲区里，没交给内核。</p>
-<p>反过来，<code>fopen</code> 是 <code>open</code> 的封装，<code>fread</code> 是 <code>read</code> 的封装，都加了一层用户态缓冲。这就是为什么”读 4KB 一次”比”读 1 字节四千次”快得多——两者都少做了几千次系统调用。</p>
+<p><code>printf</code> 的真实流程是：先把字符攒进用户态的缓冲区，攒够了（或者遇到 <code>\n</code> 且是行缓冲、或者手动 <code>fflush</code>）才调一次 <code>write</code>。<strong>这就是“输出没显示出来、程序崩了就丢了”的原因</strong>——数据还在你进程的缓冲区里，没交给内核。</p>
+<p>反过来，<code>fopen</code> 是 <code>open</code> 的封装，<code>fread</code> 是 <code>read</code> 的封装，都加了一层用户态缓冲。这就是为什么“读 4KB 一次”比“读 1 字节四千次”快得多——两者都少做了几千次系统调用。</p>
 <p>那为什么还要有库函数这层？</p>
 <ul>
 <li><strong>跨平台</strong>：Windows 上 <code>open</code> 长得完全不一样，但 <code>fopen</code> 一样</li>
@@ -600,7 +605,7 @@ echo &quot;备份完成&quot;
     K--&gt;&gt;C: 结果写入寄存器
     C--&gt;&gt;P: 切回用户态，程序继续执行
 </code></pre>
-<h3 id="4-2-参数到底怎么传"><a href="#4-2-参数到底怎么传" class="headerlink" title="4.2 参数到底怎么传"></a>4.2 参数到底怎么传</h3><p>第 1 步说”放进寄存器或栈”，这句话太笼统。具体到平台是这样的：</p>
+<h3 id="4-2-参数到底怎么传"><a href="#4-2-参数到底怎么传" class="headerlink" title="4.2 参数到底怎么传"></a>4.2 参数到底怎么传</h3><p>第 1 步说“放进寄存器或栈”，这句话太笼统。具体到平台是这样的：</p>
 <p><strong>x86-64（Linux）</strong>：参数放寄存器，顺序有讲究</p>
 <table>
 <thead>
@@ -642,11 +647,11 @@ echo &quot;备份完成&quot;
 <td>返回值</td>
 </tr>
 </tbody></table>
-<p>第 4 个参数用 <code>r10</code> 而不是 <code>rcx</code>，这个细节坑过不少人。原因很实在：<code>syscall</code> 指令自己要用 <code>rcx</code> 存”返回地址”，用 <code>r11</code> 存”返回时的标志位”。如果第 4 个参数也放 <code>rcx</code>，一执行就被覆盖了。</p>
+<p>第 4 个参数用 <code>r10</code> 而不是 <code>rcx</code>，这个细节坑过不少人。原因很实在：<code>syscall</code> 指令自己要用 <code>rcx</code> 存“返回地址”，用 <code>r11</code> 存“返回时的标志位”。如果第 4 个参数也放 <code>rcx</code>，一执行就被覆盖了。</p>
 <p><strong>i386（老 32 位）</strong>：走 <code>int 0x80</code>，参数在 <code>ebx</code>、<code>ecx</code>、<code>edx</code>、<code>esi</code>、<code>edi</code>、<code>ebp</code>，调用号在 <code>eax</code>。为什么用这么怪的寄存器组合？因为它们正好是 <code>int 0x80</code> 不会破坏的那几个。</p>
 <p><strong>ARM64（手机）</strong>：<code>x8</code> 放调用号，<code>x0</code>~&#96;x5<code>放参数，返回值在</code>x0<code>，指令是 </code>svc #0&#96;。</p>
 <p><strong>参数超过 6 个怎么办？</strong> 多余的就压到栈上，由一个指针参数指过去。典型的例子是 <code>mmap</code>（6 个参数正好卡在边界）和 <code>clone</code>。</p>
-<p>还有个细节：<strong>有些参数是”指针”，内核必须验证它。</strong> 比如 <code>write(fd, buf, len)</code> 里的 <code>buf</code>，那是用户空间的地址。内核不能直接信任它，得先确认它确实落在用户地址空间范围内，否则用户就能让内核帮忙读写内核内存。这个检查失败时返回的错误码是 <code>EFAULT</code>（Bad address）。</p>
+<p>还有个细节：<strong>有些参数是“指针”，内核必须验证它。</strong> 比如 <code>write(fd, buf, len)</code> 里的 <code>buf</code>，那是用户空间的地址。内核不能直接信任它，得先确认它确实落在用户地址空间范围内，否则用户就能让内核帮忙读写内核内存。这个检查失败时返回的错误码是 <code>EFAULT</code>（Bad address）。</p>
 <h3 id="4-3-返回值与-errno"><a href="#4-3-返回值与-errno" class="headerlink" title="4.3 返回值与 errno"></a>4.3 返回值与 errno</h3><p>这是实践中最容易出 bug 的地方，值得单独一节。</p>
 <p><strong>约定一：返回值负数是错误。</strong></p>
 <p>Linux 内核内部的系统调用函数，出错时返回的是<strong>负的 errno 值</strong>，比如 <code>-ENOENT</code>（-2）、<code>-EACCES</code>（-13）。</p>
@@ -656,7 +661,7 @@ echo &quot;备份完成&quot;
 <li>把这个负数取绝对值，存进全局变量 <code>errno</code></li>
 <li>返回 <code>-1</code> 给你</li>
 </ol>
-<p>所以你在 C 里看到的永远是”失败返回 -1”，然后靠 <code>errno</code> 知道原因：</p>
+<p>所以你在 C 里看到的永远是“失败返回 -1”，然后靠 <code>errno</code> 知道原因：</p>
 <pre><code class="c">int fd = open(&quot;/etc/nope&quot;, O_RDONLY);
 if (fd == -1) &#123;
     // errno 现在是 ENOENT（2）
@@ -667,7 +672,7 @@ if (fd == -1) &#123;
 <p><strong>约定三：<code>errno</code> 是线程局部的。</strong></p>
 <p><code>errno</code> 看着像全局变量，其实是<strong>每个线程一份</strong>（存在线程局部存储里）。不然多线程一起出错，谁都说不清是谁的错。</p>
 <p><strong>约定四：先清 <code>errno</code> 再调用。</strong></p>
-<p>因为成功的系统调用<strong>不会</strong>把 <code>errno</code> 清零。所以”检查 <code>errno</code> 判断是否成功”是错的，必须看返回值。</p>
+<p>因为成功的系统调用<strong>不会</strong>把 <code>errno</code> 清零。所以“检查 <code>errno</code> 判断是否成功”是错的，必须看返回值。</p>
 <pre><code class="c">errno = 0;
 n = read(fd, buf, 10);
 if (n == -1) &#123;
@@ -678,7 +683,7 @@ if (n == -1) &#123;
 <ul>
 <li><code>mmap</code> 失败返回 <code>MAP_FAILED</code>，也就是 <code>(void *)-1</code></li>
 <li>返回指针的函数（如 <code>malloc</code>）失败返回 <code>NULL</code></li>
-<li>有些调用用”返回 0 表示成功、非 0 表示错误码”的老式约定</li>
+<li>有些调用用“返回 0 表示成功、非 0 表示错误码”的老式约定</li>
 </ul>
 <p>记一张 errno 速查表，排错时能省很多时间：</p>
 <table>
@@ -717,7 +722,7 @@ if (n == -1) &#123;
 <tr>
 <td><code>EAGAIN</code></td>
 <td>11</td>
-<td>非阻塞模式下”现在没数据，等会儿再来”</td>
+<td>非阻塞模式下“现在没数据，等会儿再来”</td>
 </tr>
 <tr>
 <td><code>ENOMEM</code></td>
@@ -785,7 +790,7 @@ if (n == -1) &#123;
     ;  /* 被打断了，重来一次 */
 </code></pre>
 <p>漏了这个循环，程序会在收到任何信号时莫名其妙少读一段数据。这个坑极其常见。</p>
-<h3 id="4-4-为什么它比普通函数调用慢"><a href="#4-4-为什么它比普通函数调用慢" class="headerlink" title="4.4 为什么它比普通函数调用慢"></a>4.4 为什么它比普通函数调用慢</h3><p>同样是”调用一个函数”，系统调用慢得多，慢在这几处：</p>
+<h3 id="4-4-为什么它比普通函数调用慢"><a href="#4-4-为什么它比普通函数调用慢" class="headerlink" title="4.4 为什么它比普通函数调用慢"></a>4.4 为什么它比普通函数调用慢</h3><p>同样是“调用一个函数”，系统调用慢得多，慢在这几处：</p>
 <table>
 <thead>
 <tr>
@@ -833,7 +838,7 @@ if (n == -1) &#123;
 <td>省掉 <code>read</code> 的次数，靠缺页按需加载</td>
 </tr>
 <tr>
-<td>用 <code>epoll</code> 而不是”每连接一个线程”</td>
+<td>用 <code>epoll</code> 而不是“每连接一个线程”</td>
 <td>一次调用等一批 fd，而不是几百次阻塞调用</td>
 </tr>
 <tr>
@@ -849,8 +854,8 @@ if (n == -1) &#123;
 <td>一次调用读写多段缓冲区</td>
 </tr>
 </tbody></table>
-<p>最后两条是”现代 Linux 的答案”：既然每次陷入都很贵，那就把”次数”压到最低。</p>
-<h3 id="4-5-有个例外：vDSO"><a href="#4-5-有个例外：vDSO" class="headerlink" title="4.5 有个例外：vDSO"></a>4.5 有个例外：vDSO</h3><p>前面说”读时间要陷入内核”，这句话不完全对，得修正一下。</p>
+<p>最后两条是“现代 Linux 的答案”：既然每次陷入都很贵，那就把“次数”压到最低。</p>
+<h3 id="4-5-有个例外：vDSO"><a href="#4-5-有个例外：vDSO" class="headerlink" title="4.5 有个例外：vDSO"></a>4.5 有个例外：vDSO</h3><p>前面说“读时间要陷入内核”，这句话不完全对，得修正一下。</p>
 <p><code>gettimeofday</code>、<code>clock_gettime</code>、<code>time</code>、<code>getcpu</code> 这几个调用，在 Linux 上<strong>不陷入内核</strong>。做法是内核在启动时把一小段代码和一份数据（当前时间、时钟频率）映射到每个进程的地址空间里，用户态直接调这段代码、直接读那份数据就行。</p>
 <p>这块映射区叫 <strong>vDSO</strong>（virtual Dynamic Shared Object）。</p>
 <p>为什么能做这个特例？因为读时间<strong>不改任何共享状态</strong>，只是读。既然只读，就不需要内核权限来保护什么，把数据给你看完全没问题。</p>
@@ -868,7 +873,7 @@ if (n == -1) &#123;
     G --&gt; H[&quot;内核读文件系统、取目录项&quot;]
     H --&gt; I[&quot;返回用户态，ls 打印结果&quot;]
 </code></pre>
-<p>看清楚了吗？<strong>命令接口是”给人看的门面”，系统调用是”真正干活的后门”。</strong></p>
+<p>看清楚了吗？<strong>命令接口是“给人看的门面”，系统调用是“真正干活的后门”。</strong></p>
 <table>
 <thead>
 <tr>
@@ -903,8 +908,8 @@ if (n == -1) &#123;
 <td>天生可编程</td>
 </tr>
 </tbody></table>
-<p>这也是为什么图形界面也算命令接口的延伸：点一下按钮，程序内部照样发系统调用，只是把”敲命令”换成了”点鼠标”。</p>
-<h3 id="5-1-几条常见命令的”底层账”"><a href="#5-1-几条常见命令的”底层账”" class="headerlink" title="5.1 几条常见命令的”底层账”"></a>5.1 几条常见命令的”底层账”</h3><p>把日常命令翻译成系统调用，能很直观地感受到”门面”和”内核”的差距：</p>
+<p>这也是为什么图形界面也算命令接口的延伸：点一下按钮，程序内部照样发系统调用，只是把“敲命令”换成了“点鼠标”。</p>
+<h3 id="5-1-几条常见命令的“底层账”"><a href="#5-1-几条常见命令的“底层账”" class="headerlink" title="5.1 几条常见命令的“底层账”"></a>5.1 几条常见命令的“底层账”</h3><p>把日常命令翻译成系统调用，能很直观地感受到“门面”和“内核”的差距：</p>
 <table>
 <thead>
 <tr>
@@ -951,7 +956,7 @@ if (n == -1) &#123;
 <tr>
 <td><code>ps</code></td>
 <td><code>openat</code> + <code>read</code>（读 <code>/proc</code>）</td>
-<td>不直接”取进程列表”，而是读文件</td>
+<td>不直接“取进程列表”，而是读文件</td>
 </tr>
 <tr>
 <td><code>kill -9 1234</code></td>
@@ -969,7 +974,7 @@ if (n == -1) &#123;
 <td>大量 <code>read</code>，所以要用缓冲</td>
 </tr>
 </tbody></table>
-<p><code>ps</code> 那一行很有意思：它不调”给我进程列表”这种系统调用，而是去读 <code>/proc</code> 目录下的文件。这就是”一切皆文件”的威力——<strong>新增一种查询，不用新增系统调用，只要在文件系统里多一个文件。</strong></p>
+<p><code>ps</code> 那一行很有意思：它不调“给我进程列表”这种系统调用，而是去读 <code>/proc</code> 目录下的文件。这就是“一切皆文件”的威力——<strong>新增一种查询，不用新增系统调用，只要在文件系统里多一个文件。</strong></p>
 <h3 id="5-2-想亲眼看看？用-strace"><a href="#5-2-想亲眼看看？用-strace" class="headerlink" title="5.2 想亲眼看看？用 strace"></a>5.2 想亲眼看看？用 strace</h3><p>这些不是纸上推演，<code>strace</code> 能直接把系统调用打出来：</p>
 <pre><code class="bash">strace -c ls            # 统计每个系统调用被调了多少次、花了多久
 strace -e trace=openat,read,write ls   # 只看这几个
@@ -1010,9 +1015,9 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 <td>收尾</td>
 </tr>
 </tbody></table>
-<p>一眼就能看出：<strong>一个 <code>ls</code> 里绝大部分系统调用跟”列目录”没关系，都花在启动和加载库上了。</strong> 这也是”启动一个进程很贵”的实证。</p>
+<p>一眼就能看出：<strong>一个 <code>ls</code> 里绝大部分系统调用跟“列目录”没关系，都花在启动和加载库上了。</strong> 这也是“启动一个进程很贵”的实证。</p>
 <p>Android 上也能用，只是工具不一样：<code>strace</code> 需要 root，平时更多用 <code>perfetto</code> 或 <code>systrace</code> 看整体调用链。</p>
-<h2 id="六、UNIX：这套设计的源头"><a href="#六、UNIX：这套设计的源头" class="headerlink" title="六、UNIX：这套设计的源头"></a>六、UNIX：这套设计的源头</h2><h3 id="6-1-UNIX-是什么"><a href="#6-1-UNIX-是什么" class="headerlink" title="6.1 UNIX 是什么"></a>6.1 UNIX 是什么</h3><p>UNIX 是 1970 年代贝尔实验室搞出来的操作系统，今天几乎所有主流系统都是它的后代或”精神后裔”。</p>
+<h2 id="六、UNIX：这套设计的源头"><a href="#六、UNIX：这套设计的源头" class="headerlink" title="六、UNIX：这套设计的源头"></a>六、UNIX：这套设计的源头</h2><h3 id="6-1-UNIX-是什么"><a href="#6-1-UNIX-是什么" class="headerlink" title="6.1 UNIX 是什么"></a>6.1 UNIX 是什么</h3><p>UNIX 是 1970 年代贝尔实验室搞出来的操作系统，今天几乎所有主流系统都是它的后代或“精神后裔”。</p>
 <table>
 <thead>
 <tr>
@@ -1047,12 +1052,12 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 </tbody></table>
 <h3 id="6-2-设计哲学：几条影响至今的原则"><a href="#6-2-设计哲学：几条影响至今的原则" class="headerlink" title="6.2 设计哲学：几条影响至今的原则"></a>6.2 设计哲学：几条影响至今的原则</h3><p>UNIX 之所以能活五十年，靠的不是技术先进，而是<strong>设计上的克制</strong>。这几条值得单独列出来：</p>
 <p><strong>第一条：一个程序只做一件事，并做好。</strong></p>
-<p><code>ls</code> 只列目录，<code>grep</code> 只筛行，<code>sort</code> 只排序。没有”全能工具箱”。好处是每个程序都很小、都好懂、都能被替换。</p>
+<p><code>ls</code> 只列目录，<code>grep</code> 只筛行，<code>sort</code> 只排序。没有“全能工具箱”。好处是每个程序都很小、都好懂、都能被替换。</p>
 <p><strong>第二条：程序要能互相组合。</strong></p>
 <p>因为每个程序都只读标准输入、写标准输出，所以能用管道串起来：</p>
 <pre><code class="bash">cat access.log | grep &quot;500&quot; | awk &#39;&#123;print $1&#125;&#39; | sort | uniq -c | sort -rn | head -20
 </code></pre>
-<p>六个小工具拼起来，干了一件谁单独都干不了的事。这就是组合的威力——<strong>复杂度靠”拼接”而不是靠”内置”。</strong></p>
+<p>六个小工具拼起来，干了一件谁单独都干不了的事。这就是组合的威力——<strong>复杂度靠“拼接”而不是靠“内置”。</strong></p>
 <p><strong>第三条：一切皆文件。</strong></p>
 <p>下面单独讲。</p>
 <p><strong>第四条：用文本做通用接口。</strong></p>
@@ -1060,7 +1065,7 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 <p><strong>第五条：沉默是金。</strong></p>
 <p>成功了就什么都不说，出错了才吭声。所以 <code>cp a b</code> 成功时你只看到下一条提示符。这个约定让脚本的输出干净、可预测。</p>
 <p><strong>第六条：可移植性靠标准。</strong></p>
-<p>POSIX 把”哪些函数、什么语义”固定下来，于是同一份代码在 Linux、macOS、Android 上都能编译。这也是为什么你在 Android 学的 <code>fork</code>、<code>open</code>、<code>socket</code>，换到服务器上照样能用。</p>
+<p>POSIX 把“哪些函数、什么语义”固定下来，于是同一份代码在 Linux、macOS、Android 上都能编译。这也是为什么你在 Android 学的 <code>fork</code>、<code>open</code>、<code>socket</code>，换到服务器上照样能用。</p>
 <h3 id="6-3-“一切皆文件”为什么重要"><a href="#6-3-“一切皆文件”为什么重要" class="headerlink" title="6.3 “一切皆文件”为什么重要"></a>6.3 “一切皆文件”为什么重要</h3><p>这句话不是口号，是实实在在的接口统一。在 UNIX&#x2F;Linux 里，读一个普通文件和读一个串口设备，用的都是 <code>open</code> &#x2F; <code>read</code> &#x2F; <code>write</code> &#x2F; <code>close</code> 这一套。好处很直接：程序员学一套接口就够；程序换个输入源几乎不用改代码；shell 里能用同一套命令处理文件和设备。</p>
 <p>举几个真实例子：</p>
 <table>
@@ -1068,7 +1073,7 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 <tr>
 <th>你想干的事</th>
 <th>UNIX 的做法</th>
-<th>用到的”文件”</th>
+<th>用到的“文件”</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -1098,7 +1103,7 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 </tr>
 </tbody></table>
 <p>你在 Android 上也能看到这个思想的影子：<code>/dev/</code> 下面全是设备节点，读传感器数据就是读文件。更典型的例子是 <code>/dev/binder</code>——<strong>整个 Android 的进程间通信，本质就是往一个字符设备读写。</strong></p>
-<p>当然”一切皆文件”也有边界：<code>ioctl</code> 这个调用就是用来”打补丁”的。当”读&#x2F;写字节”这套语义不够用（比如”设置串口波特率”），就走 <code>ioctl</code> 发私有命令。所以准确的说法是：<strong>能当文件就当文件，实在不行开个后门。</strong></p>
+<p>当然“一切皆文件”也有边界：<code>ioctl</code> 这个调用就是用来“打补丁”的。当“读&#x2F;写字节”这套语义不够用（比如“设置串口波特率”），就走 <code>ioctl</code> 发私有命令。所以准确的说法是：<strong>能当文件就当文件，实在不行开个后门。</strong></p>
 <h3 id="6-4-和-Linux、Android-的血缘"><a href="#6-4-和-Linux、Android-的血缘" class="headerlink" title="6.4 和 Linux、Android 的血缘"></a>6.4 和 Linux、Android 的血缘</h3><table>
 <thead>
 <tr>
@@ -1119,7 +1124,7 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 <td>血统上属于 BSD 一支，是正牌 UNIX 后裔</td>
 </tr>
 </tbody></table>
-<p>Android 这一支特别能说明”接口统一的威力”：</p>
+<p>Android 这一支特别能说明“接口统一的威力”：</p>
 <table>
 <thead>
 <tr>
@@ -1153,9 +1158,9 @@ strace -f ./myprogram   # 连子进程/线程一起跟
 <li>操作系统有两类用户接口：<strong>命令接口</strong>（给人）和<strong>程序接口</strong>（给程序）</li>
 <li>命令接口分<strong>联机</strong>（交互式）和<strong>脱机</strong>（脚本、批处理）</li>
 <li><strong>系统调用</strong>是程序请求内核服务的唯一正规入口，分进程控制、文件操作、设备管理、信息维护、通信五类</li>
-<li>系统调用慢在<strong>模式切换和现场保存</strong>，所以工程上要”批量操作，减少次数”</li>
+<li>系统调用慢在<strong>模式切换和现场保存</strong>，所以工程上要“批量操作，减少次数”</li>
 <li>命令接口只是门面，<strong>shell 最终也要靠系统调用</strong>才能干活</li>
-<li><strong>UNIX</strong> 的多用户分时、进程、文件、shell、”一切皆文件”，奠定了今天 Linux 和 Android 的接口形态</li>
+<li><strong>UNIX</strong> 的多用户分时、进程、文件、shell、“一切皆文件”，奠定了今天 Linux 和 Android 的接口形态</li>
 </ol>
 <p>再加四条实操层面的：</p>
 <ol start="7">

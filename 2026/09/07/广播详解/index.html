@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -219,22 +224,22 @@
         </div>
     
     <div class="content" v-pre>
-        <p>广播（Broadcast）是 Android 四大组件里最”轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播”失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
+        <p>广播（Broadcast）是 Android 四大组件里最“轻”的一个：没有界面，没有复杂的生命周期，代码量也最少。但它却是新手踩坑重灾区——静态注册收不到广播、8.0 之后广播“失联”、onReceive 里做耗时操作导致崩溃……这篇文章从零讲清广播：它是什么、怎么接收和发送、版本限制到底卡在哪，以及为什么应用内通信不要再用全局广播。</p>
 <span id="more"></span>
 
-<h2 id="1-什么是广播？"><a href="#1-什么是广播？" class="headerlink" title="1. 什么是广播？"></a>1. 什么是广播？</h2><p>想想小区的广播喇叭：物业（<strong>发送方</strong>）对着喇叭喊”今晚停水”（<strong>广播内容</strong>），所有住户（<strong>接收方</strong>）只要没把喇叭拆掉，都能听到并做出反应。</p>
+<h2 id="1-什么是广播？"><a href="#1-什么是广播？" class="headerlink" title="1. 什么是广播？"></a>1. 什么是广播？</h2><p>想想小区的广播喇叭：物业（<strong>发送方</strong>）对着喇叭喊“今晚停水”（<strong>广播内容</strong>），所有住户（<strong>接收方</strong>）只要没把喇叭拆掉，都能听到并做出反应。</p>
 <p>Android 的广播就是同一套模型：</p>
 <ul>
 <li><strong>发送方</strong>：任何应用，通过 <code>sendBroadcast(intent)</code> 喊一嗓子；</li>
-<li><strong>广播内容</strong>：一个 <code>Intent</code>，靠 <code>action</code>（动作名）区分”这是哪件事”；</li>
-<li><strong>接收方</strong>：<code>BroadcastReceiver</code>（广播接收者），像”登记过的住户”，只关心自己注册过的 action。</li>
+<li><strong>广播内容</strong>：一个 <code>Intent</code>，靠 <code>action</code>（动作名）区分“这是哪件事”；</li>
+<li><strong>接收方</strong>：<code>BroadcastReceiver</code>（广播接收者），像“登记过的住户”，只关心自己注册过的 action。</li>
 </ul>
 <pre><code class="mermaid">flowchart LR
     Sender[App A&lt;br/&gt;sendBroadcast] --&gt;|Intent(action=xxx)| AMS[系统服务&lt;br/&gt;登记表匹配]
     AMS --&gt;|投递| R1[App B 的 Receiver&lt;br/&gt;注册了该 action]
     AMS --&gt;|不投递| R2[App C 的 Receiver&lt;br/&gt;没注册该 action]
 </code></pre>
-<p>实际流程中，广播会先经过系统服务（AMS）做”登记表”匹配，再分发给符合条件的接收者。中间的跨进程通信由 Binder 完成，想深入了解可看站内《AMS详解》和《Binder 数据结构流转》。</p>
+<p>实际流程中，广播会先经过系统服务（AMS）做“登记表”匹配，再分发给符合条件的接收者。中间的跨进程通信由 Binder 完成，想深入了解可看站内《AMS详解》和《Binder 数据结构流转》。</p>
 <p>广播主要分两类：</p>
 <table>
 <thead>
@@ -255,7 +260,7 @@
 <td>登录状态变化、下载完成</td>
 </tr>
 </tbody></table>
-<h2 id="2-接收广播：两种注册方式"><a href="#2-接收广播：两种注册方式" class="headerlink" title="2. 接收广播：两种注册方式"></a>2. 接收广播：两种注册方式</h2><p>想”听”广播，必须先注册。Android 提供两种注册方式：<strong>静态注册</strong>（写在清单文件里）和<strong>动态注册</strong>（写在代码里）。</p>
+<h2 id="2-接收广播：两种注册方式"><a href="#2-接收广播：两种注册方式" class="headerlink" title="2. 接收广播：两种注册方式"></a>2. 接收广播：两种注册方式</h2><p>想“听”广播，必须先注册。Android 提供两种注册方式：<strong>静态注册</strong>（写在清单文件里）和<strong>动态注册</strong>（写在代码里）。</p>
 <h3 id="2-1-静态注册（Manifest-注册）"><a href="#2-1-静态注册（Manifest-注册）" class="headerlink" title="2.1 静态注册（Manifest 注册）"></a>2.1 静态注册（Manifest 注册）</h3><p>在 <code>AndroidManifest.xml</code> 中声明一个 <code>&lt;receiver&gt;</code>，并指明它关心哪个 action：</p>
 <pre><code class="xml">&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
 
@@ -279,7 +284,7 @@
     &#125;
 &#125;
 </code></pre>
-<p><strong>静态注册最大的特点：应用进程没启动也能收到广播</strong>。因为系统把 <code>&lt;receiver&gt;</code> 注册信息”备份”在系统服务里，广播到达时会<strong>先拉起你的进程</strong>再回调 <code>onReceive</code>。开机自启、升级后清理数据这类场景必须靠它。</p>
+<p><strong>静态注册最大的特点：应用进程没启动也能收到广播</strong>。因为系统把 <code>&lt;receiver&gt;</code> 注册信息“备份”在系统服务里，广播到达时会<strong>先拉起你的进程</strong>再回调 <code>onReceive</code>。开机自启、升级后清理数据这类场景必须靠它。</p>
 <h3 id="2-2-动态注册（代码注册）"><a href="#2-2-动态注册（代码注册）" class="headerlink" title="2.2 动态注册（代码注册）"></a>2.2 动态注册（代码注册）</h3><p>在代码里用 <code>registerReceiver()</code> 注册，用 <code>unregisterReceiver()</code> 注销：</p>
 <pre><code class="kotlin">class MainActivity : AppCompatActivity() &#123;
 
@@ -312,7 +317,7 @@
     &#125;
 &#125;
 </code></pre>
-<p><strong>动态注册最大的特点：生命周期跟着组件走</strong>。Activity 销毁前如果忘记注销，接收者会被系统判为”泄漏”，轻则内存泄漏，重则直接崩溃（<code>IllegalArgumentException</code>）。</p>
+<p><strong>动态注册最大的特点：生命周期跟着组件走</strong>。Activity 销毁前如果忘记注销，接收者会被系统判为“泄漏”，轻则内存泄漏，重则直接崩溃（<code>IllegalArgumentException</code>）。</p>
 <h3 id="2-3-两种注册方式对比"><a href="#2-3-两种注册方式对比" class="headerlink" title="2.3 两种注册方式对比"></a>2.3 两种注册方式对比</h3><table>
 <thead>
 <tr>
@@ -352,7 +357,7 @@
 <td>页面内实时监听</td>
 </tr>
 </tbody></table>
-<h2 id="3-发送广播的三种方式"><a href="#3-发送广播的三种方式" class="headerlink" title="3. 发送广播的三种方式"></a>3. 发送广播的三种方式</h2><p>知道了怎么”听”，再看看怎么”喊”。发送也有三种方式：</p>
+<h2 id="3-发送广播的三种方式"><a href="#3-发送广播的三种方式" class="headerlink" title="3. 发送广播的三种方式"></a>3. 发送广播的三种方式</h2><p>知道了怎么“听”，再看看怎么“喊”。发送也有三种方式：</p>
 <h3 id="3-1-无序广播-sendBroadcast"><a href="#3-1-无序广播-sendBroadcast" class="headerlink" title="3.1 无序广播 sendBroadcast"></a>3.1 无序广播 sendBroadcast</h3><p>默认方式，一条广播<strong>并发</strong>发给所有匹配的接收者，<strong>无法拦截、无法修改</strong>，接收者之间互不知道对方存在。</p>
 <pre><code class="kotlin">val intent = Intent(ACTION_LOGIN_CHANGED)
 intent.setPackage(packageName) // 见第 5.1 节，安全习惯
@@ -375,13 +380,13 @@ sendBroadcast(intent)
 </code></pre>
 <p>优先级通过 <code>android:priority</code>（静态）或 <code>IntentFilter.priority</code>（动态）设置，数值越大越先收到。</p>
 <h3 id="3-3-粘性广播-sendStickyBroadcast（已废弃）"><a href="#3-3-粘性广播-sendStickyBroadcast（已废弃）" class="headerlink" title="3.3 粘性广播 sendStickyBroadcast（已废弃）"></a>3.3 粘性广播 sendStickyBroadcast（已废弃）</h3><p>广播发出后会被系统<strong>缓存</strong>，后注册的接收者也能立刻收到最近一次的值。听起来方便，但会长期占用系统资源、有隐私风险，<strong>API 21 起就被官方废弃</strong>，看到就绕道。</p>
-<h2 id="4-版本限制：为什么你的广播突然收不到了？"><a href="#4-版本限制：为什么你的广播突然收不到了？" class="headerlink" title="4. 版本限制：为什么你的广播突然收不到了？"></a>4. 版本限制：为什么你的广播突然收不到了？</h2><p>广播限制是面试和实战中最大的坑，核心是几个版本的”连环刀”。</p>
+<h2 id="4-版本限制：为什么你的广播突然收不到了？"><a href="#4-版本限制：为什么你的广播突然收不到了？" class="headerlink" title="4. 版本限制：为什么你的广播突然收不到了？"></a>4. 版本限制：为什么你的广播突然收不到了？</h2><p>广播限制是面试和实战中最大的坑，核心是几个版本的“连环刀”。</p>
 <h3 id="4-1-Android-8-0（API-26）：隐式广播不再唤醒静态注册者"><a href="#4-1-Android-8-0（API-26）：隐式广播不再唤醒静态注册者" class="headerlink" title="4.1 Android 8.0（API 26）：隐式广播不再唤醒静态注册者"></a>4.1 Android 8.0（API 26）：隐式广播不再唤醒静态注册者</h3><p>系统规定：</p>
 <blockquote>
 <p><strong>大多数隐式广播（只写 action、不指定接收者），无法再被静态注册的 <code>&lt;receiver&gt;</code> 接收到。</strong></p>
 </blockquote>
-<p>为什么？为了省电。以前任何 App 都能在 Manifest 里注册各种广播，应用不断被系统广播”叫醒”，白白耗电。8.0 之后，这类广播只发给<strong>正在运行的应用</strong>（即动态注册者）。</p>
-<p><strong>只有少数”重要的、必须能唤醒”的系统广播还在白名单里</strong>，常见的有：</p>
+<p>为什么？为了省电。以前任何 App 都能在 Manifest 里注册各种广播，应用不断被系统广播“叫醒”，白白耗电。8.0 之后，这类广播只发给<strong>正在运行的应用</strong>（即动态注册者）。</p>
+<p><strong>只有少数“重要的、必须能唤醒”的系统广播还在白名单里</strong>，常见的有：</p>
 <table>
 <thead>
 <tr>
@@ -416,9 +421,9 @@ val intent = Intent(this, MyStaticReceiver::class.java)
 sendBroadcast(intent)
 </code></pre>
 <blockquote>
-<p>顺带一提：8.0 限制的是”隐式 + 静态”，<strong>动态注册不受此限制</strong>。所以应用内通信的广播几乎都该动态注册。</p>
+<p>顺带一提：8.0 限制的是“隐式 + 静态”，<strong>动态注册不受此限制</strong>。所以应用内通信的广播几乎都该动态注册。</p>
 </blockquote>
-<h3 id="4-2-Android-8-0：后台应用发广播也受限"><a href="#4-2-Android-8-0：后台应用发广播也受限" class="headerlink" title="4.2 Android 8.0：后台应用发广播也受限"></a>4.2 Android 8.0：后台应用发广播也受限</h3><p>8.0 同时限制了<strong>后台应用发送广播</strong>：应用处于后台时，<code>sendBroadcast</code> 发送的隐式广播可能延迟送达。这也是大家转向”不依赖广播的应用内通信方案”的原因之一。</p>
+<h3 id="4-2-Android-8-0：后台应用发广播也受限"><a href="#4-2-Android-8-0：后台应用发广播也受限" class="headerlink" title="4.2 Android 8.0：后台应用发广播也受限"></a>4.2 Android 8.0：后台应用发广播也受限</h3><p>8.0 同时限制了<strong>后台应用发送广播</strong>：应用处于后台时，<code>sendBroadcast</code> 发送的隐式广播可能延迟送达。这也是大家转向“不依赖广播的应用内通信方案”的原因之一。</p>
 <h3 id="4-3-Android-12-13：强制声明-exported"><a href="#4-3-Android-12-13：强制声明-exported" class="headerlink" title="4.3 Android 12&#x2F;13：强制声明 exported"></a>4.3 Android 12&#x2F;13：强制声明 exported</h3><ul>
 <li><strong>Android 12（API 31）</strong>：清单里凡是有 <code>intent-filter</code> 的组件（含 <code>&lt;receiver&gt;</code>），必须**显式写 <code>android:exported</code>**，否则无法安装。</li>
 <li><strong>Android 13（API 33）</strong>：动态注册 <code>registerReceiver</code> 必须<strong>显式传 exported 标志</strong>，否则抛 <code>SecurityException</code>：</li>
@@ -429,33 +434,33 @@ registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
 // 需要接收&quot;其他应用发的广播&quot;时
 registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
 </code></pre>
-<p><code>exported</code> 的中文意思就是”对外导出”：<code>EXPORTED</code> &#x3D; 愿意接收外部应用投递的广播；<code>NOT_EXPORTED</code> &#x3D; 只管自己人。<strong>系统广播不受此限制</strong>，<code>NOT_EXPORTED</code> 也能正常接收系统广播。</p>
+<p><code>exported</code> 的中文意思就是“对外导出”：<code>EXPORTED</code> &#x3D; 愿意接收外部应用投递的广播；<code>NOT_EXPORTED</code> &#x3D; 只管自己人。<strong>系统广播不受此限制</strong>，<code>NOT_EXPORTED</code> 也能正常接收系统广播。</p>
 <h3 id="4-4-Android-14（API-34）：静态接收者进一步收紧"><a href="#4-4-Android-14（API-34）：静态接收者进一步收紧" class="headerlink" title="4.4 Android 14（API 34）：静态接收者进一步收紧"></a>4.4 Android 14（API 34）：静态接收者进一步收紧</h3><p>从 <code>targetSdk 34</code> 起：清单里声明为 <code>exported=false</code> 的静态接收者，<strong>无法接收非系统来源的隐式广播</strong>。自己应用内部的自定义广播，静态注册这条路基本被彻底堵死。</p>
-<p><strong>小结一下版本演进的逻辑</strong>：系统在一步步把”全局广播”从”想收就收”收窄成”必须显式确认”。这也解释了第 7 节为什么推荐应用内改用其他方案。</p>
-<h2 id="5-onReceive-的”紧箍咒”：主线程-短命"><a href="#5-onReceive-的”紧箍咒”：主线程-短命" class="headerlink" title="5. onReceive 的”紧箍咒”：主线程 + 短命"></a>5. onReceive 的”紧箍咒”：主线程 + 短命</h2><p><code>BroadcastReceiver</code> 和 Activity、Service 完全不同，它<strong>没有自己的生命周期</strong>，只有一个 10 秒上下的”表演窗口”：</p>
+<p><strong>小结一下版本演进的逻辑</strong>：系统在一步步把“全局广播”从“想收就收”收窄成“必须显式确认”。这也解释了第 7 节为什么推荐应用内改用其他方案。</p>
+<h2 id="5-onReceive-的“紧箍咒”：主线程-短命"><a href="#5-onReceive-的“紧箍咒”：主线程-短命" class="headerlink" title="5. onReceive 的“紧箍咒”：主线程 + 短命"></a>5. onReceive 的“紧箍咒”：主线程 + 短命</h2><p><code>BroadcastReceiver</code> 和 Activity、Service 完全不同，它<strong>没有自己的生命周期</strong>，只有一个 10 秒上下的“表演窗口”：</p>
 <blockquote>
-<p><code>onReceive</code> 运行在<strong>主线程</strong>，且整个接收者生命周期极短（约 10 秒）。方法一返回，接收者就被系统视为”不活跃”，随时可能被回收。</p>
+<p><code>onReceive</code> 运行在<strong>主线程</strong>，且整个接收者生命周期极短（约 10 秒）。方法一返回，接收者就被系统视为“不活跃”，随时可能被回收。</p>
 </blockquote>
 <p>这带来两个硬约束：</p>
 <ol>
-<li><strong>禁止在 onReceive 里做耗时操作</strong>（网络请求、大文件读写）。卡住主线程超过阈值会 ANR；自己开线程也不管用——<code>onReceive</code> 一返回接收者就”死”了，线程拿着一个失效的接收者毫无意义。</li>
+<li><strong>禁止在 onReceive 里做耗时操作</strong>（网络请求、大文件读写）。卡住主线程超过阈值会 ANR；自己开线程也不管用——<code>onReceive</code> 一返回接收者就“死”了，线程拿着一个失效的接收者毫无意义。</li>
 <li><code>goAsync()</code> 并不是万能解药：它能让你在 <code>onReceive</code> 返回后继续持有接收者一小段时间，但<strong>总时限并没有本质放宽</strong>，超时照样被系统处理。</li>
 </ol>
-<p>正确的姿势是：<code>onReceive</code> 里只做”转发”——把任务扔给 Service 或协程去执行：</p>
+<p>正确的姿势是：<code>onReceive</code> 里只做“转发”——把任务扔给 Service 或协程去执行：</p>
 <pre><code class="kotlin">override fun onReceive(context: Context?, intent: Intent?) &#123;
     val serviceIntent = Intent(context, DownloadService::class.java)
     context?.startForegroundService(serviceIntent) // 耗时任务交给服务
 &#125;
 </code></pre>
-<h2 id="6-应用内通信：请对全局广播说”不”"><a href="#6-应用内通信：请对全局广播说”不”" class="headerlink" title="6. 应用内通信：请对全局广播说”不”"></a>6. 应用内通信：请对全局广播说”不”</h2><h3 id="6-1-全局广播的四大缺点"><a href="#6-1-全局广播的四大缺点" class="headerlink" title="6.1 全局广播的四大缺点"></a>6.1 全局广播的四大缺点</h3><p>App 内部模块间通信，很多人习惯发一个全局广播。但全局广播有四个天然缺陷：</p>
+<h2 id="6-应用内通信：请对全局广播说“不”"><a href="#6-应用内通信：请对全局广播说“不”" class="headerlink" title="6. 应用内通信：请对全局广播说“不”"></a>6. 应用内通信：请对全局广播说“不”</h2><h3 id="6-1-全局广播的四大缺点"><a href="#6-1-全局广播的四大缺点" class="headerlink" title="6.1 全局广播的四大缺点"></a>6.1 全局广播的四大缺点</h3><p>App 内部模块间通信，很多人习惯发一个全局广播。但全局广播有四个天然缺陷：</p>
 <ol>
-<li><strong>安全性差</strong>：隐式广播是”喊给全世界听的”，其他应用也能注册监听你的 action，甚至<strong>伪造一条一模一样的广播</strong>来欺骗你的应用（广播伪造攻击）。</li>
+<li><strong>安全性差</strong>：隐式广播是“喊给全世界听的”，其他应用也能注册监听你的 action，甚至<strong>伪造一条一模一样的广播</strong>来欺骗你的应用（广播伪造攻击）。</li>
 <li><strong>性能开销大</strong>：一条广播要跨进程走系统服务（AMS）再分发回来，为了 App 内部传一句话，绕一大圈，没必要。</li>
-<li><strong>不稳定</strong>：8.0 之后隐式广播的限制越来越多，你的广播可能”喊了没人听到”。</li>
+<li><strong>不稳定</strong>：8.0 之后隐式广播的限制越来越多，你的广播可能“喊了没人听到”。</li>
 <li><strong>生命周期麻烦</strong>：动态注册要小心成对注销，漏了就是泄漏崩溃。</li>
 </ol>
-<h3 id="6-2-LocalBroadcastManager：曾经的好方案，如今已退役"><a href="#6-2-LocalBroadcastManager：曾经的好方案，如今已退役" class="headerlink" title="6.2 LocalBroadcastManager：曾经的好方案，如今已退役"></a>6.2 LocalBroadcastManager：曾经的好方案，如今已退役</h3><p>Google 曾提供 <code>LocalBroadcastManager</code> 解决”应用内广播”问题：它把广播<strong>限制在进程内部</strong>，不经过系统服务，快且安全。</p>
-<p>但 <strong>AndroidX 1.1.0 起官方正式废弃了它</strong>，理由是：”请使用 LiveData 或 Kotlin Flow”。所以现在新代码不建议再用。</p>
+<h3 id="6-2-LocalBroadcastManager：曾经的好方案，如今已退役"><a href="#6-2-LocalBroadcastManager：曾经的好方案，如今已退役" class="headerlink" title="6.2 LocalBroadcastManager：曾经的好方案，如今已退役"></a>6.2 LocalBroadcastManager：曾经的好方案，如今已退役</h3><p>Google 曾提供 <code>LocalBroadcastManager</code> 解决“应用内广播”问题：它把广播<strong>限制在进程内部</strong>，不经过系统服务，快且安全。</p>
+<p>但 <strong>AndroidX 1.1.0 起官方正式废弃了它</strong>，理由是：“请使用 LiveData 或 Kotlin Flow”。所以现在新代码不建议再用。</p>
 <h3 id="6-3-现代替代方案"><a href="#6-3-现代替代方案" class="headerlink" title="6.3 现代替代方案"></a>6.3 现代替代方案</h3><p>应用内通知消息，现在的主流选择：</p>
 <table>
 <thead>
@@ -477,7 +482,7 @@ registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
 </tr>
 <tr>
 <td><strong>SharedFlow（事件）</strong></td>
-<td>只发一次不粘滞，适合”提示&#x2F;跳转”类事件</td>
+<td>只发一次不粘滞，适合“提示&#x2F;跳转”类事件</td>
 <td>一次性事件</td>
 </tr>
 <tr>
@@ -503,7 +508,7 @@ lifecycleScope.launch &#123;
 &#125;
 </code></pre>
 <p><strong>记忆口诀</strong>：跨应用通信用广播；应用内通信用 StateFlow&#x2F;LiveData；不跨进程就别惊动系统。</p>
-<h2 id="7-综合示例：一个”登录状态变更”的完整写法"><a href="#7-综合示例：一个”登录状态变更”的完整写法" class="headerlink" title="7. 综合示例：一个”登录状态变更”的完整写法"></a>7. 综合示例：一个”登录状态变更”的完整写法</h2><p>用第 2~4 章的知识，写一个符合所有版本约束的完整例子：登录状态变化 → 广播通知相关页面。关键点：<strong>自定义广播一律动态注册 + NOT_EXPORTED + 成对注销</strong>。</p>
+<h2 id="7-综合示例：一个“登录状态变更”的完整写法"><a href="#7-综合示例：一个“登录状态变更”的完整写法" class="headerlink" title="7. 综合示例：一个“登录状态变更”的完整写法"></a>7. 综合示例：一个“登录状态变更”的完整写法</h2><p>用第 2~4 章的知识，写一个符合所有版本约束的完整例子：登录状态变化 → 广播通知相关页面。关键点：<strong>自定义广播一律动态注册 + NOT_EXPORTED + 成对注销</strong>。</p>
 <h3 id="第-1-步：定义-action（放一个公共文件）"><a href="#第-1-步：定义-action（放一个公共文件）" class="headerlink" title="第 1 步：定义 action（放一个公共文件）"></a>第 1 步：定义 action（放一个公共文件）</h3><pre><code class="kotlin">object BroadcastActions &#123;
     const val ACTION_LOGIN_CHANGED = &quot;com.example.app.ACTION_LOGIN_CHANGED&quot;
 &#125;
@@ -546,7 +551,7 @@ fun notifyLoginChanged() &#123;
     &#125;
 &#125;
 </code></pre>
-<h3 id="第-4-步（补充）：真正需要静态注册的场景"><a href="#第-4-步（补充）：真正需要静态注册的场景" class="headerlink" title="第 4 步（补充）：真正需要静态注册的场景"></a>第 4 步（补充）：真正需要静态注册的场景</h3><p>比如”应用被覆盖升级后清缓存”——应用没在运行，必须静态注册（该 action 在系统白名单内，8.0 后仍有效）：</p>
+<h3 id="第-4-步（补充）：真正需要静态注册的场景"><a href="#第-4-步（补充）：真正需要静态注册的场景" class="headerlink" title="第 4 步（补充）：真正需要静态注册的场景"></a>第 4 步（补充）：真正需要静态注册的场景</h3><p>比如“应用被覆盖升级后清缓存”——应用没在运行，必须静态注册（该 action 在系统白名单内，8.0 后仍有效）：</p>
 <pre><code class="kotlin">// Manifest 里（exported=true，因为系统要能触达它）
 class AppUpdateReceiver : BroadcastReceiver() &#123;
     override fun onReceive(context: Context?, intent: Intent?) &#123;
@@ -564,7 +569,7 @@ class AppUpdateReceiver : BroadcastReceiver() &#123;
 <p><strong>Q5：有序广播和无序广播什么区别？</strong><br>无序并发分发、互不可见；有序按优先级串行分发，接收者可用 setResultData 修改内容、abortBroadcast 中断广播。</p>
 <p><strong>Q6：为什么不用全局广播做应用内通信？</strong><br>四大缺点：可被外部应用伪造&#x2F;监听（不安全）、要跨进程走系统（慢）、8.0 后隐式广播不可靠、注册注销易泄漏。现代替代方案是 StateFlow&#x2F;LiveData。</p>
 <p><strong>Q7：LocalBroadcastManager 还能用吗？</strong><br>官方已废弃（AndroidX 1.1.0 起），建议迁移到 LiveData 或 Flow。</p>
-<p><strong>Q8：系统广播都能在 Manifest 静态注册吗？</strong><br>不是。绝大多数系统 action 属于”受保护广播”，只能在 Manifest 里声明；而且 8.0 后只有白名单内的隐式系统广播能唤醒静态注册者。</p>
+<p><strong>Q8：系统广播都能在 Manifest 静态注册吗？</strong><br>不是。绝大多数系统 action 属于“受保护广播”，只能在 Manifest 里声明；而且 8.0 后只有白名单内的隐式系统广播能唤醒静态注册者。</p>
 <p><strong>Q9：广播能拉起 App 界面吗？</strong><br>onReceive 里不能直接弹出界面（限制弹窗）。常见做法是发通知，用户点通知再进界面。</p>
 <p><strong>Q10：动态注册收系统广播，应用在后台能收到吗？</strong><br>应用处于后台时，系统会延迟或限制部分广播的投递（后台执行限制），所以依赖后台实时收广播的场景要慎重设计。</p>
 <h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>一句话浓缩全篇：</p>
@@ -580,7 +585,7 @@ class AppUpdateReceiver : BroadcastReceiver() &#123;
 <ol>
 <li><strong>注册看场景</strong>：进程可能没活着 → 静态；页面内实时监听 → 动态，且<strong>必须成对注销</strong>；</li>
 <li><strong>8.0 是分水岭</strong>：隐式广播再也无法唤醒静态注册者，自定义广播老老实实动态注册或显式广播；</li>
-<li>**onReceive 是”短命主线程”**：只做轻量转发，耗时任务交给 Service 或协程；</li>
+<li><strong>onReceive 是“短命主线程”</strong>：只做轻量转发，耗时任务交给 Service 或协程；</li>
 <li><strong>应用内通信别用全局广播</strong>：用 StateFlow&#x2F;LiveData，又快又安全。</li>
 </ol>
 <p>理解了这四条，广播相关的面试题和实战坑基本都能从容应对。想继续深挖，可以读站内《AMS详解》看系统服务是如何管理广播的。</p>

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,7 +226,7 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个”块怎么摆、怎么找回来”，就是文件的物理结构。</p>
+        <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个“块怎么摆、怎么找回来”，就是文件的物理结构。</p>
 <p>这问题看着很底层，但它直接决定三件事：文件能不能跳着读、能不能长大、磁盘会不会越用越碎。</p>
 <p>这一篇把四种方案摆开：连续、链接、索引、混合索引。</p>
 <span id="more"></span>
@@ -233,9 +238,9 @@
 <li>系统怎么知道<strong>下一块在哪</strong></li>
 </ul>
 <p>第二个才是关键。不知道下一块在哪，文件就是一堆断线的珠子。</p>
-<p>围绕”怎么记下块的位置”，历史上出现了三种思路：</p>
+<p>围绕“怎么记下块的位置”，历史上出现了三种思路：</p>
 <ul>
-<li><strong>连续分配</strong>：干脆放在一起，用”起点 + 长度”表示</li>
+<li><strong>连续分配</strong>：干脆放在一起，用“起点 + 长度”表示</li>
 <li><strong>链接分配</strong>：每块里存下一块的地址，串成一条链</li>
 <li><strong>索引分配</strong>：单独拿一块存所有块号，变成一张表</li>
 </ul>
@@ -245,7 +250,7 @@
     F --&gt; C3[&quot;索引分配&lt;br/&gt;索引块 20 里写着 10、30、7、55&quot;]
 </code></pre>
 <h2 id="二、连续分配"><a href="#二、连续分配" class="headerlink" title="二、连续分配"></a>二、连续分配</h2><h3 id="2-1-怎么做的"><a href="#2-1-怎么做的" class="headerlink" title="2.1 怎么做的"></a>2.1 怎么做的</h3><p>给文件分配<strong>一段连续的空闲磁盘块</strong>，目录里只记两个数字：起始块号和块数。</p>
-<p>比如文件 A 占 10~13 块，目录项就写”起始 10，长度 4 块”。</p>
+<p>比如文件 A 占 10~13 块，目录项就写“起始 10，长度 4 块”。</p>
 <h3 id="2-2-好处：快"><a href="#2-2-好处：快" class="headerlink" title="2.2 好处：快"></a>2.2 好处：快</h3><ul>
 <li><strong>顺序访问极快</strong>：块挨着块，磁头几乎不用移动</li>
 <li><strong>随机访问极快</strong>：想读第 3 块？直接算 10 + 3 &#x3D; 13，一次计算到位，不用查表不用跟链</li>
@@ -274,8 +279,8 @@
 </tr>
 </tbody></table>
 <p>所以它只适合大小事先定死的场景，比如光盘、只读分区。UDF、ISO9660 就大量使用连续分配。</p>
-<h2 id="三、链接分配"><a href="#三、链接分配" class="headerlink" title="三、链接分配"></a>三、链接分配</h2><h3 id="3-1-隐式链接：每块带个”下一站”"><a href="#3-1-隐式链接：每块带个”下一站”" class="headerlink" title="3.1 隐式链接：每块带个”下一站”"></a>3.1 隐式链接：每块带个”下一站”</h3><p>思路很直白：数据块可以散落各处，但<strong>每块末尾留几个字节，写下下一块的块号</strong>。像一条链子，顺着走到底，最后一块写特殊值表示结束。</p>
-<p>目录项只需要记”第一块在哪”。</p>
+<h2 id="三、链接分配"><a href="#三、链接分配" class="headerlink" title="三、链接分配"></a>三、链接分配</h2><h3 id="3-1-隐式链接：每块带个“下一站”"><a href="#3-1-隐式链接：每块带个“下一站”" class="headerlink" title="3.1 隐式链接：每块带个“下一站”"></a>3.1 隐式链接：每块带个“下一站”</h3><p>思路很直白：数据块可以散落各处，但<strong>每块末尾留几个字节，写下下一块的块号</strong>。像一条链子，顺着走到底，最后一块写特殊值表示结束。</p>
+<p>目录项只需要记“第一块在哪”。</p>
 <p>优点是没有外部碎片，任何空闲块都能用；文件随时能长大，接在尾巴上就行；不需要预先知道大小。</p>
 <p>缺点也很明显：</p>
 <ul>
@@ -283,11 +288,11 @@
 <li>指针占了每块的空间</li>
 <li>指针一坏，链就断，后面的数据全丢</li>
 </ul>
-<p>那个”链断”的问题很真实。早期 FAT 磁盘上常有人跑”磁盘修复”，做的就是顺着链把断掉的部分接回去。</p>
+<p>那个“链断”的问题很真实。早期 FAT 磁盘上常有人跑“磁盘修复”，做的就是顺着链把断掉的部分接回去。</p>
 <h3 id="3-2-显式链接：指针集中到一张表"><a href="#3-2-显式链接：指针集中到一张表" class="headerlink" title="3.2 显式链接：指针集中到一张表"></a>3.2 显式链接：指针集中到一张表</h3><p>既然指针只是地址，为什么不把它们从数据块里抽出来，集中放到一张表？</p>
 <p>这就是 <strong>FAT（File Allocation Table，文件分配表）</strong>：表的每一行对应一个磁盘块，表项内容是这个块的下一块块号。</p>
 <p>想读文件第 5 块？从第一块开始，在 FAT 里跳 5 次就到。因为<strong>整张 FAT 常驻内存</strong>，这 5 次跳转不碰磁盘，快得可以忽略。</p>
-<p>这就变成了”能随机访问的链接分配”。代价是 FAT 要占内存，而且磁盘越大，FAT 越大。</p>
+<p>这就变成了“能随机访问的链接分配”。代价是 FAT 要占内存，而且磁盘越大，FAT 越大。</p>
 <p>算笔账：100GB 磁盘、4KB 一块，约 2621 万块，每个表项 4 字节，FAT 就要约 100MB。为了用这块盘，得先常驻 100MB 的表。对 PC 还行，对嵌入式设备就是灾难。</p>
 <p>顺带一提，FAT32 单文件最大只能 4GB，因为文件大小字段只有 32 位。</p>
 <h2 id="四、索引分配"><a href="#四、索引分配" class="headerlink" title="四、索引分配"></a>四、索引分配</h2><h3 id="4-1-怎么做的"><a href="#4-1-怎么做的" class="headerlink" title="4.1 怎么做的"></a>4.1 怎么做的</h3><p>给每个文件配一块专门的<strong>索引块</strong>：里面不放数据，只放一个数组，第 i 项就是文件第 i 块的块号。</p>
@@ -304,7 +309,7 @@
 <li><strong>多级索引</strong>：索引块里的项指向下一级索引块，像一棵树。这才是主流</li>
 </ul>
 <h2 id="五、混合索引：把思路缝起来"><a href="#五、混合索引：把思路缝起来" class="headerlink" title="五、混合索引：把思路缝起来"></a>五、混合索引：把思路缝起来</h2><h3 id="5-1-UNIX-的做法"><a href="#5-1-UNIX-的做法" class="headerlink" title="5.1 UNIX 的做法"></a>5.1 UNIX 的做法</h3><p>真实系统不会只用一种。经典 UNIX 的做法是：inode 里放一小排地址项，前几个直接指向数据块，后面几个指向索引块。</p>
-<p>inode 就是文件的”身份证”，存着所有属性，也存着数据块的位置。经典 UNIX 的 inode 有 <strong>13 个地址项</strong>：</p>
+<p>inode 就是文件的“身份证”，存着所有属性，也存着数据块的位置。经典 UNIX 的 inode 有 <strong>13 个地址项</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -375,7 +380,7 @@
 <p>加起来单个文件能到 16GB 多一点。在 1KB 块的时代，这已经足够大。</p>
 <h3 id="5-3-为什么这样最划算"><a href="#5-3-为什么这样最划算" class="headerlink" title="5.3 为什么这样最划算"></a>5.3 为什么这样最划算</h3><p>关键在于<strong>大部分文件都很小</strong>。</p>
 <p>小文件只用直接项，一次磁盘访问就拿到数据，不用读索引块；中等文件用一次间接，多读一次索引块；大文件才用上二次、三次间接。</p>
-<p>这就是”按需付费”：文件多大，就为多大的索引开销买单。如果只用纯索引分配，每个小文件都要白占一个索引块。</p>
+<p>这就是“按需付费”：文件多大，就为多大的索引开销买单。如果只用纯索引分配，每个小文件都要白占一个索引块。</p>
 <h2 id="六、三种方式摆在一起比"><a href="#六、三种方式摆在一起比" class="headerlink" title="六、三种方式摆在一起比"></a>六、三种方式摆在一起比</h2><table>
 <thead>
 <tr>
@@ -423,7 +428,7 @@
 </tr>
 </tbody></table>
 <p>一句话总结取舍：想<strong>快</strong>用连续，想<strong>省</strong>用链接，想<strong>又快又灵活</strong>用索引，代价是元数据开销。</p>
-<h2 id="七、Linux-与-Android-里的真实样子"><a href="#七、Linux-与-Android-里的真实样子" class="headerlink" title="七、Linux 与 Android 里的真实样子"></a>七、Linux 与 Android 里的真实样子</h2><h3 id="7-1-ext4-用的是扩展（extent）"><a href="#7-1-ext4-用的是扩展（extent）" class="headerlink" title="7.1 ext4 用的是扩展（extent）"></a>7.1 ext4 用的是扩展（extent）</h3><p>ext4 没有照搬”一级级索引块”，而是用 <strong>extent（区段）</strong> 描述数据位置：一个 extent 记录的是”从第 X 块开始的连续 N 块”。</p>
+<h2 id="七、Linux-与-Android-里的真实样子"><a href="#七、Linux-与-Android-里的真实样子" class="headerlink" title="七、Linux 与 Android 里的真实样子"></a>七、Linux 与 Android 里的真实样子</h2><h3 id="7-1-ext4-用的是扩展（extent）"><a href="#7-1-ext4-用的是扩展（extent）" class="headerlink" title="7.1 ext4 用的是扩展（extent）"></a>7.1 ext4 用的是扩展（extent）</h3><p>ext4 没有照搬“一级级索引块”，而是用 <strong>extent（区段）</strong> 描述数据位置：一个 extent 记录的是“从第 X 块开始的连续 N 块”。</p>
 <p>好处很直接：一个 100MB 的连续文件，用 1 个 extent 就描述完，不需要几千个索引项。</p>
 <p>inode 里默认放 4 个 extent，装不下就长成一棵 B 树（extent tree），层级自动加深。这其实是混合索引的进化版：<strong>用树代替固定的多级索引，按文件大小自动长高</strong>。</p>
 <h3 id="7-2-Android-上的实际情况"><a href="#7-2-Android-上的实际情况" class="headerlink" title="7.2 Android 上的实际情况"></a>7.2 Android 上的实际情况</h3><ul>
@@ -432,13 +437,13 @@
 <li>往 FAT32 U 盘拷 5GB 电影会失败，因为单文件上限 4GB</li>
 <li>手机用久了变卡，一部分原因是文件分散，随机读变多</li>
 </ul>
-<p>这里有个反直觉的点：机械硬盘怕碎片是因为磁头要来回跑；闪存没有磁头，但碎片依然有害，因为闪存的读写单位不是 4KB 而是更大的”页”，分散的块会让写放大更严重。</p>
+<p>这里有个反直觉的点：机械硬盘怕碎片是因为磁头要来回跑；闪存没有磁头，但碎片依然有害，因为闪存的读写单位不是 4KB 而是更大的“页”，分散的块会让写放大更严重。</p>
 <h2 id="八、本篇小结"><a href="#八、本篇小结" class="headerlink" title="八、本篇小结"></a>八、本篇小结</h2><ol>
-<li>物理结构解决的是”<strong>数据块放哪、下一块怎么找</strong>“</li>
+<li>物理结构解决的是“<strong>数据块放哪、下一块怎么找</strong>”</li>
 <li><strong>连续分配</strong>：访问最快，但外部碎片严重、扩展困难</li>
 <li><strong>链接分配</strong>：每块存下一块指针；隐式只能顺序访问，显式（FAT）把指针放进内存表就能随机访问</li>
 <li><strong>索引分配</strong>：每文件一个索引块，随机访问和扩展都好，代价是小文件浪费、大文件要多级索引</li>
-<li><strong>混合索引</strong>：直接项 + 一&#x2F;二&#x2F;三次间接，让”小文件快、大文件也放得下”，这是 inode 的经典设计</li>
+<li><strong>混合索引</strong>：直接项 + 一&#x2F;二&#x2F;三次间接，让“小文件快、大文件也放得下”，这是 inode 的经典设计</li>
 <li>ext4 用 extent 树，是混合索引的进化版</li>
 </ol>
 <p>下一篇换个视角：文件有名字，系统怎么靠名字找到它的物理位置？答案在目录里。</p>

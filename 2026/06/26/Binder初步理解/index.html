@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -351,7 +356,7 @@ interface IMyService &#123;
 <p>关键：<strong>数据只拷贝一次</strong>。传统 IPC（如 Socket）要拷贝两次：发送方用户空间 → 内核 → 接收方用户空间。</p>
 <p>Binder 通过 <code>mmap</code> 内存映射实现一次性拷贝，原理如下：</p>
 <p><img src="/../images/binder/mmap.png" alt="内存映射一次拷贝"></p>
-<p>发送方将数据拷贝到内核 Binder 缓冲区后，接收方通过内存映射直接读取同一块物理内存，省去了”内核 → 接收方”的第二次拷贝。这是 Binder 比传统 IPC 高效的关键原因。</p>
+<p>发送方将数据拷贝到内核 Binder 缓冲区后，接收方通过内存映射直接读取同一块物理内存，省去了“内核 → 接收方”的第二次拷贝。这是 Binder 比传统 IPC 高效的关键原因。</p>
 <h2 id="Binder-关键机制盘点"><a href="#Binder-关键机制盘点" class="headerlink" title="Binder 关键机制盘点"></a>Binder 关键机制盘点</h2><h3 id="1-ServiceManager-——-服务大管家"><a href="#1-ServiceManager-——-服务大管家" class="headerlink" title="1. ServiceManager —— 服务大管家"></a>1. ServiceManager —— 服务大管家</h3><p>所有系统服务在 ServiceManager 注册，App 通过名字查找：</p>
 <pre><code class="java">// App 进程调用
 getSystemService(Context.WINDOW_SERVICE)

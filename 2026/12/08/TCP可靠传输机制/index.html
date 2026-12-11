@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -217,9 +222,9 @@
         </div>
     
     <div class="content" v-pre>
-        <p>IP 层是”尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供”看起来完全可靠”的字节流。</p>
+        <p>IP 层是“尽力而为”，会丢包、会乱序、会重复。TCP 要在这么不可靠的底座上，给应用提供“看起来完全可靠”的字节流。</p>
 <p>它是怎么做到的？</p>
-<p>这一篇讲可靠传输的四个支柱，以及”超时重传”和”快速重传”两套机制。</p>
+<p>这一篇讲可靠传输的四个支柱，以及“超时重传”和“快速重传”两套机制。</p>
 <span id="more"></span>
 
 <h2 id="一、可靠传输的四个支柱"><a href="#一、可靠传输的四个支柱" class="headerlink" title="一、可靠传输的四个支柱"></a>一、可靠传输的四个支柱</h2><pre><code class="mermaid">flowchart TB
@@ -254,7 +259,7 @@
 </tr>
 </tbody></table>
 <h2 id="二、序号：TCP-把数据看成字节流"><a href="#二、序号：TCP-把数据看成字节流" class="headerlink" title="二、序号：TCP 把数据看成字节流"></a>二、序号：TCP 把数据看成字节流</h2><p>这是理解 TCP 的第一个关键点。</p>
-<p><strong>TCP 不给”包”编号，而是给”字节”编号。</strong></p>
+<p><strong>TCP 不给“包”编号，而是给“字节”编号。</strong></p>
 <p>假设要发 1000 字节的数据，MSS 是 400：</p>
 <table>
 <thead>
@@ -281,13 +286,13 @@
 </tr>
 </tbody></table>
 <p>每个段的 seq 是<strong>它携带的第一个字节的编号</strong>。</p>
-<p>所以”丢了第 2 段”意味着”401~800 这些字节没收到”，重传时只需要补这部分。<strong>按字节编号让重传可以非常精确。</strong></p>
+<p>所以“丢了第 2 段”意味着“401~800 这些字节没收到”，重传时只需要补这部分。<strong>按字节编号让重传可以非常精确。</strong></p>
 <h2 id="三、确认：累计确认"><a href="#三、确认：累计确认" class="headerlink" title="三、确认：累计确认"></a>三、确认：累计确认</h2><p>接收方回的 ACK 里的 <code>ack</code> 字段表示：<strong>我期望你下次发的第一个字节编号。</strong></p>
 <pre><code>收到 seq=1, len=400    → 回 ack=401
 收到 seq=401, len=400  → 回 ack=801
 </code></pre>
 <p>如果第 2 段丢了，接收方连续收到第 3 段及之后的段，它回的 ack 仍然是 401（因为 401 还没到）。</p>
-<p>这叫<strong>累计确认</strong>：一个 ACK 表示”这个编号之前的所有字节我都收到了”。</p>
+<p>这叫<strong>累计确认</strong>：一个 ACK 表示“这个编号之前的所有字节我都收到了”。</p>
 <table>
 <thead>
 <tr>
@@ -297,10 +302,10 @@
 </thead>
 <tbody><tr>
 <td>实现简单，ACK 少</td>
-<td>丢一个包后续全被”卡住”确认，发送方不知道后面其实到了</td>
+<td>丢一个包后续全被“卡住”确认，发送方不知道后面其实到了</td>
 </tr>
 </tbody></table>
-<p>这个缺点正是”快速重传”要解决的。</p>
+<p>这个缺点正是“快速重传”要解决的。</p>
 <h2 id="四、超时重传：最基础的兜底"><a href="#四、超时重传：最基础的兜底" class="headerlink" title="四、超时重传：最基础的兜底"></a>四、超时重传：最基础的兜底</h2><p>发送方发出数据后启动定时器，如果超时还没收到对应 ACK，就重传。</p>
 <h3 id="4-1-超时时间怎么定"><a href="#4-1-超时时间怎么定" class="headerlink" title="4.1 超时时间怎么定"></a>4.1 超时时间怎么定</h3><p>定太短：没丢也重传，浪费带宽，还会加剧拥塞。</p>
 <p>定太长：真丢了要等很久才补，延迟高。</p>
@@ -308,7 +313,7 @@
 <pre><code>RTT 估计值 = 加权平均（历史 RTT 和新测量值）
 RTO = RTT 估计值 + 4 × RTT 偏差
 </code></pre>
-<p>用”平均值 + 4 倍波动”是为了覆盖网络抖动。网络越不稳定，RTO 越大。</p>
+<p>用“平均值 + 4 倍波动”是为了覆盖网络抖动。网络越不稳定，RTO 越大。</p>
 <h3 id="4-2-指数退避"><a href="#4-2-指数退避" class="headerlink" title="4.2 指数退避"></a>4.2 指数退避</h3><p>如果重传后又超时，RTO 会翻倍：1s → 2s → 4s → 8s……</p>
 <p>避免在网络已经严重拥塞时拼命重传，把情况弄得更糟。</p>
 <h3 id="4-3-这里的坑：重传的-RTT-不能采信"><a href="#4-3-这里的坑：重传的-RTT-不能采信" class="headerlink" title="4.3 这里的坑：重传的 RTT 不能采信"></a>4.3 这里的坑：重传的 RTT 不能采信</h3><p>如果收到一个 ACK，但发送方无法确定它确认的是原始包还是重传包，就不能拿它来更新 RTT 估计，否则会把 RTT 算小。这就是 Karn 算法的核心思想——<strong>重传过的段不采样 RTT</strong>。</p>
@@ -328,10 +333,10 @@ RTO = RTT 估计值 + 4 × RTT 偏差
     Note over S: 收到 3 个重复 ACK&lt;br/&gt;判定段2丢失，立即重传
     S-&gt;&gt;R: seq=401（重传段2）
 </code></pre>
-<p><strong>收到 3 个重复 ACK 就立即重传</strong>，不用等超时。这是”快速重传”（Fast Retransmit）。</p>
+<p><strong>收到 3 个重复 ACK 就立即重传</strong>，不用等超时。这是“快速重传”（Fast Retransmit）。</p>
 <h3 id="5-2-为什么是-3-个"><a href="#5-2-为什么是-3-个" class="headerlink" title="5.2 为什么是 3 个"></a>5.2 为什么是 3 个</h3><p>1 个重复 ACK 可能只是乱序（后发的包先到了），2 个也可能是乱序。3 个重复 ACK 说明大概率是真丢了，重传的收益大于误判成本。</p>
-<h2 id="六、SACK：告诉发送方”我到底收到了哪些”"><a href="#六、SACK：告诉发送方”我到底收到了哪些”" class="headerlink" title="六、SACK：告诉发送方”我到底收到了哪些”"></a>六、SACK：告诉发送方”我到底收到了哪些”</h2><p>快速重传有个盲区：如果一次丢了多个段，接收方只能一直回同一个 ack，发送方重传一个后发现还是不够，只能再等。</p>
-<p><strong>SACK（Selective ACK，选择性确认）</strong> 解决了这个问题：接收方在 ACK 里附上”我已经收到了这些区间”。</p>
+<h2 id="六、SACK：告诉发送方“我到底收到了哪些”"><a href="#六、SACK：告诉发送方“我到底收到了哪些”" class="headerlink" title="六、SACK：告诉发送方“我到底收到了哪些”"></a>六、SACK：告诉发送方“我到底收到了哪些”</h2><p>快速重传有个盲区：如果一次丢了多个段，接收方只能一直回同一个 ack，发送方重传一个后发现还是不够，只能再等。</p>
+<p><strong>SACK（Selective ACK，选择性确认）</strong> 解决了这个问题：接收方在 ACK 里附上“我已经收到了这些区间”。</p>
 <pre><code>ACK=401, SACK=[801-1200, 1201-1600]
 </code></pre>
 <p>发送方一看就知道：401-800 丢了，801 以后都收到了，只需要补 401-800。</p>
@@ -356,7 +361,7 @@ RTO = RTT 估计值 + 4 × RTT 偏差
 <td>靠重传补上</td>
 </tr>
 </tbody></table>
-<p><strong>关键</strong>：TCP 只把”连续有序”的字节交给应用。中间有洞就卡住——这就是所谓的<strong>队头阻塞</strong>（在 TCP 层面无法避免）。</p>
+<p><strong>关键</strong>：TCP 只把“连续有序”的字节交给应用。中间有洞就卡住——这就是所谓的<strong>队头阻塞</strong>（在 TCP 层面无法避免）。</p>
 <h2 id="八、发送缓冲区与接收缓冲区"><a href="#八、发送缓冲区与接收缓冲区" class="headerlink" title="八、发送缓冲区与接收缓冲区"></a>八、发送缓冲区与接收缓冲区</h2><p>TCP 不是收到数据就直接给应用，中间有两个缓冲区：</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;应用 write()&quot;] --&gt; B[&quot;发送缓冲区&quot;]
@@ -383,8 +388,8 @@ RTO = RTT 估计值 + 4 × RTT 偏差
 <p>这也解释了一个现象：**<code>write()</code> 返回成功，不代表对方收到了**，只代表数据进了本机发送缓冲区。</p>
 <h2 id="九、面试高频题"><a href="#九、面试高频题" class="headerlink" title="九、面试高频题"></a>九、面试高频题</h2><h3 id="Q1：TCP-是怎么保证可靠传输的？"><a href="#Q1：TCP-是怎么保证可靠传输的？" class="headerlink" title="Q1：TCP 是怎么保证可靠传输的？"></a>Q1：TCP 是怎么保证可靠传输的？</h3><p><strong>答</strong>：靠四套机制配合。校验和检测数据损坏；序号给每个字节编号，用于定位丢失、识别重复和乱序；确认机制（累计确认 + SACK）让发送方知道进度；重传机制（超时重传 + 快速重传）补回丢失的数据。四者结合，对应用呈现出一条无丢失、无重复、有序的字节流。</p>
 <h3 id="Q2：超时重传的时间怎么确定？"><a href="#Q2：超时重传的时间怎么确定？" class="headerlink" title="Q2：超时重传的时间怎么确定？"></a>Q2：超时重传的时间怎么确定？</h3><p><strong>答</strong>：动态估算。根据历史 RTT 计算加权平均值和偏差，RTO &#x3D; 平滑 RTT + 4 倍偏差，以覆盖网络抖动。超时后采用指数退避，每次翻倍，避免加剧拥塞。重传过的段不参与 RTT 采样（Karn 算法）。</p>
-<h3 id="Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？"><a href="#Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？" class="headerlink" title="Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？"></a>Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？</h3><p><strong>答</strong>：接收方收到序号不连续的段时，会重复发送当前期望的 ACK。发送方连续收到 3 个相同的重复 ACK，就判定中间那段丢失并立即重传，不必等超时。取 3 是为了在”确实丢失”和”只是乱序”之间取得平衡，1~2 个重复 ACK 可能只是乱序造成的。</p>
-<h3 id="Q4：SACK-解决了什么问题？"><a href="#Q4：SACK-解决了什么问题？" class="headerlink" title="Q4：SACK 解决了什么问题？"></a>Q4：SACK 解决了什么问题？</h3><p><strong>答</strong>：累计确认只能表达”某编号之前全收到”，一次丢多个段时发送方无法知道后面哪些已经到达，会重复重传。SACK 让接收方明确告知已收到的区间，发送方只补真正的空洞，显著提升重传效率。</p>
+<h3 id="Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？"><a href="#Q3：快速重传的触发条件是什么？为什么是-3-个重复-ACK？" class="headerlink" title="Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？"></a>Q3：快速重传的触发条件是什么？为什么是 3 个重复 ACK？</h3><p><strong>答</strong>：接收方收到序号不连续的段时，会重复发送当前期望的 ACK。发送方连续收到 3 个相同的重复 ACK，就判定中间那段丢失并立即重传，不必等超时。取 3 是为了在“确实丢失”和“只是乱序”之间取得平衡，1~2 个重复 ACK 可能只是乱序造成的。</p>
+<h3 id="Q4：SACK-解决了什么问题？"><a href="#Q4：SACK-解决了什么问题？" class="headerlink" title="Q4：SACK 解决了什么问题？"></a>Q4：SACK 解决了什么问题？</h3><p><strong>答</strong>：累计确认只能表达“某编号之前全收到”，一次丢多个段时发送方无法知道后面哪些已经到达，会重复重传。SACK 让接收方明确告知已收到的区间，发送方只补真正的空洞，显著提升重传效率。</p>
 <h3 id="Q5：TCP-收到乱序的包会怎么办？"><a href="#Q5：TCP-收到乱序的包会怎么办？" class="headerlink" title="Q5：TCP 收到乱序的包会怎么办？"></a>Q5：TCP 收到乱序的包会怎么办？</h3><p><strong>答</strong>：先缓存在接收缓冲区，并重复发送当前期望的 ACK 提示发送方有空洞；等缺失的段到达后，把连续的数据一起按序交给应用。如果长时间缺失，就依赖发送方的重传补齐。TCP 不会把不连续的数据交给应用，这也是队头阻塞的来源。</p>
 <h2 id="十、小结"><a href="#十、小结" class="headerlink" title="十、小结"></a>十、小结</h2><ul>
 <li>TCP 按<strong>字节</strong>编号，不按包编号，重传可以很精确</li>
@@ -393,7 +398,7 @@ RTO = RTT 估计值 + 4 × RTT 偏差
 <li>快速重传靠 3 个重复 ACK，不等超时</li>
 <li>SACK 让发送方知道哪些区间已收到，避免无效重传</li>
 </ul>
-<p>可靠传输解决了”别丢”，但还有一个问题：<strong>发送方如果一次发太多，接收方处理不过来怎么办？</strong> 这就是滑动窗口和流量控制要解决的。</p>
+<p>可靠传输解决了“别丢”，但还有一个问题：<strong>发送方如果一次发太多，接收方处理不过来怎么办？</strong> 这就是滑动窗口和流量控制要解决的。</p>
 
     </div>
     

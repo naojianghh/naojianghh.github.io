@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -234,7 +239,7 @@
 <tbody><tr>
 <td>是什么</td>
 <td>硬盘上的一个文件</td>
-<td>正在运行的那份”活”的实例</td>
+<td>正在运行的那份“活”的实例</td>
 </tr>
 <tr>
 <td>有没有状态</td>
@@ -248,7 +253,7 @@
 </tr>
 </tbody></table>
 <p>同一份菜谱，可以同时有五个厨师在炒——<strong>同一个程序，也可以同时有五个进程在跑</strong>（比如你开了两个微信分身）。</p>
-<h3 id="1-2-进程里到底装了什么"><a href="#1-2-进程里到底装了什么" class="headerlink" title="1.2 进程里到底装了什么"></a>1.2 进程里到底装了什么</h3><p>一个进程不只是”一段代码在跑”，内核为它维护了一大堆东西：</p>
+<h3 id="1-2-进程里到底装了什么"><a href="#1-2-进程里到底装了什么" class="headerlink" title="1.2 进程里到底装了什么"></a>1.2 进程里到底装了什么</h3><p>一个进程不只是“一段代码在跑”，内核为它维护了一大堆东西：</p>
 <table>
 <thead>
 <tr>
@@ -287,7 +292,7 @@
 <blockquote>
 <p><strong>记住一个结论</strong>：进程 &#x3D; 程序的代码 + 一整套运行状态。创建进程，本质上就是<strong>复制一整套运行状态</strong>。</p>
 </blockquote>
-<h2 id="二、进程是怎么被创建出来的？fork"><a href="#二、进程是怎么被创建出来的？fork" class="headerlink" title="二、进程是怎么被创建出来的？fork"></a>二、进程是怎么被创建出来的？fork</h2><h3 id="2-1-fork-做的唯一一件事：复制自己"><a href="#2-1-fork-做的唯一一件事：复制自己" class="headerlink" title="2.1 fork 做的唯一一件事：复制自己"></a>2.1 fork 做的唯一一件事：复制自己</h3><p>Linux 创建新进程只有一个入口：<code>fork()</code>。它的行为非常反直觉——**不是”凭空造一个新进程”，而是”把当前进程复制一份”**。</p>
+<h2 id="二、进程是怎么被创建出来的？fork"><a href="#二、进程是怎么被创建出来的？fork" class="headerlink" title="二、进程是怎么被创建出来的？fork"></a>二、进程是怎么被创建出来的？fork</h2><h3 id="2-1-fork-做的唯一一件事：复制自己"><a href="#2-1-fork-做的唯一一件事：复制自己" class="headerlink" title="2.1 fork 做的唯一一件事：复制自己"></a>2.1 fork 做的唯一一件事：复制自己</h3><p>Linux 创建新进程只有一个入口：<code>fork()</code>。它的行为非常反直觉——<strong>不是“凭空造一个新进程”，而是“把当前进程复制一份”</strong>。</p>
 <pre><code class="c">#include &lt;unistd.h&gt;
 #include &lt;stdio.h&gt;
 
@@ -310,10 +315,10 @@ int main() &#123;
 <li>在<strong>子进程</strong>里，它返回 0</li>
 <li>失败时返回 -1</li>
 </ul>
-<p>子进程是父进程的<strong>完整副本</strong>：代码一样、变量一样、连执行到哪一行都一样。唯一的区别就是 <code>fork()</code> 的返回值不同，程序靠这个值来判断”我到底是爸爸还是儿子”。</p>
-<h3 id="2-2-为什么设计成”复制自己”"><a href="#2-2-为什么设计成”复制自己”" class="headerlink" title="2.2 为什么设计成”复制自己”"></a>2.2 为什么设计成”复制自己”</h3><p>这个设计一开始很反人类，但想一下它的好处就明白了：</p>
+<p>子进程是父进程的<strong>完整副本</strong>：代码一样、变量一样、连执行到哪一行都一样。唯一的区别就是 <code>fork()</code> 的返回值不同，程序靠这个值来判断“我到底是爸爸还是儿子”。</p>
+<h3 id="2-2-为什么设计成“复制自己”"><a href="#2-2-为什么设计成“复制自己”" class="headerlink" title="2.2 为什么设计成“复制自己”"></a>2.2 为什么设计成“复制自己”</h3><p>这个设计一开始很反人类，但想一下它的好处就明白了：</p>
 <p><strong>复制自己，等于免费继承了父进程的所有环境。</strong></p>
-<p>子进程不需要重新配置环境变量、不需要重新打开文件、不需要重新建立连接——它一出生就拥有父进程的一切。这在 Unix 的设计哲学里叫”遗传”。</p>
+<p>子进程不需要重新配置环境变量、不需要重新打开文件、不需要重新建立连接——它一出生就拥有父进程的一切。这在 Unix 的设计哲学里叫“遗传”。</p>
 <p>类比：<strong>细胞分裂</strong>。新细胞不是从零组装的，而是从母细胞分裂出来，天然带着完整的细胞结构。</p>
 <h3 id="2-3-fork-的致命问题：太慢了"><a href="#2-3-fork-的致命问题：太慢了" class="headerlink" title="2.3 fork 的致命问题：太慢了"></a>2.3 fork 的致命问题：太慢了</h3><p>问题来了。如果一个进程占了 500MB 内存，<code>fork</code> 一次要把这 500MB <strong>全部复制一遍</strong>吗？</p>
 <p>按最初的实现，是的。这就是 <code>fork</code> 慢得离谱的原因：</p>
@@ -341,13 +346,13 @@ int main() &#123;
 <p>这就像：复印了一整本书，只为了在封面上写个字，然后把书烧了重买一本。</p>
 <h2 id="三、COW：写时复制，一招解决性能问题"><a href="#三、COW：写时复制，一招解决性能问题" class="headerlink" title="三、COW：写时复制，一招解决性能问题"></a>三、COW：写时复制，一招解决性能问题</h2><h3 id="3-1-核心思想：先别复制，等真要写的时候再说"><a href="#3-1-核心思想：先别复制，等真要写的时候再说" class="headerlink" title="3.1 核心思想：先别复制，等真要写的时候再说"></a>3.1 核心思想：先别复制，等真要写的时候再说</h3><p>Linux 的解决方案叫 <strong>COW</strong>（Copy-On-Write，写时复制）。核心思路一句话：</p>
 <blockquote>
-<p><strong><code>fork</code> 时不复制内存，只把父子进程的页表都指向同一批物理页，并标记为”只读”。谁要写，谁才触发一次真正的复制。</strong></p>
+<p><strong><code>fork</code> 时不复制内存，只把父子进程的页表都指向同一批物理页，并标记为“只读”。谁要写，谁才触发一次真正的复制。</strong></p>
 </blockquote>
 <p>类比：图书馆只有一本《三体》，十个人都想看。管理员不会给每人复印一本（太浪费），而是让大家一起看这一本。<strong>只有当某人想在上面写字时，管理员才单独给他复印一份。</strong></p>
 <h3 id="3-2-具体怎么工作"><a href="#3-2-具体怎么工作" class="headerlink" title="3.2 具体怎么工作"></a>3.2 具体怎么工作</h3><p>整个过程分四步：</p>
 <ol>
 <li><strong><code>fork()</code> 调用</strong>：父子进程的页表都指向同一批物理页</li>
-<li><strong>标记只读</strong>：所有页被标记为”只读”</li>
+<li><strong>标记只读</strong>：所有页被标记为“只读”</li>
 <li><strong>尝试写入</strong>：任一进程要写某一页时，触发缺页中断，内核介入</li>
 <li><strong>复制这一页</strong>：内核复制被写的那一页，把页表改成可写，然后写入成功；其他页继续共享</li>
 </ol>
@@ -382,8 +387,8 @@ int main() &#123;
 </tr>
 </tbody></table>
 <h3 id="3-3-一个关键洞察"><a href="#3-3-一个关键洞察" class="headerlink" title="3.3 一个关键洞察"></a>3.3 一个关键洞察</h3><p>因为 <code>fork</code> 之后通常紧跟 <code>exec</code>（换成一个新程序），<strong>子进程几乎不会写任何内存</strong>，所以 COW 让这种情况下几乎零复制。</p>
-<p>这就是为什么 Linux 上 <code>fork + exec</code> 启动程序的速度，比”完整复制一遍再替换”快了成百上千倍。</p>
-<h2 id="四、Zygote：Android-的”进程工厂”"><a href="#四、Zygote：Android-的”进程工厂”" class="headerlink" title="四、Zygote：Android 的”进程工厂”"></a>四、Zygote：Android 的”进程工厂”</h2><h3 id="4-1-如果-Android-直接用-fork-exec-会怎样"><a href="#4-1-如果-Android-直接用-fork-exec-会怎样" class="headerlink" title="4.1 如果 Android 直接用 fork + exec 会怎样"></a>4.1 如果 Android 直接用 fork + exec 会怎样</h3><p>理论上，Android 启动一个 App 可以这样：</p>
+<p>这就是为什么 Linux 上 <code>fork + exec</code> 启动程序的速度，比“完整复制一遍再替换”快了成百上千倍。</p>
+<h2 id="四、Zygote：Android-的“进程工厂”"><a href="#四、Zygote：Android-的“进程工厂”" class="headerlink" title="四、Zygote：Android 的“进程工厂”"></a>四、Zygote：Android 的“进程工厂”</h2><h3 id="4-1-如果-Android-直接用-fork-exec-会怎样"><a href="#4-1-如果-Android-直接用-fork-exec-会怎样" class="headerlink" title="4.1 如果 Android 直接用 fork + exec 会怎样"></a>4.1 如果 Android 直接用 fork + exec 会怎样</h3><p>理论上，Android 启动一个 App 可以这样：</p>
 <pre><code>init 进程 → fork → exec(&quot;/system/bin/app_process&quot;) → 加载 App
 </code></pre>
 <p>但这样做会有一个灾难性的问题：<strong>每个 App 都要从零加载一遍 Android 框架</strong>。</p>
@@ -409,8 +414,8 @@ int main() &#123;
 </tr>
 </tbody></table>
 <p>如果每次启动 App 都重新加载这些，<strong>光是初始化就要一两秒</strong>。用户点开图标要等两秒，这在手机上是不可接受的。</p>
-<h3 id="4-2-Zygote-的思路：先热好身，再分裂"><a href="#4-2-Zygote-的思路：先热好身，再分裂" class="headerlink" title="4.2 Zygote 的思路：先热好身，再分裂"></a>4.2 Zygote 的思路：先热好身，再分裂</h3><p>Android 的解法非常巧妙：<strong>开机时就启动一个”预热完毕”的进程，之后所有 App 都从它复制出来。</strong></p>
-<p>这个进程就是 <strong>Zygote</strong>（受精卵）——名字起得很贴切，它就是所有 App 进程的”母细胞”。</p>
+<h3 id="4-2-Zygote-的思路：先热好身，再分裂"><a href="#4-2-Zygote-的思路：先热好身，再分裂" class="headerlink" title="4.2 Zygote 的思路：先热好身，再分裂"></a>4.2 Zygote 的思路：先热好身，再分裂</h3><p>Android 的解法非常巧妙：<strong>开机时就启动一个“预热完毕”的进程，之后所有 App 都从它复制出来。</strong></p>
+<p>这个进程就是 <strong>Zygote</strong>（受精卵）——名字起得很贴切，它就是所有 App 进程的“母细胞”。</p>
 <p>四个步骤：</p>
 <table>
 <thead>
@@ -457,7 +462,7 @@ int main() &#123;
 <td>类已经解析好了，直接可用</td>
 </tr>
 </tbody></table>
-<p><strong>第二条是最关键的</strong>：你手机里开着 20 个 App，它们各自”拥有”一份 framework 类，但物理内存里其实只有<strong>一份</strong>。这就是 Android 能在有限内存里跑这么多 App 的核心原因。</p>
+<p><strong>第二条是最关键的</strong>：你手机里开着 20 个 App，它们各自“拥有”一份 framework 类，但物理内存里其实只有<strong>一份</strong>。这就是 Android 能在有限内存里跑这么多 App 的核心原因。</p>
 <h3 id="4-4-一个-App-从点击到显示的完整链路"><a href="#4-4-一个-App-从点击到显示的完整链路" class="headerlink" title="4.4 一个 App 从点击到显示的完整链路"></a>4.4 一个 App 从点击到显示的完整链路</h3><table>
 <thead>
 <tr>
@@ -506,9 +511,9 @@ int main() &#123;
 <h2 id="五、进程隔离：为什么一个-App-崩了不影响别的"><a href="#五、进程隔离：为什么一个-App-崩了不影响别的" class="headerlink" title="五、进程隔离：为什么一个 App 崩了不影响别的"></a>五、进程隔离：为什么一个 App 崩了不影响别的</h2><h3 id="5-1-每个进程有独立的地址空间"><a href="#5-1-每个进程有独立的地址空间" class="headerlink" title="5.1 每个进程有独立的地址空间"></a>5.1 每个进程有独立的地址空间</h3><p>因为每个 App 都是从 Zygote <code>fork</code> 出来的独立进程，内核给每个进程分配了<strong>独立的虚拟地址空间</strong>。A 进程的指针指向不到 B 进程的内存——这是硬件（MMU）级别保证的，不是靠软件检查。</p>
 <p>所以微信崩了，你正在看的抖音毫发无损。</p>
 <h3 id="5-2-每个-App-有独立的-UID"><a href="#5-2-每个-App-有独立的-UID" class="headerlink" title="5.2 每个 App 有独立的 UID"></a>5.2 每个 App 有独立的 UID</h3><p>除了内存隔离，Android 还给每个 App 分配了一个<strong>独立的 Linux UID</strong>（用户 ID）。你在 <code>adb shell ps</code> 里看到的 <code>u0_a123</code>，就是这个。</p>
-<p>这意味着：**两个 App 在 Linux 眼里是两个不同的”用户”**，一个用户自然读不了另一个用户的私有文件。这是 Android 沙箱的基础。</p>
+<p>这意味着：<strong>两个 App 在 Linux 眼里是两个不同的“用户”</strong>，一个用户自然读不了另一个用户的私有文件。这是 Android 沙箱的基础。</p>
 <blockquote>
-<p>UID 和 SELinux 怎么构成完整的权限体系，是另一篇文章的主题，这里先记住”每个 App 一个 UID”这个事实。</p>
+<p>UID 和 SELinux 怎么构成完整的权限体系，是另一篇文章的主题，这里先记住“每个 App 一个 UID”这个事实。</p>
 </blockquote>
 <h3 id="5-3-隔离的代价"><a href="#5-3-隔离的代价" class="headerlink" title="5.3 隔离的代价"></a>5.3 隔离的代价</h3><p>天下没有免费的午餐。进程隔离带来的直接后果是：</p>
 <table>
@@ -531,7 +536,7 @@ int main() &#123;
 <td>每次传数据都要序列化、拷贝</td>
 </tr>
 </tbody></table>
-<p>这个代价，就是 Android 必须要有一套进程间通信机制的原因——<strong>Binder</strong>。它为什么是驱动、为什么”一次拷贝”就能传数据，是下一篇的内容。</p>
+<p>这个代价，就是 Android 必须要有一套进程间通信机制的原因——<strong>Binder</strong>。它为什么是驱动、为什么“一次拷贝”就能传数据，是下一篇的内容。</p>
 <h2 id="六、把这条链串起来"><a href="#六、把这条链串起来" class="headerlink" title="六、把这条链串起来"></a>六、把这条链串起来</h2><p>整条链路是：</p>
 <ol>
 <li><code>init</code> 进程启动 <strong>Zygote</strong></li>
@@ -540,7 +545,7 @@ int main() &#123;
 <li>执行 <code>fork()</code> 复制自己（COW 让只读页共享，几乎零内存开销）</li>
 <li>子进程执行 <code>ActivityThread.main()</code>，App 启动完成</li>
 </ol>
-<p>回顾一下每一步的”为什么”：</p>
+<p>回顾一下每一步的“为什么”：</p>
 <table>
 <thead>
 <tr>
@@ -558,7 +563,7 @@ int main() &#123;
 </tr>
 <tr>
 <td>Zygote</td>
-<td>避免每个 App 重复加载框架，把”初始化”成本变成一次性</td>
+<td>避免每个 App 重复加载框架，把“初始化”成本变成一次性</td>
 </tr>
 <tr>
 <td>独立地址空间</td>
@@ -575,9 +580,9 @@ int main() &#123;
 <li><strong>COW 是写时复制</strong>：先共享只读，谁写谁复制，按页进行</li>
 <li><strong>Zygote 是进程工厂</strong>：开机预加载，之后所有 App 都从它 fork，共享同一份框架内存</li>
 <li><strong>进程隔离靠硬件</strong>：独立地址空间 + 独立 UID，安全但代价是必须走 IPC</li>
-<li>你在 Android 里看到的一切”进程”行为——启动慢、内存占用、崩溃隔离——背后都是这几个 Linux 机制</li>
+<li>你在 Android 里看到的一切“进程”行为——启动慢、内存占用、崩溃隔离——背后都是这几个 Linux 机制</li>
 </ul>
-<p>下一篇，我们从”进程之间怎么传数据”出发，看看 Binder 为什么被设计成一个<strong>驱动</strong>，而不是普通的 socket。</p>
+<p>下一篇，我们从“进程之间怎么传数据”出发，看看 Binder 为什么被设计成一个<strong>驱动</strong>，而不是普通的 socket。</p>
 
     </div>
     

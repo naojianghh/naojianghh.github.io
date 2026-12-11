@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -200,7 +205,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    4.7k 字
+                    4.6k 字
                 </span>
                 
                 
@@ -219,9 +224,9 @@
         <p>Android 四大组件中，除了 ContentProvider 可以靠自身做数据共享之外，Activity、Service、BroadcastReceiver 都离不开同一个幕后角色，这就是 AMS（ActivityManagerService）。它不直接与你写的代码打交道，但你的每一次 <code>startActivity</code>、每一次 <code>bindService</code>、每一次 <code>sendBroadcast</code>，最终都会落到它手里。</p>
 <span id="more"></span>
 
-<h2 id="为什么需要-AMS？"><a href="#为什么需要-AMS？" class="headerlink" title="为什么需要 AMS？"></a>为什么需要 AMS？</h2><p>先想一个问题：你在 App A 里调用 <code>startActivity</code> 启动另一个 App B 的页面，这两个 App 在不同的进程里，互不相识。那谁来当这个”中间人”，负责找到目标页面、启动目标进程、把 Intent 传过去、管理返回栈？</p>
+<h2 id="为什么需要-AMS？"><a href="#为什么需要-AMS？" class="headerlink" title="为什么需要 AMS？"></a>为什么需要 AMS？</h2><p>先想一个问题：你在 App A 里调用 <code>startActivity</code> 启动另一个 App B 的页面，这两个 App 在不同的进程里，互不相识。那谁来当这个“中间人”，负责找到目标页面、启动目标进程、把 Intent 传过去、管理返回栈？</p>
 <p>这个中间人就是 AMS。</p>
-<p>可以把 AMS 理解为**整个 Android 系统的”中央调度中心”**。就像机场的塔台——飞机之间不直接对话，所有起降指令都由塔台统一调度。同理，App 之间不直接交互，所有组件的启动、调度、销毁都由 AMS 统一管理。</p>
+<p>可以把 AMS 理解为<strong>整个 Android 系统的“中央调度中心”</strong>。就像机场的塔台——飞机之间不直接对话，所有起降指令都由塔台统一调度。同理，App 之间不直接交互，所有组件的启动、调度、销毁都由 AMS 统一管理。</p>
 <h2 id="AMS-在系统中的位置"><a href="#AMS-在系统中的位置" class="headerlink" title="AMS 在系统中的位置"></a>AMS 在系统中的位置</h2><p>AMS 运行在一个特殊的进程里——<strong>SystemServer</strong>。这个进程在手机开机时由 Zygote 孵化，承载了所有系统核心服务：</p>
 <pre><code>Zygote 进程
   └─ SystemServer 进程
@@ -307,7 +312,7 @@
 <pre><code>AMS → Socket → Zygote → fork() → 新进程
 </code></pre>
 <p>Zygote 是一个特殊的进程，它已经预加载了大部分 Android 框架类和系统资源。通过 <code>fork()</code> 创建新进程时，新进程会<strong>直接继承</strong> Zygote 的内存映像，不用重新加载，所以进程启动非常快。</p>
-<p>新进程启动后，第一件事是执行 <code>ActivityThread.main()</code>，进入自己的消息循环，然后通过 Binder 向 AMS 报告：”我启动了”。</p>
+<p>新进程启动后，第一件事是执行 <code>ActivityThread.main()</code>，进入自己的消息循环，然后通过 Binder 向 AMS 报告：“我启动了”。</p>
 <h3 id="第四步：Application-和-Activity-的生命周期"><a href="#第四步：Application-和-Activity-的生命周期" class="headerlink" title="第四步：Application 和 Activity 的生命周期"></a>第四步：Application 和 Activity 的生命周期</h3><p>AMS 拿到新进程的 Binder 引用后，通过它下发指令：</p>
 <pre><code>AMS → Binder → ApplicationThread（目标进程的 Binder Stub）
   → 主线程 Handler → scheduleLaunchActivity()
@@ -371,7 +376,7 @@
 <h3 id="Low-Memory-Killer-如何工作"><a href="#Low-Memory-Killer-如何工作" class="headerlink" title="Low Memory Killer 如何工作"></a>Low Memory Killer 如何工作</h3><p>Linux 内核有一个模块叫 LMK（Low Memory Killer），当可用内存低于某个阈值时，它会按照进程的 <code>oom_score_adj</code> 值从大到小（从低优先到高优先）依次杀进程，直到内存回收到安全水位。</p>
 <p>AMS 负责<strong>设置</strong>每个进程的 adj 值，LMK 负责<strong>执行</strong>杀死。整个过程可以这样理解：</p>
 <blockquote>
-<p>AMS 是评委，给每个进程打分（adj 值）；LMK 是执行者，内存紧张时按分数从低到高”淘汰”进程。</p>
+<p>AMS 是评委，给每个进程打分（adj 值）；LMK 是执行者，内存紧张时按分数从低到高“淘汰”进程。</p>
 </blockquote>
 <p>这就是为什么你按 Home 键退回桌面后，过一会儿再切回来，App 可能已经被系统杀掉，需要重新启动。</p>
 <h3 id="如何查看-adj-值"><a href="#如何查看-adj-值" class="headerlink" title="如何查看 adj 值"></a>如何查看 adj 值</h3><pre><code class="bash"># 查看所有进程的 adj 值
@@ -426,12 +431,12 @@ adb shell dumpsys activity processes
 <li>死锁</li>
 </ul>
 <h3 id="为什么-Looper-死循环不导致-ANR"><a href="#为什么-Looper-死循环不导致-ANR" class="headerlink" title="为什么 Looper 死循环不导致 ANR"></a>为什么 Looper 死循环不导致 ANR</h3><p>这个问题经常被问到，刚好在 <a href="./Handler%E6%B6%88%E6%81%AF%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3">Handler 详解</a> 中讲过，这里再呼应一下。</p>
-<p>ANR 检测的是<strong>任务是否在规定时间内完成</strong>，不是检测”Looper 有没有在转”。Looper 一直在转意味着主线程可以随时处理消息，而 ANR 是因为某条消息处理得太久，导致 AMS 的定时任务超时，和 Looper 循环本身是否在执行没有关系。</p>
-<h2 id="AMS-与-WMS-的协作"><a href="#AMS-与-WMS-的协作" class="headerlink" title="AMS 与 WMS 的协作"></a>AMS 与 WMS 的协作</h2><p>AMS 管”什么 Activity 在前台”，WMS 管”窗口怎么显示”。它们需要密切配合：一个显示在屏幕上的 Activity，需要 AMS 说”这个 Activity 可以显示”，也需要 WMS 实际创建窗口并绘制。</p>
+<p>ANR 检测的是<strong>任务是否在规定时间内完成</strong>，不是检测“Looper 有没有在转”。Looper 一直在转意味着主线程可以随时处理消息，而 ANR 是因为某条消息处理得太久，导致 AMS 的定时任务超时，和 Looper 循环本身是否在执行没有关系。</p>
+<h2 id="AMS-与-WMS-的协作"><a href="#AMS-与-WMS-的协作" class="headerlink" title="AMS 与 WMS 的协作"></a>AMS 与 WMS 的协作</h2><p>AMS 管“什么 Activity 在前台”，WMS 管“窗口怎么显示”。它们需要密切配合：一个显示在屏幕上的 Activity，需要 AMS 说“这个 Activity 可以显示”，也需要 WMS 实际创建窗口并绘制。</p>
 <p>简单理解：</p>
 <ul>
-<li><strong>AMS</strong> 决定”谁上场”—— Activity 生命周期管理</li>
-<li><strong>WMS</strong> 负责”怎么展示”—— 窗口创建、布局、动画、输入事件分发</li>
+<li><strong>AMS</strong> 决定“谁上场”—— Activity 生命周期管理</li>
+<li><strong>WMS</strong> 负责“怎么展示”—— 窗口创建、布局、动画、输入事件分发</li>
 </ul>
 <h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>AMS 是 Android 系统里最核心的服务之一，关键概念回顾：</p>
 <ul>
@@ -441,7 +446,7 @@ adb shell dumpsys activity processes
 <li><strong>进程优先级</strong>由 AMS 分配 adj 值，LMK 在内存紧张时按 adj 从低到高杀进程</li>
 <li><strong>ANR 检测</strong>通过 AMS 的定时消息实现：任务超时未回报就触发弹窗</li>
 </ul>
-<p>理解了 AMS，你就理解了 Android 为什么要这样设计组件——它通过一个集中的调度中心，将分布在数十个独立进程中的组件串联成一个整体，确保了用户感知到的”流畅多任务”体验。</p>
+<p>理解了 AMS，你就理解了 Android 为什么要这样设计组件——它通过一个集中的调度中心，将分布在数十个独立进程中的组件串联成一个整体，确保了用户感知到的“流畅多任务”体验。</p>
 
     </div>
     

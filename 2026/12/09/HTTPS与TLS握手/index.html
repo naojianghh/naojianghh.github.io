@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -218,7 +223,7 @@
     
     <div class="content" v-pre>
         <p>HTTP 是明文传输。你在咖啡厅连 WiFi，抓包工具一开，你发的密码、Cookie、聊天内容全都看得见。</p>
-<p>HTTPS 就是给 HTTP 加了一层加密。但”加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
+<p>HTTPS 就是给 HTTP 加了一层加密。但“加一层加密”这句话太粗糙了——<strong>它到底加了什么、怎么加的、为什么需要两种加密算法配合</strong>，才是真正值得搞清楚的部分。</p>
 <span id="more"></span>
 
 <h2 id="一、没有-HTTPS-的三个致命问题"><a href="#一、没有-HTTPS-的三个致命问题" class="headerlink" title="一、没有 HTTPS 的三个致命问题"></a>一、没有 HTTPS 的三个致命问题</h2><table>
@@ -302,7 +307,7 @@
 <td>速度快，扛得住大量数据</td>
 </tr>
 </tbody></table>
-<p><strong>一句话：非对称加密只用来”传钥匙”，真正搬数据用对称加密。</strong></p>
+<p><strong>一句话：非对称加密只用来“传钥匙”，真正搬数据用对称加密。</strong></p>
 <h2 id="四、证书：怎么确认对方不是假冒的"><a href="#四、证书：怎么确认对方不是假冒的" class="headerlink" title="四、证书：怎么确认对方不是假冒的"></a>四、证书：怎么确认对方不是假冒的</h2><p>到这里还有个漏洞：<strong>你怎么知道对方的公钥真的是它的？</strong></p>
 <p>中间人完全可以自己生成一对密钥，把公钥发给你，你用它加密的东西就全被中间人解开了。</p>
 <p>解决靠 <strong>CA（证书颁发机构）</strong>。</p>
@@ -344,7 +349,7 @@
 <p>每一级都用上一级的公钥验证下一级的签名，直到根证书。根证书是信任的起点。</p>
 <h3 id="4-3-为什么伪造不了"><a href="#4-3-为什么伪造不了" class="headerlink" title="4.3 为什么伪造不了"></a>4.3 为什么伪造不了</h3><p>中间人想伪造 <code>example.com</code> 的证书，需要 CA 的私钥签名——<strong>拿不到</strong>。</p>
 <p>如果中间人用自己的证书冒充，浏览器会发现域名不匹配或者根证书不在信任列表里，直接报警。</p>
-<p><strong>这就是证书能防冒充的原理：不是加密难，而是”签名”难伪造。</strong></p>
+<p><strong>这就是证书能防冒充的原理：不是加密难，而是“签名”难伪造。</strong></p>
 <h2 id="五、TLS-1-2-握手流程"><a href="#五、TLS-1-2-握手流程" class="headerlink" title="五、TLS 1.2 握手流程"></a>五、TLS 1.2 握手流程</h2><p>简化版（RSA 密钥交换）：</p>
 <pre><code class="mermaid">sequenceDiagram
     participant C as 客户端
@@ -440,7 +445,7 @@
 <td>你自己把密码告诉了钓鱼网站</td>
 </tr>
 </tbody></table>
-<p><strong>特别注意”恶意根证书”<strong>：某些抓包工具（如 Charles、Fiddler）就是通过让你安装自己的根证书来实现 HTTPS 解密的。</strong>能装证书就能解密</strong>——这是设计使然，不是漏洞。</p>
+<p><strong>特别注意“恶意根证书”</strong>：某些抓包工具（如 Charles、Fiddler）就是通过让你安装自己的根证书来实现 HTTPS 解密的。<strong>能装证书就能解密</strong>——这是设计使然，不是漏洞。</p>
 <h2 id="八、HTTPS-对性能的影响"><a href="#八、HTTPS-对性能的影响" class="headerlink" title="八、HTTPS 对性能的影响"></a>八、HTTPS 对性能的影响</h2><table>
 <thead>
 <tr>

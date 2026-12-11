@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -256,8 +261,8 @@ new Handler(Looper.getMainLooper()).post(() -&gt; textView.setText(&quot;切回�
 </code></pre>
 <p>三种本质一样：都是把 UI 操作包装好，丢给主线程的消息队列去执行。</p>
 <h1 id="二、Measure：测量大小"><a href="#二、Measure：测量大小" class="headerlink" title="二、Measure：测量大小"></a>二、Measure：测量大小</h1><h2 id="本质"><a href="#本质" class="headerlink" title="本质"></a>本质</h2><p>Measure 阶段回答一个问题：<strong>这个 View 需要多大？</strong></p>
-<p>自顶向下递归：父 View 先给自己定一个约束（MeasureSpec），然后问每个子 View”在这个约束下你需要多大”，子 View 告诉它尺寸，父 View 根据所有子 View 的尺寸算出自己的最终大小。</p>
-<h2 id="MeasureSpec：大小的”预算”"><a href="#MeasureSpec：大小的”预算”" class="headerlink" title="MeasureSpec：大小的”预算”"></a>MeasureSpec：大小的”预算”</h2><p>每个 View 的测量由 MeasureSpec 控制，它是一个 32 位 int，高 2 位表示模式，低 30 位表示数值：</p>
+<p>自顶向下递归：父 View 先给自己定一个约束（MeasureSpec），然后问每个子 View“在这个约束下你需要多大”，子 View 告诉它尺寸，父 View 根据所有子 View 的尺寸算出自己的最终大小。</p>
+<h2 id="MeasureSpec：大小的“预算”"><a href="#MeasureSpec：大小的“预算”" class="headerlink" title="MeasureSpec：大小的“预算”"></a>MeasureSpec：大小的“预算”</h2><p>每个 View 的测量由 MeasureSpec 控制，它是一个 32 位 int，高 2 位表示模式，低 30 位表示数值：</p>
 <table>
 <thead>
 <tr>

@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -221,12 +226,12 @@
         </div>
     
     <div class="content" v-pre>
-        <p>上一篇讲了用户态和内核态的分界线。但这条线不是天上掉下来的，是系统启动时一层层”搭”出来的。</p>
-<p>按下电源键的那一刻，内存里空空如也，没有任何内核，也没有任何进程。从”什么都没有”到”桌面能用”，中间大概几秒钟，藏着一整套接力赛。</p>
+        <p>上一篇讲了用户态和内核态的分界线。但这条线不是天上掉下来的，是系统启动时一层层“搭”出来的。</p>
+<p>按下电源键的那一刻，内存里空空如也，没有任何内核，也没有任何进程。从“什么都没有”到“桌面能用”，中间大概几秒钟，藏着一整套接力赛。</p>
 <p>这一篇就把这几秒拆开看：到底是谁先跑起来，又把控制权交给了谁。</p>
 <span id="more"></span>
 
-<h2 id="一、先说结论：启动的本质是层层交权"><a href="#一、先说结论：启动的本质是层层交权" class="headerlink" title="一、先说结论：启动的本质是层层交权"></a>一、先说结论：启动的本质是层层交权</h2><p>很多人以为启动是”操作系统自己把自己启动起来”。这不可能——内核还在硬盘上躺着，它自己没法跑。</p>
+<h2 id="一、先说结论：启动的本质是层层交权"><a href="#一、先说结论：启动的本质是层层交权" class="headerlink" title="一、先说结论：启动的本质是层层交权"></a>一、先说结论：启动的本质是层层交权</h2><p>很多人以为启动是“操作系统自己把自己启动起来”。这不可能——内核还在硬盘上躺着，它自己没法跑。</p>
 <p>真实情况是<strong>接力</strong>：每一棒只做两件事——把自己该干的干完，然后把控制权交给下一棒。</p>
 <table>
 <thead>
@@ -257,8 +262,8 @@
 <td>一堆系统服务，最后到桌面</td>
 </tr>
 </tbody></table>
-<p>理解了”交权”，整个启动过程就没有神秘感了。剩下要记的只是：每一棒具体叫什么、干了什么。</p>
-<h3 id="1-1-为什么不能”跳级”"><a href="#1-1-为什么不能”跳级”" class="headerlink" title="1.1 为什么不能”跳级”"></a>1.1 为什么不能”跳级”</h3><p>这里有个很关键的约束：<strong>后一棒依赖前一棒建立的环境。</strong></p>
+<p>理解了“交权”，整个启动过程就没有神秘感了。剩下要记的只是：每一棒具体叫什么、干了什么。</p>
+<h3 id="1-1-为什么不能“跳级”"><a href="#1-1-为什么不能“跳级”" class="headerlink" title="1.1 为什么不能“跳级”"></a>1.1 为什么不能“跳级”</h3><p>这里有个很关键的约束：<strong>后一棒依赖前一棒建立的环境。</strong></p>
 <table>
 <thead>
 <tr>
@@ -276,23 +281,23 @@
 </tr>
 <tr>
 <td>内核直接给你桌面</td>
-<td>内核只认识系统调用，不认识”图标””窗口”这些概念</td>
+<td>内核只认识系统调用，不认识“图标”“窗口”这些概念</td>
 </tr>
 <tr>
 <td>init 直接当桌面</td>
 <td>它没有图形能力，也没有应用运行环境</td>
 </tr>
 </tbody></table>
-<p>所以这条链不是”设计得啰嗦”，而是<strong>能力逐层累加</strong>的必然结果。每一棒解决的问题，正是下一棒的前提。</p>
+<p>所以这条链不是“设计得啰嗦”，而是<strong>能力逐层累加</strong>的必然结果。每一棒解决的问题，正是下一棒的前提。</p>
 <h3 id="1-2-交权到底是个什么动作"><a href="#1-2-交权到底是个什么动作" class="headerlink" title="1.2 交权到底是个什么动作"></a>1.2 交权到底是个什么动作</h3><p>“交权”不是一个抽象说法，落到硬件上是一个极其具体的动作：<strong>改程序计数器（PC）。</strong></p>
 <ul>
 <li>固件干完活，把引导程序的第一条指令地址装进 PC，然后跳过去</li>
 <li>bootloader 把内核读到内存，把内核入口地址装进 PC，跳过去</li>
-<li>内核把 init 这个可执行文件映射到内存，设置好参数和环境变量，构造一个假的”返回现场”，然后执行”返回用户态”指令——PC 就指向 init 的第一条指令了</li>
+<li>内核把 init 这个可执行文件映射到内存，设置好参数和环境变量，构造一个假的“返回现场”，然后执行“返回用户态”指令——PC 就指向 init 的第一条指令了</li>
 </ul>
-<p>最后一棒最玄：内核并没有”调用”init，而是**伪装成”init 是被返回的”**，这样 init 一起来就天然处在用户态，好像是被人正常调起来的一样。这就是上一篇讲的 <code>iret</code> &#x2F; <code>eret</code> 的实战用法。</p>
-<h2 id="二、固件：主板上那个”最先醒”的程序"><a href="#二、固件：主板上那个”最先醒”的程序" class="headerlink" title="二、固件：主板上那个”最先醒”的程序"></a>二、固件：主板上那个”最先醒”的程序</h2><h3 id="2-1-固件是什么"><a href="#2-1-固件是什么" class="headerlink" title="2.1 固件是什么"></a>2.1 固件是什么</h3><p><strong>固件</strong>（firmware）是烧在只读存储芯片里的程序，它不属于硬盘，不需要被加载就能执行。</p>
-<p>打个比方：固件像人的<strong>本能反射</strong>。你不需要先学”怎么呼吸”，出生就会。CPU 一通电，也只有固件能立刻跑起来。</p>
+<p>最后一棒最玄：内核并没有“调用”init，而是<strong>伪装成“init 是被返回的”</strong>，这样 init 一起来就天然处在用户态，好像是被人正常调起来的一样。这就是上一篇讲的 <code>iret</code> &#x2F; <code>eret</code> 的实战用法。</p>
+<h2 id="二、固件：主板上那个“最先醒”的程序"><a href="#二、固件：主板上那个“最先醒”的程序" class="headerlink" title="二、固件：主板上那个“最先醒”的程序"></a>二、固件：主板上那个“最先醒”的程序</h2><h3 id="2-1-固件是什么"><a href="#2-1-固件是什么" class="headerlink" title="2.1 固件是什么"></a>2.1 固件是什么</h3><p><strong>固件</strong>（firmware）是烧在只读存储芯片里的程序，它不属于硬盘，不需要被加载就能执行。</p>
+<p>打个比方：固件像人的<strong>本能反射</strong>。你不需要先学“怎么呼吸”，出生就会。CPU 一通电，也只有固件能立刻跑起来。</p>
 <p>它存在的原因很实在：CPU 上电后只会去一个固定地址取第一条指令，那个地址上放的只能是芯片里的固件，不可能是硬盘上的东西（那时候硬盘还没被读呢）。</p>
 <h3 id="2-2-CPU-复位后到底跳到哪"><a href="#2-2-CPU-复位后到底跳到哪" class="headerlink" title="2.2 CPU 复位后到底跳到哪"></a>2.2 CPU 复位后到底跳到哪</h3><p>这个地址在 x86 上是历史遗留的经典案例。</p>
 <p>上电后 CPU 处于<strong>实模式</strong>，PC（准确说是 CS:IP）被置为 <code>0xFFFFFFF0</code>。这个地址在 4GB 地址空间的最后 16 字节。主板把固件芯片（SPI Flash）映射到这一带，于是第一次取指就落进固件里。</p>
@@ -307,10 +312,10 @@
 <p>它在启动时干三件核心的事：</p>
 <p><strong>第一件：加电自检（POST）</strong></p>
 <p>Power-On Self-Test。通电后先检查最基本的硬件：CPU 能不能用、内存有多少、显卡在不在、键盘有没有插。</p>
-<p>自检发现问题就”叫”——早年是主板蜂鸣器”滴”几声，不同响法对应不同故障；现在多是直接给你一个黑屏报错或者主板上的诊断灯。</p>
-<p>一个实操细节：<strong>内存自检是最耗时的一项。</strong> 固件要把每块内存都”走一遍”确认能用，8GB 和 64GB 的机器自检时间差得很明显。这也是为什么服务器开机比笔记本慢得多——服务器内存又大又多，还会做更严格的 ECC 校验。</p>
+<p>自检发现问题就“叫”——早年是主板蜂鸣器“滴”几声，不同响法对应不同故障；现在多是直接给你一个黑屏报错或者主板上的诊断灯。</p>
+<p>一个实操细节：<strong>内存自检是最耗时的一项。</strong> 固件要把每块内存都“走一遍”确认能用，8GB 和 64GB 的机器自检时间差得很明显。这也是为什么服务器开机比笔记本慢得多——服务器内存又大又多，还会做更严格的 ECC 校验。</p>
 <p><strong>第二件：按顺序找可启动设备</strong></p>
-<p>自检过了，BIOS 就要找”从哪儿启动”。它按用户设定的顺序一个个试：先看 U 盘，再看硬盘，再看光驱，再看网络。</p>
+<p>自检过了，BIOS 就要找“从哪儿启动”。它按用户设定的顺序一个个试：先看 U 盘，再看硬盘，再看光驱，再看网络。</p>
 <p>找到哪个设备上有可启动的标记，就用哪个。</p>
 <p><strong>第三件：读主引导记录（MBR）</strong></p>
 <p>找到启动盘后，BIOS 读它的<strong>第一个扇区</strong>——512 字节，这块地方叫<strong>主引导记录</strong>（MBR，Master Boot Record）。</p>
@@ -336,11 +341,11 @@
 <tr>
 <td>结束标志</td>
 <td>2 字节</td>
-<td><code>0x55AA</code>，BIOS 靠它确认”这确实是个启动盘”</td>
+<td><code>0x55AA</code>，BIOS 靠它确认“这确实是个启动盘”</td>
 </tr>
 </tbody></table>
 <p>BIOS 把控制权交给这 446 字节里的小程序，自己就退场了。</p>
-<h3 id="2-4-446-字节能干什么"><a href="#2-4-446-字节能干什么" class="headerlink" title="2.4 446 字节能干什么"></a>2.4 446 字节能干什么</h3><p>第一次看到这个数字的人都会觉得荒谬：446 字节，连个”Hello World”都写得勉强，怎么加载内核？</p>
+<h3 id="2-4-446-字节能干什么"><a href="#2-4-446-字节能干什么" class="headerlink" title="2.4 446 字节能干什么"></a>2.4 446 字节能干什么</h3><p>第一次看到这个数字的人都会觉得荒谬：446 字节，连个“Hello World”都写得勉强，怎么加载内核？</p>
 <p>答案是：<strong>它不加载内核，它只负责加载第二个引导程序。</strong></p>
 <p>这就是经典的<strong>两阶段引导</strong>：</p>
 <table>
@@ -367,8 +372,8 @@
 <td>显示菜单、读配置、加载内核</td>
 </tr>
 </tbody></table>
-<p>为什么非得这么绕？因为 446 字节塞不下 ext4 驱动，而”从 ext4 里读文件”又必须要有 ext4 驱动。这是个鸡生蛋的问题，只能用”很小的程序加载稍大的程序，稍大的程序再加载真正的大程序”来破解。</p>
-<h3 id="2-5-固件怎么把”我有什么硬件”告诉内核"><a href="#2-5-固件怎么把”我有什么硬件”告诉内核" class="headerlink" title="2.5 固件怎么把”我有什么硬件”告诉内核"></a>2.5 固件怎么把”我有什么硬件”告诉内核</h3><p>这件事经常被忽略，但它很关键：内核启动时并不知道装着什么显卡、有几个 CPU 核心、内存条插在哪个槽。</p>
+<p>为什么非得这么绕？因为 446 字节塞不下 ext4 驱动，而“从 ext4 里读文件”又必须要有 ext4 驱动。这是个鸡生蛋的问题，只能用“很小的程序加载稍大的程序，稍大的程序再加载真正的大程序”来破解。</p>
+<h3 id="2-5-固件怎么把“我有什么硬件”告诉内核"><a href="#2-5-固件怎么把“我有什么硬件”告诉内核" class="headerlink" title="2.5 固件怎么把“我有什么硬件”告诉内核"></a>2.5 固件怎么把“我有什么硬件”告诉内核</h3><p>这件事经常被忽略，但它很关键：内核启动时并不知道装着什么显卡、有几个 CPU 核心、内存条插在哪个槽。</p>
 <p>固件在自检时已经把这些摸清了，于是会用<strong>标准格式的数据结构</strong>写进内存，等内核来读：</p>
 <table>
 <thead>
@@ -386,7 +391,7 @@
 <tr>
 <td>x86 + UEFI</td>
 <td>内存映射 + ACPI 表 + 配置表</td>
-<td>同上，多一份”哪块内存能用”的精确地图</td>
+<td>同上，多一份“哪块内存能用”的精确地图</td>
 </tr>
 <tr>
 <td>ARM 手机</td>
@@ -394,7 +399,7 @@
 <td>因为手机没有 ACPI，全靠这棵树描述硬件</td>
 </tr>
 </tbody></table>
-<p>设备树这块特别值得说：手机上没有”插拔探测”这回事（你不能给手机换显卡），所以硬件是<strong>编译期就定死</strong>的，用一棵树状的数据结构写清楚”地址 0x12340000 上挂着一个串口，中断号是 42”。内核读这棵树就知道该怎么初始化。</p>
+<p>设备树这块特别值得说：手机上没有“插拔探测”这回事（你不能给手机换显卡），所以硬件是<strong>编译期就定死</strong>的，用一棵树状的数据结构写清楚“地址 0x12340000 上挂着一个串口，中断号是 42”。内核读这棵树就知道该怎么初始化。</p>
 <p>这也是为什么同一个 Linux 内核能跑在几百种不同的手机上——差异全在那棵 DTB 里。</p>
 <h2 id="三、UEFI：BIOS-的现代替代品"><a href="#三、UEFI：BIOS-的现代替代品" class="headerlink" title="三、UEFI：BIOS 的现代替代品"></a>三、UEFI：BIOS 的现代替代品</h2><h3 id="3-1-BIOS-的老毛病"><a href="#3-1-BIOS-的老毛病" class="headerlink" title="3.1 BIOS 的老毛病"></a>3.1 BIOS 的老毛病</h3><p>BIOS 是上世纪 80 年代的产物，跑了四十年，问题越来越明显：</p>
 <ul>
@@ -403,7 +408,7 @@
 <li><strong>只有键盘能操作</strong>，界面是蓝底白字的文字菜单</li>
 <li>自检慢，一个一个串行检查，开机要等好几秒</li>
 </ul>
-<p>16 位这个问题特别要命。一条指令最多碰 1MB 内存，读个几 MB 的内核镜像都要来回折腾”分段 + 切保护模式”，代码写得又臭又长。所以后来的 bootloader 一大半工作量都花在”怎么让自己脱离 16 位的牢笼”上。</p>
+<p>16 位这个问题特别要命。一条指令最多碰 1MB 内存，读个几 MB 的内核镜像都要来回折腾“分段 + 切保护模式”，代码写得又臭又长。所以后来的 bootloader 一大半工作量都花在“怎么让自己脱离 16 位的牢笼”上。</p>
 <h3 id="3-2-UEFI-改了什么"><a href="#3-2-UEFI-改了什么" class="headerlink" title="3.2 UEFI 改了什么"></a>3.2 UEFI 改了什么</h3><p>UEFI（Unified Extensible Firmware Interface，统一可扩展固件接口）就是来接班的。</p>
 <table>
 <thead>
@@ -454,8 +459,8 @@
 <td>NVRAM 里存一份可编辑的启动项列表</td>
 </tr>
 </tbody></table>
-<p>最后一行差别很实际：BIOS 时代你要”从 U 盘启动”，得进设置改磁盘顺序；UEFI 时代开机按 F12 弹出一个列表，选一下就完事——因为固件记住了每个可启动对象。</p>
-<h3 id="3-3-一次-UEFI-启动到底走哪几步"><a href="#3-3-一次-UEFI-启动到底走哪几步" class="headerlink" title="3.3 一次 UEFI 启动到底走哪几步"></a>3.3 一次 UEFI 启动到底走哪几步</h3><p>UEFI 的流程比 BIOS 干净得多，因为它不需要”两阶段引导”这种补丁：</p>
+<p>最后一行差别很实际：BIOS 时代你要“从 U 盘启动”，得进设置改磁盘顺序；UEFI 时代开机按 F12 弹出一个列表，选一下就完事——因为固件记住了每个可启动对象。</p>
+<h3 id="3-3-一次-UEFI-启动到底走哪几步"><a href="#3-3-一次-UEFI-启动到底走哪几步" class="headerlink" title="3.3 一次 UEFI 启动到底走哪几步"></a>3.3 一次 UEFI 启动到底走哪几步</h3><p>UEFI 的流程比 BIOS 干净得多，因为它不需要“两阶段引导”这种补丁：</p>
 <pre><code class="mermaid">flowchart TD
     A[&quot;固件初始化&lt;br/&gt;SEC 阶段：刚上电，缓存当内存用&quot;] --&gt; B[&quot;PEI 阶段&lt;br/&gt;初始化内存控制器，内存可用了&quot;]
     B --&gt; C[&quot;DXE 阶段&lt;br/&gt;加载各种驱动：磁盘、USB、网络、显卡&quot;]
@@ -467,12 +472,12 @@
 <p>几个细节：</p>
 <ul>
 <li><strong>ESP 分区</strong>（EFI System Partition）是一个 FAT32 的小分区，通常 100MB~500MB。固件只认 FAT32，这是规范定死的。</li>
-<li>启动项存在 <strong>NVRAM</strong>（主板上的小存储）里，记录形如”到哪个磁盘的哪个分区、执行哪个 <code>.efi</code> 文件”。所以换了硬盘位置，启动项可能就失效。</li>
+<li>启动项存在 <strong>NVRAM</strong>（主板上的小存储）里，记录形如“到哪个磁盘的哪个分区、执行哪个 <code>.efi</code> 文件”。所以换了硬盘位置，启动项可能就失效。</li>
 <li>如果 NVRAM 被清空（比如换主板电池、刷 BIOS），固件会去找一个<strong>约定俗成的兜底路径</strong>：<code>/EFI/BOOT/BOOTX64.EFI</code>。这就是为什么有些系统装完能启动，清空 NVRAM 后就找不到了。</li>
 <li><code>.efi</code> 文件本质就是一个可执行程序。UEFI Shell、内存测试工具、系统安装盘，全都是 <code>.efi</code>。理论上你可以在 UEFI 里写个游戏——事实上真有人写了。</li>
 </ul>
-<h3 id="3-4-Secure-Boot：把”信任”变成一条链"><a href="#3-4-Secure-Boot：把”信任”变成一条链" class="headerlink" title="3.4 Secure Boot：把”信任”变成一条链"></a>3.4 Secure Boot：把”信任”变成一条链</h3><p><strong>Secure Boot（安全启动）</strong> 值得单独说，因为它同时解释了两件常见的事：一是”为什么引导区病毒少了”，二是”为什么装某些系统前要先去关掉它”。</p>
-<p>它的原理是<strong>信任链</strong>：固件里存着一份”我信任哪些签名”的名单（存在 UEFI 变量 PK &#x2F; KEK &#x2F; db 里），每加载一个 <code>.efi</code>，就先验它的签名。签名不在名单里，直接拒绝执行。</p>
+<h3 id="3-4-Secure-Boot：把“信任”变成一条链"><a href="#3-4-Secure-Boot：把“信任”变成一条链" class="headerlink" title="3.4 Secure Boot：把“信任”变成一条链"></a>3.4 Secure Boot：把“信任”变成一条链</h3><p><strong>Secure Boot（安全启动）</strong> 值得单独说，因为它同时解释了两件常见的事：一是“为什么引导区病毒少了”，二是“为什么装某些系统前要先去关掉它”。</p>
+<p>它的原理是<strong>信任链</strong>：固件里存着一份“我信任哪些签名”的名单（存在 UEFI 变量 PK &#x2F; KEK &#x2F; db 里），每加载一个 <code>.efi</code>，就先验它的签名。签名不在名单里，直接拒绝执行。</p>
 <table>
 <thead>
 <tr>
@@ -497,8 +502,8 @@
 <td><strong>黑名单</strong>，明确禁止的签名（比如出过漏洞的旧版引导器）</td>
 </tr>
 </tbody></table>
-<p>这带来一个很实际的后果：<strong>你自己编译的 bootloader 没有签名，开 Secure Boot 就启动不了。</strong> 所以装 Linux 时常被要求”关掉 Secure Boot”——不是因为 Linux 有问题，而是因为它的引导器不在你主板的白名单里。</p>
-<p>（正规做法是给 shim 签名，再由 shim 验 GRUB 的签名，这就是主流发行版走的路。绕了一圈，还是靠”信任链”。）</p>
+<p>这带来一个很实际的后果：<strong>你自己编译的 bootloader 没有签名，开 Secure Boot 就启动不了。</strong> 所以装 Linux 时常被要求“关掉 Secure Boot”——不是因为 Linux 有问题，而是因为它的引导器不在你主板的白名单里。</p>
+<p>（正规做法是给 shim 签名，再由 shim 验 GRUB 的签名，这就是主流发行版走的路。绕了一圈，还是靠“信任链”。）</p>
 <h3 id="3-5-别被名词吓到"><a href="#3-5-别被名词吓到" class="headerlink" title="3.5 别被名词吓到"></a>3.5 别被名词吓到</h3><p>不管 BIOS 还是 UEFI，它们的角色是一样的：<strong>开机第一个跑，检查硬件，找到下一棒，交权。</strong> 换的只是实现方式和能力上限。</p>
 <h2 id="四、一台-PC-的典型启动六阶段"><a href="#四、一台-PC-的典型启动六阶段" class="headerlink" title="四、一台 PC 的典型启动六阶段"></a>四、一台 PC 的典型启动六阶段</h2><p>把上面这些串起来，一台普通电脑的启动过程长这样：</p>
 <pre><code class="mermaid">flowchart TD
@@ -511,14 +516,14 @@
 </code></pre>
 <h3 id="4-1-加电：CPU-复位"><a href="#4-1-加电：CPU-复位" class="headerlink" title="4.1 加电：CPU 复位"></a>4.1 加电：CPU 复位</h3><p>电源稳定后，CPU 内部状态被清零，然后去一个固定地址取指令。这个地址里放的跳转指令，指向固件的入口。</p>
 <p>这一步人完全无法干预，纯硬件行为。</p>
-<h3 id="4-2-固件自检：摸清家底"><a href="#4-2-固件自检：摸清家底" class="headerlink" title="4.2 固件自检：摸清家底"></a>4.2 固件自检：摸清家底</h3><p>固件把硬件”盘”一遍，把内存大小、设备列表等信息准备好。之后这些信息会以特定结构交给内核，内核启动时读它就知道”我有什么硬件可用”。</p>
-<p>现代 UEFI 在这块做了个大优化：<strong>不再只顺着一条路查。</strong> 很多设备的初始化可以并行做、可以延后做，甚至可以直接跳过（比如”检测软驱”这种祖传步骤）。这是 UEFI 开机快的直接原因。</p>
+<h3 id="4-2-固件自检：摸清家底"><a href="#4-2-固件自检：摸清家底" class="headerlink" title="4.2 固件自检：摸清家底"></a>4.2 固件自检：摸清家底</h3><p>固件把硬件“盘”一遍，把内存大小、设备列表等信息准备好。之后这些信息会以特定结构交给内核，内核启动时读它就知道“我有什么硬件可用”。</p>
+<p>现代 UEFI 在这块做了个大优化：<strong>不再只顺着一条路查。</strong> 很多设备的初始化可以并行做、可以延后做，甚至可以直接跳过（比如“检测软驱”这种祖传步骤）。这是 UEFI 开机快的直接原因。</p>
 <h3 id="4-3-引导程序：干脏活的那个"><a href="#4-3-引导程序：干脏活的那个" class="headerlink" title="4.3 引导程序：干脏活的那个"></a>4.3 引导程序：干脏活的那个</h3><p><strong>引导程序</strong>（bootloader）的任务是把内核搬进内存。常见的有 GRUB、systemd-boot，Windows 上是 BOOTMGR。</p>
 <p>它为什么必须存在？因为内核文件通常放在某个文件系统里（比如 ext4），而固件根本不认识 ext4。bootloader 认识文件系统，能自己去 <code>/boot</code> 目录把内核镜像找出来读进内存。</p>
 <p>在 UEFI 时代，bootloader 本身就是一个放在 EFI 分区里的 <code>.efi</code> 文件。</p>
 <p>GRUB 还有一个很实用的能力：<strong>菜单和命令行。</strong> 系统起不来时进 GRUB 命令行，你可以手动指定根分区、手动加载内核、临时改内核参数（比如加 <code>single</code> 进单用户模式）。这是救砖的第一现场。</p>
 <h3 id="4-4-加载内核：交权给内核"><a href="#4-4-加载内核：交权给内核" class="headerlink" title="4.4 加载内核：交权给内核"></a>4.4 加载内核：交权给内核</h3><p>bootloader 把内核镜像解压、放到内存指定位置，顺便放一份 <code>initramfs</code>（一个临时的迷你根文件系统，里面装着挂载真实磁盘所必需的驱动），然后跳到内核入口地址。</p>
-<p><strong>从这一刻起，CPU 进入内核态，并且再也不会整体退回用户态了</strong>——之后所有用户态进程，都是内核”放出去”的。</p>
+<p><strong>从这一刻起，CPU 进入内核态，并且再也不会整体退回用户态了</strong>——之后所有用户态进程，都是内核“放出去”的。</p>
 <p><code>initramfs</code> 这个东西很值得单独说，因为它解释了一类非常典型的启动故障：</p>
 <table>
 <thead>
@@ -529,7 +534,7 @@
 </thead>
 <tbody><tr>
 <td>为什么需要它</td>
-<td>内核要挂载根文件系统，但”读根文件系统”需要磁盘驱动和文件系统模块——这些东西本身可能就在根文件系统上，鸡生蛋</td>
+<td>内核要挂载根文件系统，但“读根文件系统”需要磁盘驱动和文件系统模块——这些东西本身可能就在根文件系统上，鸡生蛋</td>
 </tr>
 <tr>
 <td>它里面有什么</td>
@@ -544,7 +549,7 @@
 <td><code>Kernel panic - not syncing: VFS: Unable to mount root fs</code> —— 十有八九是 initramfs 里缺了你那块磁盘的驱动</td>
 </tr>
 </tbody></table>
-<p>所以”改了磁盘控制器模式（AHCI 换 RAID）之后系统起不来”、”把系统盘挪到另一台机器上起不来”，都是这个环节的锅。</p>
+<p>所以“改了磁盘控制器模式（AHCI 换 RAID）之后系统起不来”、“把系统盘挪到另一台机器上起不来”，都是这个环节的锅。</p>
 <h3 id="4-5-内核初始化：把自己搭好"><a href="#4-5-内核初始化：把自己搭好" class="headerlink" title="4.5 内核初始化：把自己搭好"></a>4.5 内核初始化：把自己搭好</h3><p>内核接手后要干一大摊子事：</p>
 <table>
 <thead>
@@ -562,7 +567,7 @@
 <tr>
 <td>2</td>
 <td>初始化调度器，创建 0 号进程（idle）</td>
-<td>得有个”没活干时跑什么”的兜底</td>
+<td>得有个“没活干时跑什么”的兜底</td>
 </tr>
 <tr>
 <td>3</td>
@@ -580,8 +585,8 @@
 <td>用户态世界从这里开始</td>
 </tr>
 </tbody></table>
-<p>顺带说一句 <strong>0 号进程</strong>：它是唯一一个”没有通过 <code>fork</code> 产生”的进程，是内核在启动时手工搭出来的。它没有用户态代码，只在 CPU 空闲时跑一个死循环（或者执行”等待中断”指令）。你在任务管理器里永远看不到它，但每个 CPU 核心都有一个。</p>
-<h3 id="4-6-第一个用户态进程：init"><a href="#4-6-第一个用户态进程：init" class="headerlink" title="4.6 第一个用户态进程：init"></a>4.6 第一个用户态进程：init</h3><p>内核最后做的事，是从内核态”跳”到用户态，去执行根文件系统上的 <code>/sbin/init</code>。</p>
+<p>顺带说一句 <strong>0 号进程</strong>：它是唯一一个“没有通过 <code>fork</code> 产生”的进程，是内核在启动时手工搭出来的。它没有用户态代码，只在 CPU 空闲时跑一个死循环（或者执行“等待中断”指令）。你在任务管理器里永远看不到它，但每个 CPU 核心都有一个。</p>
+<h3 id="4-6-第一个用户态进程：init"><a href="#4-6-第一个用户态进程：init" class="headerlink" title="4.6 第一个用户态进程：init"></a>4.6 第一个用户态进程：init</h3><p>内核最后做的事，是从内核态“跳”到用户态，去执行根文件系统上的 <code>/sbin/init</code>。</p>
 <p>这就是著名的 <strong>1 号进程</strong>（PID 为 1）。它是所有用户态进程的祖先，负责按配置启动各种服务：网络、日志、登录界面……</p>
 <p>在这台机器关机之前，1 号进程基本不会退出。它挂了，系统也就挂了。</p>
 <p>今天的 Linux 上，<code>/sbin/init</code> 通常是个软链接，指向 <strong>systemd</strong>。而老系统用的是 SysV init 或 Upstart。它们的主要区别：</p>
@@ -615,7 +620,7 @@
 </tr>
 </tbody></table>
 <p>这就是为什么同样是 Linux，老发行版开机要一分钟、新发行版几秒钟——<strong>不是内核变快了，是 init 之后那段并行了。</strong></p>
-<h2 id="五、开机那几秒到底花在哪"><a href="#五、开机那几秒到底花在哪" class="headerlink" title="五、开机那几秒到底花在哪"></a>五、开机那几秒到底花在哪</h2><p>很多人以为”开机慢”是内核的问题。实测一下会发现完全不是。下面是一台普通 SSD 笔记本冷启动的大致分布：</p>
+<h2 id="五、开机那几秒到底花在哪"><a href="#五、开机那几秒到底花在哪" class="headerlink" title="五、开机那几秒到底花在哪"></a>五、开机那几秒到底花在哪</h2><p>很多人以为“开机慢”是内核的问题。实测一下会发现完全不是。下面是一台普通 SSD 笔记本冷启动的大致分布：</p>
 <pre><code class="mermaid">pie title 一次冷启动的耗时分布（单位：秒，示意值）
     &quot;固件自检 POST&quot; : 2
     &quot;bootloader 与解压内核&quot; : 1
@@ -637,7 +642,7 @@
 <td>固件自检</td>
 <td>1~3 秒</td>
 <td>1~3 秒</td>
-<td>内存容量、外设数量、是否开了”完整自检”</td>
+<td>内存容量、外设数量、是否开了“完整自检”</td>
 </tr>
 <tr>
 <td>bootloader</td>
@@ -664,7 +669,7 @@
 <td>自启动程序、字体&#x2F;图标缓存、磁盘 I&#x2F;O</td>
 </tr>
 </tbody></table>
-<p>结论很反直觉：<strong>真正的大头在 init 之后，不在内核。</strong> 内核那段反而是全流程中最”高效”的部分——它并行、异步、能延后的全延后了。</p>
+<p>结论很反直觉：<strong>真正的大头在 init 之后，不在内核。</strong> 内核那段反而是全流程中最“高效”的部分——它并行、异步、能延后的全延后了。</p>
 <h3 id="5-1-为什么升级硬件后开机没变快"><a href="#5-1-为什么升级硬件后开机没变快" class="headerlink" title="5.1 为什么升级硬件后开机没变快"></a>5.1 为什么升级硬件后开机没变快</h3><p>这是很常见的困惑。原因通常是瓶颈已经不在磁盘上：</p>
 <table>
 <thead>
@@ -692,11 +697,11 @@
 systemd-analyze blame      # 每个服务各花了多久，从长到短
 systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 </code></pre>
-<p><code>blame</code> 看”谁最慢”，<code>critical-chain</code> 看”谁挡在了关键路径上”。两者经常不一致——一个服务花 10 秒，但它不在关键路径上，删了也没用。这个区别很值得记住，能省下大量瞎折腾。</p>
+<p><code>blame</code> 看“谁最慢”，<code>critical-chain</code> 看“谁挡在了关键路径上”。两者经常不一致——一个服务花 10 秒，但它不在关键路径上，删了也没用。这个区别很值得记住，能省下大量瞎折腾。</p>
 <p>想看内核那段的细账，就翻内核日志的时间戳：</p>
 <pre><code class="bash">dmesg | head -50          # 每行前面有 [    0.000000] 这样的相对时间
 </code></pre>
-<p>一路看下去，就能看出”在哪一行卡了几秒”。这一招在排查”卡在某个驱动初始化”时特别有效。</p>
+<p>一路看下去，就能看出“在哪一行卡了几秒”。这一招在排查“卡在某个驱动初始化”时特别有效。</p>
 <h2 id="六、开机出问题，现象能对上阶段"><a href="#六、开机出问题，现象能对上阶段" class="headerlink" title="六、开机出问题，现象能对上阶段"></a>六、开机出问题，现象能对上阶段</h2><p>启动过程是分阶段的，所以<strong>故障现象基本可以反推故障阶段</strong>。这张表是排障时最有用的东西：</p>
 <table>
 <thead>
@@ -777,8 +782,8 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
     F --&gt;|&quot;Kernel panic&quot;| G[&quot;问题在内核挂根文件系统&lt;br/&gt;查 initramfs、根分区 UUID&quot;]
     F --&gt;|&quot;正常日志后卡住&quot;| H[&quot;问题在 init 之后&lt;br/&gt;查服务、看 systemd-analyze&quot;]
 </code></pre>
-<p>核心思想：<strong>先确定”最后一棒跑到哪了”，再查那一棒。</strong> 猜是没用的，日志比直觉可靠。</p>
-<h3 id="6-2-Android-上现象不太一样"><a href="#6-2-Android-上现象不太一样" class="headerlink" title="6.2 Android 上现象不太一样"></a>6.2 Android 上现象不太一样</h3><p>手机上你看不到滚动日志，现象会更”黑箱”，但同样能对号入座：</p>
+<p>核心思想：<strong>先确定“最后一棒跑到哪了”，再查那一棒。</strong> 猜是没用的，日志比直觉可靠。</p>
+<h3 id="6-2-Android-上现象不太一样"><a href="#6-2-Android-上现象不太一样" class="headerlink" title="6.2 Android 上现象不太一样"></a>6.2 Android 上现象不太一样</h3><p>手机上你看不到滚动日志，现象会更“黑箱”，但同样能对号入座：</p>
 <table>
 <thead>
 <tr>
@@ -808,12 +813,12 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 <td>系统服务起不来，常见于刷了不匹配的框架</td>
 </tr>
 <tr>
-<td>进系统后立刻弹”系统界面已停止”</td>
+<td>进系统后立刻弹“系统界面已停止”</td>
 <td>SystemServer &#x2F; SystemUI</td>
 <td>框架层崩溃</td>
 </tr>
 <tr>
-<td>显示一个红色感叹号或”设备损坏”</td>
+<td>显示一个红色感叹号或“设备损坏”</td>
 <td>校验链</td>
 <td>引导锁或 AVB 判定系统被篡改</td>
 </tr>
@@ -868,7 +873,7 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 <tr>
 <td>Launcher</td>
 <td>用户态</td>
-<td>桌面 App，图标能点了，你才算”开机完成”</td>
+<td>桌面 App，图标能点了，你才算“开机完成”</td>
 </tr>
 </tbody></table>
 <p>再往下拆一层，看看每一环到底在忙什么：</p>
@@ -876,12 +881,12 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 <p><strong>Bootloader</strong>（高通平台叫 XBL&#x2F;ABL，联发科叫 preloader&#x2F;lk）：它负责的事情其实很多——初始化 DDR 内存（这一步之前只有片内 SRAM 可用）、初始化 USB（为了能进 fastboot 模式救砖）、点亮第一屏 LOGO、校验并加载 <code>boot.img</code>。</p>
 <p><strong>内核</strong>：和 PC 上差不多，但多了一些手机特有的活：挂载 <code>system</code>、<code>vendor</code>、<code>data</code> 分区；初始化 <code>lowmemorykiller</code>；启动 <code>binder</code> 驱动；挂载 <code>/dev</code> 和 <code>/sys</code>（通过 <code>init</code> 的 early mount）。</p>
 <p><strong>init</strong>：Android 的 init 和 Linux 的 systemd 不是一回事，它是 Android 自己写的。解析 <code>init.rc</code> 这种声明式配置，按触发器（trigger）执行动作，启动 <code>servicemanager</code>、<code>logd</code>、<code>vold</code>、<code>netd</code> 这些 native 服务。它同时还是 <code>ueventd</code>，负责根据内核事件创建 <code>/dev</code> 下的设备节点。</p>
-<p><strong>Zygote</strong>：先由 init 启动。它启动后干两件事：启动一个 Java 虚拟机、把 Android 框架里几千个常用类<strong>预先加载并预编译</strong>，然后进入”等消息”状态。之后每个 App 都是它 <code>fork</code> 出来的——因为 <code>fork</code> 出来的子进程直接共享这份已经加载好的内存，省掉了几百毫秒的类加载。</p>
-<p><strong>SystemServer</strong>：由 Zygote fork 出来的第一个进程（严格说是”第一个 Java 进程”）。它在一个进程里跑上百个系统服务：<code>ActivityManagerService</code>（管 App 生命周期）、<code>PackageManagerService</code>（管安装包）、<code>WindowManagerService</code>（管窗口）、<code>PowerManagerService</code>、<code>DisplayManagerService</code>……</p>
-<p><strong>Launcher &#x2F; SystemUI</strong>：真正让”屏幕上有东西可点”的那一层。</p>
-<h3 id="7-2-两个值得注意的细节"><a href="#7-2-两个值得注意的细节" class="headerlink" title="7.2 两个值得注意的细节"></a>7.2 两个值得注意的细节</h3><p><strong>细节一：BootROM 是”最后的防线”。</strong></p>
-<p>它烧在芯片里，改不了。所以手机厂商的”引导锁”（bootloader lock）本质上就是 BootROM 和 Bootloader 的一串校验链。校验不过，手机就起不来——这也是为什么刷机失败会变砖。</p>
-<p>不过”砖”也分真假：</p>
+<p><strong>Zygote</strong>：先由 init 启动。它启动后干两件事：启动一个 Java 虚拟机、把 Android 框架里几千个常用类<strong>预先加载并预编译</strong>，然后进入“等消息”状态。之后每个 App 都是它 <code>fork</code> 出来的——因为 <code>fork</code> 出来的子进程直接共享这份已经加载好的内存，省掉了几百毫秒的类加载。</p>
+<p><strong>SystemServer</strong>：由 Zygote fork 出来的第一个进程（严格说是“第一个 Java 进程”）。它在一个进程里跑上百个系统服务：<code>ActivityManagerService</code>（管 App 生命周期）、<code>PackageManagerService</code>（管安装包）、<code>WindowManagerService</code>（管窗口）、<code>PowerManagerService</code>、<code>DisplayManagerService</code>……</p>
+<p><strong>Launcher &#x2F; SystemUI</strong>：真正让“屏幕上有东西可点”的那一层。</p>
+<h3 id="7-2-两个值得注意的细节"><a href="#7-2-两个值得注意的细节" class="headerlink" title="7.2 两个值得注意的细节"></a>7.2 两个值得注意的细节</h3><p><strong>细节一：BootROM 是“最后的防线”。</strong></p>
+<p>它烧在芯片里，改不了。所以手机厂商的“引导锁”（bootloader lock）本质上就是 BootROM 和 Bootloader 的一串校验链。校验不过，手机就起不来——这也是为什么刷机失败会变砖。</p>
+<p>不过“砖”也分真假：</p>
 <table>
 <thead>
 <tr>
@@ -901,12 +906,12 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 <td>基本不能，需要拆机或换主板</td>
 </tr>
 </tbody></table>
-<p>真正的”硬砖”其实很少。绝大多数刷机失败都停在”软砖”——因为 BootROM 和 Bootloader 这两层是固化的，你刷不坏它们。这也解释了为什么厂商敢让你随意刷 recovery：反正下游坏了，上游还能接住。</p>
-<p><strong>细节二：Zygote 为什么要”预加载”。</strong></p>
+<p>真正的“硬砖”其实很少。绝大多数刷机失败都停在“软砖”——因为 BootROM 和 Bootloader 这两层是固化的，你刷不坏它们。这也解释了为什么厂商敢让你随意刷 recovery：反正下游坏了，上游还能接住。</p>
+<p><strong>细节二：Zygote 为什么要“预加载”。</strong></p>
 <p>普通 Linux 靠 <code>fork</code> 出进程，很快。但 Android 的 App 是 Java&#x2F;Kotlin 写的，需要一整套运行时和几千个类。如果每个 App 启动都从零加载，点个图标要等好几秒。</p>
 <p>Zygote 的办法是：<strong>开机时就把这些公共部分加载好，之后 fork 出来的进程直接共享这份内存</strong>。所以 App 启动才那么快。这其实就是第 3 章要讲的进程创建思想的实际应用。</p>
-<p>这里有个延伸：这也是为什么 Android 应用<strong>不能</strong>像 Linux 程序那样随意替换运行时。所有 App 共享同一份预加载的框架，”改运行时”就意味着”改整个系统”。</p>
-<h3 id="7-3-启动校验链：AVB-与-dm-verity"><a href="#7-3-启动校验链：AVB-与-dm-verity" class="headerlink" title="7.3 启动校验链：AVB 与 dm-verity"></a>7.3 启动校验链：AVB 与 dm-verity</h3><p>Android 在这方面比 PC 严格得多，因为它要防的是”用户自己篡改系统”。它用两套机制：</p>
+<p>这里有个延伸：这也是为什么 Android 应用<strong>不能</strong>像 Linux 程序那样随意替换运行时。所有 App 共享同一份预加载的框架，“改运行时”就意味着“改整个系统”。</p>
+<h3 id="7-3-启动校验链：AVB-与-dm-verity"><a href="#7-3-启动校验链：AVB-与-dm-verity" class="headerlink" title="7.3 启动校验链：AVB 与 dm-verity"></a>7.3 启动校验链：AVB 与 dm-verity</h3><p>Android 在这方面比 PC 严格得多，因为它要防的是“用户自己篡改系统”。它用两套机制：</p>
 <table>
 <thead>
 <tr>
@@ -939,8 +944,8 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
     F --&gt; G[&quot;挂载后由 dm-verity 逐块复核&quot;]
 </code></pre>
 <p>这里有个很巧的设计：<code>vbmeta</code> 分区本身极小，它不存数据，只存<strong>其他所有分区的哈希值</strong>。所以校验只涉及一条很短的信任链，代价很低。</p>
-<p>还有 <strong>回滚保护</strong>（rollback index）：每个镜像带一个版本号，固件记住”见过的最高版本”，不允许降级。这是为了防止攻击者把你刷回一个已知有漏洞的旧版本。副作用是——<strong>降级刷机有时会被拦住</strong>，这不是坏了，是设计如此。</p>
-<h3 id="7-4-Android-为什么”开机慢”也常见"><a href="#7-4-Android-为什么”开机慢”也常见" class="headerlink" title="7.4 Android 为什么”开机慢”也常见"></a>7.4 Android 为什么”开机慢”也常见</h3><p>PC 上一分钟算慢，Android 上”开机 40 秒”就很让人抓狂。原因和 PC 类似但换了角色：</p>
+<p>还有 <strong>回滚保护</strong>（rollback index）：每个镜像带一个版本号，固件记住“见过的最高版本”，不允许降级。这是为了防止攻击者把你刷回一个已知有漏洞的旧版本。副作用是——<strong>降级刷机有时会被拦住</strong>，这不是坏了，是设计如此。</p>
+<h3 id="7-4-Android-为什么“开机慢”也常见"><a href="#7-4-Android-为什么“开机慢”也常见" class="headerlink" title="7.4 Android 为什么“开机慢”也常见"></a>7.4 Android 为什么“开机慢”也常见</h3><p>PC 上一分钟算慢，Android 上“开机 40 秒”就很让人抓狂。原因和 PC 类似但换了角色：</p>
 <table>
 <thead>
 <tr>
@@ -976,12 +981,12 @@ systemd-analyze critical-chain  # 关键路径：到底是谁在拖累谁
 <li><strong>UEFI</strong> 是 BIOS 的现代版：图形界面、GPT 大磁盘、Secure Boot、更快，还能从 ESP 分区直接加载 <code>.efi</code></li>
 <li>内核初始化完，最后一步是<strong>从内核态跳到用户态</strong>去跑 1 号进程 init</li>
 <li><strong>Android 启动链</strong>：BootROM → Bootloader → 内核 → init → Zygote → SystemServer → 桌面</li>
-<li>开机耗时的大头在 <strong>init 之后</strong>，不在内核；所以”换 SSD 没变快”很常见</li>
+<li>开机耗时的大头在 <strong>init 之后</strong>，不在内核；所以“换 SSD 没变快”很常见</li>
 <li>故障排查的正确姿势是<strong>先定位最后一棒跑到哪</strong>，再查那一棒，别猜</li>
 <li>Android 比 PC 多一层<strong>校验链</strong>：BootROM 公钥 → Bootloader → vbmeta → 各分区，配合回滚保护防降级</li>
 </ol>
 <p>上一篇讲的那条用户态&#x2F;内核态分界线，到这里算是看明白了：它是启动过程中，由内核亲手划出来的。</p>
-<p>下一篇讲一个更日常的问题：划好线之后，我们普通人到底怎么”用”操作系统？答案就是接口。</p>
+<p>下一篇讲一个更日常的问题：划好线之后，我们普通人到底怎么“用”操作系统？答案就是接口。</p>
 <p>下一篇：<a href="/2026/12/10/%E5%91%BD%E4%BB%A4%E6%8E%A5%E5%8F%A3%E4%B8%8E%E7%A8%8B%E5%BA%8F%E6%8E%A5%E5%8F%A3%EF%BC%9A%E7%94%A8%E6%88%B7%E6%80%8E%E4%B9%88%E4%BD%BF%E7%94%A8%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" title="命令接口与程序接口：用户怎么使用操作系统">命令接口与程序接口：用户怎么使用操作系统</a></p>
 
     </div>

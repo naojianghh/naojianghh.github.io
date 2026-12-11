@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -222,11 +227,11 @@
     
     <div class="content" v-pre>
         <p>上一篇说到，分页顺手撑起了虚拟存储器：程序不用全部装进内存就能跑，缺的页用到时再调。</p>
-<p>但”调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
+<p>但“调进来”这三个字背后有一堆麻烦事：怎么知道缺了？缺了去哪儿找？内存满了把谁踢出去？</p>
 <p>这一篇把缺页中断和页面置换讲透——它们决定了你的手机会不会卡成 PPT。</p>
 <span id="more"></span>
 
-<h2 id="一、请求分页和静态分页差在哪"><a href="#一、请求分页和静态分页差在哪" class="headerlink" title="一、请求分页和静态分页差在哪"></a>一、请求分页和静态分页差在哪</h2><p>最朴素的做法叫<strong>静态分页</strong>：程序运行前把所有页一次性全装入内存。优点是运行期不会缺页、速度快；缺点是程序多大就要多少内存，比内存大的程序根本跑不了。它只解决了碎片问题，没解决容量问题。<strong>请求分页</strong>只改了一句话：<strong>只装入当前要用的少数几页，其余留在磁盘上，访问到再调。</strong>“请求”两个字很准确——不是系统主动装，而是程序访问到了，才”请求”系统把它装进来。</p>
+<h2 id="一、请求分页和静态分页差在哪"><a href="#一、请求分页和静态分页差在哪" class="headerlink" title="一、请求分页和静态分页差在哪"></a>一、请求分页和静态分页差在哪</h2><p>最朴素的做法叫<strong>静态分页</strong>：程序运行前把所有页一次性全装入内存。优点是运行期不会缺页、速度快；缺点是程序多大就要多少内存，比内存大的程序根本跑不了。它只解决了碎片问题，没解决容量问题。<strong>请求分页</strong>只改了一句话：<strong>只装入当前要用的少数几页，其余留在磁盘上，访问到再调。</strong>“请求”两个字很准确——不是系统主动装，而是程序访问到了，才“请求”系统把它装进来。</p>
 <table>
 <thead>
 <tr>
@@ -296,7 +301,7 @@
 </tr>
 </tbody></table>
 <p>其中<strong>修改位和访问位是性能的关键</strong>：修改位能省一次磁盘写，没改过的页换出时直接扔掉，磁盘上的副本还是对的；访问位是 Clock 算法唯一的输入，硬件访问一页就自动置 1，软件定期清零。</p>
-<h2 id="三、缺页中断：不是错误，是通知"><a href="#三、缺页中断：不是错误，是通知" class="headerlink" title="三、缺页中断：不是错误，是通知"></a>三、缺页中断：不是错误，是通知</h2><p>很多初学者以为”缺页”是程序出错了。不是。缺页是一个<strong>正常的、预期内的</strong>事件：CPU 要访问的页不在内存，硬件说”我查不到，操作系统来处理一下”。</p>
+<h2 id="三、缺页中断：不是错误，是通知"><a href="#三、缺页中断：不是错误，是通知" class="headerlink" title="三、缺页中断：不是错误，是通知"></a>三、缺页中断：不是错误，是通知</h2><p>很多初学者以为“缺页”是程序出错了。不是。缺页是一个<strong>正常的、预期内的</strong>事件：CPU 要访问的页不在内存，硬件说“我查不到，操作系统来处理一下”。</p>
 <pre><code class="mermaid">flowchart TD
     A[&quot;CPU 访问虚拟地址&quot;] --&gt; B[&quot;MMU 查页表&quot;]
     B --&gt; C&#123;&quot;存在位 = 1？&quot;&#125;
@@ -319,9 +324,9 @@
 </code></pre>
 <p>有三个容易忽略的细节：</p>
 <ol>
-<li>**重新执行的是”出错的那条指令”**，不是下一条。这条指令刚才因为数据没在内存而失败，现在页调进来了，要原样重跑</li>
+<li><strong>重新执行的是“出错的那条指令”</strong>，不是下一条。这条指令刚才因为数据没在内存而失败，现在页调进来了，要原样重跑</li>
 <li><strong>缺页期间进程是阻塞的</strong>。磁盘 I&#x2F;O 要几毫秒，CPU 不会傻等，调度器会切到别的进程，这正是多道程序设计的价值</li>
-<li><strong>一条指令可能触发多次缺页</strong>。比如”把 A 复制到 B”，取指访问代码页、读 A 访问数据页、写 B 又访问另一页</li>
+<li><strong>一条指令可能触发多次缺页</strong>。比如“把 A 复制到 B”，取指访问代码页、读 A 访问数据页、写 B 又访问另一页</li>
 </ol>
 <h3 id="3-1-一次缺页有多贵"><a href="#3-1-一次缺页有多贵" class="headerlink" title="3.1 一次缺页有多贵"></a>3.1 一次缺页有多贵</h3><table>
 <thead>
@@ -350,8 +355,8 @@
 <p>有效访问时间 &#x3D; (1 - 缺页率) × 内存访问时间 + 缺页率 × 缺页处理时间。</p>
 <p>代入数字：内存 100ns，缺页处理 8ms，缺页率 0.1%（千分之一），得 0.999 × 100ns + 0.001 × 8ms &#x3D; 100ns + 8000ns ≈ <strong>8.1 微秒</strong>。</p>
 <p>千分之一的缺页率就让访问速度慢了 80 倍。这就是置换算法重要的原因：选错一页，代价是几万条指令的时间。</p>
-<h2 id="四、四种页面置换算法"><a href="#四、四种页面置换算法" class="headerlink" title="四、四种页面置换算法"></a>四、四种页面置换算法</h2><p>内存里的页框就那么多，要调新页进来必须先腾位置。理想目标是”踢掉最长时间内不会再访问的页”，但未来没人知道，所以所有算法都在<strong>猜未来</strong>。</p>
-<h3 id="4-1-最佳置换-OPT：理论天花板"><a href="#4-1-最佳置换-OPT：理论天花板" class="headerlink" title="4.1 最佳置换 OPT：理论天花板"></a>4.1 最佳置换 OPT：理论天花板</h3><p>规则：淘汰<strong>未来最长时间内不会被访问</strong>的页。缺点是<strong>根本没法实现</strong>，因为要预知未来。它的价值在于当”标准答案”：别的算法和它差多远，就说明它有多好。</p>
+<h2 id="四、四种页面置换算法"><a href="#四、四种页面置换算法" class="headerlink" title="四、四种页面置换算法"></a>四、四种页面置换算法</h2><p>内存里的页框就那么多，要调新页进来必须先腾位置。理想目标是“踢掉最长时间内不会再访问的页”，但未来没人知道，所以所有算法都在<strong>猜未来</strong>。</p>
+<h3 id="4-1-最佳置换-OPT：理论天花板"><a href="#4-1-最佳置换-OPT：理论天花板" class="headerlink" title="4.1 最佳置换 OPT：理论天花板"></a>4.1 最佳置换 OPT：理论天花板</h3><p>规则：淘汰<strong>未来最长时间内不会被访问</strong>的页。缺点是<strong>根本没法实现</strong>，因为要预知未来。它的价值在于当“标准答案”：别的算法和它差多远，就说明它有多好。</p>
 <h3 id="4-2-先进先出-FIFO：最直觉，也最坑"><a href="#4-2-先进先出-FIFO：最直觉，也最坑" class="headerlink" title="4.2 先进先出 FIFO：最直觉，也最坑"></a>4.2 先进先出 FIFO：最直觉，也最坑</h3><p>规则：淘汰<strong>最早进入内存</strong>的页。把页框排成队列，进来放队尾，淘汰取队头。实现极简单，不需要硬件支持，但它<strong>完全不管页有多常用</strong>——一个一直在用的页，只要进得早照样被踢。</p>
 <p>它还有个致命毛病，叫 <strong>Belady 异常</strong>：给进程分配的页框变多，缺页次数反而增加。这违反直觉，原因是 FIFO 的淘汰顺序和访问模式无关，加页框会打乱原有的巧合。</p>
 <p>拿序列 <code>1,2,3,4,1,2,5,1,2,3,4,5</code> 试：</p>
@@ -372,7 +377,7 @@
 </tr>
 </tbody></table>
 <p>页框多了，缺页反而多一次。</p>
-<h3 id="4-3-最近最久未使用-LRU：用过去推测未来"><a href="#4-3-最近最久未使用-LRU：用过去推测未来" class="headerlink" title="4.3 最近最久未使用 LRU：用过去推测未来"></a>4.3 最近最久未使用 LRU：用过去推测未来</h3><p>规则：淘汰<strong>最长时间没有被访问过</strong>的页。思路是”最近很久没用的，将来大概率也不会马上用”，这是对 OPT 的”向后看”近似。</p>
+<h3 id="4-3-最近最久未使用-LRU：用过去推测未来"><a href="#4-3-最近最久未使用-LRU：用过去推测未来" class="headerlink" title="4.3 最近最久未使用 LRU：用过去推测未来"></a>4.3 最近最久未使用 LRU：用过去推测未来</h3><p>规则：淘汰<strong>最长时间没有被访问过</strong>的页。思路是“最近很久没用的，将来大概率也不会马上用”，这是对 OPT 的“向后看”近似。</p>
 <p>效果好、不会出现 Belady 异常，但<strong>实现代价高</strong>：要精确记录每一页最后一次访问的时间。要么给每页加时间戳（每次访存都要写和比较），要么维护双向链表（每次访存要改好几个指针，还得关中断）。开销太大，所以真实系统一般不直接用精确 LRU。</p>
 <h3 id="4-4-时钟-Clock：LRU-的廉价近似"><a href="#4-4-时钟-Clock：LRU-的廉价近似" class="headerlink" title="4.4 时钟 Clock：LRU 的廉价近似"></a>4.4 时钟 Clock：LRU 的廉价近似</h3><p>Clock 只用<strong>一个访问位</strong>，就把 LRU 的效果近似出来了。把页框想成一个环形队列，有一根指针像钟表指针那样转圈：</p>
 <ol>
@@ -388,7 +393,7 @@
     C --&gt;|&quot;否&quot;| E[&quot;淘汰这一页&lt;br/&gt;新页装入&quot;]
     E --&gt; F[&quot;新页访问位置 1&lt;br/&gt;指针后移一格&quot;]
 </code></pre>
-<p>为什么能近似 LRU：访问位为 1 说明”这一圈里被用过”，清零后下一圈还没被用过，就说明它确实冷。<strong>它相当于把”最近”模糊成了一定时间窗口。</strong> 开销小、只需一位和一根指针，是真实系统的常用选择。</p>
+<p>为什么能近似 LRU：访问位为 1 说明“这一圈里被用过”，清零后下一圈还没被用过，就说明它确实冷。<strong>它相当于把“最近”模糊成了一定时间窗口。</strong> 开销小、只需一位和一根指针，是真实系统的常用选择。</p>
 <h3 id="4-5-四种算法对比"><a href="#4-5-四种算法对比" class="headerlink" title="4.5 四种算法对比"></a>4.5 四种算法对比</h3><table>
 <thead>
 <tr>
@@ -555,7 +560,7 @@
 <td>无</td>
 </tr>
 </tbody></table>
-<p>FIFO 一共 <strong>9 次缺页</strong>。注意第 10 步：1 在第 8 步刚被访问过，但因为它”进得早”还是被踢了，这就是 FIFO 不合理的地方。</p>
+<p>FIFO 一共 <strong>9 次缺页</strong>。注意第 10 步：1 在第 8 步刚被访问过，但因为它“进得早”还是被踢了，这就是 FIFO 不合理的地方。</p>
 <p>三种算法在同一个序列上的成绩：</p>
 <table>
 <thead>
@@ -595,8 +600,8 @@
 <h2 id="六、抖动：置换算法失控的样子"><a href="#六、抖动：置换算法失控的样子" class="headerlink" title="六、抖动：置换算法失控的样子"></a>六、抖动：置换算法失控的样子</h2><blockquote>
 <p>抖动（thrashing）：进程分到的页框太少，刚调入的页马上又被换出，CPU 大部分时间花在换页上而不是执行指令。</p>
 </blockquote>
-<p>就像桌子只能放一本书，你却要同时查三本：放下 A 拿起 B，要看 A 又放下 B 去拿 A，反复搬运，正事一点没干。内存越不够，CPU 利用率不是慢慢下降，而是<strong>断崖式暴跌</strong>。最要命的是中间那个反馈：操作系统看到 CPU 利用率低，以为”并发度不够”，又装进更多程序，结果每道程序分到的页框更少、缺页更多，彻底雪崩。</p>
-<p>解决办法是搞清楚”一个进程眼下真需要多少页”，这就是<strong>工作集</strong>：</p>
+<p>就像桌子只能放一本书，你却要同时查三本：放下 A 拿起 B，要看 A 又放下 B 去拿 A，反复搬运，正事一点没干。内存越不够，CPU 利用率不是慢慢下降，而是<strong>断崖式暴跌</strong>。最要命的是中间那个反馈：操作系统看到 CPU 利用率低，以为“并发度不够”，又装进更多程序，结果每道程序分到的页框更少、缺页更多，彻底雪崩。</p>
+<p>解决办法是搞清楚“一个进程眼下真需要多少页”，这就是<strong>工作集</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -622,7 +627,7 @@
 </tr>
 </tbody></table>
 <p>如果所有进程的工作集之和超过物理页框总数，就<strong>不能再增加并发度</strong>了。</p>
-<h2 id="七、Linux-和-Android-的真实做法"><a href="#七、Linux-和-Android-的真实做法" class="headerlink" title="七、Linux 和 Android 的真实做法"></a>七、Linux 和 Android 的真实做法</h2><p>Linux 用的是改进版 LRU——<strong>双链表</strong>：<strong>active 链表</strong>放最近访问过的页，<strong>inactive 链表</strong>放一段时间没访问的页，回收时从 inactive 尾部开始找。页被访问会”升级”到 active，长期不用就”降级”到 inactive。另外还区分<strong>文件页</strong>（来自文件，干净的直接丢掉）和<strong>匿名页</strong>（malloc 出来的，脏的必须写 swap）。后台内核线程 <code>kswapd</code> 负责在内存低于水位线时回收。</p>
+<h2 id="七、Linux-和-Android-的真实做法"><a href="#七、Linux-和-Android-的真实做法" class="headerlink" title="七、Linux 和 Android 的真实做法"></a>七、Linux 和 Android 的真实做法</h2><p>Linux 用的是改进版 LRU——<strong>双链表</strong>：<strong>active 链表</strong>放最近访问过的页，<strong>inactive 链表</strong>放一段时间没访问的页，回收时从 inactive 尾部开始找。页被访问会“升级”到 active，长期不用就“降级”到 inactive。另外还区分<strong>文件页</strong>（来自文件，干净的直接丢掉）和<strong>匿名页</strong>（malloc 出来的，脏的必须写 swap）。后台内核线程 <code>kswapd</code> 负责在内存低于水位线时回收。</p>
 <p>Android 的选择不太一样：</p>
 <table>
 <thead>

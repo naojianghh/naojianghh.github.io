@@ -35,6 +35,11 @@
 <script src="/js/lib/highlight.js"></script>
 
 
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
 
 <script src="/js/lib/preview.js"></script>
 
@@ -210,8 +215,8 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲了两件”让设备跑快点”的事：用缓冲抹平速度差，用调度让磁头少跑路。可那些讨论都建立在一个前提上——设备已经能被操作系统指挥了。</p>
-<p>问题是，操作系统怎么指挥一块它从没见过的硬件？同样叫”读一块数据”，硬盘、U 盘、触摸屏的做法完全不一样，谁把这些差异抹平的？</p>
+            <p>上一篇讲了两件“让设备跑快点”的事：用缓冲抹平速度差，用调度让磁头少跑路。可那些讨论都建立在一个前提上——设备已经能被操作系统指挥了。</p>
+<p>问题是，操作系统怎么指挥一块它从没见过的硬件？同样叫“读一块数据”，硬盘、U 盘、触摸屏的做法完全不一样，谁把这些差异抹平的？</p>
 <p>答案就是<strong>设备驱动</strong>。这一篇先讲驱动在干什么，再看 Linux 怎么把设备伪装成文件，最后看 Android 为什么在驱动之上还要多盖一层 HAL，顺便把整个系列收个尾。</p>
             
         </div>
@@ -226,17 +231,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
@@ -270,9 +275,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲的是设备怎么”分”：一台设备给谁用、用多久、用完怎么收回来，还讲了 SPOOLing 这种”用磁盘假装多台设备”的骗术。</p>
+            <p>上一篇讲的是设备怎么“分”：一台设备给谁用、用多久、用完怎么收回来，还讲了 SPOOLing 这种“用磁盘假装多台设备”的骗术。</p>
 <p>但分好了不等于跑得快。CPU 执行一条指令是纳秒级，机械硬盘转半圈是毫秒级，中间差了上百万倍。让 CPU 站在那儿盯着硬盘，就像让厨师站在仓库门口等一件件搬菜。</p>
-<p>所以这一篇讲两件给设备”提速”的事：一是<strong>缓冲</strong>，把速度差抹平一点；二是<strong>磁盘调度</strong>，让磁头少跑冤枉路。</p>
+<p>所以这一篇讲两件给设备“提速”的事：一是<strong>缓冲</strong>，把速度差抹平一点；二是<strong>磁盘调度</strong>，让磁头少跑冤枉路。</p>
             
         </div>
     </div>
@@ -286,7 +291,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
         </span>
         
         <span class="tag">
@@ -296,7 +301,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
         </span>
         
     </div>
@@ -330,9 +335,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲的是”设备怎么分到手”：进程拿着逻辑设备名，系统一路查表，最后占了设备、控制器、通道，层层都记上了账。</p>
+            <p>上一篇讲的是“设备怎么分到手”：进程拿着逻辑设备名，系统一路查表，最后占了设备、控制器、通道，层层都记上了账。</p>
 <p>可分到手只是拿到了使用权，真正干活时还有个大问题：<strong>CPU 怎么把数据交给设备，又怎么把数据从设备取回来？</strong></p>
-<p>CPU 一秒钟能跑几十亿条指令，机械硬盘一次读写要几毫秒。这几毫秒里让 CPU 干等着，等于让大厨站在门口等外卖。这一篇就讲这四种”等法”，从最笨的等到最聪明的。</p>
+<p>CPU 一秒钟能跑几十亿条指令，机械硬盘一次读写要几毫秒。这几毫秒里让 CPU 干等着，等于让大厨站在门口等外卖。这一篇就讲这四种“等法”，从最笨的等到最聪明的。</p>
             
         </div>
     </div>
@@ -346,17 +351,17 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -390,9 +395,9 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>上一篇讲完文件系统，最后一句话留了个尾巴：文件的数据最终要落到磁盘上。可磁盘、键盘、屏幕、摄像头这些东西，在操作系统眼里统一叫”设备”。</p>
+            <p>上一篇讲完文件系统，最后一句话留了个尾巴：文件的数据最终要落到磁盘上。可磁盘、键盘、屏幕、摄像头这些东西，在操作系统眼里统一叫“设备”。</p>
 <p>设备比文件麻烦得多。文件只有一套读写动作，设备却有成百上千种：快慢差上百万倍，控制方式各不一样，有的能共享，有的一给出去就锁死。</p>
-<p>这一篇先回答两个问题：设备管理到底难在哪？操作系统又是怎么把一台设备”借”给某个进程用的？</p>
+<p>这一篇先回答两个问题：设备管理到底难在哪？操作系统又是怎么把一台设备“借”给某个进程用的？</p>
             
         </div>
     </div>
@@ -411,12 +416,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
         </span>
         
     </div>
@@ -450,7 +455,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>前面几篇讲的都是”文件系统内部怎么干活”：块怎么摆、目录怎么建、空闲块怎么记。</p>
+            <p>前面几篇讲的都是“文件系统内部怎么干活”：块怎么摆、目录怎么建、空闲块怎么记。</p>
 <p>这一篇换个方向，讲<strong>外面的人怎么用它</strong>：程序调几个函数就能读写文件，多个程序能同时用同一个文件，还有人想偷偷看别人的文件。用法、共享、安全三件事凑在一起，才是一个完整的文件系统。</p>
             
         </div>
@@ -465,12 +470,12 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
         </span>
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
         </span>
         
         <span class="tag">
