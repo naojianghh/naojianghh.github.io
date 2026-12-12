@@ -204,11 +204,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.4k 字
+                    2.6k 字
                 </span>
                 
                 
@@ -254,7 +254,7 @@
 <li><strong>MAC 像“身份证号”</strong>：设计上全球唯一（厂商烧录），但只在“直接面对面”这一跳内有用</li>
 </ul>
 <p>你可以换个城市住（换 IP），身份证号（MAC）不变。但你不能够仅凭身份证号把包裹寄到外地——必须知道对方在哪个地址。</p>
-<h2 id="二、MAC-地址长什么样"><a href="#二、MAC-地址长什么样" class="headerlink" title="二、MAC 地址长什么样"></a>二、MAC 地址长什么样</h2><p>48 位，通常写成 12 个十六进制数：</p>
+<h2 id="二、MAC-地址长什么样"><a href="#二、MAC-地址长什么样" class="headerlink" title="二、MAC 地址长什么样"></a>二、MAC 地址长什么样</h2><p>48 位，通常写成 12 个十六进制数。十六进制就是只用 0<del>9 和 A</del>F 这十六个符号表示数字，两位十六进制正好表示 8 位二进制，写起来短：</p>
 <pre><code>A4:5E:60:3B:8C:1D
 </code></pre>
 <table>
@@ -268,7 +268,7 @@
 <tbody><tr>
 <td>前 24 位</td>
 <td>OUI</td>
-<td>厂商编号，由 IEEE 分配</td>
+<td>厂商编号，由 IEEE（制定网络标准的国际组织）分配</td>
 </tr>
 <tr>
 <td>后 24 位</td>
@@ -290,7 +290,8 @@
   192.168.1.1           a4-5e-60-3b-8c-1d     动态
   192.168.1.105         3c-22-fb-11-9a-7e     动态
 </code></pre>
-<h3 id="4-2-第二步：广播询问"><a href="#4-2-第二步：广播询问" class="headerlink" title="4.2 第二步：广播询问"></a>4.2 第二步：广播询问</h3><p>缓存里没有，就发一个 ARP 请求：</p>
+<h3 id="4-2-第二步：广播询问"><a href="#4-2-第二步：广播询问" class="headerlink" title="4.2 第二步：广播询问"></a>4.2 第二步：广播询问</h3><p>下面会反复出现两个词，先分清：<strong>广播</strong>是“发给局域网里所有设备”，<strong>单播</strong>是“只发给某一台设备”。</p>
+<p>缓存里没有，就发一个 ARP 请求：</p>
 <pre><code class="mermaid">sequenceDiagram
     participant A as 我的电脑 192.168.1.100
     participant All as 局域网内所有设备
@@ -347,7 +348,7 @@
 </ul>
 <h3 id="6-3-ARP-欺骗"><a href="#6-3-ARP-欺骗" class="headerlink" title="6.3 ARP 欺骗"></a>6.3 ARP 欺骗</h3><p>ARP 协议<strong>没有任何验证机制</strong>——谁都能声称自己是某个 IP。</p>
 <p>攻击者可以持续广播“192.168.1.1 的 MAC 是我的”，让所有流量都先经过他，这就是 ARP 欺骗（中间人攻击）的原理。</p>
-<p><strong>防御手段</strong>：静态 ARP 绑定、交换机端口安全、Dynamic ARP Inspection。</p>
+<p><strong>防御手段</strong>：静态 ARP 绑定（手动把“IP—MAC”的对应关系写死，不让别人改）、交换机端口安全（限制每个口只允许某几块网卡接入）、Dynamic ARP Inspection（交换机替大家校验 ARP 报文说得对不对）。</p>
 <h2 id="七、IPv6-下的替代方案：NDP"><a href="#七、IPv6-下的替代方案：NDP" class="headerlink" title="七、IPv6 下的替代方案：NDP"></a>七、IPv6 下的替代方案：NDP</h2><p>IPv6 不再用 ARP，改用 <strong>NDP（邻居发现协议）</strong>，基于 ICMPv6。</p>
 <table>
 <thead>
@@ -360,7 +361,7 @@
 <tbody><tr>
 <td>请求方式</td>
 <td>链路层广播</td>
-<td>组播（只发给相关设备）</td>
+<td>组播（只发给订阅了这一组的设备，而不是全网）</td>
 </tr>
 <tr>
 <td>安全性</td>

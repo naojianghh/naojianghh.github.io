@@ -208,7 +208,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.4k 字
+                    2.6k 字
                 </span>
                 
                 
@@ -222,7 +222,7 @@
         </div>
     
     <div class="content" v-pre>
-        <p>写 Socket 程序的人几乎都遇到过这个怪现象：</p>
+        <p>写 Socket 程序的人几乎都遇到过下面这些怪现象。<strong>Socket</strong> 就是程序用来收发网络数据的那个接口，可以理解成“网络插口”：程序往插口里写，数据就发出去；从插口里读，就拿到对方发来的数据。</p>
 <ul>
 <li>客户端发了两次 “hello” 和 “world”，服务端一次读到了 “helloworld”</li>
 <li>客户端发了一次长消息，服务端分两次才读完</li>
@@ -274,7 +274,7 @@
 <p>如果两次消息几乎同时到达缓冲区，一次 <code>read()</code> 就全读出来了。</p>
 <h3 id="3-3-网络层面的拆分"><a href="#3-3-网络层面的拆分" class="headerlink" title="3.3 网络层面的拆分"></a>3.3 网络层面的拆分</h3><p>即使发送方一次发出，中间的 MTU 限制、分片、路由也可能导致接收端分多次收到。</p>
 <p><strong>结论：粘包和拆包是必然现象，不是偶发 bug。</strong></p>
-<h2 id="四、UDP-为什么不粘包"><a href="#四、UDP-为什么不粘包" class="headerlink" title="四、UDP 为什么不粘包"></a>四、UDP 为什么不粘包</h2><p>因为 UDP 是<strong>面向报文</strong>的：</p>
+<h2 id="四、UDP-为什么不粘包"><a href="#四、UDP-为什么不粘包" class="headerlink" title="四、UDP 为什么不粘包"></a>四、UDP 为什么不粘包</h2><p>因为 UDP 是<strong>面向报文</strong>的。报文这个词前面讲过，指的是“按协议格式组织好的一段数据”；UDP 的报文还自带边界，相当于一个贴着封条的小包裹，一次只能读一个：</p>
 <ul>
 <li>应用发一次，就是一个独立的 UDP 数据报</li>
 <li>接收方的 <code>recvfrom()</code> 一次读一个完整数据报</li>
@@ -388,7 +388,7 @@ private void readFully(InputStream in, byte[] buf) throws IOException &#123;
 <li><strong><code>read</code> 可能读不满</strong>，必须循环直到读够</li>
 <li><strong>长度要校验上限</strong>，否则对方发一个 <code>Integer.MAX_VALUE</code> 就能让你 OOM</li>
 </ol>
-<h3 id="6-3-用-Netty-就简单了"><a href="#6-3-用-Netty-就简单了" class="headerlink" title="6.3 用 Netty 就简单了"></a>6.3 用 Netty 就简单了</h3><p>Netty 内置了处理粘包的解码器：</p>
+<h3 id="6-3-用-Netty-就简单了"><a href="#6-3-用-Netty-就简单了" class="headerlink" title="6.3 用 Netty 就简单了"></a>6.3 用 Netty 就简单了</h3><p>Netty 是一个常用的 Java 网络框架，它内置了处理粘包的解码器：</p>
 <pre><code class="java">// 长度字段方案：前 4 字节是长度，之后是内容
 pipeline.addLast(new LengthFieldBasedFrameDecoder(
         1024 * 1024,   // 最大帧长度，防攻击
@@ -428,7 +428,7 @@ pipeline.addLast(new DelimiterBasedFrameDecoder(8192,
 <h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：TCP-粘包是怎么产生的？"><a href="#Q1：TCP-粘包是怎么产生的？" class="headerlink" title="Q1：TCP 粘包是怎么产生的？"></a>Q1：TCP 粘包是怎么产生的？</h3><p><strong>答</strong>：根本上是因为 TCP 是面向字节流的协议，不保留应用层的消息边界。应用连续写入的数据可能被发送缓冲区合并、被 Nagle 算法攒在一起发出，接收方一次 read 也可能读到多条或半条消息。所以粘包不是 TCP 的缺陷，而是应用层没有定义消息边界导致的。</p>
 <h3 id="Q2：为什么-UDP-不会粘包？"><a href="#Q2：为什么-UDP-不会粘包？" class="headerlink" title="Q2：为什么 UDP 不会粘包？"></a>Q2：为什么 UDP 不会粘包？</h3><p><strong>答</strong>：UDP 是面向报文的，一次 send 对应一个独立数据报，内核保留报文边界，接收方一次 recvfrom 就拿到一条完整报文（除非缓冲区太小导致截断）。代价是报文大小受限，且不能保证可靠和顺序。</p>
 <h3 id="Q3：常见的解决粘包的方案有哪些？"><a href="#Q3：常见的解决粘包的方案有哪些？" class="headerlink" title="Q3：常见的解决粘包的方案有哪些？"></a>Q3：常见的解决粘包的方案有哪些？</h3><p><strong>答</strong>：三种。固定长度——实现简单但浪费空间；分隔符——可读性好但有转义问题、扫描效率低；长度字段——最通用高效，先读长度头再按长度读内容，需注意长度上限校验和 read 可能读不满要循环。</p>
-<h3 id="Q4：用长度字段方案要注意什么？"><a href="#Q4：用长度字段方案要注意什么？" class="headerlink" title="Q4：用长度字段方案要注意什么？"></a>Q4：用长度字段方案要注意什么？</h3><p><strong>答</strong>：一是 <code>read</code> 不保证一次读满，必须循环直到读够指定长度；二是必须校验长度上限，防止恶意超长长度导致内存耗尽；三是长度字段本身的字节序要双方约定一致（大端&#x2F;小端）。</p>
+<h3 id="Q4：用长度字段方案要注意什么？"><a href="#Q4：用长度字段方案要注意什么？" class="headerlink" title="Q4：用长度字段方案要注意什么？"></a>Q4：用长度字段方案要注意什么？</h3><p><strong>答</strong>：一是 <code>read</code> 不保证一次读满，必须循环直到读够指定长度；二是必须校验长度上限，防止恶意超长长度导致内存耗尽；三是长度字段本身的字节序要双方约定一致（字节序就是多个字节在内存里的排列顺序，大端小端是两种相反的约定，约定不一致会把长度读成完全不同的数字）。</p>
 <h3 id="Q5：HTTP-是怎么解决这个问题的？"><a href="#Q5：HTTP-是怎么解决这个问题的？" class="headerlink" title="Q5：HTTP 是怎么解决这个问题的？"></a>Q5：HTTP 是怎么解决这个问题的？</h3><p><strong>答</strong>：HTTP 在协议层定义了消息边界：有 Content-Length 时按长度读取；使用 chunked 编码时每个分块自带长度并以 0 块结束；无 body 的请求以空行结束。因此使用 HTTP 的应用不需要自己处理粘包。</p>
 <h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><ul>
 <li>TCP 是字节流，没有消息边界，“粘包”是应用层的概念问题</li>

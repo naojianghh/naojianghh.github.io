@@ -208,7 +208,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.4k 字
+                    2.5k 字
                 </span>
                 
                 
@@ -339,7 +339,7 @@
 <h3 id="5-2-延迟确认：攒着-ACK-一起发"><a href="#5-2-延迟确认：攒着-ACK-一起发" class="headerlink" title="5.2 延迟确认：攒着 ACK 一起发"></a>5.2 延迟确认：攒着 ACK 一起发</h3><p>接收方不急着回 ACK，而是等一段时间（通常 40~200ms），看有没有数据要一起回。</p>
 <p><strong>效果</strong>：减少 ACK 数量。<strong>代价</strong>：也增加延迟。</p>
 <h3 id="5-3-两者相遇的坑"><a href="#5-3-两者相遇的坑" class="headerlink" title="5.3 两者相遇的坑"></a>5.3 两者相遇的坑</h3><p>Nagle 在等 ACK，延迟确认在等数据——<strong>互相等，形成几十毫秒的卡顿。</strong></p>
-<p>这就是著名的“Nagle + 延迟确认导致延迟尖刺”问题。解决办法是在需要低延迟的场景关闭 Nagle（<code>TCP_NODELAY</code>），很多 RPC 框架和游戏都会这么设。</p>
+<p>这就是著名的“Nagle + 延迟确认导致延迟尖刺”问题。解决办法是在需要低延迟的场景关闭 Nagle（<code>TCP_NODELAY</code>），很多 RPC 框架（RPC 就是“调用远程服务器上的方法，用起来像调本地函数”的技术）和游戏都会这么设。</p>
 <h2 id="六、糊涂窗口综合征"><a href="#六、糊涂窗口综合征" class="headerlink" title="六、糊涂窗口综合征"></a>六、糊涂窗口综合征</h2><p>还有一个相关的问题：如果接收方每次只腾出几个字节就通告窗口，发送方就只发几个字节——大量小包。</p>
 <p><strong>解决办法</strong>：</p>
 <table>
@@ -389,7 +389,7 @@
 </tr>
 </tbody></table>
 <p><strong>一句话：流量控制怕把对方撑死，拥塞控制怕把网络撑死。</strong></p>
-<p>实际发送时，发送方取两者的较小值：</p>
+<p>实际发送时，发送方取两者的较小值（rwnd 是接收窗口，由接收方通告；cwnd 是拥塞窗口，由发送方根据网络状况自己估，下一篇讲）：</p>
 <pre><code>实际可发窗口 = min(接收窗口 rwnd, 拥塞窗口 cwnd)
 </code></pre>
 <h2 id="八、面试高频题"><a href="#八、面试高频题" class="headerlink" title="八、面试高频题"></a>八、面试高频题</h2><h3 id="Q1：滑动窗口的作用是什么？"><a href="#Q1：滑动窗口的作用是什么？" class="headerlink" title="Q1：滑动窗口的作用是什么？"></a>Q1：滑动窗口的作用是什么？</h3><p><strong>答</strong>：允许发送方在未收到确认时连续发送多个段，把“停等”变成“流水线”，大幅提升带宽利用率。窗口大小表示允许在途的未确认字节数，收到 ACK 后窗口向前滑动，释放新的发送空间。</p>

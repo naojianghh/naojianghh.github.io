@@ -208,7 +208,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    3.3k 字
+                    3.4k 字
                 </span>
                 
                 
@@ -621,6 +621,7 @@ tcp.analysis.retransmission
    340 TIME-WAIT
     80 CLOSE-WAIT
 </code></pre>
+<p>第一列的 ESTAB 是 ESTABLISHED 的缩写，表示连接已建立、正在正常通信。</p>
 <p><strong>判断标准</strong>：</p>
 <table>
 <thead>
@@ -667,7 +668,7 @@ tcp.analysis.retransmission
 </tr>
 <tr>
 <td>证书问题</td>
-<td>TLS 握手在 Certificate 后中断，客户端发 alert</td>
+<td>TLS 握手在 Certificate 后中断，客户端发 alert（一条“出错了”的告警消息）</td>
 </tr>
 <tr>
 <td>被限流</td>

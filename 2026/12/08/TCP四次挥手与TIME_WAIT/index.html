@@ -204,11 +204,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    7 分钟
+                    8 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.8k 字
+                    2.9k 字
                 </span>
                 
                 
@@ -227,7 +227,7 @@
 <p>这一篇把挥手过程和两个高频状态讲清楚。</p>
 <span id="more"></span>
 
-<h2 id="一、为什么断开是四次"><a href="#一、为什么断开是四次" class="headerlink" title="一、为什么断开是四次"></a>一、为什么断开是四次</h2><p>三次握手是因为 SYN 和 ACK 能合并；挥手不能合并，是因为 <strong>TCP 是全双工的</strong>。</p>
+<h2 id="一、为什么断开是四次"><a href="#一、为什么断开是四次" class="headerlink" title="一、为什么断开是四次"></a>一、为什么断开是四次</h2><p>三次握手是因为 SYN 和 ACK 能合并；挥手不能合并，是因为 <strong>TCP 是全双工的</strong>——全双工的意思是两个方向可以同时收发，像打电话，双方能同时说话。</p>
 <p>A 和 B 之间有两条独立的数据通道：A→B 和 B→A。关闭必须一条一条关。</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;A → B 通道&quot;] --&gt; A1[&quot;A 说：我没数据要发了&quot;]
@@ -235,7 +235,7 @@
     B[&quot;B → A 通道&quot;] --&gt; B1[&quot;B 说：我也发完了&quot;]
     B1 --&gt; B2[&quot;A 说：好，再见&quot;]
 </code></pre>
-<p>注意第二步和第三步之间：<strong>B 确认了 A 的关闭请求，但 B 可能还有数据没发完</strong>，所以不能马上关自己的通道，只能先 ACK，等自己数据发完了再发 FIN。</p>
+<p>注意第二步和第三步之间：<strong>B 确认了 A 的关闭请求，但 B 可能还有数据没发完</strong>，所以不能马上关自己的通道，只能先 ACK，等自己数据发完了再发 FIN。<strong>FIN</strong> 是 TCP 的一个标志位，意思是“我这边没有数据要发了”。</p>
 <p>这就是四次的根本原因：<strong>收到 FIN 只代表对方不再发数据，不代表自己也不能发。</strong></p>
 <h2 id="二、完整流程与状态变化"><a href="#二、完整流程与状态变化" class="headerlink" title="二、完整流程与状态变化"></a>二、完整流程与状态变化</h2><pre><code class="mermaid">sequenceDiagram
     participant A as 主动关闭方
@@ -398,7 +398,7 @@
 <td>Java 里常见，只关了 Socket 没关流</td>
 </tr>
 </tbody></table>
-<h3 id="5-3-危害"><a href="#5-3-危害" class="headerlink" title="5.3 危害"></a>5.3 危害</h3><p>每个 CLOSE_WAIT 都占着一个文件描述符。积累到上限就报 <code>Too many open files</code>，新连接全部失败。</p>
+<h3 id="5-3-危害"><a href="#5-3-危害" class="headerlink" title="5.3 危害"></a>5.3 危害</h3><p>每个 CLOSE_WAIT 都占着一个文件描述符。<strong>文件描述符（fd）</strong>是操作系统给每个打开的文件、连接编的号，一个进程能同时持有的号有上限，积累到上限就报 <code>Too many open files</code>，新连接全部失败。</p>
 <p><strong>所以看到 CLOSE_WAIT 堆积，要查的是自己的代码，不是调内核参数。</strong></p>
 <h2 id="六、TIME-WAIT-和-CLOSE-WAIT-对比"><a href="#六、TIME-WAIT-和-CLOSE-WAIT-对比" class="headerlink" title="六、TIME_WAIT 和 CLOSE_WAIT 对比"></a>六、TIME_WAIT 和 CLOSE_WAIT 对比</h2><table>
 <thead>

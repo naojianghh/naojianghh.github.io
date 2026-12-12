@@ -208,7 +208,7 @@
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.9k 字
+                    3.1k 字
                 </span>
                 
                 
@@ -265,7 +265,7 @@
 </code></pre>
 <h2 id="二、CDN-怎么把用户“导”到最近的节点"><a href="#二、CDN-怎么把用户“导”到最近的节点" class="headerlink" title="二、CDN 怎么把用户“导”到最近的节点"></a>二、CDN 怎么把用户“导”到最近的节点</h2><p>这是 CDN 最巧的地方：<strong>靠 DNS。</strong></p>
 <h3 id="2-1-流程"><a href="#2-1-流程" class="headerlink" title="2.1 流程"></a>2.1 流程</h3><ol>
-<li>你把 <code>static.example.com</code> 的 DNS 解析 <strong>CNAME</strong> 到 CDN 厂商的域名，比如 <code>static.example.com.cdn.com</code></li>
+<li>你把 <code>static.example.com</code> 的 DNS 解析 <strong>CNAME</strong> 到 CDN 厂商的域名，比如 <code>static.example.com.cdn.com</code>。CNAME 是 DNS 里的一种“别名”记录，意思是“这个域名不自己给答案，交给另一个域名去解析”</li>
 <li>用户请求时，本地 DNS 会继续解析这个 CDN 域名</li>
 <li>CDN 的 DNS 服务器根据<strong>请求者的 IP 归属地</strong>，返回最近节点的 IP</li>
 </ol>
@@ -405,11 +405,11 @@
 </tr>
 <tr>
 <td>边缘计算</td>
-<td>在节点上跑 JS&#x2F;WASM，就近处理逻辑</td>
+<td>在节点上跑 JS&#x2F;WASM（WASM 是一种让浏览器直接运行 C&#x2F;C++ 等语言编译产物、接近原生速度的技术），就近处理逻辑</td>
 </tr>
 <tr>
 <td>安全防护</td>
-<td>DDoS 清洗、WAF、防盗链</td>
+<td>DDoS 清洗、WAF（Web 应用防火墙，专门挡针对网站的恶意请求）、防盗链</td>
 </tr>
 <tr>
 <td>图片处理</td>
@@ -439,7 +439,7 @@
 </tr>
 <tr>
 <td>SSE</td>
-<td>服务器单向推送</td>
+<td>服务器单向推送（Server-Sent Events，一种“服务器持续往浏览器写”的简单方案）</td>
 <td>只能服务器→客户端，不能双向</td>
 </tr>
 </tbody></table>
@@ -508,7 +508,7 @@
 <td>数据</td>
 </tr>
 </tbody></table>
-<p><strong>Mask 是强制的</strong>：防止中间代理缓存污染攻击。</p>
+<p><strong>Mask 是强制的</strong>：客户端发出的数据要和一段随机数做异或运算“打乱”（掩码），接收方再还原。这样可以防止中间代理把 WebSocket 数据误当成 HTTP 缓存下来，造成缓存污染攻击。</p>
 <h2 id="七、WebSocket-的工程问题"><a href="#七、WebSocket-的工程问题" class="headerlink" title="七、WebSocket 的工程问题"></a>七、WebSocket 的工程问题</h2><h3 id="7-1-心跳"><a href="#7-1-心跳" class="headerlink" title="7.1 心跳"></a>7.1 心跳</h3><p>中间设备（NAT、负载均衡）会清理长时间无数据的连接。所以要定时发 ping&#x2F;pong 保活。</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;客户端&quot;] --&gt;|&quot;ping 每 30 秒&quot;| B[&quot;服务器&quot;]
@@ -541,7 +541,7 @@
 </tr>
 </tbody></table>
 <h3 id="7-4-水平扩展"><a href="#7-4-水平扩展" class="headerlink" title="7.4 水平扩展"></a>7.4 水平扩展</h3><p>WebSocket 是长连接，用户分布在多台服务器上。A 服务器要给 B 服务器上的用户发消息怎么办？</p>
-<p><strong>通常用 Redis Pub&#x2F;Sub 或消息队列做跨节点广播。</strong></p>
+<p><strong>通常用 Redis Pub&#x2F;Sub（Redis 的“发布—订阅”功能：一台服务器发布消息，订阅了的所有服务器都能收到）或消息队列做跨节点广播。</strong></p>
 <h2 id="八、WebSocket-与-HTTP-2、HTTP-3-的关系"><a href="#八、WebSocket-与-HTTP-2、HTTP-3-的关系" class="headerlink" title="八、WebSocket 与 HTTP&#x2F;2、HTTP&#x2F;3 的关系"></a>八、WebSocket 与 HTTP&#x2F;2、HTTP&#x2F;3 的关系</h2><table>
 <thead>
 <tr>

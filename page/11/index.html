@@ -230,7 +230,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -279,7 +279,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
@@ -329,7 +329,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -364,7 +364,7 @@
         <div class="content" v-pre>
             
             <p>上一篇讲了网络分四层，每层干一件事。但有个问题没解决：<strong>四层怎么协作？</strong></p>
-<p>答案藏在“加壳”这件事里。你在聊天框里发一句“在吗”，真正飞出去的字节，前面会套上好几层头部。这一篇把每一层套了什么、每个字段管什么讲清楚——这是看懂抓包的前提。</p>
+<p>答案藏在“加壳”这件事里。你在聊天框里发一句“在吗”，真正飞出去的字节，前面会套上好几层<strong>头部</strong>。头部可以理解成贴在数据前面的小纸条，上面写着这一层需要的信息，比如“该交给谁”“路上坏没坏”。这一篇把每一层贴了什么纸条、纸条上每个字段管什么讲清楚——这是看懂抓包的前提。</p>
             
         </div>
     </div>
@@ -413,7 +413,7 @@
         <div class="content" v-pre>
             
             <p>你在手机上点了一下“登录”，大概半秒后，页面提示“登录成功”。</p>
-<p>这半秒里，你的账号密码穿越了家里的 WiFi、路由器、光猫、运营商的骨干网、机房里的交换机，最后落到了一台你可能永远不知道在哪的服务器上，再原路返回一个结果。</p>
+<p>这半秒里，你的账号密码先通过手机连的那台无线路由器（也就是家里的 WiFi），再经过<strong>光猫</strong>——它是把网线里的电信号翻译成光纤里光信号的一个小盒子，然后进入运营商的<strong>骨干网</strong>（国家级的、铺在各地之间的大网线），最后落到机房里的服务器上。那台服务器在哪，你可能永远不知道。计算结果再原路返回。</p>
 <p><strong>中间要经过几十台设备，它们由不同厂商生产、跑着不同的系统，凭什么能配合得这么默契？</strong></p>
 <p>答案是：它们遵守同一套“分层”的规矩。这一篇就讲清楚这套规矩是什么、为什么必须这么设计。</p>
             
@@ -429,7 +429,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>

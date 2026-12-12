@@ -204,11 +204,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.4k 字
+                    2.5k 字
                 </span>
                 
                 
@@ -261,7 +261,7 @@
 <td>20 次</td>
 </tr>
 </tbody></table>
-<p>这还没算 HTTPS 的 TLS 握手。<strong>光是建连接就能把加载时间拖到几秒。</strong></p>
+<p>这还没算 HTTPS 的 TLS 握手（建立加密通道的额外几轮往返，后面有一篇专门讲）。<strong>光是建连接就能把加载时间拖到几秒。</strong></p>
 <h2 id="二、keep-alive：复用连接"><a href="#二、keep-alive：复用连接" class="headerlink" title="二、keep-alive：复用连接"></a>二、keep-alive：复用连接</h2><p>HTTP&#x2F;1.1 默认开启长连接（<code>Connection: keep-alive</code>）：</p>
 <p><strong>一个 TCP 连接上可以连续发多个请求，不用每次重新握手。</strong></p>
 <pre><code class="mermaid">sequenceDiagram
@@ -382,7 +382,7 @@
 img2.example.com
 img3.example.com
 </code></pre>
-<p><strong>代价</strong>：每个域名都要重新 DNS 解析、重新握手，收益不一定划算。而且 HTTP&#x2F;2 的多路复用让这招彻底过时了。</p>
+<p><strong>代价</strong>：每个域名都要重新 DNS 解析、重新握手，收益不一定划算。而且 HTTP&#x2F;2 的多路复用（在一条连接上同时交错跑多个请求，互不排队）让这招彻底过时了。</p>
 <h2 id="六、被放大的问题"><a href="#六、被放大的问题" class="headerlink" title="六、被放大的问题"></a>六、被放大的问题</h2><p>这些优化手段背后，其实是几个问题在互相纠缠：</p>
 <pre><code class="mermaid">flowchart TB
     A[&quot;HTTP/1.1 队头阻塞&quot;] --&gt; B[&quot;浏览器开 6 个连接&quot;]
@@ -393,7 +393,7 @@ img3.example.com
     E --&gt; F[&quot;延迟反而上升&quot;]
 </code></pre>
 <h3 id="6-1-对服务端的影响"><a href="#6-1-对服务端的影响" class="headerlink" title="6.1 对服务端的影响"></a>6.1 对服务端的影响</h3><p>一个用户 6 个连接，一万个用户就是 6 万个连接。每个连接都占内存和 fd。</p>
-<p>这也是为什么后来有了 Nginx 的 <code>keepalive_timeout</code> 调优、连接复用、连接池等等一系列工程实践。</p>
+<p>这也是为什么后来有了 Nginx 的 <code>keepalive_timeout</code> 调优（Nginx 是一个很常用的 Web 服务器和反向代理软件）、连接复用、连接池等等一系列工程实践。</p>
 <h2 id="七、还能怎么优化"><a href="#七、还能怎么优化" class="headerlink" title="七、还能怎么优化"></a>七、还能怎么优化</h2><p>在 HTTP&#x2F;2 普及之前，前端做了大量优化，本质上都是在“绕过协议的缺陷”：</p>
 <table>
 <thead>
@@ -455,7 +455,7 @@ img3.example.com
 </tr>
 <tr>
 <td>更强的缓存控制</td>
-<td><code>Cache-Control</code>、<code>ETag</code></td>
+<td><code>Cache-Control</code>、<code>ETag</code>（ETag 是服务器给文件内容算出的一个标识，内容一变它就变，浏览器拿它问“我这份还能用吗”）</td>
 </tr>
 <tr>
 <td>新增方法</td>

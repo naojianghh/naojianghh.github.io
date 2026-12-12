@@ -204,11 +204,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    2.3k 字
+                    2.4k 字
                 </span>
                 
                 
@@ -260,7 +260,7 @@
 </tbody></table>
 <h2 id="二、序号：TCP-把数据看成字节流"><a href="#二、序号：TCP-把数据看成字节流" class="headerlink" title="二、序号：TCP 把数据看成字节流"></a>二、序号：TCP 把数据看成字节流</h2><p>这是理解 TCP 的第一个关键点。</p>
 <p><strong>TCP 不给“包”编号，而是给“字节”编号。</strong></p>
-<p>假设要发 1000 字节的数据，MSS 是 400：</p>
+<p>TCP 发送时会把数据切成一段一段，每一段叫一个 <strong>TCP 段</strong>。假设要发 1000 字节的数据，MSS（每段最多能带多少字节数据）是 400：</p>
 <table>
 <thead>
 <tr>
@@ -309,7 +309,7 @@
 <h2 id="四、超时重传：最基础的兜底"><a href="#四、超时重传：最基础的兜底" class="headerlink" title="四、超时重传：最基础的兜底"></a>四、超时重传：最基础的兜底</h2><p>发送方发出数据后启动定时器，如果超时还没收到对应 ACK，就重传。</p>
 <h3 id="4-1-超时时间怎么定"><a href="#4-1-超时时间怎么定" class="headerlink" title="4.1 超时时间怎么定"></a>4.1 超时时间怎么定</h3><p>定太短：没丢也重传，浪费带宽，还会加剧拥塞。</p>
 <p>定太长：真丢了要等很久才补，延迟高。</p>
-<p>所以 TCP 要<strong>动态估算 RTT</strong>：</p>
+<p>所以 TCP 要<strong>动态估算 RTT</strong>。先交代两个词：<strong>RTT</strong> 是往返时间，一个包发出去、再收到对方回应，一共花了多久；<strong>RTO</strong> 是“等多久还没收到回应就认为丢了、该重传”，它由 RTT 推算出来。</p>
 <pre><code>RTT 估计值 = 加权平均（历史 RTT 和新测量值）
 RTO = RTT 估计值 + 4 × RTT 偏差
 </code></pre>

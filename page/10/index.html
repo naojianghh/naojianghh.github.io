@@ -231,7 +231,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00bcd4">计算机网络</a>
         </span>
         
     </div>
@@ -265,7 +265,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>数据包到了服务器，IP 头里只有一个目的 IP。但这台服务器上同时跑着网站、数据库、SSH、消息队列……</p>
+            <p>数据包到了服务器，IP 头里只有一个目的 IP。但这台服务器上同时跑着网站、数据库、SSH（远程登录服务器用的协议）、消息队列……</p>
 <p><strong>包该交给谁？</strong></p>
 <p>答案你肯定听过：端口。但“端口”到底是什么、为什么一个 80 端口能同时服务几万个客户端，这两个问题很多人说不清。</p>
             
@@ -281,7 +281,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
         </span>
         
     </div>
@@ -330,7 +330,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #03a9f4">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ff7d73">计算机网络</a>
         </span>
         
     </div>
@@ -365,6 +365,7 @@
         <div class="content" v-pre>
             
             <p>家里手机、电脑、电视、扫地机器人全都连着 WiFi，但运营商只给了你一个公网 IP。</p>
+<p>先分清两个词：<strong>公网 IP</strong> 是全球唯一、在互联网上能被直接找到的地址；家里设备用的 <code>192.168.x.x</code> 这类叫<strong>私网地址</strong>，只在自己家这个网络里有效，出了门没人认识。</p>
 <p>一个 IP 怎么同时服务几十台设备？数据回来的时候，又怎么知道该给哪一台？</p>
 <p>这就是 NAT 要解决的问题。它不算优雅，但撑起了整个 IPv4 互联网。</p>
             
@@ -380,7 +381,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>
@@ -414,7 +415,7 @@
     <div class="description">
         <div class="content" v-pre>
             
-            <p>数据包到了路由器，路由器要做一个决定：<strong>从哪个口发出去，交给谁。</strong></p>
+            <p>数据包到了路由器，路由器要做一个决定：<strong>从哪个口发出去，交给谁。</strong> 这个“交给谁”在行话里叫<strong>下一跳</strong>，意思是这个包下一步要交给的那台设备，不一定是最终目的地。</p>
 <p>这个决定全靠路由表。但路由表里通常有几万甚至几十万条记录，匹配规则如果靠“逐条比对”，转发性能根本撑不住。</p>
 <p>这一篇讲清楚路由表长什么样、“最长前缀匹配”怎么算、以及 RIP&#x2F;OSPF&#x2F;BGP 各自在什么位置。</p>
             
@@ -430,7 +431,7 @@
         
         <span class="tag">
             
-            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #00a596">计算机网络</a>
+            <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color: #ffa2c4">计算机网络</a>
         </span>
         
     </div>

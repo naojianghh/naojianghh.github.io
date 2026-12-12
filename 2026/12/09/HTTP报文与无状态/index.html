@@ -204,11 +204,11 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    8 分钟
+                    9 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
-                    3.1k 字
+                    3.3k 字
                 </span>
                 
                 
@@ -228,7 +228,7 @@
 <p>这一篇讲清楚 HTTP 报文长什么样、无状态到底意味着什么，以及 Cookie&#x2F;Session 是怎么被“逼”出来的。</p>
 <span id="more"></span>
 
-<h2 id="一、HTTP-报文的结构"><a href="#一、HTTP-报文的结构" class="headerlink" title="一、HTTP 报文的结构"></a>一、HTTP 报文的结构</h2><p>HTTP 是纯文本协议（HTTP&#x2F;2 之前），格式非常规整。</p>
+<h2 id="一、HTTP-报文的结构"><a href="#一、HTTP-报文的结构" class="headerlink" title="一、HTTP 报文的结构"></a>一、HTTP 报文的结构</h2><p>HTTP 是纯文本协议（HTTP&#x2F;2 之前），格式非常规整。这里说的<strong>报文</strong>，就是一个完整的请求或响应，可以当成一封信：<strong>头部</strong>是信封上写的那些说明，<strong>body</strong>（正文）是你真正要送过去的东西。</p>
 <h3 id="1-1-请求报文"><a href="#1-1-请求报文" class="headerlink" title="1.1 请求报文"></a>1.1 请求报文</h3><pre><code>GET /user/profile HTTP/1.1        ← 请求行
 Host: api.example.com             ← 头部开始
 User-Agent: Mozilla/5.0
@@ -511,7 +511,7 @@ Content-Length: 42
 </tr>
 <tr>
 <td><code>HttpOnly</code></td>
-<td>JS 读不到，防 XSS 窃取</td>
+<td>JS 读不到，防 XSS 窃取（XSS 是跨站脚本攻击：攻击者往网页里塞进一段脚本，替你发请求、偷你的数据）</td>
 </tr>
 <tr>
 <td><code>Secure</code></td>
@@ -519,7 +519,7 @@ Content-Length: 42
 </tr>
 <tr>
 <td><code>SameSite</code></td>
-<td>跨站请求是否携带，防 CSRF</td>
+<td>跨站请求是否携带，防 CSRF（CSRF 是跨站请求伪造：你登录着 A 网站，另一个恶意网站借你的登录态偷偷向 A 发请求）</td>
 </tr>
 </tbody></table>
 <p><strong>这几个属性是安全的关键</strong>，尤其是 <code>HttpOnly</code> 和 <code>SameSite</code>，能挡掉大部分常见攻击。</p>
@@ -570,7 +570,7 @@ Content-Length: 42
 </tr>
 <tr>
 <td>Session 共享</td>
-<td>存到 Redis 等集中存储，所有机器都能读</td>
+<td>存到 Redis 等集中存储（Redis 是一个常用的内存数据库，读写很快），所有机器都能读</td>
 </tr>
 <tr>
 <td>无状态 Token</td>
@@ -598,7 +598,7 @@ Content-Length: 42
 </tr>
 <tr>
 <td>适合移动端、微服务</td>
-<td>载荷是 Base64，<strong>不是加密</strong>，不能放敏感信息</td>
+<td>载荷是 Base64，<strong>不是加密</strong>，不能放敏感信息（Base64 只是一种把二进制数据转成普通文本的编码方式，谁都能还原）</td>
 </tr>
 </tbody></table>
 <p><strong>注意</strong>：JWT 的 payload 只是编码，任何人都能解开看内容。它的安全性来自签名（防篡改），不是保密。</p>

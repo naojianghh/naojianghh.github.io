@@ -204,7 +204,7 @@
                 
                 <span class="post-meta-item">
                     <i class="fa-regular fa-clock fa-fw"></i>
-                    6 分钟
+                    7 分钟
                 </span>
                 <span class="post-meta-item">
                     <i class="fa-solid fa-pen-nib fa-fw"></i>
@@ -335,7 +335,7 @@ Cookie: session_id=abc123
     E --&gt; F[&quot;负载均衡&quot;]
     F --&gt; G[&quot;应用服务器&quot;]
 </code></pre>
-<p>每一步都在做前面讲过的事：</p>
+<p>每一步都在做前面讲过的事。图里的<strong>负载均衡</strong>是一台专门负责分流的机器，它把进来的请求按规则分给后面多台服务器，免得任何一台被打爆：</p>
 <table>
 <thead>
 <tr>

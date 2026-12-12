@@ -244,7 +244,7 @@
 <td>专门解释哪里出了问题</td>
 </tr>
 </tbody></table>
-<p>ICMP 报文<strong>封装在 IP 包里</strong>发送（IP 头的协议字段值为 1），所以它属于网络层，不属于传输层。</p>
+<p>ICMP 报文<strong>封装在 IP 包里</strong>发送（IP 头的协议字段值为 1），所以它属于网络层，不属于传输层。这里说的<strong>报文</strong>，就是“按协议规定格式组织好的一段数据”，可以当成网络世界里的一封信；ICMP 报文就是一封“路况通知信”。</p>
 <h2 id="二、常见的-ICMP-类型"><a href="#二、常见的-ICMP-类型" class="headerlink" title="二、常见的 ICMP 类型"></a>二、常见的 ICMP 类型</h2><table>
 <thead>
 <tr>
@@ -422,7 +422,7 @@
 </tr>
 </tbody></table>
 <h3 id="5-4-怎么避免分片"><a href="#5-4-怎么避免分片" class="headerlink" title="5.4 怎么避免分片"></a>5.4 怎么避免分片</h3><p>两条路：</p>
-<p><strong>第一条：源端控制大小。</strong> TCP 通过 MSS 协商，保证每个段加头后不超过 MTU。</p>
+<p><strong>第一条：源端控制大小。</strong> TCP 通过 MSS 协商，保证每个段加头后不超过 MTU（MSS 就是 TCP 每一段最多能带多少字节的数据）。</p>
 <p><strong>第二条：路径 MTU 发现（PMTUD）。</strong> 发送方先把 DF 位置 1（禁止分片），如果路上 MTU 不够，路由器会回一个 ICMP “需要分片但 DF 置位”的消息，并告诉它能支持的最大值，发送方据此调小。</p>
 <pre><code class="mermaid">flowchart LR
     A[&quot;发送方 DF=1&lt;br/&gt;包 1500&quot;] --&gt; B[&quot;路径 MTU 只有 1400&quot;]
