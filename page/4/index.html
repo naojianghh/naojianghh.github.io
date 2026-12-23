@@ -189,6 +189,245 @@
         
 
 <div class="post">
+    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/">
+        <h2 class="post-title">分页存储管理与虚拟存储器思想</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/15
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲到可变分区：内存明明还有 290KB 空闲，一个 180KB 的作业却装不进去，因为空闲的地方不挨着。</p>
+<p>问题不在于“空间不够”，而在于“必须连续”。那能不能干脆不要求连续？</p>
+<p>这一篇讲分页——把内存切碎来用的办法，以及它顺手带来的大礼包：虚拟存储器。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/">
+        <h2 class="post-title">连续分配三代：单一连续区、固定分区与可变分区</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/15
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看“具体怎么分内存”。</p>
+<p>最早的思路很朴素：<strong>一个程序占一整块连续的内存</strong>。听起来合理，但一路走下来，人们被碎片折磨了三代。</p>
+<p>这三代是单一连续区、固定分区、可变分区，今天一次讲完，也讲清楚它们为什么最终被分页取代。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/">
+        <h2 class="post-title">存储管理概述：虚拟地址、物理地址与重定位</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/14
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>前面几篇一直在讲“谁来跑”：进程怎么排队、怎么上 CPU。可进程要被调度，有个前提——它得先在内存里躺好。</p>
+<p>内存就一条，程序却有很多个。谁占哪一块、程序里写的地址到底指向哪儿、两个程序会不会互相踩，这些都得有人管。</p>
+<p>这一篇先把地基打牢：存储器怎么分层、虚拟地址和物理地址差在哪、地址为什么要“重定位”。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/">
+        <h2 class="post-title">死锁：四个必要条件、预防与避免</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/14
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲调度，核心是“抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
+<p>这时候排队没用——因为每个人都攥着自己的那一半，又在等别人的那一半。谁都不肯先松手，谁也都动不了。这就是<strong>死锁</strong>。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #00a596">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
     <a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/">
         <h2 class="post-title">进程调度：调度方式与经典算法</h2>
     </a>
@@ -235,66 +474,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/">
-        <h2 class="post-title">作业调度：作业状态与作业调度算法</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/13
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇把三级调度的框架搭好了：高级调度决定谁进内存。这一篇专门拆开这一级，看它到底在挑什么、挑的时候有哪些套路。</p>
-<p>别急着觉得“作业调度”是老古董。你在服务器上跑一个批量任务、手机深夜自动备份相册，背后都是同一套取舍：先来的先干，还是短的先干？</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
         </span>
         
         <span class="tag">
@@ -303,187 +483,7 @@
         </span>
         
     </div>
-    <a href="/2026/12/13/%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%EF%BC%9A%E4%BD%9C%E4%B8%9A%E7%8A%B6%E6%80%81%E4%B8%8E%E4%BD%9C%E4%B8%9A%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/13/%E8%B0%83%E5%BA%A6%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%89%E7%BA%A7%E8%B0%83%E5%BA%A6%E4%B8%8E%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/">
-        <h2 class="post-title">调度是什么：三级调度与性能指标</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/13
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>前面几篇我们认识了进程：程序跑起来就有了进程，进程有状态、有队列。可问题来了——就绪队列里排着一堆进程，CPU 只有一个，到底让谁先跑？</p>
-<p>这个“谁先跑”的决定，就是<strong>调度</strong>。这一篇先把框架搭起来：调度在决定什么，为什么分三级，以及怎么判断调度做得好不好。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00a596">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/13/%E8%B0%83%E5%BA%A6%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%89%E7%BA%A7%E8%B0%83%E5%BA%A6%E4%B8%8E%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/">
-        <h2 class="post-title">线程：为什么进程里还要分线程</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/13
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲进程通信，你会发现一个规律：进程之间传个数据，要么靠共享内存自己管同步，要么走内核复制一遍，都不轻松。</p>
-<p>那如果我就是想在一个程序里“同时干三件事”呢？开三个进程？代价太大了——每个都要独立内存、独立地址空间，切换一次还得换页表。</p>
-<p>有没有更轻量的“执行流”，能共享同一份数据，又不需要那么重的切换？有，这就是<strong>线程</strong>。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #ffa2c4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/13/%E7%BA%BF%E7%A8%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9B%E7%A8%8B%E9%87%8C%E8%BF%98%E8%A6%81%E5%88%86%E7%BA%BF%E7%A8%8B/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E3%80%81%E6%B6%88%E6%81%AF%E7%BC%93%E5%86%B2%E4%B8%8E%E4%BF%A1%E7%AE%B1/">
-        <h2 class="post-title">进程通信：共享内存、消息缓冲与信箱</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/12
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲信号量，进程之间终于能“打暗号”了：我 V 一下，你 P 一下，配合得挺好。</p>
-<p>但信号量只能表达“有 &#x2F; 没有”这种极简信息。真要传一张图、一段文本过去，光靠 P&#x2F;V 根本没法表达。</p>
-<p>更根本的障碍是：<strong>每个进程的内存空间是隔开的，谁也看不见谁的数据。</strong></p>
-<p>这一篇讲进程之间怎么真正把数据搬过去。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #03a9f4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ff7d73">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/12/%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E3%80%81%E6%B6%88%E6%81%AF%E7%BC%93%E5%86%B2%E4%B8%8E%E4%BF%A1%E7%AE%B1/" class="go-post">阅读全文</a>
+    <a href="/2026/12/14/%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6%EF%BC%9A%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -508,7 +508,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/33">33</a>
+    <a class="page-num" href="/page/34">34</a>
     
     
     <a class="page-num" href="/page/5/">

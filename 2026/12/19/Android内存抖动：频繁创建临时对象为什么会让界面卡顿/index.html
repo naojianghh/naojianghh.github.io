@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Android 内存抖动：频繁创建临时对象为什么会让界面卡顿 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Android 内存抖动：频繁创建临时对象为什么会让界面卡顿</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-19
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    24 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    9.4k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" style="color: #00bcd4">#性能优化</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96/" style="color: #03a9f4">#内存优化</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%86%85%E5%AD%98%E6%8A%96%E5%8A%A8/" style="color: #00a596">#内存抖动</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>应用没有崩溃，内存占用看起来也不高，排查半天也找不到内存泄漏；可列表一滑动、动画一播放就掉帧，Logcat 里 GC 日志刷个不停，内存曲线像锯齿一样反复上下起伏。这种问题往往不是内存泄漏，而是<strong>内存抖动</strong>。</p>
+<p>内存抖动（Memory Churn）不是某个对象该释放却没释放，而是短时间内创建了大量用完即弃的临时对象，让垃圾回收器一遍又一遍地工作。它不一定会把内存撑爆，却会稳定地吃掉帧率、CPU 和电量。</p>
+<span id="more"></span>
+
+<h2 id="一、内存抖动、内存泄漏和-OOM"><a href="#一、内存抖动、内存泄漏和-OOM" class="headerlink" title="一、内存抖动、内存泄漏和 OOM"></a>一、内存抖动、内存泄漏和 OOM</h2><h3 id="1-1-三个容易混淆的概念"><a href="#1-1-三个容易混淆的概念" class="headerlink" title="1.1 三个容易混淆的概念"></a>1.1 三个容易混淆的概念</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>本质</th>
+<th>内存曲线</th>
+<th>直接后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存泄漏</td>
+<td>不再使用的对象还被引用链拉着，回收不了</td>
+<td>持续上升，GC 后也降不下来</td>
+<td>占用越来越高，最终可能 OOM</td>
+</tr>
+<tr>
+<td>内存抖动</td>
+<td>临时对象短时间内大量创建、很快变成垃圾，GC 频繁触发</td>
+<td>反复上下起伏，呈密集锯齿</td>
+<td>卡顿、掉帧、耗电增加</td>
+</tr>
+<tr>
+<td>内存溢出（OOM）</td>
+<td>申请不到更多内存（<code>OutOfMemoryError</code>）</td>
+<td>达到堆上限</td>
+<td>应用崩溃</td>
+</tr>
+</tbody></table>
+<p><strong>内存泄漏</strong>（Memory Leak）的核心是“该回收的回收不了”：一个已经关掉的页面、一张已经不需要的图片，仍然被某个长生命周期对象引用着，GC 找不到它已经无用了。<strong>内存抖动</strong>（Memory Churn）里对象的生命周期往往很正常：创建、使用、不再被引用，然后被 GC 回收，每一步都没有错，唯一的错是“分配得太密”。</p>
+<p>Android 官方在《管理应用内存》中给出的定义是：<strong>“内存抖动可以说明在给定时间内出现的已分配临时对象的数量。”</strong></p>
+<p>这句话点出了关键：<strong>衡量内存抖动看的不是“此刻占了多少内存”，而是“一段时间里创建了多少临时对象”，也就是分配速率。</strong></p>
+<h3 id="1-2-内存曲线长什么样"><a href="#1-2-内存曲线长什么样" class="headerlink" title="1.2 内存曲线长什么样"></a>1.2 内存曲线长什么样</h3><p>内存泄漏的内存曲线通常是阶梯式的：每泄漏一批对象就抬高一段，GC 之后也回不下去，最后撞上堆上限。</p>
+<p>内存抖动的曲线看起来是另一种样子：频繁地冲高又快速回落，形成一个接一个的小齿。每次回落都是 GC 把刚刚产生的大量垃圾收走了，所以内存总量不高，但回收这件事一直在发生。</p>
+<p>锯齿状曲线本身不完全等于问题。应用运行时本来就会有对象分配和回收；真正需要警惕的是<strong>密集、高频的锯齿，同时伴随频繁的 GC 事件和分配数量陡增</strong>，并且用户能在对应操作里感到掉帧。</p>
+<h3 id="1-3-一个生活化的类比"><a href="#1-3-一个生活化的类比" class="headerlink" title="1.3 一个生活化的类比"></a>1.3 一个生活化的类比</h3><p>可以把内存想成一家餐厅的座位，GC 是负责收拾桌子的服务员：</p>
+<ul>
+<li><strong>内存泄漏</strong>：客人吃完饭不走，一直占着座位。空位越来越少，最后新客人进不来，餐厅停业（OOM）。</li>
+<li><strong>内存抖动</strong>：客人吃得很快，每一桌坐下几秒钟就换一批，餐厅里同时就餐的人并不多，但服务员要不停地翻台、收桌。每一次收桌时，其他等着上菜的人都要被耽误一下，厨房备餐的节奏也被打断，翻台越频繁，整体速度越慢、消耗的人力也越多。</li>
+</ul>
+<p>内存抖动里，问题不在“桌子不够”，而在“翻台太频繁”。</p>
+<h2 id="二、临时对象为什么会拖慢界面"><a href="#二、临时对象为什么会拖慢界面" class="headerlink" title="二、临时对象为什么会拖慢界面"></a>二、临时对象为什么会拖慢界面</h2><h3 id="2-1-对象从创建到回收"><a href="#2-1-对象从创建到回收" class="headerlink" title="2.1 对象从创建到回收"></a>2.1 对象从创建到回收</h3><p>Java 和 Kotlin 的对象创建在<strong>堆</strong>（Heap，运行时用来存放对象的内存区域）上。每执行一次 <code>new</code>，运行时就要在堆里找出一块空间放这个对象。</p>
+<p>用完之后，开发者不需要手动释放内存，运行时会自动找出哪些对象已经没人用，再把它们占用的内存收回来。做这件事的机制叫 <strong>GC</strong>（Garbage Collection，垃圾回收），负责回收的执行单元常被称为垃圾回收器。</p>
+<p>判断一个对象还有没有人用，常见思路是可达性分析：从一组根引用（比如正在执行的方法里的局部变量、静态字段）出发，沿着引用关系一路找下去，能被找到的对象还在使用，找不到的就可以回收。</p>
+<p>那些用一次就不再引用的对象就是<strong>临时对象</strong>：循环里拼接字符串产生的中间字符串、每次绘制时新建的画刷对象、每次点击时创建的临时集合，都属于这一类。它们刚创建出来就失去了引用，成为马上可以被 GC 收走的垃圾。</p>
+<h3 id="2-2-新生代为什么很容易被填满"><a href="#2-2-新生代为什么很容易被填满" class="headerlink" title="2.2 新生代为什么很容易被填满"></a>2.2 新生代为什么很容易被填满</h3><p>Android 运行时（ART，执行应用代码的环境）的堆是<strong>分代</strong>管理的：</p>
+<ul>
+<li>新创建的对象通常放在<strong>新生代</strong>（Young Generation）——专门给“朝生夕死”的短命对象划出来的一块区域；</li>
+<li>经过多轮回收仍然存活的对象，会被提升到老年代，之后回收频率更低。</li>
+</ul>
+<p>每一代都有独立的容量上限。新生代相对较小，填满之后就会触发一次垃圾回收。临时对象大多活不过一轮回收，回收起来本来很便宜，这也是分代设计高效的原因。</p>
+<p>问题出在<strong>分配速度</strong>上。假设一段时间里创建了远超新生代容量的临时对象，那么：</p>
+<ol>
+<li>对象不断分配，新生代很快被填满；</li>
+<li>填满就触发一次垃圾回收；</li>
+<li>回收之后对象又被快速创建，新生代很快再次被填满；</li>
+<li>于是 GC 被反复触发。</li>
+</ol>
+<p>Android 官方在内存管理概览里举过类似的例子：在 for 循环的最内层分配多个对象，或者在 Alpha 混合动画的每一帧中分配多个对象，会让堆里堆积大量短命对象，垃圾回收器会执行多次回收事件，进而拖慢应用性能。</p>
+<h3 id="2-3-GC-不是免费的"><a href="#2-3-GC-不是免费的" class="headerlink" title="2.3 GC 不是免费的"></a>2.3 GC 不是免费的</h3><p>GC 帮开发者省掉了手动释放内存的麻烦，但它并不是没有成本的：</p>
+<ul>
+<li><strong>暂停应用线程</strong>：在回收的关键阶段，运行时需要暂停应用线程的执行（业界把这种暂停叫 Stop The World，简称 STW），线程暂停多久取决于回收哪一代、当前有多少存活对象以及用的是什么回收器。现代 ART 的回收器做了并发、并行和分代优化，大部分工作尽量与业务线程同时进行，但关键阶段仍会让线程停下来。</li>
+<li><strong>占用 CPU</strong>：回收器要做标记、复制、清理等大量工作，这些工作会占用 CPU 周期，和业务线程、渲染线程争抢处理器资源。</li>
+<li><strong>打断缓存与调度节奏</strong>：回收期间应用线程被暂停，之后还要等调度恢复执行；对时间敏感的主线程来说，每一次打断都需要重新追赶节奏。</li>
+</ul>
+<p>Android 官方文档对这件事的描述是：垃圾回收器与应用线程之间需要互动；短时间内发生大量垃圾回收事件，除了让帧时间增加，还会快速消耗电量；系统花在垃圾回收上的时间越多，耗电越快。</p>
+<h3 id="2-4-GC-是怎么把一帧拖掉的"><a href="#2-4-GC-是怎么把一帧拖掉的" class="headerlink" title="2.4 GC 是怎么把一帧拖掉的"></a>2.4 GC 是怎么把一帧拖掉的</h3><p>屏幕按固定节奏刷新。屏幕每秒刷新 60 次时，每 16.6 毫秒就要准备好一帧新画面；每次刷新前，系统发出 VSync 信号通知应用开始工作。应用要在这一帧的预算内完成输入处理、动画计算、测量布局、绘制，并交给渲染线程和 GPU。</p>
+<p>只要某一帧的环节被拖慢，没能在 VSync 到来前准备好，屏幕只能继续显示上一帧，这就是掉帧。内存抖动会从两个方向挤占这 16.6 毫秒：</p>
+<ul>
+<li>如果 GC 的暂停阶段正好打断了主线程的绘制，主线程直接被按下暂停键；</li>
+<li>即使没有直接暂停主线程，回收线程也会抢占 CPU、挤占缓存，让接下来的计算和绘制变慢。</li>
+</ul>
+<p>偶尔一次 GC 的暂停很短，用户感觉不到；但内存抖动是高频的，只要高频代码路径每帧都大量分配对象，GC 就会反复落在每一帧关键区间里，多次短暂停顿累积成用户能明显看到的卡顿，同时消耗更多电量。</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;高频代码路径&lt;br/&gt;每帧回调、循环、高频事件&quot;] --&gt; B[&quot;每轮创建大量临时对象&quot;]
+    B --&gt; C[&quot;新生代空间很快被填满&quot;]
+    C --&gt; D[&quot;触发一次垃圾回收&lt;br/&gt;暂停线程、回收线程抢占 CPU&quot;]
+    D --&gt; E[&quot;正在处理的一帧被打断或变慢&quot;]
+    E --&gt; F[&quot;一帧超过 16.6ms&lt;br/&gt;错过 VSync，掉帧&quot;]
+    F --&gt; A
+</code></pre>
+<p>需要注意的是，内存抖动一般不会像内存泄漏那样让内存越占越多、最终爆掉。它更常见的后果是流畅度和耗电问题。控制内存抖动，本质是在控制“对象创建得有多快、有多频繁”。</p>
+<h2 id="三、内存抖动通常藏在哪些代码里"><a href="#三、内存抖动通常藏在哪些代码里" class="headerlink" title="三、内存抖动通常藏在哪些代码里"></a>三、内存抖动通常藏在哪些代码里</h2><p>内存抖动往往不是某个 API 用错了，而是把创建临时对象的操作写进了会被反复执行的代码里。判断一段代码是否值得优化，可以简单估算：</p>
+<blockquote>
+<p>这段代码每秒执行多少次 × 每次创建多少对象。</p>
+</blockquote>
+<p>每秒执行一万次、每次创建一个对象的代码，和一次性的页面初始化代码，重要性完全不同。</p>
+<h3 id="3-1-高频回调里创建对象"><a href="#3-1-高频回调里创建对象" class="headerlink" title="3.1 高频回调里创建对象"></a>3.1 高频回调里创建对象</h3><p><strong><code>onDraw</code>（View 每次重绘时调用的绘制方法）</strong> 是最典型的重灾区。界面滑动、属性动画播放时，它可能每一帧都被调用，一帧内甚至可能被调用多次。如果每次调用都创建对象，GC 就会跟着一起高频触发：</p>
+<pre><code class="java">@Override
+protected void onDraw(Canvas canvas) &#123;
+    Paint paint = new Paint();
+    Rect rect = new Rect(0, 0, getWidth(), getHeight());
+    canvas.drawRect(rect, paint);
+&#125;
+</code></pre>
+<p>这里的 <code>Paint</code> 是画刷，决定颜色、线条粗细等绘制属性；<code>Rect</code> 是一个矩形区域。每帧都 <code>new</code> 一次，意味着每秒可能产生上百个很快变成垃圾的对象。</p>
+<p>把它们的创建提到成员变量里，<code>onDraw</code> 只修改属性：</p>
+<pre><code class="java">private final Paint mPaint = new Paint();
+private final Rect mRect = new Rect();
+
+@Override
+protected void onDraw(Canvas canvas) &#123;
+    mRect.set(0, 0, getWidth(), getHeight());
+    canvas.drawRect(mRect, mPaint);
+&#125;
+</code></pre>
+<p>类似的思路适用于自定义 View 里的 <code>Path</code>、<code>Matrix</code>、数组等：在构造函数或初始化阶段创建一次，后续调用 <code>reset()</code>、<code>rewind()</code>、<code>set()</code> 这类方法改内容，而不是每帧重新 <code>new</code>。</p>
+<p>同样属于高频回调、需要注意分配的地方还有：</p>
+<table>
+<thead>
+<tr>
+<th>回调</th>
+<th>触发频率</th>
+<th>典型问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>onMeasure</code>、<code>onLayout</code>（测量尺寸、摆放子 View 的回调）</td>
+<td>布局变化时可能多次执行</td>
+<td>每次测量创建尺寸对象、数组、格式化字符串</td>
+</tr>
+<tr>
+<td><code>onTouchEvent</code>（处理触摸事件的回调）</td>
+<td>用户滑动时每帧触发</td>
+<td>每次触摸创建事件对象、点集、临时集合</td>
+</tr>
+<tr>
+<td><code>onBindViewHolder</code>（列表把数据绑定到某一项视图时的回调）</td>
+<td>列表滑动时每帧绑定多个列表项</td>
+<td>每次都创建格式化器、临时数组、字符串</td>
+</tr>
+<tr>
+<td>属性动画的更新回调</td>
+<td>每帧触发</td>
+<td>每帧创建中间对象、打包字符串</td>
+</tr>
+<tr>
+<td>滚动、缩放监听回调</td>
+<td>滚动时高频触发</td>
+<td>每次回调创建临时计算对象</td>
+</tr>
+</tbody></table>
+<p>一个很有代表性的例子是列表项：<code>onBindViewHolder</code> 在滑动列表时会被频繁调用，如果每次里面都创建 <code>SimpleDateFormat</code>（日期格式化对象）、临时集合或做字符串拼接，滑动时的分配量会非常可观。这类对象应该在适配器初始化时准备好并重复使用。</p>
+<h3 id="3-2-循环里的字符串拼接"><a href="#3-2-循环里的字符串拼接" class="headerlink" title="3.2 循环里的字符串拼接"></a>3.2 循环里的字符串拼接</h3><p><code>String</code> 是不可变的：一旦创建，内容就不能修改。所谓“拼接字符串”，其实是创建新的 <code>String</code> 对象。</p>
+<pre><code class="java">String result = &quot;&quot;;
+for (int i = 0; i &lt; 10000; i++) &#123;
+    result = result + i;
+&#125;
+</code></pre>
+<p>这段循环每一轮都会生成新的字符串对象，循环次数越多，产生的中间对象越多。</p>
+<p><strong><code>StringBuilder</code></strong> 是可变的字符序列，可以把内容反复追加到同一个对象里：</p>
+<pre><code class="java">StringBuilder builder = new StringBuilder();
+for (int i = 0; i &lt; 10000; i++) &#123;
+    builder.append(i);
+&#125;
+String result = builder.toString();
+</code></pre>
+<p>如果这段逻辑本身又在高频路径上（比如每帧都要拼接一组坐标或状态），连 <code>StringBuilder</code> 本身也不应该在每次调用时新建：可以把 <code>StringBuilder</code> 作为成员变量复用，每轮开始前调用 <code>setLength(0)</code> 清空内容。</p>
+<p>单线程拼接用 <code>StringBuilder</code> 即可；如果多个线程会同时操作同一个缓冲区，用方法带同步的 <code>StringBuffer</code>，避免并发问题。</p>
+<p>日志也是常见的隐形成本。字符串拼接发生在调用日志方法之前，哪怕最终日志没有输出，字符串也已经创建出来了。高频路径上如果一定要打日志，可以先判断当前日志级别是否需要输出，再执行拼接。</p>
+<h3 id="3-3-自动装箱与集合"><a href="#3-3-自动装箱与集合" class="headerlink" title="3.3 自动装箱与集合"></a>3.3 自动装箱与集合</h3><p>Java 的基础类型有 <code>int</code>、<code>long</code>、<code>boolean</code> 等，它们不是对象；但很多集合、泛型只能存对象，比如 <code>HashMap</code> 的键值、<code>List</code> 的元素。这时编译器会自动把 <code>int</code> 包装成一个 <code>Integer</code> 对象，这个动作叫<strong>自动装箱</strong>；取出来时再把 <code>Integer</code> 转回 <code>int</code>，叫<strong>拆箱</strong>。</p>
+<pre><code class="java">Map&lt;Integer, Integer&gt; map = new HashMap&lt;&gt;();
+for (int i = 0; i &lt; 100000; i++) &#123;
+    map.put(i, i * 2);
+&#125;
+</code></pre>
+<p>这段代码每次 <code>put</code> 都要把 <code>i</code> 装箱成 <code>Integer</code> 作为 key，把 <code>i * 2</code> 装箱成 <code>Integer</code> 作为 value。<code>Integer</code> 只对常用的小范围数值（默认 -128 到 127）做了缓存复用，超出范围就会创建新对象。循环次数多了，装箱对象本身就会制造大量垃圾。</p>
+<p>能避免装箱的地方尽量用基本类型：</p>
+<ul>
+<li>用 <code>int[]</code> 存一组 int；</li>
+<li>键是 int 的映射用 Android 提供的 <code>SparseArray</code>、<code>SparseIntArray</code>（用 int 作为键的容器，键不会装箱）；</li>
+<li>数据类的字段能用 <code>int</code> 就不要用 <code>Integer</code>，除非确实需要表达 <code>null</code>。</li>
+</ul>
+<p>Kotlin 的集合操作也容易在高频路径上制造临时对象：<code>map</code>、<code>filter</code> 等操作每次都会生成一个新集合，链式串起来则会生成多个中间集合。在高频路径（比如每帧）里可以改成普通循环，往一个复用的集合里写入结果。</p>
+<h3 id="3-4-反复构造重量级对象和集合扩容"><a href="#3-4-反复构造重量级对象和集合扩容" class="headerlink" title="3.4 反复构造重量级对象和集合扩容"></a>3.4 反复构造重量级对象和集合扩容</h3><p>有些对象不是简单的数据容器，创建一次要做不少工作，比如解码一张图片、解析一段 JSON、创建字体或渲染相关对象。Android 里用 <code>Bitmap</code> 表示位图（图片的像素数据）；<code>BitmapFactory.decode...</code> 每次解码都会创建新的位图对象和像素内存。如果在滑动列表、播放动画时反复解码同一张图，或者在每帧里反复解析同一份配置，既产生大量临时对象，又制造很长的耗时。</p>
+<p>这类问题的解决方向不是“把 new 去掉”，而是<strong>减少重复工作的次数</strong>：缓存解析结果或图片、按显示尺寸解码、复用解析器实例、在合适的线程预先准备。</p>
+<p>另一类常被忽视的分配来自集合扩容。<code>ArrayList</code>、<code>HashMap</code> 为了支持不断添加元素，内部数组不够时会申请一个更大的数组并把旧数据复制过去。如果每次调用接口都新建集合并逐个添加，或者一开始就能预估元素数量却没有设置初始容量，就会不断产生被丢弃的旧数组。</p>
+<pre><code class="java">// 能预估大约 100 个元素时，可以预设初始容量，减少扩容产生的中间数组
+List&lt;String&gt; list = new ArrayList&lt;&gt;(100);
+</code></pre>
+<p>预设容量只能减少扩容次数，如果集合本身处于高频路径，更重要的仍然是复用集合对象，而不是每次都新建。</p>
+<h3 id="3-5-常见场景汇总"><a href="#3-5-常见场景汇总" class="headerlink" title="3.5 常见场景汇总"></a>3.5 常见场景汇总</h3><table>
+<thead>
+<tr>
+<th>常见位置</th>
+<th>典型写法</th>
+<th>为什么会产生抖动</th>
+<th>改进方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>onDraw</code>、<code>onLayout</code> 等绘制回调</td>
+<td>每次 <code>new Paint()</code>、<code>new Rect()</code>、<code>new Path()</code></td>
+<td>每帧被调用，对象很快变成垃圾</td>
+<td>提前创建成员变量，只修改属性或重置内容</td>
+</tr>
+<tr>
+<td>循环拼接字符串</td>
+<td>循环内 <code>s = s + x</code></td>
+<td>每轮创建新的字符串对象</td>
+<td>用 <code>StringBuilder</code> 在循环外统一追加</td>
+</tr>
+<tr>
+<td>集合存基本类型</td>
+<td><code>HashMap&lt;Integer, Integer&gt;</code></td>
+<td>自动装箱产生 <code>Integer</code></td>
+<td><code>int[]</code>、<code>SparseArray</code>、基本类型字段</td>
+</tr>
+<tr>
+<td>列表绑定、点击回调</td>
+<td>每次创建日期格式化器、临时数组、临时集合</td>
+<td>高频执行，重复创建</td>
+<td>初始化时创建并复用，移出回调</td>
+</tr>
+<tr>
+<td>反复解码图片、解析数据</td>
+<td>每帧或每次滑动重新 <code>decode</code>、重新解析</td>
+<td>重量级对象频繁创建</td>
+<td>缓存结果、按需解码、复用解析器</td>
+</tr>
+<tr>
+<td>高频创建集合</td>
+<td>每次调用都 <code>new ArrayList&lt;&gt;()</code>、未预估容量</td>
+<td>中间集合与扩容数组</td>
+<td>复用集合、预设容量</td>
+</tr>
+<tr>
+<td>每次创建消息</td>
+<td><code>new Message()</code></td>
+<td>消息发送非常频繁</td>
+<td>用 <code>Message.obtain()</code> 复用</td>
+</tr>
+</tbody></table>
+<h2 id="四、用-Android-Studio-内存分析器定位内存抖动"><a href="#四、用-Android-Studio-内存分析器定位内存抖动" class="headerlink" title="四、用 Android Studio 内存分析器定位内存抖动"></a>四、用 Android Studio 内存分析器定位内存抖动</h2><h3 id="4-1-内存分析器能看什么"><a href="#4-1-内存分析器能看什么" class="headerlink" title="4.1 内存分析器能看什么"></a>4.1 内存分析器能看什么</h3><p>Android Studio 自带 <strong>内存分析器</strong>（Memory Profiler），是排查内存问题的首选工具。它能实时显示应用的内存使用情况、已分配对象数量、GC 事件发生的时间，也可以记录一段时间内的对象分配情况，查看每种对象的分配调用栈。</p>
+<p>官方要求用可调试的应用来录制分配记录；在 Android Studio 的性能分析器里，选择 Track Memory Consumption（Java&#x2F;Kotlin Allocations）任务，也就是“记录 Java&#x2F;Kotlin 分配”，就能开始跟踪。</p>
+<h3 id="4-2-定位步骤"><a href="#4-2-定位步骤" class="headerlink" title="4.2 定位步骤"></a>4.2 定位步骤</h3><p><strong>第一步：复现场景，而不是盯着空闲界面。</strong> 内存抖动只在对应操作发生时出现，所以要主动执行用户会做的操作：反复快速滑动列表、播放&#x2F;暂停动画、连续点击某个按钮、反复进入退出页面。</p>
+<p><strong>第二步：看内存时间线和 GC 事件。</strong> 录制期间观察内存曲线和 GC 图标：</p>
+<ul>
+<li>曲线如果频繁出现密集的锯齿，说明内存被反复分配又回收；</li>
+<li>如果 GC 事件图标在短时间内一个接一个出现，同时你在操作时应用已经明显变卡，基本可以判断发生了内存抖动；</li>
+<li>时间线上还会显示已分配对象数量的变化，分配数量持续快速上升也是一个信号。</li>
+</ul>
+<p><strong>第三步：记录分配并排序。</strong> 停止录制后，进入分配记录的表格视图，按<strong>分配数量</strong>（Allocations）排序，优先看分配次数最多的类，而不是先看占用空间最大的类。内存抖动的特点就是单个对象往往很小、但数量巨大，<code>String</code>、<code>Integer</code>、<code>Paint</code> 这类小对象常常排在前列。</p>
+<p><strong>第四步：沿着分配调用栈找到代码。</strong> 点开可疑的类，查看它的<strong>分配调用栈</strong>（Allocation Call Stack）：里面记录了每个对象是在哪个线程、由哪一行代码创建的。右键可以直接跳到对应源码，那里往往就是高频分配发生的地方。</p>
+<p><strong>第五步：修改后回归。</strong> 把热点路径上的分配处理掉之后，在同一个场景下重新录制一次，对比分配数量、GC 事件密度和帧率是否改善。</p>
+<p>录制分配时还要注意两个成本：</p>
+<ul>
+<li>默认的“完整记录”会记录所有对象的分配，分配量大的应用会明显变慢。如果只需要定位热点，可以把跟踪模式切换成<strong>抽样</strong>（Sampling），定期采样分配情况，开销更小。</li>
+<li>在 Android 7.1 及更低版本上，一次录制最多保留 65535 条分配记录，超出后只保留最新的 65535 条；Android 8.0 及以上没有这个限制。</li>
+</ul>
+<h3 id="4-3-内存抖动和内存泄漏的排查区别"><a href="#4-3-内存抖动和内存泄漏的排查区别" class="headerlink" title="4.3 内存抖动和内存泄漏的排查区别"></a>4.3 内存抖动和内存泄漏的排查区别</h3><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>内存抖动</th>
+<th>内存泄漏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存曲线</td>
+<td>高频锯齿，反复升降</td>
+<td>阶梯式上升，GC 后也回不去</td>
+</tr>
+<tr>
+<td>分配记录</td>
+<td>大量短命对象被反复创建</td>
+<td>某类对象数量持续累积</td>
+</tr>
+<tr>
+<td>堆转储</td>
+<td>短命对象在 GC 后很快消失</td>
+<td>已关闭页面、已丢弃的资源仍挂在引用链上</td>
+</tr>
+</tbody></table>
+<p><strong>堆转储</strong>（Heap Dump）是某一时刻堆内所有存活对象的快照，适合查“谁还活着、被谁引用着”，用来找内存泄漏。内存抖动的对象大多已经被回收了，堆转储里不一定能看到多少；更有效的证据是分配记录里那些分配次数特别高、释放也很快的类。两者可以搭配使用：先用曲线和分配记录判断是不是抖动，怀疑泄漏时再抓堆转储查看引用链。</p>
+<h3 id="4-4-辅助手段"><a href="#4-4-辅助手段" class="headerlink" title="4.4 辅助手段"></a>4.4 辅助手段</h3><ul>
+<li><strong>Logcat</strong>：运行时会在日志里输出 GC 事件，可以观察 GC 出现的频率和每次的耗时。不同 Android 版本和设备的日志格式不完全一样，重点看频率是否异常和一些单次耗时较长的回收。</li>
+<li><strong>Perfetto &#x2F; Systrace</strong>：系统级的性能跟踪工具，能展示一段时间内线程、渲染和系统活动的完整时间线。把 GC 发生的时间点和帧渲染的区间放在一起看，可以确认 GC 是否正好落在掉帧的那一帧里。这类工具用来回答“抖动有没有真的影响帧”，和内存分析器配合使用。</li>
+</ul>
+<h2 id="五、减少内存抖动的具体做法"><a href="#五、减少内存抖动的具体做法" class="headerlink" title="五、减少内存抖动的具体做法"></a>五、减少内存抖动的具体做法</h2><h3 id="5-1-从源头减少分配"><a href="#5-1-从源头减少分配" class="headerlink" title="5.1 从源头减少分配"></a>5.1 从源头减少分配</h3><p>优化的第一优先级永远是少创建对象，而不是“创建得更快”或“回收得更快”。结合内存分析器定位到的高频路径，可以从这些方向动手：</p>
+<p><strong>把创建移出循环和回调。</strong> 循环里用到的不变对象放到循环外创建；<code>onDraw</code>、<code>onMeasure</code>、<code>onLayout</code>、触摸回调等每帧可能执行的地方，对象要么作为成员变量提前创建，要么把多个临时对象合并计算。临时对象能少建一个是一个。</p>
+<p><strong>用可复用对象替代反复创建。</strong> 字符串拼接用 <code>StringBuilder</code>；需要临时缓冲区时，考虑成员变量或预先分配的数组，用完清空而不是重新创建；图片解码和 JSON 解析结果缓存起来，不要每次滑动都重新做。</p>
+<p><strong>避免不必要的装箱。</strong> 基本类型数组、<code>SparseArray</code> &#x2F; <code>SparseIntArray</code>、字段直接使用 <code>int</code>，都能减少 <code>Integer</code>、<code>Long</code> 这类小包装对象的产生。注意 <code>SparseArray</code> 适合键为 int 且数据量不太大的场景，并不是所有 <code>HashMap</code> 都要替换。</p>
+<p><strong>减少中间集合。</strong> 集合能复用就复用，高频率调用的接口不要每次都 new 一个列表再返回；能预估元素数量时给 <code>ArrayList</code>、<code>HashMap</code> 设置合适的初始容量，减少扩容时被丢弃的旧数组；Kotlin 高频链式 <code>map</code>、<code>filter</code> 改成单次循环写入复用的集合。</p>
+<p><strong>把创建集中管理。</strong> 如果同一类对象在多个地方反复创建，可以把创建逻辑集中到工厂类或工厂方法里统一获取、复用，避免调用方到处散落 <code>new</code>。</p>
+<p><strong>记得留出边界。</strong> 不需要“零分配”偏执：页面只创建一次的配置对象、界面切换时的一次性对象、低频操作里的小对象，通常不会造成可感知的问题。把精力放在每秒执行成百上千次的路径上，不要为了消除一次无关紧要的 <code>new</code> 把代码写得难以维护。</p>
+<h3 id="5-2-别把“挪到子线程”当成解法"><a href="#5-2-别把“挪到子线程”当成解法" class="headerlink" title="5.2 别把“挪到子线程”当成解法"></a>5.2 别把“挪到子线程”当成解法</h3><p>一个常见的误区是：既然主线程分配对象会卡，把对象的创建和计算挪到子线程是不是就好了？</p>
+<p>对象的分配发生在堆里，而堆是进程共享的；子线程分配出来的临时对象一样会填满新生代，一样会触发整个进程的 GC，GC 暂停时主线程也照样受影响。把分配挪到子线程只能减少“主线程亲自触发 GC”的时机，并不能减少垃圾总量。真正要降低的是分配数量和分配速率，而不是换个线程继续分配。</p>
+<h3 id="5-3-对象池：复用而不是反复创建"><a href="#5-3-对象池：复用而不是反复创建" class="headerlink" title="5.3 对象池：复用而不是反复创建"></a>5.3 对象池：复用而不是反复创建</h3><p><strong>对象池</strong>（Object Pool）的思路很直接：对象用完不直接丢掉，而是放回池子里；下次需要时先从池子里取，池子空了再新建。它把“每次都创建新对象”改成“循环使用已有对象”，从源头上减少分配和 GC。</p>
+<p>Android 里已经有不少现成的池化例子：</p>
+<ul>
+<li><strong><code>Message</code> 对象</strong>：消息队列里消息的发送非常频繁，系统内部维护了消息对象池。创建消息时应该用 <code>Message.obtain()</code> 或 <code>Handler.obtainMessage()</code>，而不是直接 <code>new Message()</code>，用完的消息回收时会回到池中供下次复用。</li>
+<li>**<code>RecyclerView.RecycledViewPool</code>**：列表滚动时，被移出屏幕的列表项视图（ViewHolder）不会立刻被销毁，而是放回视图池，新滑入的列表项优先复用它们，避免反复创建大量视图和子对象。</li>
+<li>**<code>Pools.SimplePool</code> &#x2F; <code>Pools.SynchronizedPool</code>**：AndroidX 基础库提供的通用对象池，可以直接用来管理自己的小对象池。</li>
+</ul>
+<p>一个简单的缓冲区复用示例（<code>Pools</code> 位于 AndroidX 的 <code>androidx.core.util</code> 包下）：</p>
+<pre><code class="java">Pools.SimplePool&lt;byte[]&gt; pool = new Pools.SimplePool&lt;&gt;(8);
+
+byte[] buffer = pool.acquire();
+if (buffer == null) &#123;
+    buffer = new byte[4096];
+&#125;
+// 使用 buffer 完成一次读写
+pool.release(buffer);
+</code></pre>
+<p><code>Pools.SimplePool</code> 不是线程安全的；如果多个线程会同时借还对象，应该使用 <code>Pools.SynchronizedPool</code>，它内部用同步保证了线程安全。</p>
+<p>对象池不是万能的，官方文档也特别强调要先评估对象池是否真的对用例有益。虽然对象池能减少分配和 GC 次数，但它有自己的成本：</p>
+<ul>
+<li><strong>同步开销</strong>：线程安全的池需要加锁，多线程高频借还时，同步本身会带来不可忽视的开销。</li>
+<li><strong>状态重置</strong>：对象借出去之前必须把状态清理干净，归还时最好清空字段和引用，否则会出现脏状态，或者把上一个使用者的大对象、<code>Context</code>、图片留在池里，造成相当于泄漏的常驻内存占用。</li>
+<li><strong>常驻对象变多</strong>：池子里长期保留的对象都是“活着的”，不会被回收。一旦使用量超过预期，池里存储的对象会过多，虽然 GC 次数少了，但每次 GC 要扫描和处理的存活对象更多，单次成本反而上升，整体性能可能下降。</li>
+<li><strong>复杂度和风险</strong>：池的管理逻辑本身需要代码维护，归还与借出配合出错时，同一个对象可能被两个地方同时使用，问题很难排查。</li>
+</ul>
+<p>所以对象的处理优先级可以这样排：</p>
+<ol>
+<li>能不创建就不创建（复用成员变量、移出循环、减少临时对象）；</li>
+<li>能简单缓存就简单缓存（一次性解析的结果、图片、格式化器）；</li>
+<li>创建成本高、并发借还多、状态容易重置的对象才考虑引入对象池；</li>
+<li>优先使用系统已经做好的池（<code>Message.obtain()</code>、<code>RecycledViewPool</code>），而不是自己造一个缺乏验证的池。</li>
+</ol>
+<h3 id="5-4-一份检查清单"><a href="#5-4-一份检查清单" class="headerlink" title="5.4 一份检查清单"></a>5.4 一份检查清单</h3><p>排查内存抖动时，可以逐条核对：</p>
+<ul>
+<li>每帧执行的回调（<code>onDraw</code>、<code>onMeasure</code>、<code>onLayout</code>、动画更新、列表绑定）里有没有 <code>new</code> 对象？</li>
+<li>循环里有没有字符串拼接、自动装箱、临时集合？</li>
+<li>高频调用的方法有没有每次返回一个新集合、每次都创建日期格式化器或解析器？</li>
+<li>图片、JSON、大对象是否被反复解析&#x2F;解码？有没有缓存？</li>
+<li>集合能否复用？能预估容量的是否设置了初始容量？</li>
+<li>消息是否用 <code>Message.obtain()</code>？</li>
+<li>如果使用了对象池：是否设置了容量上限？取出来和还回去时状态是否重置？高并发时同步开销是否值得？</li>
+<li>改动后，是否在同样的操作路径下重新用内存分析器验证了分配量、GC 频率和帧率？</li>
+</ul>
+<h2 id="六、从发现到验证的完整流程"><a href="#六、从发现到验证的完整流程" class="headerlink" title="六、从发现到验证的完整流程"></a>六、从发现到验证的完整流程</h2><p>排查内存问题，先分清是“走不掉”还是“走得太频繁”，再决定用堆转储还是分配记录：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;用户反馈或本地观察到&lt;br/&gt;卡顿、掉帧、耗电&quot;] --&gt; B[&quot;内存分析器观察&lt;br/&gt;内存曲线与 GC 事件&quot;]
+    B --&gt; C&#123;&quot;内存曲线形态&quot;&#125;
+    C --&gt;|持续上升，GC 后不回落| D[&quot;按内存泄漏排查&lt;br/&gt;抓堆转储查引用链&quot;]
+    C --&gt;|高频锯齿，反复升降| E[&quot;按内存抖动排查&lt;br/&gt;录制 Java/Kotlin 分配&quot;]
+    E --&gt; F[&quot;按分配次数排序&lt;br/&gt;查看分配调用栈定位代码&quot;]
+    F --&gt; G[&quot;减少分配、复用对象、&lt;br/&gt;必要处使用对象池&quot;]
+    G --&gt; H[&quot;同一路径回归验证&lt;br/&gt;分配量与帧率&quot;]
+    H --&gt; B
+</code></pre>
+<p>总结起来，内存抖动处理的是<strong>分配速率</strong>，不是内存总量：</p>
+<ul>
+<li>真正让用户难受的往往不是某一次 GC，而是 GC 被高频触发后反复打断渲染；</li>
+<li>优化的顺序永远是先减少分配，再复用对象，最后才评估对象池；</li>
+<li>定位比优化更重要，用内存分析器找到分配次数最多、调用栈指向业务高频路径的那几处，改动的收益通常远大于把整个项目里的 <code>new</code> 都改成静态变量。</li>
+</ul>
+<p>GC 自动管理了内存的生命周期，但每次分配依然有代价。少创建一次临时对象，可能就少一次 GC，也就让下一帧多出一份按时画完的余量。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/19/Glide%20LruArrayPool%E5%AF%B9%E8%B1%A1%E6%B1%A0%EF%BC%9A%E5%8E%9F%E7%90%86%E3%80%81%E8%87%AA%E5%8A%A8%E8%A3%85%E7%AE%B1%E7%BC%BA%E9%99%B7%E4%B8%8E%E8%A7%A3%E5%86%B3%E5%8A%9E%E6%B3%95/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">Glide LruArrayPool 对象池：原理、自动装箱缺陷与解决办法</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/Android%E5%8D%A1%E9%A1%BF%E7%9B%91%E6%8E%A7%EF%BC%9ABlockCanary%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90%E4%B8%8E%E7%BC%BA%E9%99%B7/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Android 卡顿监控：BlockCanary 原理分析与缺陷</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>169</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>47</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

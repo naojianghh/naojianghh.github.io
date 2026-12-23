@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Glide LruArrayPool 对象池：原理、自动装箱缺陷与解决办法 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Glide LruArrayPool 对象池：原理、自动装箱缺陷与解决办法</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-19
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    18 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    7k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" style="color: #00bcd4">#性能优化</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%86%85%E5%AD%98%E6%8A%96%E5%8A%A8/" style="color: #03a9f4">#内存抖动</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%AF%B9%E8%B1%A1%E6%B1%A0/" style="color: #00a596">#对象池</a>
+                    
+                    <a class="post-meta-tag" href="/tags/Glide/" style="color: #ff7d73">#Glide</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>图片解码是典型的数组分配大户：读取压缩数据要用 <code>byte[]</code> 当缓冲，处理像素可能要用 <code>int[]</code> 当缓冲。这些数组通常用一次就丢，如果每次都重新创建，大块数组的分配和回收会把 GC 拖进高频运转，界面就容易出现内存抖动和掉帧。</p>
+<p>Glide 为了复用这些缓冲，提供了一个数组池 <code>LruArrayPool</code>。它按字节数控制池的上限，用 LRU 策略淘汰不常用的数组，目的就是少分配、少触发 GC。</p>
+<p>有趣的是，这个“用来消灭分配”的对象池，内部元数据的维护却用了 <code>TreeMap&lt;Integer, Integer&gt;</code>：数组长度被反复装箱成 <code>Integer</code> 作为 Map 的 key。数组长度动辄几千上万，远远超出 <code>Integer</code> 的缓存范围，于是每一次查询、更新都在创建新的 <code>Integer</code> 对象。池子一边在复用数组，一边又在制造临时垃圾。</p>
+<p>LruArrayPool 的结构并不复杂，而它维护元数据的方式，恰好是 Java 自动装箱问题的一个典型样本。</p>
+<span id="more"></span>
+
+<h2 id="一、LruArrayPool-是什么"><a href="#一、LruArrayPool-是什么" class="headerlink" title="一、LruArrayPool 是什么"></a>一、LruArrayPool 是什么</h2><p>Glide 是 Android 上常用的图片加载库。解码图片时需要临时的 <code>byte[]</code> 缓冲（读取压缩数据）和 <code>int[]</code> 缓冲（处理像素），数组一次次新建会加重 GC 压力，所以 Glide 用 <code>ArrayPool</code> 接口把数组做成可复用的池子，<code>LruArrayPool</code> 是它的默认实现。</p>
+<h3 id="1-1-对外功能"><a href="#1-1-对外功能" class="headerlink" title="1.1 对外功能"></a>1.1 对外功能</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get(int size, Class&lt;T&gt; arrayClass)</code></td>
+<td>请求一个指定类型的数组，返回长度可以 <code>&gt;= size</code>；池里没有就新建；不保证数组内容被清空</td>
+</tr>
+<tr>
+<td><code>getExact(int size, Class&lt;T&gt; arrayClass)</code></td>
+<td>只返回长度恰好等于 <code>size</code> 的数组，没有就新建</td>
+</tr>
+<tr>
+<td><code>put(T array)</code></td>
+<td>把用完的数组归还到池里</td>
+</tr>
+<tr>
+<td><code>clearMemory()</code></td>
+<td>清空池里所有数组</td>
+</tr>
+<tr>
+<td><code>trimMemory(int level)</code></td>
+<td>系统内存紧张时按等级收缩池子</td>
+</tr>
+</tbody></table>
+<p><code>LruArrayPool</code> 的功能可以概括为四点：</p>
+<ul>
+<li><strong>复用数组</strong>：支持 <code>byte[]</code> 和 <code>int[]</code> 两种基本类型数组，能按元素大小把数组长度换算成字节数；</li>
+<li><strong>容量受限</strong>：池的总占用按字节数限制，默认 4MB；Glide 实际使用时按设备内存计算上限；单个数组超过池上限一半时不会被回收；</li>
+<li><strong>LRU 淘汰</strong>：池满时优先淘汰最久没有被取用过的数组，并按“类型 + 长度”分组管理；请求数组时，在池很空或不超过请求长度 8 倍的情况下，允许返回长度稍大的数组（<strong>LRU</strong> 指 Least Recently Used，最近最少使用）；</li>
+<li><strong>线程安全</strong>：对外方法都带 <code>synchronized</code>，同一时刻只允许一个线程操作；可用 <code>GlideBuilder.setArrayPool(ArrayPool)</code> 替换实现，<code>Glide.get(context).getArrayPool()</code> 获取当前实例。</li>
+</ul>
+<p><code>get</code> 能找到“长度稍大但刚好可用”的数组，靠的是池内部维护的一份尺寸统计：每种数组类型对应一棵 <code>TreeMap&lt;Integer, Integer&gt;</code>，key 是数组长度，value 是该长度的数组在池中有几个，用 <code>ceilingKey</code> 找到大于等于请求长度的最小可用长度。池里的 Key 对象已经用 KeyPool 复用过，而这份以 <code>Integer</code> 为 key 的统计表，正好引出了后文的装箱缺陷。</p>
+<h2 id="二、缺陷：在对象池里制造对象"><a href="#二、缺陷：在对象池里制造对象" class="headerlink" title="二、缺陷：在对象池里制造对象"></a>二、缺陷：在对象池里制造对象</h2><h3 id="2-1-TreeMap-是缺陷的根源"><a href="#2-1-TreeMap-是缺陷的根源" class="headerlink" title="2.1 TreeMap&lt;Integer, Integer&gt; 是缺陷的根源"></a>2.1 TreeMap&lt;Integer, Integer&gt; 是缺陷的根源</h3><p>回到 <code>sortedSizes</code> 的声明：</p>
+<pre><code class="java">private final Map&lt;Class&lt;?&gt;, NavigableMap&lt;Integer, Integer&gt;&gt; sortedSizes = new HashMap&lt;&gt;();
+</code></pre>
+<p>先澄清外层和内层：</p>
+<ul>
+<li>外层 <code>Map&lt;Class&lt;?&gt;, ...&gt;</code> 的 key 是 <code>Class&lt;?&gt;</code>（例如 <code>byte[].class</code>、<code>int[].class</code>），这是引用类型，直接存引用即可，<strong>不会装箱</strong>；</li>
+<li>内层 <code>NavigableMap&lt;Integer, Integer&gt;</code> 实际是 <code>TreeMap&lt;Integer, Integer&gt;</code>，key 是数组长度，value 是数组数量，<strong>两者都是 <code>Integer</code> 对象</strong>；</li>
+<li>真正产生装箱和 Integer 重复创建的是内层 TreeMap 的操作。</li>
+</ul>
+<p><code>TreeMap</code> 实现了 <code>Map&lt;Integer, Integer&gt;</code>，它对外提供的方法签名都是对象类型：</p>
+<ul>
+<li><code>get(Object key)</code>：接收 <code>Object</code>，传入 <code>int</code> 会自动装箱成一个临时 <code>Integer</code>；</li>
+<li><code>put(Integer key, Integer value)</code>：key 和 value 都会装箱；</li>
+<li><code>remove(Object key)</code>：传 <code>int</code> 同样会装箱；</li>
+<li><code>ceilingKey(Integer key)</code>：<code>NavigableMap</code> 的方法，参数是 <code>Integer</code>，传入 <code>int</code> 也要装箱。</li>
+</ul>
+<p>也就是说，<strong>只要用 int 去调用这些方法，编译器就会在调用前先创建一个 Integer</strong>。图片解码用的数组长度通常是几千到几万，超出了 <code>Integer</code> 的缓存范围（默认 -128 到 127），所以每次传入 int 长度都会新建一个 <code>Integer</code>。TreeMap 内部需要用这个对象去和树中已有节点比较；即使树里已经存在相同的长度、即使这个临时对象不进入树中，它也已经创建出来了，用完立刻变成垃圾。</p>
+<h3 id="2-2-逐处看源码中的装箱"><a href="#2-2-逐处看源码中的装箱" class="headerlink" title="2.2 逐处看源码中的装箱"></a>2.2 逐处看源码中的装箱</h3><p>Glide 4.x 的 <code>LruArrayPool</code> 中，与 <code>sortedSizes</code> 相关的代码集中在几处。</p>
+<p><strong>（1）put 时更新计数</strong></p>
+<pre><code class="java">NavigableMap&lt;Integer, Integer&gt; sizes = getSizesForAdapter(arrayClass);
+Integer current = sizes.get(key.size);
+sizes.put(key.size, current == null ? 1 : current + 1);
+</code></pre>
+<ul>
+<li><code>key.size</code> 是 <code>int</code>，调用 <code>sizes.get(key.size)</code> 时被装箱成 <code>Integer</code> 作为查找参数；</li>
+<li><code>sizes.put(key.size, ...)</code> 又对 <code>key.size</code> 装箱一次，得到第二个 <code>Integer</code> 作为 key；</li>
+<li><code>current == null ? 1 : current + 1</code> 的结果是 int，交给 <code>put</code> 的 <code>Integer value</code> 参数时再次自动装箱；</li>
+<li><code>current + 1</code> 需要先把 <code>current</code>（Integer）拆箱成 int 相加，再把结果装箱；</li>
+<li>一次 <code>put</code> 里的计数更新，至少会创建两个 key 的临时 <code>Integer</code> 对象；value 如果数值在 -128 到 127 之间会命中缓存，若同一长度的数组超过 127 个，value 也会创建新对象。</li>
+</ul>
+<p><strong>（2）get 时找可用尺寸</strong></p>
+<pre><code class="java">Integer possibleSize = getSizesForAdapter(arrayClass).ceilingKey(size);
+final Key key;
+if (mayFillRequest(size, possibleSize)) &#123;
+    key = keyPool.get(possibleSize, arrayClass);
+&#125; else &#123;
+    key = keyPool.get(size, arrayClass);
+&#125;
+</code></pre>
+<ul>
+<li><code>ceilingKey(size)</code> 的参数是 <code>Integer</code>，<code>size</code> 装箱一次，得到一个新的 <code>Integer</code>；</li>
+<li>返回值 <code>possibleSize</code> 是从 TreeMap 中取出的已有 key 引用（若没有则为 null），这一步本身不新建对象；</li>
+<li><code>mayFillRequest(int requestedSize, Integer actualSize)</code> 收到的是 <code>Integer</code>，<code>mayFillRequest</code> 内部做比较时拆箱；</li>
+<li><code>keyPool.get(possibleSize, arrayClass)</code> 需要 int，<code>possibleSize</code> 拆箱；</li>
+<li>如果 <code>possibleSize</code> 为 null，走 <code>keyPool.get(size, arrayClass)</code>，原本装箱出的临时 Integer 已经无用；所以一次 <code>get</code>，无论命中与否，至少会产生一个请求长度的临时 <code>Integer</code>。</li>
+</ul>
+<p>这还没结束：如果 <code>get</code> 命中了数组，取走数组时还会调用 <code>decrementArrayOfSize</code> 把计数减一，这里还有装箱。</p>
+<p><strong>（3）取出或淘汰数组时扣减计数</strong></p>
+<pre><code class="java">private void decrementArrayOfSize(int size, Class&lt;?&gt; arrayClass) &#123;
+    NavigableMap&lt;Integer, Integer&gt; sizes = getSizesForAdapter(arrayClass);
+    Integer current = sizes.get(size);
+    if (current == null) &#123;
+        throw new NullPointerException(&quot;Tried to decrement empty size...&quot;);
+    &#125;
+    if (current == 1) &#123;
+        sizes.remove(size);
+    &#125; else &#123;
+        sizes.put(size, current - 1);
+    &#125;
+&#125;
+</code></pre>
+<ul>
+<li><code>sizes.get(size)</code>：<code>size</code> 装箱成 Integer 作为查找参数；</li>
+<li>如果该长度只剩一个数组，<code>sizes.remove(size)</code>：<code>size</code> 再次装箱；</li>
+<li>否则 <code>sizes.put(size, current - 1)</code>：<code>size</code> 装箱为 key，<code>current - 1</code> 拆箱计算后再装箱为 value；</li>
+<li>这段逻辑不仅 <code>get</code> 命中数组时会执行，<code>evict</code> 每淘汰一个数组时也会执行，属于很热的路径。</li>
+</ul>
+<p><strong>（4）拿测试方法看计数遍历</strong></p>
+<pre><code class="java">int getCurrentSize() &#123;
+    int currentSize = 0;
+    for (Class&lt;?&gt; type : sortedSizes.keySet()) &#123;
+        for (Integer size : sortedSizes.get(type).keySet()) &#123;
+            ArrayAdapterInterface&lt;?&gt; adapter = getAdapterFromType(type);
+            currentSize += size * sortedSizes.get(type).get(size) * adapter.getElementSizeInBytes();
+        &#125;
+    &#125;
+    return currentSize;
+&#125;
+</code></pre>
+<p>这里的 <code>size</code> 是 TreeMap 里已有的 <code>Integer</code> 成员，遍历时拿到的是引用，不像前面几处那样每次新建；但每次做乘法都要拆箱。<code>getCurrentSize()</code> 主要用于测试，不是高频路径，问题不大，只是说明 <code>sortedSizes</code> 里到处都按 <code>Integer</code> 在用。</p>
+<h3 id="2-3-因果链"><a href="#2-3-因果链" class="headerlink" title="2.3 因果链"></a>2.3 因果链</h3><p><code>TreeMap&lt;Integer, Integer&gt;</code> 的查找、插入、删除、<code>ceilingKey</code> 都以 <code>Integer</code> 作为 key；数组长度通常大于 127，不在 <code>Integer</code> 缓存范围内，所以每次把 int 长度传进去都会新建一个临时 <code>Integer</code>，即使树里已有相同长度的 key 也一样。虚拟机可能对个别临时对象做逃逸分析优化，但这些 <code>Integer</code> 要参与 TreeMap 的比较、查找甚至被存进树中，不能依赖这种优化兜底。</p>
+<h3 id="2-4-为什么这事值得拿出来说"><a href="#2-4-为什么这事值得拿出来说" class="headerlink" title="2.4 为什么这事值得拿出来说"></a>2.4 为什么这事值得拿出来说</h3><p>单看一次 <code>get</code>&#x2F;<code>put</code>，多创建几个 <code>Integer</code> 对象似乎微不足道；但需要考虑 LruArrayPool 所处的场景：</p>
+<ul>
+<li>图片加载、列表滑动时需要反复解码或读取数据，<code>get</code>&#x2F;<code>put</code> 调用非常频繁，一张图解码可能涉及多次数组取还，一屏列表可能同时有多张图片在解码；</li>
+<li><code>get</code> 至少创建 1 个请求长度的 <code>Integer</code>，<code>put</code> 至少创建 2 个 key 的 <code>Integer</code>，淘汰时每个被淘汰数组还要再产生 1 到 2 个；</li>
+<li>这些对象都是创建完立即失效的短命对象，会直接进入新生代，频繁触发垃圾回收。</li>
+</ul>
+<p>换句话说，<strong>LruArrayPool 的目标是减少内存抖动，但它内部的元数据却可能成为新的抖动来源</strong>。这并不意味着 LruArrayPool 没有价值——整体上复用大数组带来的收益远大于这几个小对象；但从“把分配压到最低”的目标来看，这是一个不该被忽视的实现瑕疵。</p>
+<p>而且修复的思路并不复杂：既然 <code>sortedSizes</code> 的 key 和 value 本质上都是基本类型 <code>int</code>，完全可以不再把它们装箱成 <code>Integer</code>。</p>
+<h2 id="三、解决办法：用-SparseArray-的思想替代-TreeMap"><a href="#三、解决办法：用-SparseArray-的思想替代-TreeMap" class="headerlink" title="三、解决办法：用 SparseArray 的思想替代 TreeMap"></a>三、解决办法：用 SparseArray 的思想替代 TreeMap</h2><h3 id="3-1-SparseArray-家族的设计思想"><a href="#3-1-SparseArray-家族的设计思想" class="headerlink" title="3.1 SparseArray 家族的设计思想"></a>3.1 SparseArray 家族的设计思想</h3><p>Android 系统内置的 <code>SparseArray</code> 家族，正是为了避免 <code>HashMap&lt;Integer, ...&gt;</code> 的装箱和节点开销而设计的。官方注释写明了它比 <code>HashMap</code> 更省内存的两个原因：<strong>避免对 key 自动装箱，数据不依赖每个映射一个额外的 Entry 对象</strong>。常见的类有：</p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>key</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SparseArray&lt;E&gt;</code></td>
+<td><code>int</code></td>
+<td>对象 <code>E</code></td>
+</tr>
+<tr>
+<td><code>SparseIntArray</code></td>
+<td><code>int</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>SparseLongArray</code></td>
+<td><code>int</code></td>
+<td><code>long</code></td>
+</tr>
+</tbody></table>
+<p>LruArrayPool 里的计数表是 int → int，对应的就是 <code>SparseIntArray</code>。</p>
+<p><code>SparseIntArray</code> 只靠两个平行的基本类型数组工作：</p>
+<pre><code class="java">private int[] mKeys;    // 按升序存放 key
+private int[] mValues;  // 与 key 同下标的 value
+private int mSize;      // 有效元素个数
+</code></pre>
+<p>所有操作都围绕这两个有序数组展开：</p>
+<ul>
+<li><strong>查找</strong>：<code>get(key)</code> 和 <code>indexOfKey(key)</code> 调用 <code>ContainerHelpers.binarySearch(mKeys, mSize, key)</code> 做二分查找。比较过程全程是 int，没有 <code>Integer</code> 对象，也没有哈希计算；找到返回下标，找不到返回 <code>~插入位置</code> 这个负数；</li>
+<li><strong>插入</strong>：<code>put(key, value)</code> 先用二分查找定位：key 已存在就直接覆盖 <code>mValues</code>；不存在就取反拿到插入位置，把插入位置及之后的 key、value 后移一位再写入，容量不足时扩容；</li>
+<li><strong>删除</strong>：<code>delete(key)</code> 先找到下标，再通过 <code>removeAt</code> 用 <code>System.arraycopy</code> 把后面的元素整体前移一位，<code>mSize</code> 减一；</li>
+<li><strong>遍历</strong>：通过 <code>size()</code>、<code>keyAt(i)</code>、<code>valueAt(i)</code> 按升序访问，<code>keyAt(i)</code> 返回第 i 小的 key。</li>
+</ul>
+<p>查找复杂度是 O(log n)，插入、删除需要搬移数组元素、复杂度 O(n)；但每次操作都在 int 数组上完成，没有装箱，没有 TreeMap 的红黑树节点，也没有 HashMap 的 Entry 节点，内存紧凑。代价是官方注释明确指出的：它不适合条目很多的场景，条目达到几百个以内时和 HashMap 的性能差异不大，再多就会因为二分查找和数组搬移而变慢。</p>
+<p><code>SparseArray&lt;E&gt;</code> 和 <code>SparseIntArray</code> 是同一个思路，区别是 value 数组换成了 <code>Object[]</code>。为了让删除不必每次都搬移数组，它用一个静态哨兵对象 <code>DELETED</code> 填在被删除的位置，并把 <code>mGarbage</code> 标记为 true；等后续扩容、读取 size 或遍历时，再调用私有的 <code>gc()</code> 方法把所有非 <code>DELETED</code> 的元素向前压缩、把尾部引用清空。<code>SparseIntArray</code> 保存的是 int，没有对象哨兵可用，所以删除时直接搬移。</p>
+<h3 id="3-2-用-SparseIntArray-替代计数表"><a href="#3-2-用-SparseIntArray-替代计数表" class="headerlink" title="3.2 用 SparseIntArray 替代计数表"></a>3.2 用 SparseIntArray 替代计数表</h3><p>改造集中在 <code>LruArrayPool</code> 围绕 <code>sortedSizes</code> 的几处逻辑，池的其余部分——Key 与 KeyPool、存放数组的 LRU 结构、容量淘汰、<code>trimMemory</code>、<code>synchronized</code>——都不用动。</p>
+<p><strong>数据结构替换</strong>：外层 <code>Map&lt;Class&lt;?&gt;, ...&gt;</code> 保持不变，仍然按数组类型分表；内层从 <code>NavigableMap&lt;Integer, Integer&gt;</code>（TreeMap）换成 <code>SparseIntArray</code>。每张 <code>SparseIntArray</code> 存一种数组类型的“长度 → 该长度数组个数”，读取和写入全部是基本类型 int，不产生 <code>Integer</code>。原来的 <code>getSizesForAdapter</code> 改成按类型取出对应的 <code>SparseIntArray</code>，没有就创建一个，职责不变。</p>
+<p><strong>补齐查找能力</strong>：<code>SparseIntArray</code> 没有 <code>ceilingKey</code> 方法，但它的 key 按升序存放，用 <code>keyAt</code> 做一次二分查找，就能找到第一个不小于请求长度的 key；找不到时返回 <code>-1</code>，代替原来的 <code>null</code>。这只是基于已有 <code>keyAt</code> 的一点辅助逻辑，不需要引入新的容器。</p>
+<p><strong>调用点对应关系</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>原来的写法</th>
+<th>换成 SparseIntArray 后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>put 更新计数</td>
+<td><code>get</code> 返回 <code>Integer</code>，判 <code>null</code> 后写入 <code>current + 1</code></td>
+<td><code>get(size)</code> 不存在时返回 0，直接写入 <code>get(size) + 1</code></td>
+</tr>
+<tr>
+<td>get 找可用长度</td>
+<td><code>ceilingKey(size)</code> 返回 <code>Integer</code>，可能为 <code>null</code></td>
+<td>基于 <code>keyAt</code> 二分，找不到返回 <code>-1</code>；<code>mayFillRequest</code> 的第二个参数也跟着从 <code>Integer</code> 改为 int，用 <code>-1</code> 表示没有可用长度</td>
+</tr>
+<tr>
+<td>取出或淘汰时扣减计数</td>
+<td><code>get</code> 判 <code>null</code>，计数为 1 时 <code>remove(size)</code>，否则写回 <code>current - 1</code></td>
+<td><code>get</code> 返回 0 视为不存在；计数为 1 时 <code>delete(size)</code>，否则写入 <code>current - 1</code></td>
+</tr>
+<tr>
+<td>计算总占用时遍历计数</td>
+<td>遍历 TreeMap 的 keySet</td>
+<td>按 <code>size()</code> 拿到条数，用 <code>keyAt(i)</code>、<code>valueAt(i)</code> 按下标遍历</td>
+</tr>
+</tbody></table>
+<p>这套替换和原实现一一对应：原来用 <code>null</code> 表示“没有可用长度”和“该长度不存在”，现在分别用 <code>-1</code> 和 <code>0</code> 两个不可能是正常值的 int 来表达；计数为 1 时立即删除 key，表里永远不会存 0。其他规则，比如池子很空时接受更大的数组、最大只接受请求长度的 8 倍，都原样保留。</p>
+<p>两点注意：</p>
+<ul>
+<li>不要用 <code>SparseArray&lt;Integer&gt;</code> 代替 <code>SparseIntArray</code>：前者只是 key 不用装箱，value 仍是 <code>Integer</code>，计数读写照样产生包装对象；<code>SparseIntArray</code> 的 key 和 value 都是基本类型 int，才能让读写链路全程零装箱；</li>
+<li><code>SparseIntArray</code> 自身不做线程同步，但 <code>LruArrayPool</code> 对外方法本来就有 <code>synchronized</code>，计数表只在锁内访问，改造不会改变线程安全性。</li>
+</ul>
+<h3 id="3-3-取舍与验证"><a href="#3-3-取舍与验证" class="headerlink" title="3.3 取舍与验证"></a>3.3 取舍与验证</h3><ul>
+<li><strong>适配性</strong>：<code>SparseIntArray</code> 的插入、删除是 O(n) 搬移，但池中每种数组类型出现过的长度种类通常只有几十个，远没到它会变慢的量级；换用之后，get、put、淘汰和计数查询里围绕 <code>sortedSizes</code> 的 <code>Integer</code> 分配全部消失；</li>
+<li><strong>行为验证</strong>：单元测试覆盖 get 命中与未命中、8 倍上限、getExact、put 计数、超容量淘汰、<code>trimMemory</code>、<code>getCurrentSize</code>；再用 Android Studio 内存分析器录制同一解码场景，确认 <code>LruArrayPool</code> 相关调用栈下不再出现 <code>Integer</code> 分配即可；</li>
+<li><strong>其他选择</strong>：<code>SparseIntArray</code> 是 Android SDK 自带类，不需要引入新依赖；如果项目里有更复杂的原始类型映射需求，可以考虑 fastutil 等第三方原始类型集合库，但要权衡包体积；扩大 <code>Integer</code> 缓存（<code>-XX:AutoBoxCacheMax</code>）在 Android 应用里不可控，不能根治问题。</li>
+</ul>
+<h2 id="四、从-LruArrayPool-得到的启示"><a href="#四、从-LruArrayPool-得到的启示" class="headerlink" title="四、从 LruArrayPool 得到的启示"></a>四、从 LruArrayPool 得到的启示</h2><p>这个案例最值得记住的不是某一行源码，而是三点：</p>
+<ol>
+<li><strong>对象池也要检查自身的分配</strong>：池化大数组是为了减少分配，但池的管理结构、Map 的 key 和 value、日志字符串、迭代器同样可能产生临时对象。池本身在热路径上被调用时，这些“小分配”一样会累积成 GC 压力；</li>
+<li><strong>基本类型集合在性能敏感场景很必要</strong>：<code>HashMap&lt;Integer, ...&gt;</code>、<code>TreeMap&lt;Integer, ...&gt;</code> 用起来方便，但在高频路径里，int 装箱会持续制造短命 <code>Integer</code>。Android 的 <code>SparseArray</code>、<code>SparseIntArray</code>、<code>LongSparseArray</code> 就是为减少这类包装和 Entry 开销而提供的；当需要 <code>ceilingKey</code> 这类有序能力时，可以基于 <code>SparseIntArray</code> 的 <code>keyAt</code> 加二分实现；</li>
+<li><strong>不要只看对象大小，要看调用频率</strong>：单个 <code>Integer</code> 很小，但 <code>get</code>&#x2F;<code>put</code>&#x2F;<code>evict</code> 在图片解码时高频发生，key 的长度又必然大于 127，走不到 <code>Integer</code> 缓存，每次都是新对象。分配次数比单个对象大小更能决定内存抖动的程度。</li>
+</ol>
+<p>LruArrayPool 的整体设计是合理且有用的：分组 LRU 控制住内存上限，KeyPool 复用了 Key，get 允许复用稍大的数组，put 后按字节数淘汰，<code>trimMemory</code> 在系统内存紧张时主动让出内存。把 <code>sortedSizes</code> 换成零装箱的 <code>SparseIntArray</code>，改动只涉及一处数据结构和几处调用点，却能让它真正配得上“为了减少分配而存在”这个定位。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        
+        <a class="post-nav-item next" href="/2026/12/19/Android%E5%86%85%E5%AD%98%E6%8A%96%E5%8A%A8%EF%BC%9A%E9%A2%91%E7%B9%81%E5%88%9B%E5%BB%BA%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%B1%A1%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%AE%A9%E7%95%8C%E9%9D%A2%E5%8D%A1%E9%A1%BF/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">Android 内存抖动：频繁创建临时对象为什么会让界面卡顿</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>169</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>47</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

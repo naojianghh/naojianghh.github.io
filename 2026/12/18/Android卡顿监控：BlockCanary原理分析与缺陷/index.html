@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Android 卡顿监控：BlockCanary 原理分析与缺陷 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Android 卡顿监控：BlockCanary 原理分析与缺陷</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    41 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    16k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" style="color: #00bcd4">#性能优化</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%8D%A1%E9%A1%BF%E7%9B%91%E6%8E%A7/" style="color: #03a9f4">#卡顿监控</a>
+                    
+                    <a class="post-meta-tag" href="/tags/BlockCanary/" style="color: #00a596">#BlockCanary</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>用户反馈“滑动很卡”“点了半天没反应”，开发拿着日志却看不出异常：没有崩溃，没有 ANR 记录，接口也正常返回。这类“用户能感觉到、监控却抓不到”的问题，需要专门的卡顿监控来解决。</p>
+<p>BlockCanary 是 Android 社区早期最有代表性的卡顿监控库，接入只需要两行代码，不用改业务逻辑。它的做法很巧：不改业务代码、不在每个方法里打点计时，只给主线程的消息循环装一个“打卡机”，记录每条消息执行了多久；一旦认为卡顿，就让后台线程提前抓好的堆栈和 CPU 信息形成报告。</p>
+<p>把它的实现从头拆开，既能看清卡顿监控的基本套路，也能明白它为什么在线上场景里不够用。</p>
+<span id="more"></span>
+
+<h2 id="一、卡顿到底是怎么发生的"><a href="#一、卡顿到底是怎么发生的" class="headerlink" title="一、卡顿到底是怎么发生的"></a>一、卡顿到底是怎么发生的</h2><h3 id="1-1-一帧只有十几毫秒"><a href="#1-1-一帧只有十几毫秒" class="headerlink" title="1.1 一帧只有十几毫秒"></a>1.1 一帧只有十几毫秒</h3><p>手机屏幕不是“内容变了就立刻画”，而是按固定节奏刷新：</p>
+<table>
+<thead>
+<tr>
+<th>刷新率</th>
+<th>一次刷新的间隔</th>
+<th>一帧的时间预算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>60Hz</td>
+<td>16.6ms</td>
+<td>约 16ms</td>
+</tr>
+<tr>
+<td>90Hz</td>
+<td>11.1ms</td>
+<td>约 11ms</td>
+</tr>
+<tr>
+<td>120Hz</td>
+<td>8.3ms</td>
+<td>约 8ms</td>
+</tr>
+</tbody></table>
+<p>每次刷新之前，系统会发出一个 <strong>VSync</strong> 信号（垂直同步信号，意思是“可以开始准备下一帧了”）。应用收到信号后，要在一帧的时间预算里完成三件事：</p>
+<ol>
+<li>处理输入事件（点击、滑动）和动画计算；</li>
+<li>测量、布局、绘制界面；</li>
+<li>把绘制命令交给渲染线程（专门负责把视图变成 GPU 能执行的绘制指令的后台线程）和 GPU（图形处理器，负责把绘制指令变成屏幕像素的硬件），最终画到屏幕上。</li>
+</ol>
+<p>这一整套产物叫<strong>一帧</strong>。Android 里负责跟着 VSync 节奏调度每帧工作的类是 <strong>Choreographer</strong>（编舞者），它每个周期回调一次 <code>doFrame</code>，应用就在这个回调里干活。</p>
+<p>如果一帧没能在预算内准备好，屏幕就来不及显示新内容，只能继续显示上一帧，这就是<strong>掉帧</strong>。偶尔掉一帧还能忍，连续掉帧，用户看到的就是“卡”。</p>
+<h3 id="1-2-Android-是消息驱动模型"><a href="#1-2-Android-是消息驱动模型" class="headerlink" title="1.2 Android 是消息驱动模型"></a>1.2 Android 是消息驱动模型</h3><p>普通程序通常按代码顺序一路往下跑：调用一个函数，等它返回，再调用下一个。Android 应用不是这样工作的。</p>
+<p>应用进程启动后，主线程（也叫 UI 线程，负责界面相关工作的那条线程）不会沿着某条业务流程一直执行到底，而是进入一个不会退出的循环：有活干就取出来处理，没活干就原地等待。用户点了一下屏幕、系统通知应用退到后台、到了该画下一帧的时间、子线程请求完网络要更新界面，这些事情都会被包装成一条条<strong>消息</strong>（Message），排进一个<strong>消息队列</strong>（MessageQueue）。主线程循环从队列里一条条取出消息并执行，处理完一条再取下一条。这种“程序不主动跑流程，而是被动等消息、来一条处理一条”的组织方式，就叫<strong>消息驱动</strong>。</p>
+<p>Android 里的消息有固定的几类来源：</p>
+<table>
+<thead>
+<tr>
+<th>消息来源</th>
+<th>产生的消息示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户操作</td>
+<td>手指点击、滑动的输入事件</td>
+</tr>
+<tr>
+<td>系统</td>
+<td>页面生命周期回调（例如 Activity，Android 的页面组件，它的 <code>onCreate</code> 方法）、配置变化</td>
+</tr>
+<tr>
+<td>屏幕刷新</td>
+<td>每个 VSync 对应的 <code>doFrame</code>，驱动界面绘制</td>
+</tr>
+<tr>
+<td>应用自身</td>
+<td>界面重绘请求、<code>Handler.post</code> 提交的任务、延时任务</td>
+</tr>
+<tr>
+<td>其他线程</td>
+<td>子线程通过 Handler 把结果发回主线程</td>
+</tr>
+</tbody></table>
+<p>消息机制由三个角色配合完成：</p>
+<ul>
+<li><strong>MessageQueue</strong>：存放消息的队列，内部按“该执行的时间”排序，时间到了的消息才能被取出；</li>
+<li><strong>Looper</strong>：给线程准备的循环器，本质上是一个死循环，不断从 MessageQueue 里取出到点的消息；</li>
+<li><strong>Handler</strong>：消息的发送者和处理者，负责把任务包装成消息放进队列，并在消息被取出后执行对应的回调或 <code>handleMessage</code> 方法。</li>
+</ul>
+<pre><code class="mermaid">flowchart LR
+    S1[&quot;用户触摸屏幕&quot;] --&gt; Q[&quot;MessageQueue&lt;br/&gt;按顺序存放消息&quot;]
+    S2[&quot;系统回调&lt;br/&gt;生命周期、配置变化&quot;] --&gt; Q
+    S3[&quot;屏幕刷新&lt;br/&gt;VSync 触发的 doFrame&quot;] --&gt; Q
+    S4[&quot;应用自身&lt;br/&gt;重绘请求、post 的任务&quot;] --&gt; Q
+    S5[&quot;子线程&lt;br/&gt;Handler 发消息&quot;] --&gt; Q
+    Q --&gt; L[&quot;Looper 循环&lt;br/&gt;取出到点的消息&quot;]
+    L --&gt; H[&quot;Handler / 目标对象&lt;br/&gt;执行这条消息&quot;]
+    H --&gt;|继续取下一条| L
+</code></pre>
+<p>所有事情都要变成消息排队，原因是 Android 规定界面控件只能在创建它的主线程里访问。子线程直接改界面，会让多个线程同时修改同一份界面状态，结果不可控。把点击、绘制、生命周期、子线程想做的更新统统变成消息，排进同一条队列，由主线程单线程按序处理，界面操作就天然串行化了，业务代码也不用为“两个线程同时改同一个 View”加一堆锁。</p>
+<p>用户感知到的每一次画面变化，背后都是主线程按顺序执行一条条消息。哪条消息占住主线程太久，后面的消息就只能排队，卡顿由此而来。</p>
+<h3 id="1-3-主线程只有一条消息队列"><a href="#1-3-主线程只有一条消息队列" class="headerlink" title="1.3 主线程只有一条消息队列"></a>1.3 主线程只有一条消息队列</h3><p>消息驱动模型落到每个应用上，就是主线程自带一个 Looper 和一条 MessageQueue，这两个东西从进程启动开始一直运行到进程结束。</p>
+<p>系统中所有来源的消息——用户点击、Activity 生命周期回调、每帧的 <code>doFrame</code>、界面重绘请求、我们自己 <code>post</code> 的 Runnable（一段可执行任务的接口）——最后都排进同一条队列，逐条串行执行：一条不结束，后面的全部排队。假设某条业务消息执行了 50ms，后面的 <code>doFrame</code> 就白等了 50ms。对 60Hz 屏幕来说，50ms 足够错过 3 个 VSync，用户就会看到明显卡顿。</p>
+<pre><code class="mermaid">sequenceDiagram
+    participant VS as VSync 信号
+    participant L as 主线程 Looper
+    participant R as 渲染线程与 GPU
+    VS-&gt;&gt;L: 第 1 帧的 doFrame 到期
+    L-&gt;&gt;L: 先执行了一条 50ms 的业务消息
+    Note over L: 50ms 内 doFrame 只能排队&lt;br/&gt;屏幕继续显示旧画面
+    L-&gt;&gt;R: 终于执行 doFrame 并提交绘制
+    R--&gt;&gt;VS: 此时已经错过 3 个 VSync
+</code></pre>
+<h3 id="1-4-掉帧、卡顿和-ANR-的区别"><a href="#1-4-掉帧、卡顿和-ANR-的区别" class="headerlink" title="1.4 掉帧、卡顿和 ANR 的区别"></a>1.4 掉帧、卡顿和 ANR 的区别</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>发生了什么</th>
+<th>用户感受</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>掉帧</td>
+<td>某一帧超过 16.6ms 没准备好</td>
+<td>轻微不流畅，滑动时能察觉</td>
+</tr>
+<tr>
+<td>卡顿</td>
+<td>连续多帧超时，或某条消息耗时明显更长</td>
+<td>界面停住一下、点击没反应</td>
+</tr>
+<tr>
+<td>ANR</td>
+<td>主线程阻塞超过系统阈值（例如输入事件 5 秒未响应）</td>
+<td>弹出“应用无响应”对话框</td>
+</tr>
+</tbody></table>
+<p><strong>ANR</strong>（Application Not Responding，应用无响应）是系统判定的严重故障，时间尺度以秒计。卡顿的时间尺度小得多，几十毫秒用户就能感觉到。BlockCanary 的默认阈值是 1000ms，它主要面向的是“肉眼看得出、持续接近一秒甚至更久”的长卡顿。</p>
+<h3 id="1-5-卡顿监控要回答的问题"><a href="#1-5-卡顿监控要回答的问题" class="headerlink" title="1.5 卡顿监控要回答的问题"></a>1.5 卡顿监控要回答的问题</h3><ul>
+<li>卡了没有，发生在什么时候，持续多久？</li>
+<li>当时主线程正在执行什么代码（调用栈）？</li>
+<li>主线程是在算代码，还是在等锁、等 IO、被别的线程抢走 CPU？</li>
+<li>能否对线上大量用户自动采集，而不是靠开发本地复现？</li>
+</ul>
+<p>BlockCanary 用来回答前三个问题的手段，就是它的全部设计。</p>
+<h2 id="二、切入点：Looper-自带的前后打印"><a href="#二、切入点：Looper-自带的前后打印" class="headerlink" title="二、切入点：Looper 自带的前后打印"></a>二、切入点：Looper 自带的前后打印</h2><h3 id="2-1-Printer-是什么"><a href="#2-1-Printer-是什么" class="headerlink" title="2.1 Printer 是什么"></a>2.1 Printer 是什么</h3><p><code>Looper</code> 里有一个字段 <code>mLogging</code>，类型是 <code>android.util.Printer</code>。Printer 是只有一个方法的接口：</p>
+<pre><code class="java">public interface Printer &#123;
+    void println(String x);
+&#125;
+</code></pre>
+<p>可以把它理解成给 Looper 配的一个“日志出口”。Looper 每处理一条消息，都会在分发前后各调用它一次。<code>Looper.loop()</code> 的相关源码（简化后）如下：</p>
+<pre><code class="java">Printer logging = me.mLogging;
+if (logging != null) &#123;
+    logging.println(&quot;&gt;&gt;&gt;&gt;&gt; Dispatching to &quot; + msg.target + &quot; &quot; +
+            msg.callback + &quot;: &quot; + msg.what);
+&#125;
+msg.target.dispatchMessage(msg);
+if (logging != null) &#123;
+    logging.println(&quot;&lt;&lt;&lt;&lt;&lt; Finished to &quot; + msg.target + &quot; &quot; + msg.callback);
+&#125;
+msg.recycleUnchecked();
+</code></pre>
+<p>原本这段打印是给调试和性能跟踪用的。关键在于：<code>setMessageLogging(Printer)</code> 是 Looper 对外公开的 API，任何人都能把自己的 Printer 挂上去。</p>
+<p>两次 <code>println</code> 之间夹着恰好一次 <code>dispatchMessage</code>，对应关系可以简化成：</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;MessageQueue.next()&lt;br/&gt;取出一条消息&quot;] --&gt; B[&quot;Printer.println&lt;br/&gt;开始标记&quot;]
+    B --&gt; C[&quot;dispatchMessage&lt;br/&gt;执行这条消息&quot;]
+    C --&gt; D[&quot;Printer.println&lt;br/&gt;结束标记&quot;]
+    D --&gt; A
+</code></pre>
+<p>正常消息几十毫秒内执行完，两次调用挨得很近；如果 <code>dispatchMessage</code> 里有耗时操作，两次调用的间隔就被拉长。这个间隔，就是这条消息在主线程上花掉的时间。</p>
+<h3 id="2-2-两行接入"><a href="#2-2-两行接入" class="headerlink" title="2.2 两行接入"></a>2.2 两行接入</h3><pre><code class="java">public class DemoApplication extends Application &#123;
+    @Override
+    public void onCreate() &#123;
+        super.onCreate();
+        BlockCanary.install(this, new AppBlockCanaryContext()).start();
+    &#125;
+&#125;
+</code></pre>
+<p><code>start()</code> 的核心只有一行：</p>
+<pre><code class="java">Looper.getMainLooper().setMessageLogging(mBlockCanaryCore.monitor);
+</code></pre>
+<p><code>monitor</code> 是 <code>LooperMonitor</code> 对象，它实现了 <code>Printer</code>。整个过程不需要修改任何业务代码，也不需要改写编译后的字节码来插桩，所以 BlockCanary 被称为<strong>非侵入式</strong>监控：业务代码完全不知道它在工作。</p>
+<h2 id="三、BlockCanary-的实现原理"><a href="#三、BlockCanary-的实现原理" class="headerlink" title="三、BlockCanary 的实现原理"></a>三、BlockCanary 的实现原理</h2><p>整体流程：</p>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;Printer 收到开始调用&quot;] --&gt; B[&quot;记录墙钟时间与线程时间&lt;br/&gt;启动后台采样&quot;]
+    B --&gt; C[&quot;消息仍在执行时&lt;br/&gt;后台定时器按周期抓堆栈与 CPU&quot;]
+    C --&gt; D[&quot;Printer 收到结束调用&quot;]
+    D --&gt; E&#123;&quot;墙钟耗时超过阈值？&quot;&#125;
+    E --&gt;|否| F[&quot;停止采样，丢弃样本&quot;]
+    E --&gt;|是| G[&quot;写日志线程取出区间内样本&lt;br/&gt;组装 BlockInfo&quot;]
+    G --&gt; H[&quot;写入本地日志文件&lt;br/&gt;触发拦截器（通知栏、自定义上传）&quot;]
+</code></pre>
+<h3 id="3-1-LooperMonitor：用两个时间戳量一条消息"><a href="#3-1-LooperMonitor：用两个时间戳量一条消息" class="headerlink" title="3.1 LooperMonitor：用两个时间戳量一条消息"></a>3.1 LooperMonitor：用两个时间戳量一条消息</h3><p><code>LooperMonitor</code> 的 <code>println</code> 是整个监控的入口，核心源码如下：</p>
+<pre><code class="java">@Override
+public void println(String x) &#123;
+    if (mStopWhenDebugging &amp;&amp; Debug.isDebuggerConnected()) &#123;
+        return;
+    &#125;
+    if (!mPrintingStarted) &#123;
+        mStartTimestamp = System.currentTimeMillis();
+        mStartThreadTimestamp = SystemClock.currentThreadTimeMillis();
+        mPrintingStarted = true;
+        startDump();
+    &#125; else &#123;
+        final long endTime = System.currentTimeMillis();
+        mPrintingStarted = false;
+        if (isBlock(endTime)) &#123;
+            notifyBlockEvent(endTime);
+        &#125;
+        stopDump();
+    &#125;
+&#125;
+</code></pre>
+<p>这段代码做了几件事：</p>
+<ul>
+<li>用一个布尔值 <code>mPrintingStarted</code> 在“开始”和“结束”之间翻转。它甚至不解析打印出来的字符串内容，只看 <code>println</code> 被调用了奇数次还是偶数次。</li>
+<li>开始时分两次记录时间：<ul>
+<li><code>System.currentTimeMillis()</code> 是<strong>墙钟时间</strong>，也就是现实世界过去的时间，包含线程等待、被抢占、甚至休眠的时间；</li>
+<li><code>SystemClock.currentThreadTimeMillis()</code> 是当前线程真正在 CPU 上执行的时间，线程在等锁、在睡眠、被调度走时这个值不会增长。</li>
+</ul>
+</li>
+<li>结束时用 <code>endTime - mStartTimestamp &gt; mBlockThresholdMillis</code> 判断是否卡顿。阈值由 <code>BlockCanaryContext.provideBlockThreshold()</code> 提供，默认 1000ms。</li>
+<li>超过阈值就调用 <code>notifyBlockEvent(endTime)</code>，把它交给名为 <code>BlockCanary-writer</code> 的后台线程处理；主线程不负责格式化报告、写文件这些慢操作。</li>
+<li>每条消息开始时 <code>startDump()</code>，结束时 <code>stopDump()</code>。这两个方法负责启动和停止堆栈、CPU 采样器。</li>
+<li>默认 <code>stopWhenDebugging()</code> 返回 <code>true</code>：一旦检测到连接了调试器，<code>println</code> 直接返回，不参与统计，避免断点调试时误报。</li>
+</ul>
+<p>读报告时，两种时间的差值很有用：一条消息墙钟耗时 2000ms，但线程时间只有 30ms，说明主线程几乎没在算，大部分时间在等锁、等 IO 或根本没抢到 CPU；如果两者接近，才是主线程自己埋头在算。</p>
+<h3 id="3-2-后台采样器：为什么消息一开始就要启动"><a href="#3-2-后台采样器：为什么消息一开始就要启动" class="headerlink" title="3.2 后台采样器：为什么消息一开始就要启动"></a>3.2 后台采样器：为什么消息一开始就要启动</h3><p>这里有一个根本矛盾：<strong>是否卡顿要等消息结束才能下结论，但消息一结束，耗时的方法已经返回，卡顿现场就不在了。</strong></p>
+<p>如果在消息结束时再抓堆栈，只能抓到 Looper 自己，没有任何业务代码。BlockCanary 的办法是：消息一开始，就在后台线程上“预约”一次延迟采样；消息短，就取消预约；消息长到一定程度，采样正好落在它还在执行的时候。</p>
+<p>这套逻辑放在 <code>AbstractSampler</code> 里：</p>
+<ul>
+<li><code>start()</code> 把采样任务通过 <code>Handler.postDelayed</code> 投递到后台线程的队列里，延迟时间是 <code>getSampleDelay()</code>。</li>
+<li><code>getSampleDelay()</code> 的值是 <code>0.8 × 卡顿阈值</code>，默认阈值 1000ms 时就是 800ms。</li>
+<li>第一次采样执行完 <code>doSample()</code> 后，如果还处于采样状态，继续用 <code>postDelayed(mRunnable, mSampleInterval)</code> 排下一次，形成循环；<code>stop()</code> 负责把待执行的任务取消。</li>
+<li><code>mSampleInterval</code> 来自 <code>provideDumpInterval()</code>，默认等于阈值（1000ms）。也就是说卡顿期间大约每秒抓一次；如果配置传入 0，会用默认的 300ms。</li>
+</ul>
+<p>为什么延迟到阈值的 0.8 倍而不是刚好 1 倍？因为只有耗时超过阈值的消息才会被判定为卡顿。一条消息如果真的越过 1000ms 阈值，它在 800ms 时必然还在执行，此时预约的采样就能准确落在卡顿现场，保证至少有一份堆栈；而 800ms 前就结束的绝大多数正常消息，采样还没执行就被 <code>stop()</code> 取消了，不会白白抓栈。提前到 0.8 倍，相当于给后台任务的调度延迟预留了 20% 阈值的余量，避免采样点和消息结束点挤在 1000ms 附近，稍一延迟就错过整个现场。</p>
+<p>BlockCanary 内部有两个 <code>HandlerThread</code>（自带 Looper 的后台线程，可以像主线程一样用 Handler 排队任务）：</p>
+<table>
+<thead>
+<tr>
+<th>线程名</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BlockCanary-loop</code></td>
+<td>运行堆栈采样和 CPU 采样的定时任务</td>
+</tr>
+<tr>
+<td><code>BlockCanary-writer</code></td>
+<td>在卡顿事件结束后生成报告、写日志、通知回调</td>
+</tr>
+</tbody></table>
+<p>一条耗时 2500ms 的消息，采样节奏大致如下：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>发生的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0ms</td>
+<td>消息开始，记录开始时间，预约 800ms 后的采样</td>
+</tr>
+<tr>
+<td>800ms</td>
+<td>第一次采样：抓主线程堆栈、读 CPU 信息</td>
+</tr>
+<tr>
+<td>1800ms</td>
+<td>第二次采样：再抓一份堆栈、再读一次 CPU</td>
+</tr>
+<tr>
+<td>2500ms</td>
+<td>消息结束，判定超时，用 800ms 和 1800ms 两份样本生成报告</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-StackSampler：抓的是主线程的调用栈"><a href="#3-3-StackSampler：抓的是主线程的调用栈" class="headerlink" title="3.3 StackSampler：抓的是主线程的调用栈"></a>3.3 StackSampler：抓的是主线程的调用栈</h3><p><code>StackSampler</code> 在构造时拿到了主线程的 <code>Thread</code> 对象：</p>
+<pre><code class="java">new StackSampler(Looper.getMainLooper().getThread(), sContext.provideDumpInterval());
+</code></pre>
+<p>每次 <code>doSample()</code> 会调用这个 <code>Thread</code> 的 <code>getStackTrace()</code>，拿到当前完整调用栈（每个元素是一行“类名.方法名(文件名:行号)”），拼成一个字符串，以采样时刻为 key 放进一个静态的 <code>LinkedHashMap</code> 里：</p>
+<ul>
+<li>最多保存 100 条，超过上限就删掉最旧的一条；</li>
+<li>堆栈抓取在后台线程发起，由 Android 运行时（负责执行应用代码的虚拟机）读取目标线程的调用栈，抓栈那一刻需要目标线程暂停一下，这一步本身就有开销；</li>
+<li>卡顿结束后，用 <code>getThreadStackEntries(startTime, endTime)</code> 取出时间戳落在消息起止区间内的所有样本。</li>
+</ul>
+<p>所以报告里的堆栈不是一条，而是若干张“快照”：卡顿持续时间越长，采样点越多，能看到主线程在不同时刻分别停在哪段代码。耗时长到 10 秒的消息，会上报 10 份左右的堆栈。</p>
+<h3 id="3-4-CpuSampler：判断是主线程慢还是系统忙"><a href="#3-4-CpuSampler：判断是主线程慢还是系统忙" class="headerlink" title="3.4 CpuSampler：判断是主线程慢还是系统忙"></a>3.4 CpuSampler：判断是主线程慢还是系统忙</h3><p><code>CpuSampler</code> 每次采样读取两个文件：</p>
+<ul>
+<li><code>/proc/stat</code>：整台设备的 CPU 累计使用信息；</li>
+<li><code>/proc/&lt;pid&gt;/stat</code>：当前应用进程的 CPU 使用信息。</li>
+</ul>
+<p><code>/proc</code> 是 Linux 内核向用户空间暴露的虚拟文件系统，里面不是磁盘上的真实文件，读取它就相当于向内核查询运行时数据。Android 底层是 Linux，所以这些文件同样存在。</p>
+<p>把本次读到的数值与上次的值做差，就能算出这一小段时间内的：</p>
+<ul>
+<li>整机 CPU 使用率；</li>
+<li>本应用进程占用的 CPU 比例；</li>
+<li>user（用户态代码）、system（内核态代码）、ioWait（等待 IO）各自的比例。</li>
+</ul>
+<p>每次结果按时间戳存起来，最多保留最近 10 条。另外还有一个 <code>isCpuBusy</code> 判断：它不直接看 CPU 百分比，而是看<strong>相邻两次 CPU 采样点的实际时间间隔</strong>是否比设定的周期长出一截（超过 1.2 倍）。如果后台采样线程自己都被拖慢了，说明 CPU 当时很忙，于是报告里打上 <code>cpu-busy = true</code>。</p>
+<h3 id="3-5-生成-BlockInfo-报告"><a href="#3-5-生成-BlockInfo-报告" class="headerlink" title="3.5 生成 BlockInfo 报告"></a>3.5 生成 BlockInfo 报告</h3><p>消息结束且超过阈值后，事件被投递到写日志线程，执行 <code>onBlockEvent</code>：</p>
+<ol>
+<li>从 <code>StackSampler</code> 取出卡顿时间段内的堆栈样本。如果一条都没有（例如采样任务还没来得及执行就结束了），这次卡顿直接丢弃，不会生成报告。</li>
+<li>从 <code>CpuSampler</code> 取出 CPU 繁忙标记和最近的 CPU 使用率记录。</li>
+<li>组装成一个 <code>BlockInfo</code> 对象，再格式化成文本。</li>
+</ol>
+<p>报告里的关键字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>time</td>
+<td>这条消息的墙钟耗时（毫秒）</td>
+</tr>
+<tr>
+<td>thread-time</td>
+<td>主线程真正占用 CPU 的时间（毫秒）</td>
+</tr>
+<tr>
+<td>time-start &#x2F; time-end</td>
+<td>卡顿消息的开始、结束时刻</td>
+</tr>
+<tr>
+<td>cpu-busy</td>
+<td>采样间隔是否被拖长，用来推测 CPU 繁忙</td>
+</tr>
+<tr>
+<td>cpu-rate</td>
+<td>卡顿期间各采样点的整机 CPU、App CPU、user&#x2F;system&#x2F;ioWait 比例</td>
+</tr>
+<tr>
+<td>stack</td>
+<td>卡顿区间内每个采样时刻的完整主线程调用栈</td>
+</tr>
+<tr>
+<td>基础信息</td>
+<td>机型、系统版本、CPU 核数、进程名、内存、网络类型等</td>
+</tr>
+</tbody></table>
+<p><code>LogWriter.save()</code> 把报告追加写入日志文件。目录优先选外部存储根目录下的 <code>/blockcanary/</code>，不可写时退回应用私有目录；文件名格式是 <code>looper-日期_时间.log</code>，启动时还会清理两天前的旧日志。</p>
+<p>最后是拦截器链，卡顿报告生成后依次回调：</p>
+<ul>
+<li><code>BlockCanaryContext.onBlock()</code>：默认空实现，业务方可以重写，在这里把报告上传到自己的后台；</li>
+<li><code>DisplayService</code>：默认启用，弹出一条通知栏消息，点击后打开 <code>DisplayActivity</code>，在界面上查看卡顿列表和对应的堆栈、CPU 详情。</li>
+</ul>
+<p>把整套流程串起来看，BlockCanary 做的事情就是：<strong>挂上 Printer 量每条消息的耗时；消息开始时预约后台采样；结束时超过阈值，就把卡顿期间抓到的堆栈和 CPU 快照拼成一份报告。</strong></p>
+<h2 id="四、BlockCanary-的缺陷"><a href="#四、BlockCanary-的缺陷" class="headerlink" title="四、BlockCanary 的缺陷"></a>四、BlockCanary 的缺陷</h2><p>上面这套设计非常轻巧，但它的观测面从头到尾只有一个：主线程单条消息在 <code>dispatchMessage</code> 内的耗时。围绕这个观测面，BlockCanary 的缺陷可以分成四类：看不见的、看不准的、有代价的，以及实现细节里的坑。</p>
+<h3 id="4-1-看不见：大量卡顿不在监控范围内"><a href="#4-1-看不见：大量卡顿不在监控范围内" class="headerlink" title="4.1 看不见：大量卡顿不在监控范围内"></a>4.1 看不见：大量卡顿不在监控范围内</h3><p><strong>（1）计时只包住了 <code>dispatchMessage</code></strong></p>
+<p>Printer 的两次调用夹住的是 <code>msg.target.dispatchMessage(msg)</code>，而主线程的耗时并不一定都发生在这里：</p>
+<ul>
+<li>主线程取消息的阶段 <code>MessageQueue.next()</code> 也可能发生阻塞。典型的一类是输入事件分发：输入事件可能在 <code>MessageQueue.next()</code> 的 native 等待中被分发出去，不会走到 Printer 包住的 <code>dispatchMessage</code>。社区有人验证过，在 <code>Activity.dispatchTouchEvent</code> 里模拟耗时操作，系统会弹出 ANR，但 BlockCanary 没有任何记录，因为耗时根本没有落在它的计时区间里。</li>
+<li>如果某条消息一直执行不完（死锁、死循环、native 代码卡死），结束时的 <code>println</code> 永远不会被调用，<code>isBlock</code> 永远不会计算。<strong>最严重的卡死，反而是它永远抓不到的</strong>；它的逻辑决定了只有“已经结束并且超过阈值的消息”才能被上报。</li>
+</ul>
+<p><strong>（2）只监控主线程</strong></p>
+<ul>
+<li>掉帧不一定由主线程造成。渲染线程 RenderThread、GPU 绘制、系统合成（SurfaceFlinger，负责把各个应用窗口的画面合成为最终屏幕图像的系统服务）任何一环慢，都会让画面晚出来，而主线程消息可能全程都很快。</li>
+<li>子线程把 CPU 占满时，主线程抢不到时间片。这种情况 BlockCanary 能从 <code>time</code> 远大于 <code>thread-time</code>、以及 CPU 使用率偏高间接猜出“系统忙”，但看不到是哪个子线程造成的。</li>
+</ul>
+<p><strong>（3）监控安装之前和之外的区域是空白</strong></p>
+<ul>
+<li><code>start()</code> 通常在 <code>Application.onCreate()</code> 里调用。更早的 <code>attachBaseContext()</code>、各个 <code>ContentProvider.onCreate()</code>（ContentProvider 是 Android 的四大组件之一，不少第三方 SDK 会注册一个自己的 ContentProvider，借助它的 <code>onCreate()</code> 提前初始化）里发生的耗时，完全不在监控范围内，而这往往正是启动卡顿的重灾区。</li>
+<li>多进程应用里，只有调用 <code>install</code> 的那个进程被监控；其他进程如果要监控，需要各自安装。</li>
+</ul>
+<p><strong>（4）测的是“消息耗时”，不是“帧耗时”</strong></p>
+<p>用户感受到的流畅度由帧决定。一帧的工作往往由多条消息共同完成，每条消息都只有 10~20ms，一条都没超过 1000ms 阈值，但累计起来已经超过 16.6ms，画面该掉了。滑动列表、窗口动画这类场景中的“不流畅”，单条消息耗时通常都不到阈值，BlockCanary 默认配置下完全发现不了。</p>
+<p>默认阈值 1000ms，抓住的是“界面僵住近一秒”这种非常严重的卡顿；而掉帧级别的卡顿通常从 16.6ms 开始，几十毫秒就已经肉眼可见。阈值可以调小，但调小之后采样与误报的成本会跟着上升。</p>
+<h3 id="4-2-看不准：采样快照的精度和归因问题"><a href="#4-2-看不准：采样快照的精度和归因问题" class="headerlink" title="4.2 看不准：采样快照的精度和归因问题"></a>4.2 看不准：采样快照的精度和归因问题</h3><p><strong>（1）短卡顿连样本都没有</strong></p>
+<p>阈值 1000ms 时，一条耗时 600ms 的消息（60Hz 下已经掉了 36 帧）既不算卡顿，也不会产生任何采样。965ms 的消息只差 35ms 过线，在 800ms 时虽然会抓一份样本，但消息结束时判定没超过阈值，这份样本也会被丢弃，不会出现在报告里。</p>
+<p><strong>（2）采样是周期快照，不是全程录像</strong></p>
+<p>默认每 1000ms 才抓一份堆栈。一条 1.5 秒的卡顿只在 800ms 附近留下一份快照，只反映那一刻的代码位置。如果这次消息内部由多段耗时组成：前 700ms 在解析数据，后 800ms 在等锁，那么采样点只会落在等锁阶段，报告会让人误以为是锁的问题，真正的元凶那一大段解析一点都看不到。</p>
+<p><strong>（3）采样时刻不受控制</strong></p>
+<p><code>postDelayed</code> 只保证任务“不早于”指定时间执行，不保证准时。CPU 繁忙时，后台采样线程自己也在排队，800ms 的预约可能到 950ms、甚至 1200ms 才真正执行。源码注释里也写明：受 Looper 实现机制影响，实际采样间隔会比配置的周期更长，CPU 越忙越明显。</p>
+<p>这带来一个直接后果：一条 1000ms 左右的消息虽然超过了阈值，但 800ms 的采样任务还没真正运行，消息就已经结束并调用了 <code>stop()</code>，<code>removeCallbacks</code> 把任务取消，最终没有堆栈样本，这次卡顿被静默丢弃。卡顿越短、CPU 越忙，这种情况越容易发生。</p>
+<p><strong>（4）堆栈只能提供“瞬间位置”，不等于耗时热点</strong></p>
+<p><code>Thread.getStackTrace()</code> 能回答“抓取那一瞬间主线程停在哪个方法”，回答不了“哪个方法总共花了多久”。一个消息里先后调用了多个慢操作，只有两三份快照，根本不足以还原耗时占比。更麻烦的是，耗时可能发生在 Java 看不出名堂的地方：等待锁时栈顶是 <code>Object.wait</code> 或 <code>LockSupport.park</code>，不知道是谁持有锁；垃圾回收（GC）导致线程暂停、native 代码（C&#x2F;C++ 实现、通过 JNI 被 Java 调用的底层方法）、Binder（Android 的跨进程通信机制）调用阻塞时，Java 堆栈只能停在调用入口，看不到内部。BlockCanary 也没有自动聚合热点，几十份堆栈全靠人工比对。</p>
+<p><strong>（5）样本数量上限与 CPU 信息可靠性</strong></p>
+<ul>
+<li><code>StackSampler</code> 的静态 map 最多保留 100 条。如果为了多抓样本把采样间隔调得很小（比如 50ms），100 条只够覆盖最近 5 秒，长卡顿前期的样本会被新样本挤掉。</li>
+<li>样本只在采样时清理到 100 条，这些堆栈都是整条调用栈拼成的长字符串，会常驻内存。</li>
+<li>CPU 采样依赖读 <code>/proc/stat</code> 和 <code>/proc/&lt;pid&gt;/stat</code>。部分 Android 版本和厂商系统对 <code>/proc</code> 访问有限制，读取失败时代码只是打一条错误日志，报告里的 CPU 信息就是空的。</li>
+<li>就算读到了，CPU 使用率是整机／整进程的聚合值，看不出是哪个线程在占 CPU；<code>cpu-busy</code> 更是通过“采样间隔有没有被拖长”猜出来的，只能算一个粗略信号。</li>
+</ul>
+<h3 id="4-3-有代价：对运行时的干扰和线上适用性"><a href="#4-3-有代价：对运行时的干扰和线上适用性" class="headerlink" title="4.3 有代价：对运行时的干扰和线上适用性"></a>4.3 有代价：对运行时的干扰和线上适用性</h3><p><strong>（1）每一条主线程消息都多出额外操作</strong></p>
+<p>绝大多数消息只执行几毫秒，根本不需要采样，但每一条消息开始时都会执行一次 <code>startDump()</code>，结束时执行一次 <code>stopDump()</code>，对应 <code>start()</code> 里的 <code>removeCallbacks</code> + <code>postDelayed</code> 和 <code>stop()</code> 里的 <code>removeCallbacks</code>。也就是说，主线程每处理一条消息，都要额外经历几次 Handler 队列操作。滑动列表、播放动画时消息非常密集，这些开销会持续累加。</p>
+<p><strong>（2）抓栈和采样本身开销不小</strong></p>
+<p>卡顿期间，后台线程每秒调用一次 <code>Thread.getStackTrace()</code> 抓取主线程的完整调用栈。要抓一个正在运行的线程的堆栈，运行时必须先让目标线程在某个安全的时刻暂停一下，开销和栈深度成正比；抓到的栈还要在后台拼成很长的字符串，同时每秒还要读一次 <code>/proc</code> 里的文件。卡顿发生的时候主线程本来就被占着，后台这些工作还要和它抢 CPU、抢锁。也就是说，监控本身可能让卡顿更明显，存在观测者效应。</p>
+<p><strong>（3）定位是线下调试工具，不是线上监控平台</strong></p>
+<p>BlockCanary 的 README 推荐的集成方式之一就是只把它放进 debug 包（debug 包依赖完整库，release 包依赖空实现）。原因就是上面的开销，加上它默认会弹通知栏、把堆栈写进外部存储。要用在线上采集，需要自己实现 <code>BlockCanaryContext</code> 里的 <code>zip()</code> 和 <code>upload()</code>（默认 <code>zip</code> 返回 <code>false</code>，<code>upload</code> 直接抛 <code>UnsupportedOperationException</code>），还要自己搭建报告收集和聚合分析的系统，也就是通常说的 <strong>APM</strong>（Application Performance Monitoring，应用性能监控）。</p>
+<p>它的最后发布版本是 1.5.0，之后长期没有更新，对较新 Android 系统的适配也没有跟上：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>外部存储写入</td>
+<td>优先写外部存储根目录的 <code>/blockcanary/</code>。Android 10 起推行分区存储（限制应用随意写公共目录，只能写自己的目录和指定媒体目录），原有写法失效或需要专门适配</td>
+</tr>
+<tr>
+<td>通知栏</td>
+<td><code>DisplayService</code> 使用旧版 <code>Notification.Builder</code> 构造通知，没有创建 <code>NotificationChannel</code>（Android 8.0 起通知必须归属于某个渠道）。在 targetSdkVersion 26 及以上的应用里，卡顿通知无法正常显示</td>
+</tr>
+<tr>
+<td>隐私与标识</td>
+<td><code>BlockInfo</code> 在静态初始化时调用 <code>TelephonyManager.getDeviceId()</code> 尝试读取 IMEI（设备的国际移动设备识别码），在新系统里普通应用已无法获取，而且属于敏感隐私信息，本身就不应收集</td>
+</tr>
+<tr>
+<td>调试开关</td>
+<td>默认 <code>stopWhenDebugging() = true</code>，连着调试器时监控直接停摆，想边调试边复现卡顿反而抓不到</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-实现细节里的坑"><a href="#4-4-实现细节里的坑" class="headerlink" title="4.4 实现细节里的坑"></a>4.4 实现细节里的坑</h3><p><strong>（1）墙钟计时，可能被系统时间影响</strong></p>
+<p>消息开始和结束都用 <code>System.currentTimeMillis()</code> 计时。系统时间被用户手动修改、或网络时间自动校准发生跳变时，两次相减的结果会跟着跳变，可能把正常消息误判成超长卡顿，也可能把真实卡顿算短。这类测量应该使用单调递增的时钟（如 <code>SystemClock.elapsedRealtime()</code>），不受系统时间调整影响。</p>
+<p><strong>（2）靠奇偶翻转判断开始和结束，一旦错位会一直错</strong></p>
+<p><code>LooperMonitor</code> 不检查打印内容，只靠 <code>mPrintingStarted</code> 的奇偶翻转来区分开始和结束，这个状态机很脆弱。</p>
+<p>一个具体的触发场景是 <code>stopWhenDebugging</code>：假设一条消息已经打印了“开始”，<code>mPrintingStarted</code> 变成 <code>true</code>；消息执行到一半时开发者连上了调试器，这条消息结束时的 <code>println</code> 命中 <code>Debug.isDebuggerConnected()</code> 直接 <code>return</code>，结束没有被处理，状态停在 <code>true</code>。退出调试后，下一条消息的“开始”调用会被当成“结束”，拿它减去被中断那条消息的开始时间，自然超过阈值，产生一次误报；此后开始和结束的配对整体错开，测量区间变成前一条消息结束到后一条消息开始的空隙，而且纠正不回来。任何导致某一次 <code>println</code> 被跳过的情况，都会破坏这个配对。</p>
+<p><strong>（3）Printer 是独占槽位，与别的库互斥</strong></p>
+<p>Looper 只有一个 <code>mLogging</code>。<code>BlockCanary.start()</code> 直接调用 <code>setMessageLogging</code> 覆盖原来的 Printer，<code>stop()</code> 更是直接设成 <code>null</code>，既不保存原来的 Printer，也不做链式转发。如果项目里还有其他监控库或调试工具同样使用 <code>setMessageLogging</code>，后安装的会把先安装的顶掉；先启动的 BlockCanary 也可能被别的库顶掉，导致它悄无声息地失效。</p>
+<p><strong>（4）阈值是全局固定值</strong></p>
+<p><code>provideBlockThreshold()</code> 是全局配置，无法按页面、按操作区分。启动页、列表滑动、低频页面对流畅度的要求本来不一样；不同价位手机的性能差距也很大。同一个 1000ms 在高性能设备上可能只抓到极少数严重问题，在低端设备上标准又显得过松或过严，只能按机型或版本自己算出一套阈值。源码注释也专门提醒“根据设备性能设置阈值”。</p>
+<h2 id="五、BlockCanary-缺陷的解决方式：字节码插桩"><a href="#五、BlockCanary-缺陷的解决方式：字节码插桩" class="headerlink" title="五、BlockCanary 缺陷的解决方式：字节码插桩"></a>五、BlockCanary 缺陷的解决方式：字节码插桩</h2><p>BlockCanary 的两个核心短板很明显：观测粒度停在整条消息，看不到消息内部是谁在耗时；卡顿现场靠后台线程周期抓栈，既可能采不到，也看不出耗时占比。想从根本上补上这两块，一个成熟的思路是<strong>字节码插桩</strong>：在编译阶段往每个方法里插入计时代码，运行时就能得到一份连续的方法耗时流水。</p>
+<h3 id="5-1-字节码插桩是什么"><a href="#5-1-字节码插桩是什么" class="headerlink" title="5.1 字节码插桩是什么"></a>5.1 字节码插桩是什么</h3><p>Java 和 Kotlin 源码先被编译成<strong>字节码</strong>（.class 文件里的指令，面向 Java 虚拟机），Android 打包时再转换成 dex 格式（Android 运行时真正加载和执行的字节码格式）。字节码插桩不改源码，而是在编译阶段扫描这些字节码，直接往里面插入额外的指令。常用的工具是 <strong>ASM</strong>（一个操作 Java 字节码的库），它可以逐个读取类文件里的方法和指令，并在指定位置插入新的字节码。</p>
+<p>把插桩接进 Android 构建流程需要 Gradle 插件（Gradle 是 Android 项目的构建工具），Android Gradle Plugin（AGP，Android 官方的构建插件）在不同版本提供了不同的入口：旧版本通过 Transform API 在编译任务中拿到 class 文件，AGP 7.0 起该 API 被废弃、8.0 移除，新版本改用 Instrumentation API（例如 <code>AsmClassVisitorFactory</code>）。无论哪种入口，做的事都一样：在 .class 转成 dex 之前，把应用自己的类改写一遍。</p>
+<p>插桩对方法做的改动很固定：</p>
+<ul>
+<li>编译期为每个被插桩的方法分配唯一的一个整数编号（methodId），同时生成“methodId → 类名.方法名(参数签名)”的映射表，随应用打包或留给分析时使用；</li>
+<li>在方法体开头插入“记录进入”：把 methodId 和进入时间写入内存；</li>
+<li>在方法体的所有出口插入“记录退出”：正常 <code>return</code> 的位置和抛出异常的位置都要插，否则方法异常退出时调用层级记录关不上，后面的记录会全部错乱。</li>
+</ul>
+<pre><code class="mermaid">flowchart TD
+    A[&quot;编译期：源码编译得到字节码&quot;] --&gt; B[&quot;ASM 扫描并改写字节码&lt;br/&gt;每个方法入口、出口插入记录指令&quot;]
+    B --&gt; C[&quot;生成 methodId 与方法名的映射表&lt;br/&gt;字节码再转成 dex 打包&quot;]
+    C --&gt; D[&quot;运行期：方法被调用&lt;br/&gt;入口写入 methodId 和进入时间&quot;]
+    D --&gt; E[&quot;方法正常返回或抛出异常&lt;br/&gt;出口写入退出时间&quot;]
+    E --&gt; F[&quot;算出这个方法的耗时&lt;br/&gt;记录写入环形缓冲区&quot;]
+    F --&gt; G[&quot;外层判定发生卡顿&lt;br/&gt;取出对应时间段的方法记录&quot;]
+    G --&gt; H[&quot;用映射表还原方法名&lt;br/&gt;分析调用层级与耗时占比&quot;]
+</code></pre>
+<h3 id="5-2-运行时怎么记录"><a href="#5-2-运行时怎么记录" class="headerlink" title="5.2 运行时怎么记录"></a>5.2 运行时怎么记录</h3><p>插桩代码要尽量轻：只在方法进、出时写入整数和时间戳，不拼字符串、不创建对象。常见做法：</p>
+<ul>
+<li><strong>用整数编号代替方法名</strong>：方法名的字符串保存起来既占内存又慢，所以运行时统一记录编译期分配的 methodId，映射表只在分析或上报后使用。微信开源的性能监控框架 Matrix 中，TraceCanary 模块就是代表：编译期为方法分配 id，在方法前后插入 <code>MethodBeat.i(id)</code>、<code>MethodBeat.o(id)</code>，运行时只记录 id 和时间。</li>
+<li><strong>固定大小的环形缓冲区</strong>：耗时记录放进一块预先分配好的数组，写满后从头覆盖最旧的记录（这种结构叫环形缓冲区）。通过进入和退出的先后顺序还能还原调用嵌套关系，即“谁在谁里面执行”。多线程场景下一般每个线程单独缓冲，或者只记录主线程，避免相互覆盖。</li>
+<li><strong>单调时钟计时</strong>：进入和退出时间用 <code>System.nanoTime()</code> 相减得到耗时。nanoTime 是单调递增的时钟，不受用户修改系统时间或网络校时影响，算出来的是代码真实经过的时间。</li>
+<li><strong>在出口算出耗时</strong>：方法退出时已经能算出这次执行花了多久，可以直接给超过慢方法阈值（几十毫秒到几百毫秒，按应用调整）的调用打标；再配合外层判定（例如沿用 BlockCanary 的 Printer 判断一条消息是否超过卡顿阈值），在卡顿发生时取出对应时间段内的所有方法记录，按耗时排序、按调用层级展开，报告哪几个方法花了最多时间。上报、写文件、字符串拼接都放在后台线程完成，不占主线程。</li>
+</ul>
+<p>和 BlockCanary 运行时抓栈相比，这份记录不是卡顿期间的几张快照，而是这段时间里所有被插桩方法的进出流水。卡顿区间内执行过的每个方法都有一条带耗时的记录，不需要在卡顿发生时暂停主线程抓栈，也不怕采样任务来晚。</p>
+<h3 id="5-3-对应的改进"><a href="#5-3-对应的改进" class="headerlink" title="5.3 对应的改进"></a>5.3 对应的改进</h3><table>
+<thead>
+<tr>
+<th>BlockCanary 的缺陷</th>
+<th>字节码插桩的做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只测出整条消息耗时，不知道内部哪个方法慢</td>
+<td>每个被插桩方法都有单独耗时，能给出方法级耗时排行和调用层级，直接定位到具体方法</td>
+</tr>
+<tr>
+<td>按 0.8 倍阈值才采样，短卡顿没有样本；采样延迟会导致样本为空</td>
+<td>进入、退出全程记录，不依赖抓栈时机；卡顿区间内执行过的方法都有记录</td>
+</tr>
+<tr>
+<td>堆栈只是瞬间位置，无法回答耗时占比</td>
+<td>记录包含进入、退出时间，能算出每个方法的实际耗时；结合调用层级区分自身耗时和包含子调用的耗时，找出真正吃掉时间的方法</td>
+</tr>
+<tr>
+<td>墙钟计时可能被系统时间修改影响</td>
+<td>插桩计时使用 <code>System.nanoTime()</code> 这种单调时钟</td>
+</tr>
+<tr>
+<td>默认 1000ms 阈值只能抓严重卡顿</td>
+<td>有了方法级耗时，可以单独设置慢方法阈值，几十毫秒的慢方法也能被标记和分析，不再依赖单条消息总耗时越过阈值</td>
+</tr>
+</tbody></table>
+<p>表中这些改进有前提：卡顿的“触发”仍要有外层判断，通常沿用 Looper Printer 判断消息超时，也可以由方法出口的慢方法标记触发；字节码插桩只负责记录方法耗时，不负责决定一次卡顿是否成立。Printer 被覆盖、多进程漏装、全局固定阈值这类属于监控接入和配置的问题，字节码插桩解决不了，仍要单独处理。</p>
+<h3 id="5-4-插桩自身的代价与边界"><a href="#5-4-插桩自身的代价与边界" class="headerlink" title="5.4 插桩自身的代价与边界"></a>5.4 插桩自身的代价与边界</h3><p>字节码插桩把精度做到了方法级，但它不是免费的，也不能覆盖所有情况：</p>
+<ul>
+<li><strong>运行时开销</strong>：每个被插桩的方法每次调用都要在入口、出口各执行一段记录代码。普通方法几乎感觉不到，但 getter&#x2F;setter（只读写字段的取值、赋值方法）、循环里反复调用的小方法数量巨大，累加起来会给主线程增加明显负担。实际使用时要筛选插桩范围：只插应用自有包名下的类，排除系统框架、第三方库和简单的 getter&#x2F;setter、空方法；或者只在调试包、灰度包（按小比例用户放量的测试包）开启。</li>
+<li><strong>包体积与构建时间</strong>：每个方法增加的字节码、methodId 映射表都会让包变大，编译和打包也会变慢。</li>
+<li><strong>构建工具适配</strong>：Transform API 在 AGP 7.0 被废弃、8.0 被移除，插件需要迁移到新的 Instrumentation API；R8&#x2F;ProGuard 这类压缩混淆工具会对方法做内联、裁剪和改名，监控类需要配置 keep 规则（告诉压缩工具不要删改指定类的配置），还要确认插桩与混淆的先后顺序，保证映射表和最终方法名对得上。</li>
+<li><strong>覆盖不到的地方</strong>：native 代码（C&#x2F;C++ 实现、通过 JNI 调用的底层代码）和没有经过插桩的第三方库内部看不到；Kotlin 的内联函数（编译器把函数体直接复制到调用点）不会在调用处产生方法调用，可能统计不到；锁等待、GC 停顿会体现在方法耗时里，但看不出具体耗在哪一步。</li>
+<li><strong>分析不能只看包含耗时</strong>：父方法的耗时包含它调用的子方法，定位热点时要把子方法的时间扣掉，看自身耗时，否则最外层的方法永远排第一，真正耗时的叶子方法反而找不到。</li>
+<li><strong>缓冲容量有限</strong>：环形缓冲区是固定大小的，特别长的卡顿（几秒内执行海量方法）会把早期记录覆盖掉，容量要按场景评估。</li>
+</ul>
+<p>字节码插桩把观测点从消息边界下沉到每个方法：BlockCanary 回答“是否卡顿、卡了多久”，插桩回答“卡在哪个方法、耗时多少”，卡顿归因从采样猜测变成完整的耗时流水。它解决的是方法级的问题，代价是构建复杂度和运行开销，需要通过插桩范围、灰度与开关来控制。</p>
+<h2 id="六、主流综合方案：帧、方法、消息、卡死一起看"><a href="#六、主流综合方案：帧、方法、消息、卡死一起看" class="headerlink" title="六、主流综合方案：帧、方法、消息、卡死一起看"></a>六、主流综合方案：帧、方法、消息、卡死一起看</h2><p>字节码插桩把定位精度做到了方法级，但它和 BlockCanary 一样，观测对象主要还是主线程上被插桩的方法。线上卡顿的成因不止这一处：一帧由多条消息和渲染线程、GPU 一起完成，主线程也可能陷入死锁。线上成熟的卡顿监控没有单一方案，主流做法是把几个维度组合起来，各自补盲区。</p>
+<h3 id="6-1-帧级监控：直接看每一帧有没有超时"><a href="#6-1-帧级监控：直接看每一帧有没有超时" class="headerlink" title="6.1 帧级监控：直接看每一帧有没有超时"></a>6.1 帧级监控：直接看每一帧有没有超时</h3><p>BlockCanary 测的是消息耗时，不是帧耗时。一帧里可能包含多条 10 毫秒的消息，单条都不超过 1000ms 阈值，加起来却超过 16.6ms；也可能是主线程很快，但渲染线程或 GPU 慢了。这些情况下 BlockCanary 都没有报告，用户却明显感到掉帧。</p>
+<p>帧级监控直接盯着屏幕刷新节奏，常见的数据来源有两种：</p>
+<p><strong>Choreographer 帧回调</strong>：Choreographer 在每个 VSync 调度一次 <code>doFrame</code>。应用通过 <code>Choreographer.getInstance().postFrameCallback()</code> 注册一个 FrameCallback（每帧回调一次的接口），回调触发时记录这一帧的时间戳，并马上注册下一次回调；相邻两次时间戳的间隔就是一帧实际花的时间。60Hz 屏幕上间隔持续超过 16.6ms，就说明在掉帧；结合间隔还能估算掉了多少帧，统计出 FPS（每秒帧数，Frames Per Second）和卡顿率。</p>
+<p><strong>FrameMetrics 与 JankStats</strong>：系统提供的 FrameMetrics 记录每一帧从输入处理、动画、测量布局、绘制到渲染提交各阶段的耗时，能进一步回答“慢在主线程计算，还是慢在渲染阶段”。Google 官方的 JankStats 库在 FrameMetrics 之上封装了卡顿判定和统计，并提供 state 接口，可以把当前页面或业务状态附在卡顿帧报告里，便于知道哪个页面、哪种操作掉帧。</p>
+<p>帧级监控的盲区是没有业务代码信息：它知道第几帧超时、慢在哪个阶段，但不知道是哪个方法、哪行代码造成的。它通常和字节码插桩或方法耗时记录配合：帧监控负责发现和量化掉帧，方法记录负责还原当时具体的耗时调用。</p>
+<h3 id="6-2-卡死监控：覆盖死锁和不会结束的消息"><a href="#6-2-卡死监控：覆盖死锁和不会结束的消息" class="headerlink" title="6.2 卡死监控：覆盖死锁和不会结束的消息"></a>6.2 卡死监控：覆盖死锁和不会结束的消息</h3><p>BlockCanary 的结束判定依赖消息执行完后的 Printer 回调。如果主线程死锁、死循环，或者长时间卡在 native 代码里，回调永远不来，BlockCanary 永远没有报告；这类问题在用户侧就是按钮没反应，随后弹出 ANR。覆盖它需要一种不依赖消息结束的监控方式，常见做法是独立线程看门狗。</p>
+<p>看门狗（watchdog，另起一条线程定时检查目标线程是否还活着）的通常做法是：后台监控线程定期向主线程的消息队列投递一个探测任务，主线程执行这个任务时把心跳时间更新为当前时间；后台线程再检查心跳多久没有更新，超过设定的秒数就认为主线程可能已经卡死。此时后台线程直接抓主线程的调用栈、CPU 等现场信息保存，等主线程恢复或下次启动时上报。</p>
+<p>看门狗和 BlockCanary 的互补性在于：</p>
+<ul>
+<li>它不依赖某条消息结束，能发现死锁、死循环和 <code>dispatchMessage</code> 之外的卡死；</li>
+<li>主线程被输入事件拖住时，看门狗投递的探测任务同样执行不了，这类 BlockCanary 看不到的卡顿也能发现；</li>
+<li>但它抓的是“失去响应”这个结果，阈值设小了会误报（主线程一时繁忙或被系统调度走），设大了就接近系统 ANR，需要权衡。</li>
+</ul>
+<p>系统侧可以作为补充的是 Android 11 起提供的 ApplicationExitInfo（记录进程退出原因的对象）：通过 ActivityManager 的 <code>getHistoricalProcessExitReasons()</code> 方法，可以查到进程上一次的退出原因，判断是不是因为 ANR 被系统杀掉，在下次启动时把这一信息上报。系统会把完整的 ANR 堆栈保存到 <code>/data/anr</code> 目录，普通应用没有权限读取，实际定位仍要依赖自己在卡死发生时抓到的现场。</p>
+<h3 id="6-3-主流组合方案与选型"><a href="#6-3-主流组合方案与选型" class="headerlink" title="6.3 主流组合方案与选型"></a>6.3 主流组合方案与选型</h3><p>把各个维度的能力放在一起对比：</p>
+<table>
+<thead>
+<tr>
+<th>观测维度</th>
+<th>实现手段</th>
+<th>回答的问题</th>
+<th>补上的 BlockCanary 缺陷</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>消息级</td>
+<td>Looper Printer</td>
+<td>哪条消息超时、耗时多久</td>
+<td>作为低成本的触发入口</td>
+</tr>
+<tr>
+<td>帧级</td>
+<td>Choreographer 帧回调 + FrameMetrics &#x2F; JankStats</td>
+<td>用户是否真的掉帧、掉了几帧、慢在哪个阶段</td>
+<td>测消息不测帧、渲染慢看不到</td>
+</tr>
+<tr>
+<td>方法级</td>
+<td>字节码插桩</td>
+<td>哪个方法耗时、调用链是什么、自身耗时多少</td>
+<td>看不到消息内部、采样抓栈不准</td>
+</tr>
+<tr>
+<td>卡死级</td>
+<td>独立线程看门狗 + ApplicationExitInfo</td>
+<td>主线程是否失去响应、是否因 ANR 退出</td>
+<td>死锁和永不结束的消息永远不报</td>
+</tr>
+</tbody></table>
+<p>没有单独一种方案能同时做到开销低、覆盖所有场景、精确到方法。线上主流做法是组合：</p>
+<ul>
+<li>帧级监控开销小，能直接反映用户感受，适合线上全量开启并量化流畅度指标；</li>
+<li>Looper Printer 的成本低，可以保留作为长消息耗时的触发入口；</li>
+<li>字节码插桩的开销和包体积代价最大，要筛选插桩范围，通常只在开发调试、内部包或小比例灰度包开启详细方法流水，定位清楚问题后再针对性地加监控；</li>
+<li>看门狗运行成本不高，适合放在线上发现卡死，抓到现场后异步上报，避免进程被杀导致现场丢失。</li>
+</ul>
+<p>开源实现里，腾讯的 Matrix（TraceCanary 模块）就是这种组合思路的代表：编译期用 ASM 做方法插桩记录方法进出，运行时结合 Choreographer 帧监听、慢函数检测和 ANR 监测；Google 官方的 JankStats 则是帧级统计的组件。BlockCanary 的 Looper Printer 判定思路也常作为低成本的触发入口和兜底方案，保留在这些后续方案中。</p>
+<p>BlockCanary 的价值在于用两行代码和一条 Printer 证明了无侵入监控的可行性；它的缺陷也划出了演进方向：观测粒度从整条消息下沉到方法，观测范围从主线程消息扩展到帧和卡死场景。把消息触发、帧耗时、方法耗时和 ANR 现场对齐到同一条时间线上，才是线上主流的最优解。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/19/Android%E5%86%85%E5%AD%98%E6%8A%96%E5%8A%A8%EF%BC%9A%E9%A2%91%E7%B9%81%E5%88%9B%E5%BB%BA%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%B1%A1%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%AE%A9%E7%95%8C%E9%9D%A2%E5%8D%A1%E9%A1%BF/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">Android 内存抖动：频繁创建临时对象为什么会让界面卡顿</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%20Android%20%E7%9A%84%20HAL%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%80%8E%E4%B9%88%E5%92%8C%E7%A1%AC%E4%BB%B6%E8%AF%B4%E8%AF%9D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">设备驱动与 Android 的 HAL：操作系统怎么和硬件说话</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>169</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>47</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+

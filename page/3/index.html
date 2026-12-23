@@ -189,6 +189,247 @@
         
 
 <div class="post">
+    <a href="/2026/12/17/%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%9D%97%20FCB%20%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84/">
+        <h2 class="post-title">目录管理：文件控制块 FCB 与目录结构</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/17
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲了数据块怎么摆放。可这里有个前提没交代：<strong>系统凭什么知道文件的数据块藏在哪？</strong></p>
+<p>你只给了一个名字，比如 report.txt。系统手上没有索引，怎么从名字跳到块号？</p>
+<p>靠目录。这一篇讲目录这本“电话簿”是怎么建起来的，以及它为什么从一张平表，慢慢长成了一棵树。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/17/%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%9D%97%20FCB%20%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%9A%84%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%88%86%E9%85%8D/">
+        <h2 class="post-title">文件的物理结构：连续、链接与索引分配</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/16
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇说了，用户看到的是一个完整文件，磁盘上却可能是一堆零散的块。这个“块怎么摆、怎么找回来”，就是文件的物理结构。</p>
+<p>这问题看着很底层，但它直接决定三件事：文件能不能跳着读、能不能长大、磁盘会不会越用越碎。</p>
+<p>这一篇把四种方案摆开：连续、链接、索引、混合索引。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%9A%84%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%88%86%E9%85%8D/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0%EF%BC%9A%E6%96%87%E4%BB%B6%E3%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%BB%E8%BE%91%E7%BB%93%E6%9E%84/">
+        <h2 class="post-title">文件系统概述：文件、分类与逻辑结构</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/16
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>前面几章我们一直在内存里折腾：进程怎么排队上 CPU，内存怎么分块，页面怎么换进换出。</p>
+<p>但内存有个致命毛病——断电就没了。真正要长期留下来的东西，得放到磁盘上。</p>
+<p>可磁盘本身很笨，它只认块号，不认名字。你没法跟它说“把那个报告给我”，只能说“读第 1024 块”。</p>
+<p>中间的翻译工作，就是<strong>文件系统</strong>干的。这一篇先讲清楚最基本的问题：文件是什么，文件系统替我们做了什么。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00a596">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/16/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0%EF%BC%9A%E6%96%87%E4%BB%B6%E3%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%BB%E8%BE%91%E7%BB%93%E6%9E%84/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
+    <a href="/2026/12/16/%E5%88%86%E6%AE%B5%E4%B8%8E%E6%AE%B5%E9%A1%B5%E5%BC%8F%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB/">
+        <h2 class="post-title">分段与段页式：两种切分方式的区别</h2>
+    </a>
+    <div class="category-and-date">
+        
+        <span class="category">
+            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                操作系统
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/16
+        </span>
+        
+        
+    </div>
+    <div class="description">
+        <div class="content" v-pre>
+            
+            <p>上一篇讲完了请求分页：缺页怎么补、内存满了换谁。分页确实解决了碎片和容量两个大问题。</p>
+<p>但它有个说不出口的遗憾：<strong>它按固定大小机械切割，切的时候根本不知道切到了什么。</strong> 一页 4KB 里可能前半截是代码，后半截是数据。</p>
+<p>这一篇看另一种思路——按程序的逻辑结构切，也就是分段，以及分段和分页合体后的段页式。</p>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+            
+            <a href="/tags/Android/" style="color: #ffa2c4">Android</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/Linux/" style="color: #00a596">Linux</a>
+        </span>
+        
+        <span class="tag">
+            
+            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
+        </span>
+        
+    </div>
+    <a href="/2026/12/16/%E5%88%86%E6%AE%B5%E4%B8%8E%E6%AE%B5%E9%A1%B5%E5%BC%8F%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%88%87%E5%88%86%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB/" class="go-post">阅读全文</a>
+</div>
+
+<div class="post">
     <a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/">
         <h2 class="post-title">请求分页：缺页处理与页面置换算法</h2>
     </a>
@@ -231,7 +472,7 @@
         
         <span class="tag">
             
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
+            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
         </span>
         
         <span class="tag">
@@ -241,250 +482,11 @@
         
         <span class="tag">
             
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/">
-        <h2 class="post-title">分页存储管理与虚拟存储器思想</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/15
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲到可变分区：内存明明还有 290KB 空闲，一个 180KB 的作业却装不进去，因为空闲的地方不挨着。</p>
-<p>问题不在于“空间不够”，而在于“必须连续”。那能不能干脆不要求连续？</p>
-<p>这一篇讲分页——把内存切碎来用的办法，以及它顺手带来的大礼包：虚拟存储器。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/15/%E5%88%86%E9%A1%B5%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%AD%98%E5%82%A8%E5%99%A8%E6%80%9D%E6%83%B3/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/">
-        <h2 class="post-title">连续分配三代：单一连续区、固定分区与可变分区</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/15
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲了虚拟地址、物理地址和重定位，都是概念。这一篇开始看“具体怎么分内存”。</p>
-<p>最早的思路很朴素：<strong>一个程序占一整块连续的内存</strong>。听起来合理，但一路走下来，人们被碎片折磨了三代。</p>
-<p>这三代是单一连续区、固定分区、可变分区，今天一次讲完，也讲清楚它们为什么最终被分页取代。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #ff7d73">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #ffa2c4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/15/%E8%BF%9E%E7%BB%AD%E5%88%86%E9%85%8D%E4%B8%89%E4%BB%A3%EF%BC%9A%E5%8D%95%E4%B8%80%E8%BF%9E%E7%BB%AD%E5%8C%BA%E3%80%81%E5%9B%BA%E5%AE%9A%E5%88%86%E5%8C%BA%E4%B8%8E%E5%8F%AF%E5%8F%98%E5%88%86%E5%8C%BA/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/">
-        <h2 class="post-title">存储管理概述：虚拟地址、物理地址与重定位</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/14
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>前面几篇一直在讲“谁来跑”：进程怎么排队、怎么上 CPU。可进程要被调度，有个前提——它得先在内存里躺好。</p>
-<p>内存就一条，程序却有很多个。谁占哪一块、程序里写的地址到底指向哪儿、两个程序会不会互相踩，这些都得有人管。</p>
-<p>这一篇先把地基打牢：存储器怎么分层、虚拟地址和物理地址差在哪、地址为什么要“重定位”。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #00bcd4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #ff7d73">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #00bcd4">操作系统</a>
-        </span>
-        
-    </div>
-    <a href="/2026/12/14/%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%9C%B0%E5%9D%80%E3%80%81%E7%89%A9%E7%90%86%E5%9C%B0%E5%9D%80%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D/" class="go-post">阅读全文</a>
-</div>
-
-<div class="post">
-    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/">
-        <h2 class="post-title">死锁：四个必要条件、预防与避免</h2>
-    </a>
-    <div class="category-and-date">
-        
-        <span class="category">
-            <a href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                操作系统
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/12/14
-        </span>
-        
-        
-    </div>
-    <div class="description">
-        <div class="content" v-pre>
-            
-            <p>上一篇讲调度，核心是“抢”。多个进程抢一个 CPU，靠调度器排队就能解决。可如果抢的不是 CPU，而是<strong>彼此手里的东西</strong>，麻烦就大了。</p>
-<p>这时候排队没用——因为每个人都攥着自己的那一半，又在等别人的那一半。谁都不肯先松手，谁也都动不了。这就是<strong>死锁</strong>。</p>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-            
-            <a href="/tags/Android/" style="color: #03a9f4">Android</a>
-        </span>
-        
-        <span class="tag">
-            
-            <a href="/tags/Linux/" style="color: #00bcd4">Linux</a>
-        </span>
-        
-        <span class="tag">
-            
             <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" style="color: #03a9f4">操作系统</a>
         </span>
         
     </div>
-    <a href="/2026/12/14/%E6%AD%BB%E9%94%81%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%80%81%E9%A2%84%E9%98%B2%E4%B8%8E%E9%81%BF%E5%85%8D/" class="go-post">阅读全文</a>
+    <a href="/2026/12/15/%E8%AF%B7%E6%B1%82%E5%88%86%E9%A1%B5%EF%BC%9A%E7%BC%BA%E9%A1%B5%E5%A4%84%E7%90%86%E4%B8%8E%E9%A1%B5%E9%9D%A2%E7%BD%AE%E6%8D%A2%E7%AE%97%E6%B3%95/" class="go-post">阅读全文</a>
 </div>
 
 
@@ -509,7 +511,7 @@
     
     
     <span class="page-omit">...</span>
-    <a class="page-num" href="/page/33">33</a>
+    <a class="page-num" href="/page/34">34</a>
     
     
     <a class="page-num" href="/page/4/">

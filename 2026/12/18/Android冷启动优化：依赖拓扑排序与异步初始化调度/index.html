@@ -1,0 +1,696 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Android 冷启动优化：初始化任务的依赖图与异步调度 | NaoJianghh</title>
+    <meta name="author" content="脑浆糊" />
+    <meta name="description" content="Welcome to My Blog" />
+    <meta name="keywords" content="学习" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="/js/lib/math.js"></script>
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/js/lib/mermaid.js?v=20261204a"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<link rel="stylesheet" href="/css/post.css?v=20261203f" />
+
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="NaoJianghh" type="application/atom+xml">
+</head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>NAOJIANGHH</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;NAOJIANGHH</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+
+<div class="post-page">
+    <div class="post-side post-side-left">
+        <aside class="post-toc" id="post-toc" aria-label="文章目录">
+            <div class="post-toc-head">
+                <span class="post-toc-title"><i class="fa-solid fa-list-ul"></i>目录</span>
+                <span class="post-toc-count" id="post-toc-count"></span>
+            </div>
+            <nav class="post-toc-body" id="post-toc-body"></nav>
+            <div class="post-toc-foot">
+                <div class="post-toc-foot-row">
+                    <span>阅读进度</span>
+                    <span id="post-toc-percent">0%</span>
+                </div>
+                <div class="post-toc-progress"><span id="post-toc-bar"></span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="article">
+        <div class="post-header">
+            
+            <div class="post-eyebrow">
+                <span class="post-eyebrow-dot"></span>
+                <a href="/categories/Android/">Android</a>
+            </div>
+            
+            <h1 class="post-title">Android 冷启动优化：初始化任务的依赖图与异步调度</h1>
+            <div class="post-meta">
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-calendar fa-fw"></i>
+                    2026-12-18
+                </span>
+                
+                <span class="post-meta-item">
+                    <i class="fa-regular fa-clock fa-fw"></i>
+                    18 分钟
+                </span>
+                <span class="post-meta-item">
+                    <i class="fa-solid fa-pen-nib fa-fw"></i>
+                    6.9k 字
+                </span>
+                
+                
+                <span class="post-meta-tags">
+                    
+                    <a class="post-meta-tag" href="/tags/Android/" style="color: #ffa2c4">#Android</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" style="color: #00bcd4">#性能优化</a>
+                    
+                    <a class="post-meta-tag" href="/tags/%E5%86%B7%E5%90%AF%E5%8A%A8/" style="color: #03a9f4">#冷启动</a>
+                    
+                </span>
+                
+            </div>
+        </div>
+    
+    <div class="content" v-pre>
+        <p>点开一个 App，屏幕先白一下，等一两秒首页才出来；同样的手机点开别的 App，几乎点完就出现。这个差距往往不是哪里写得不够快，而是 <code>Application.onCreate()</code> 里那些初始化任务：崩溃监控、埋点、推送、图片库、网络库、数据库、配置中心……几十行代码一行接一行，把主线程从头到尾占满。</p>
+<p>异步化能救一部分，可真正动手时会发现：有的任务必须主线程，有的任务依赖别的任务，有的任务要等到首帧画完再跑。这篇文章换一个思路——不像排班表一样手工挪代码，而是把任务和依赖之间的关系声明出来，让调度器自己算顺序、自己决定谁走线程池、谁排进主线程队列。</p>
+<span id="more"></span>
+
+<h2 id="一、冷启动：慢的从来不是“启动”本身"><a href="#一、冷启动：慢的从来不是“启动”本身" class="headerlink" title="一、冷启动：慢的从来不是“启动”本身"></a>一、冷启动：慢的从来不是“启动”本身</h2><h3 id="1-1-冷、温、热三种启动"><a href="#1-1-冷、温、热三种启动" class="headerlink" title="1.1 冷、温、热三种启动"></a>1.1 冷、温、热三种启动</h3><p>用户点击图标时，应用进程可能处于三种状态之一：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>进程与界面状态</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷启动</td>
+<td>进程不存在</td>
+<td>系统新建进程，加载 Application，创建 Activity，画首帧</td>
+</tr>
+<tr>
+<td>温启动</td>
+<td>进程还在，Activity 被回收</td>
+<td>省掉进程创建与 Application 初始化，重新创建 Activity</td>
+</tr>
+<tr>
+<td>热启动</td>
+<td>进程和 Activity 都在</td>
+<td>只是把后台界面切到前台</td>
+</tr>
+</tbody></table>
+<p>日常所说的“启动优化”几乎都指冷启动：它环节最多、耗时最长，也最可控。</p>
+<h3 id="1-2-冷启动的四个阶段"><a href="#1-2-冷启动的四个阶段" class="headerlink" title="1.2 冷启动的四个阶段"></a>1.2 冷启动的四个阶段</h3><pre><code class="mermaid">flowchart LR
+    A[&quot;点击图标&lt;br/&gt;系统创建进程&quot;] --&gt; B[&quot;执行 Application.onCreate&quot;]
+    B --&gt; C[&quot;创建首页 Activity&lt;br/&gt;inflate 布局、绑定控件&quot;]
+    C --&gt; D[&quot;首帧绘制完成&lt;br/&gt;用户看到画面&quot;]
+</code></pre>
+<p>（inflate 指的是把 XML 布局文件解析成 View 对象树的过程。）</p>
+<p>用户眼睛看到的“白屏”，就是前三步在这台手机上花掉的时间。四步里，第四步是渲染的活，前两步和第三步的准备工作都要占用主线程。主线程被占着，渲染就只能排队。</p>
+<p><strong>所以冷启动优化的落点只有一个：让首帧绘制之前，主线程尽可能少干活。</strong></p>
+<h3 id="1-3-还有藏在-Application-之前的初始化"><a href="#1-3-还有藏在-Application-之前的初始化" class="headerlink" title="1.3 还有藏在 Application 之前的初始化"></a>1.3 还有藏在 Application 之前的初始化</h3><p><code>Application.onCreate()</code> 已经够让人头疼，但在它之前还有一批代码要先跑：系统在创建进程时，会先实例化应用里声明的所有 ContentProvider（Android 的四大组件之一，用来在应用之间提供数据访问），并且调用它们的 <code>onCreate()</code>。这个顺序是先 ContentProvider、后 Application。</p>
+<pre><code class="mermaid">flowchart LR
+    A[&quot;进程创建&quot;] --&gt; B[&quot;所有 ContentProvider.onCreate()&quot;]
+    B --&gt; C[&quot;Application.onCreate()&quot;]
+    C --&gt; D[&quot;Activity 创建&quot;]
+</code></pre>
+<p>很多第三方 SDK 选择注册一个自己的 ContentProvider，在 <code>onCreate()</code> 里悄悄完成初始化。这部分耗时不在你的代码里，却实实在在压在首帧之前。Android 官方文档也说明了这一点：ContentProvider 的实例化成本不低，而且系统初始化它们的顺序并不确定。</p>
+<p>Google 为此提供了 <strong>AndroidX Startup</strong>：不再让每个 SDK 自带一个 ContentProvider，而是只用一个统一的 <code>InitializationProvider</code> 来做初始化。每个组件实现 <code>Initializer&lt;T&gt;</code> 接口，重写两个方法——<code>create()</code> 写初始化逻辑，<code>dependencies()</code> 返回它依赖的其他初始化器。<code>InitializationProvider</code> 会先递归地初始化依赖，再调用 <code>create()</code>，于是顺序由依赖关系决定。</p>
+<p>这也引出了整篇文章要解决的核心：<strong>只要初始化之间存在依赖，就可以用一张图把关系描述清楚，让程序按图来跑。</strong></p>
+<h2 id="二、手工排列初始化顺序，为什么一定会乱"><a href="#二、手工排列初始化顺序，为什么一定会乱" class="headerlink" title="二、手工排列初始化顺序，为什么一定会乱"></a>二、手工排列初始化顺序，为什么一定会乱</h2><p>把初始化都塞进 <code>Application.onCreate()</code> 是最初的写法，改起来很容易：加一行、挪一行。任务多了以后，这种直觉式写法的麻烦会一个接一个出现。</p>
+<h3 id="2-1-有些初始化只能在主线程"><a href="#2-1-有些初始化只能在主线程" class="headerlink" title="2.1 有些初始化只能在主线程"></a>2.1 有些初始化只能在主线程</h3><p>不少 SDK 内部会创建 <code>View</code>、读取 <code>Looper.myLooper()</code>、注册 <code>ActivityLifecycleCallbacks</code>，或者直接校验“当前线程必须是主线程”，不是就抛异常。把它们扔进线程池，换来的不是更快的启动，而是直接崩溃。</p>
+<h3 id="2-2-初始化之间有先后依赖"><a href="#2-2-初始化之间有先后依赖" class="headerlink" title="2.2 初始化之间有先后依赖"></a>2.2 初始化之间有先后依赖</h3><p>实际项目里的初始化很少互不相干：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>依赖</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取隐私授权状态</td>
+<td>无</td>
+<td>没授权时很多 SDK 不能初始化</td>
+</tr>
+<tr>
+<td>初始化设备 ID</td>
+<td>隐私授权状态</td>
+<td>授权之后才能采集设备标识</td>
+</tr>
+<tr>
+<td>初始化推送</td>
+<td>设备 ID</td>
+<td>注册推送需要带设备标识</td>
+</tr>
+<tr>
+<td>初始化网络库</td>
+<td>无</td>
+<td>但需要从配置里读超时参数</td>
+</tr>
+<tr>
+<td>初始化图片库</td>
+<td>网络库、缓存目录</td>
+<td>内部要用网络和磁盘缓存路径</td>
+</tr>
+<tr>
+<td>上报启动埋点</td>
+<td>设备 ID</td>
+<td>且只能在主线程调用</td>
+</tr>
+</tbody></table>
+<p>如果把它们全部丢给线程池，推送可能在设备 ID 还没准备好时就开始执行，后果是空指针或者上报脏数据。</p>
+<h3 id="2-3-主线程任务还要挑执行时机"><a href="#2-3-主线程任务还要挑执行时机" class="headerlink" title="2.3 主线程任务还要挑执行时机"></a>2.3 主线程任务还要挑执行时机</h3><p>有些任务必须在主线程，却没有紧急到要挡在首帧前面——用户打开 App 的第一屏根本不需要埋点 SDK。</p>
+<ul>
+<li>写在 <code>Application.onCreate()</code> 里同步执行：首帧要等它；</li>
+<li>发现依赖满足就立即调用：它会插在正在处理的事务中间，同样拖慢首帧。</li>
+</ul>
+<p>三类约束叠在一起，就是那句老话：<strong>任务有依赖，还分线程，还要看时机，手工排是排不明白的。</strong></p>
+<h2 id="三、把依赖关系画成一张图"><a href="#三、把依赖关系画成一张图" class="headerlink" title="三、把依赖关系画成一张图"></a>三、把依赖关系画成一张图</h2><h3 id="3-1-点是任务，边是“先做我”"><a href="#3-1-点是任务，边是“先做我”" class="headerlink" title="3.1 点是任务，边是“先做我”"></a>3.1 点是任务，边是“先做我”</h3><p>把每个初始化任务画成一个点；如果“任务 B 必须在任务 A 完成后才能开始”，就从 A 画一条箭头指向 B。上一节的例子画出来是这样：</p>
+<pre><code class="mermaid">flowchart LR
+    P[&quot;读取隐私授权状态&quot;] --&gt; D[&quot;初始化设备 ID&quot;]
+    D --&gt; Push[&quot;初始化推送&quot;]
+    D --&gt; Track[&quot;上报启动埋点&lt;br/&gt;（主线程）&quot;]
+    Net[&quot;初始化网络库&quot;] --&gt; Img[&quot;初始化图片库&quot;]
+    Dir[&quot;准备缓存目录&quot;] --&gt; Img
+</code></pre>
+<h3 id="3-2-有环的图跑不完"><a href="#3-2-有环的图跑不完" class="headerlink" title="3.2 有环的图跑不完"></a>3.2 有环的图跑不完</h3><p>如果图里出现“A 依赖 B、B 又依赖 A”，就形成了环。A 等 B、B 等 A，两个任务都不会执行，后面依赖它们的任务也全被卡住。</p>
+<p>健康的依赖图必须满足：顺着箭头一直走，永远回不到出发的点。这种图有专门的叫法——<strong>有向无环图</strong>（Directed Acyclic Graph，简称 DAG）。</p>
+<p>构建工具 Gradle 的任务依赖、编译器处理模块依赖，底层都是同一类结构。</p>
+<h3 id="3-3-拓扑排序落到代码里就三件事"><a href="#3-3-拓扑排序落到代码里就三件事" class="headerlink" title="3.3 拓扑排序落到代码里就三件事"></a>3.3 拓扑排序落到代码里就三件事</h3><p>有了图，还需要一个规则决定“下一秒跑谁”：<strong>一个任务只有在它所有前置任务都完成之后，才有资格开始。</strong></p>
+<p>按这个规则把点一个一个取出来，得到的序列就是<strong>拓扑排序</strong>。不必纠结算法细节，调度器实现它只需要维护三样东西：</p>
+<ol>
+<li><strong>入度</strong>：每个点上有几条箭头指进来，也就是还差几个依赖没完成；</li>
+<li><strong>反向索引</strong>：任务完成后，需要通知哪些后继任务；</li>
+<li><strong>推进</strong>：任务每完成一次，让后继的入度减 1；谁减到 0，谁就可以开始执行。</li>
+</ol>
+<p>用上一张图算出入度：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>入度</th>
+<th>首次可执行时刻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取隐私授权状态 &#x2F; 初始化网络库 &#x2F; 准备缓存目录</td>
+<td>0</td>
+<td>建图完成立刻分发</td>
+</tr>
+<tr>
+<td>初始化设备 ID</td>
+<td>1</td>
+<td>隐私授权完成后</td>
+</tr>
+<tr>
+<td>初始化推送 &#x2F; 上报启动埋点</td>
+<td>1</td>
+<td>设备 ID 完成后</td>
+</tr>
+<tr>
+<td>初始化图片库</td>
+<td>2</td>
+<td>网络库和缓存目录都完成后</td>
+</tr>
+</tbody></table>
+<h3 id="3-4-有环必须在启动时就报出来"><a href="#3-4-有环必须在启动时就报出来" class="headerlink" title="3.4 有环必须在启动时就报出来"></a>3.4 有环必须在启动时就报出来</h3><p>如果一轮推进结束，还有任务的入度大于 0，说明它们互相等待，图里存在环。这属于配置错误，不是运行时异常，最该在开发阶段就暴露。</p>
+<p>AndroidX Startup 的做法很直接：<code>doInitialize()</code> 在递归初始化依赖时维护一个“正在初始化”的集合，如果要初始化的组件已经在这个集合里，立刻抛出 <code>Cycle detected</code> 异常。自研调度器可以在分发前用一份入度副本模拟走一遍，只做减法不执行任务，走不完就把环上的任务名抛出来。</p>
+<h2 id="四、两条调度规则"><a href="#四、两条调度规则" class="headerlink" title="四、两条调度规则"></a>四、两条调度规则</h2><h3 id="4-1-异步任务：依赖满足就交给线程池"><a href="#4-1-异步任务：依赖满足就交给线程池" class="headerlink" title="4.1 异步任务：依赖满足就交给线程池"></a>4.1 异步任务：依赖满足就交给线程池</h3><p>只要自己的依赖都完成了，异步任务就立刻交给线程池，不等其他任务。并行后总耗时从“所有任务相加”变成“最长的那条依赖链”。</p>
+<h3 id="4-2-主线程任务：依赖满足就-post-到主线程队列"><a href="#4-2-主线程任务：依赖满足就-post-到主线程队列" class="headerlink" title="4.2 主线程任务：依赖满足就 post 到主线程队列"></a>4.2 主线程任务：依赖满足就 post 到主线程队列</h3><p>依赖满足后，用 <code>Handler.post</code> 把它排进主线程消息队列尾部，不要直接调用：直接调用会在当前消息里同步执行，首帧要等它；<code>post</code> 只是入队，不抢当前消息。</p>
+<p>它只看自己的依赖，不等所有异步任务结束——否则会被无关的慢任务拖住，遇到常驻异步任务甚至永远等不到。</p>
+<h3 id="4-3-想再晚一点"><a href="#4-3-想再晚一点" class="headerlink" title="4.3 想再晚一点"></a>4.3 想再晚一点</h3><p>可以暂不 <code>post</code>，等首个 Activity 的 <code>onResume</code> 或 <code>Choreographer.postFrameCallback</code> 后再 <code>post</code>；想等主线程空闲，就用 <code>Looper.myQueue().addIdleHandler</code>。这种延迟只能给没有后继的任务加，否则依赖它的任务会被一起推迟。</p>
+<h2 id="五、任务完成后，怎么通知它后面的任务"><a href="#五、任务完成后，怎么通知它后面的任务" class="headerlink" title="五、任务完成后，怎么通知它后面的任务"></a>五、任务完成后，怎么通知它后面的任务</h2><h3 id="5-1-完成回调把入度减到-0"><a href="#5-1-完成回调把入度减到-0" class="headerlink" title="5.1 完成回调把入度减到 0"></a>5.1 完成回调把入度减到 0</h3><p>任务完成后只干两件事：把每个后继任务的入度减 1，减到 0 的任务立刻分发；如果全部任务都完成，触发启动完成回调。</p>
+<p>以任务 B 依赖 A1、A2 为例，A1、A2 在线程池里跑，完成顺序不确定：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>事件</th>
+<th>B 的入度</th>
+<th>B 是否分发</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t0</td>
+<td>建图完成</td>
+<td>2</td>
+<td>否</td>
+</tr>
+<tr>
+<td>t1</td>
+<td>A1 完成，回调通知</td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>A2 完成，回调通知</td>
+<td>0</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<pre><code class="mermaid">sequenceDiagram
+    participant A1 as A1（异步）
+    participant A2 as A2（异步）
+    participant D as 调度器
+    participant P as 线程池
+    A1-&gt;&gt;D: 完成事件
+    A2-&gt;&gt;D: 完成事件
+    Note over D: B 的入度 2 → 1
+    Note over D: B 的入度 1 → 0
+    D-&gt;&gt;P: 分发 B
+</code></pre>
+<h3 id="5-2-常见的实现思路"><a href="#5-2-常见的实现思路" class="headerlink" title="5.2 常见的实现思路"></a>5.2 常见的实现思路</h3><table>
+<thead>
+<tr>
+<th>思路</th>
+<th>代表</th>
+<th>依赖怎么保证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主线程按依赖串行</td>
+<td>AndroidX Startup</td>
+<td>一个统一的 <code>InitializationProvider</code> 在主线程按 <code>dependencies()</code> 递归初始化，没有并发，不存在同步问题。它的价值在减少 ContentProvider 数量、声明依赖顺序、支持延迟初始化</td>
+</tr>
+<tr>
+<td>完成回调（前置完成通知后继）</td>
+<td>阿里 Alpha</td>
+<td>任务记录自己依赖谁；完成时通知后面的任务，依赖全部满足就启动。共享状态用 <code>synchronized</code> 保护</td>
+</tr>
+<tr>
+<td>计数等待（后继等前置）</td>
+<td>AnchorTask</td>
+<td>每个任务配一个按前置数量初始化的 <code>CountDownLatch</code>（倒计时计数器）；前置完成时 <code>countDown()</code>，任务执行前 <code>await()</code> 等计数归零</td>
+</tr>
+</tbody></table>
+<p>其中回调与等待是方向相反的两类做法：<strong>回调是前置推后继，等待是后继自己等前置</strong>。这套方案属于回调型：任务完成时把完成事件 <code>post</code> 回主线程，由主线程修改入度并分发后继。回调型里的锁只用来保护共享状态，不会把整个调度流程锁起来。</p>
+<h3 id="5-3-多线程下，状态由谁改"><a href="#5-3-多线程下，状态由谁改" class="headerlink" title="5.3 多线程下，状态由谁改"></a>5.3 多线程下，状态由谁改</h3><p>异步任务在线程池里执行，但跑完不直接修改调度状态，只做一件事——<strong>把“我完成了”这个事件 <code>post</code> 回主线程</strong>。入度修改、后继分发、完成计数全部在主线程完成。</p>
+<p>主线程是一条串行队列，即使 A1、A2 两个前置任务“同时”完成，两条完成事件也是一前一后处理：第一条把入度从 2 变成 1，第二条从 1 变成 0，B 只分发一次。</p>
+<p>如果让线程池线程直接修改入度，不把事件收回主线程，又不加锁，可能出现两种事故：</p>
+<table>
+<thead>
+<tr>
+<th>事故</th>
+<th>发生过程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>后继永远不执行</td>
+<td>两个线程同时读到入度是 2，各自减去 1 写成 1，谁也没有减到 0</td>
+</tr>
+<tr>
+<td>同一个任务跑两次</td>
+<td>两个线程都认为自己把入度减到了 0，各自分发一次</td>
+</tr>
+</tbody></table>
+<p>所以有两种合法做法，必须选一种：<strong>完成事件收回主线程串行修改</strong>，或者<strong>给完成回调加锁</strong>（Alpha 选的是后者）。既不在主线程统一改、又不加锁，就是在赌调度速度够慢。</p>
+<h3 id="5-4-整张调度流程"><a href="#5-4-整张调度流程" class="headerlink" title="5.4 整张调度流程"></a>5.4 整张调度流程</h3><pre><code class="mermaid">flowchart TB
+    A[&quot;建图、检查环&quot;] --&gt; B[&quot;入度为 0 的任务分发&quot;]
+    B --&gt; C&#123;&quot;任务类型&quot;&#125;
+    C --&gt;|异步| D[&quot;交给线程池&quot;]
+    C --&gt;|主线程| E[&quot;post 到主线程队列尾&quot;]
+    D --&gt; F[&quot;任务完成，事件 post 回主线程&quot;]
+    E --&gt; G[&quot;主线程执行完成&quot;]
+    F --&gt; H[&quot;后继任务入度减 1&quot;]
+    G --&gt; H
+    H --&gt; I&#123;&quot;有减到 0 的吗&quot;&#125;
+    I --&gt;|有| C
+    I --&gt;|没有| J&#123;&quot;全部完成了吗&quot;&#125;
+    J --&gt;|否| K[&quot;等待下一次完成事件&quot;]
+    J --&gt;|是| L[&quot;触发启动完成回调&quot;]
+</code></pre>
+<h3 id="5-5-什么时候需要让调用方“等”"><a href="#5-5-什么时候需要让调用方“等”" class="headerlink" title="5.5 什么时候需要让调用方“等”"></a>5.5 什么时候需要让调用方“等”</h3><p>上面的调度全程是非阻塞的，但有些外部代码确实需要等某个初始化完成才能继续，例如首页要读取某个配置。</p>
+<p>这时才用得上 <code>CountDownLatch</code>，或者 AnchorTask 框架提供的 <code>await()</code> 这类阻塞等待手段。有两个硬性要求：<strong>等待必须带超时；绝不能在主线程等待。</strong> 主线程一旦阻塞，首帧就永远画不出来。</p>
+<p>AndroidX Startup 也提供了手动获取的方式：<code>AppInitializer.getInstance(context).initializeComponent(...)</code>，在需要初始化某个组件时主动同步调用，内部按依赖补齐后再返回。调用前要确认该组件不在启动关键路径上。</p>
+<h2 id="六、落地时的几个现实问题"><a href="#六、落地时的几个现实问题" class="headerlink" title="六、落地时的几个现实问题"></a>六、落地时的几个现实问题</h2><h3 id="6-1-线程池大小"><a href="#6-1-线程池大小" class="headerlink" title="6.1 线程池大小"></a>6.1 线程池大小</h3><p>初始化任务以 IO 和轻量计算为主，线程开太多会互相争抢 CPU，加剧内存竞争；开太少又会让并行退化成串行。通常 2~4 个线程够用。如果某些任务明显是纯 IO（读写文件、读 SharedPreferences），可以拆到单独的 IO 池。</p>
+<h3 id="6-2-主线程任务的耗时上限"><a href="#6-2-主线程任务的耗时上限" class="headerlink" title="6.2 主线程任务的耗时上限"></a>6.2 主线程任务的耗时上限</h3><p>主线程任务逐个 <code>post</code>，给其他消息留了插入的机会，但不代表可以随便耗时。单个主线程任务跑 100ms，用户照样能看到掉帧。单个任务尽量控制在 16ms 量级；确实较重，就拆开用 <code>Choreographer.postFrameCallback</code> 一帧做一段。</p>
+<h3 id="6-3-失败不能拖垮整条启动链"><a href="#6-3-失败不能拖垮整条启动链" class="headerlink" title="6.3 失败不能拖垮整条启动链"></a>6.3 失败不能拖垮整条启动链</h3><p>每个任务单独 <code>try/catch</code>，记录任务名和异常，然后继续分发其他任务。一个 SDK 初始化失败不应该让整个 App 起不来。</p>
+<h3 id="6-4-多进程要分开处理"><a href="#6-4-多进程要分开处理" class="headerlink" title="6.4 多进程要分开处理"></a>6.4 多进程要分开处理</h3><p>带推送、Widget 等独立进程的 App，<code>Application.onCreate()</code> 会在每个进程各执行一次。要根据进程名判断，别让主进程的初始化在推送进程里白跑一遍。</p>
+<h3 id="6-5-先考虑要不要自己写"><a href="#6-5-先考虑要不要自己写" class="headerlink" title="6.5 先考虑要不要自己写"></a>6.5 先考虑要不要自己写</h3><p>AndroidX Startup 已经能解决“初始化顺序”问题，只是它把初始化串行放在主线程，没有把能异步的任务放进线程池。如果真正拖慢启动的是大量可异步任务，再考虑引入 Alpha、AnchorTask 这类支持异步和依赖的框架，或者在项目里按本文的思路实现一个轻量调度器。</p>
+<h2 id="七、怎么证明真的变快"><a href="#七、怎么证明真的变快" class="headerlink" title="七、怎么证明真的变快"></a>七、怎么证明真的变快</h2><h3 id="7-1-看两个官方指标"><a href="#7-1-看两个官方指标" class="headerlink" title="7.1 看两个官方指标"></a>7.1 看两个官方指标</h3><p>Android 官方用两个指标衡量启动体验：</p>
+<ul>
+<li><strong>TTID</strong>（Time to Initial Display，初步显示用时）：应用画出第一帧所用时间；</li>
+<li><strong>TTFD</strong>（Time to Fully Drawn，完全显示用时）：界面真正可用、内容全部呈现所用时间。</li>
+</ul>
+<p>官方推荐用 Macrobenchmark 库的 <code>StartupTimingMetric</code> 测 TTID；界面完全绘制后调用 <code>reportFullyDrawn()</code>，它就能同时报告 TTFD。</p>
+<table>
+<thead>
+<tr>
+<th>自己埋点的话</th>
+<th>含义</th>
+<th>记录点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷启动总耗时</td>
+<td>进程创建到首帧</td>
+<td><code>attachBaseContext</code> 到首个 Activity <code>onResume</code> 之后</td>
+</tr>
+<tr>
+<td>TTID</td>
+<td>首帧绘出</td>
+<td>首个 Activity 首次 <code>draw</code> 完成</td>
+</tr>
+<tr>
+<td>TTFD</td>
+<td>界面完全可用</td>
+<td><code>reportFullyDrawn()</code></td>
+</tr>
+</tbody></table>
+<h3 id="7-2-用-Perfetto-看主线程时间轴"><a href="#7-2-用-Perfetto-看主线程时间轴" class="headerlink" title="7.2 用 Perfetto 看主线程时间轴"></a>7.2 用 Perfetto 看主线程时间轴</h3><p>给关键初始化包上 <code>Trace.beginSection(&quot;init_xxx&quot;)</code>，用 Perfetto（Android 官方性能分析工具）或 Android Studio 性能分析器看主线程。优化前后各抓一次，主线程上那段长条有没有变短，一眼就能看出来。官方文档还建议在调试包中开启 <code>StrictMode.ThreadPolicy</code> 的 <code>detectAll()</code>，主线程上一出现磁盘读写、网络访问就立刻报警。</p>
+<h3 id="7-3-真正该降的是“首帧前的主线程占用”"><a href="#7-3-真正该降的是“首帧前的主线程占用”" class="headerlink" title="7.3 真正该降的是“首帧前的主线程占用”"></a>7.3 真正该降的是“首帧前的主线程占用”</h3><p>总耗时不一定能直接反映用户感受。决定白屏长短的，是<strong>首帧绘制完成之前，主线程被初始化占用了多少时间</strong>。哪怕总耗时没变，只要首帧前主线程空出来了，首帧也会提前。</p>
+<h2 id="八、常见问题"><a href="#八、常见问题" class="headerlink" title="八、常见问题"></a>八、常见问题</h2><h3 id="Q1：冷启动慢，一般从哪些方向优化？"><a href="#Q1：冷启动慢，一般从哪些方向优化？" class="headerlink" title="Q1：冷启动慢，一般从哪些方向优化？"></a>Q1：冷启动慢，一般从哪些方向优化？</h3><p>先定位耗时发生在哪个阶段（进程创建、Application、Activity 创建、首帧），再看主线程时间轴。常见手段：把不必在首帧前执行的初始化改为异步或延迟；用依赖图管理并行任务；减少 ContentProvider 数量；布局懒加载、启动窗口主题优化；构建层面开启基准配置文件、启动配置文件。目标是缩短首帧前主线程的占用时间。</p>
+<h3 id="Q2：为什么要用拓扑排序，直接写死初始化顺序不行吗？"><a href="#Q2：为什么要用拓扑排序，直接写死初始化顺序不行吗？" class="headerlink" title="Q2：为什么要用拓扑排序，直接写死初始化顺序不行吗？"></a>Q2：为什么要用拓扑排序，直接写死初始化顺序不行吗？</h3><p>写死顺序在任务少时能用，任务多了会有两个问题：新增任务要知道插在哪一行，改依赖要重新检查整段代码；顺序错了运行期才发现。把依赖声明出来之后，合法顺序由调度器计算，任务增删只改依赖列表，调度逻辑不动，还能在启动时发现循环依赖。</p>
+<h3 id="Q3：异步化会不会让功能出错？"><a href="#Q3：异步化会不会让功能出错？" class="headerlink" title="Q3：异步化会不会让功能出错？"></a>Q3：异步化会不会让功能出错？</h3><p>会，前提是依赖没处理好。例如埋点依赖设备 ID，设备 ID 还没初始化就上报，数据是脏的。所以异步化的前提是显式声明依赖，由调度器保证先后；主线程需要用到异步结果时，也要有明确的等待或回调。</p>
+<h3 id="Q4：主线程任务什么时候提交？为什么不“等所有异步任务跑完”？"><a href="#Q4：主线程任务什么时候提交？为什么不“等所有异步任务跑完”？" class="headerlink" title="Q4：主线程任务什么时候提交？为什么不“等所有异步任务跑完”？"></a>Q4：主线程任务什么时候提交？为什么不“等所有异步任务跑完”？</h3><p>唯一的提交条件是<strong>自己的依赖全部完成</strong>。依赖完成时它的前置任务必然都已跑完，不需要等所有异步任务结束。如果等全部异步任务结束再提交，主线程任务会被无关的慢任务拖住，遇到常驻异步任务还会永久阻塞。不和首帧抢时间靠 <code>post</code> 到主线程队列尾，而不是直接调用；确实需要更晚，再把没有后继的任务延迟到首帧后或空闲时再 <code>post</code>。</p>
+<h3 id="Q5：依赖同步有哪些实现方式？为什么不用一把大锁？"><a href="#Q5：依赖同步有哪些实现方式？为什么不用一把大锁？" class="headerlink" title="Q5：依赖同步有哪些实现方式？为什么不用一把大锁？"></a>Q5：依赖同步有哪些实现方式？为什么不用一把大锁？</h3><p>本质上都是“前置完成通知后继”。AndroidX Startup 用单个 ContentProvider 在主线程串行执行；Alpha 用完成回调通知紧后任务、用 <code>synchronized</code> 保护紧前集合；AnchorTask 给每个任务配 CountDownLatch，前置完成递减、执行前等待。锁只用于保护共享状态，用一把大锁串起整个调度会失去并行带来的收益。</p>
+<h3 id="Q6：循环依赖怎么检测？"><a href="#Q6：循环依赖怎么检测？" class="headerlink" title="Q6：循环依赖怎么检测？"></a>Q6：循环依赖怎么检测？</h3><p>用 Kahn 算法的思路走一遍：入度为 0 的任务先入队，出队后给后继减入度。最后被访问到的任务数少于总数，说明存在环，入度仍大于 0 的就是环里的任务。AndroidX Startup 在递归初始化时维护“正在初始化”集合，重复遇到即抛 <code>Cycle detected</code>；自研调度器可以在分发前用入度副本模拟，提前报错。</p>
+<h2 id="九、写在最后"><a href="#九、写在最后" class="headerlink" title="九、写在最后"></a>九、写在最后</h2><ul>
+<li>冷启动优化真正要压的是<strong>首帧前主线程的占用时间</strong>，不只是总耗时；</li>
+<li>初始化任务可以表示成有向无环图，用入度推进得到合法顺序；有环要在启动时立刻暴露；</li>
+<li>线程维度要单独处理：<strong>能异步的任务依赖满足就进线程池；主线程任务依赖满足就 <code>post</code> 到队列尾</strong>；</li>
+<li>主线程任务依赖满足后 <code>post</code> 到主线程队列尾，不抢当前消息；需要更晚，再把没有后继的任务延迟到首帧后或空闲时再 <code>post</code>；</li>
+<li>依赖同步靠“完成通知”：回调或计数推进；多线程修改状态时，要么把完成事件收回主线程串行处理，要么加锁；</li>
+<li>验证效果看 TTID、TTFD、Perfetto 和主线程阻塞时间，调试阶段可以借 StrictMode 抓主线程重操作。</li>
+</ul>
+<p>如果某个初始化任务自身就要跑几百毫秒，调度器再精巧也省不下来。那种时候要做的是<strong>拆任务</strong>：把真正耗时的部分单独拆出来异步化，让首帧不再等它。</p>
+
+    </div>
+    
+    
+    <div class="post-end">
+        <span class="post-end-line"></span>
+        <span class="post-end-text"><i class="fa-solid fa-mug-hot"></i> 感谢阅读</span>
+        <span class="post-end-line"></span>
+    </div>
+    
+    <nav class="post-nav" aria-label="文章导航">
+        
+        <a class="post-nav-item" href="/2026/12/18/I%EF%BC%8FO%20%E6%8E%A7%E5%88%B6%E6%96%B9%E5%BC%8F%EF%BC%9A%E7%A8%8B%E5%BA%8F%E6%9F%A5%E8%AF%A2%E3%80%81%E4%B8%AD%E6%96%AD%E3%80%81DMA%20%E4%B8%8E%E9%80%9A%E9%81%93/">
+            <span class="post-nav-label"><i class="fa-solid fa-arrow-left"></i> 上一篇</span>
+            <span class="post-nav-title">I/O 控制方式：程序查询、中断、DMA 与通道</span>
+        </a>
+        
+        
+        <a class="post-nav-item next" href="/2026/12/18/%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86%E6%A6%82%E8%BF%B0%E4%B8%8E%E8%AE%BE%E5%A4%87%E5%88%86%E9%85%8D/">
+            <span class="post-nav-label">下一篇 <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="post-nav-title">设备管理概述与设备分配</span>
+        </a>
+        
+    </nav>
+    
+    
+    
+    
+    
+    <div id="comment">
+        <div id="giscus-container" class="giscus"></div>
+    </div>
+    
+    
+    
+    
+    </div>
+
+    <aside class="post-side post-side-right" aria-label="作者信息">
+        
+
+<div class="author-card">
+    <div class="author-avatar">
+        <img src="/images/avatar.jpg" alt="脑浆糊" loading="lazy" />
+        <a class="author-avatar-badge" href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+    </div>
+    <div class="author-name">脑浆糊</div>
+    <a class="author-handle" href="https://github.com/naojianghh" target="_blank" rel="noopener">@naojianghh</a>
+    <div class="author-stats">
+        <a class="author-stat" href="/archives">
+            <strong>169</strong>
+            <span>文章</span>
+        </a>
+        <a class="author-stat" href="/tags">
+            <strong>47</strong>
+            <span>标签</span>
+        </a>
+        <a class="author-stat" href="/categories">
+            <strong>12</strong>
+            <span>分类</span>
+        </a>
+    </div>
+    <a class="author-follow" href="https://github.com/naojianghh" target="_blank" rel="noopener">
+        <i class="fa-brands fa-github"></i>
+        <span>Follow Me</span>
+    </a>
+    <div class="author-links">
+        <a href="https://github.com/naojianghh" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="/atom.xml" aria-label="RSS">
+            <i class="fa-solid fa-rss"></i>
+        </a>
+        
+    </div>
+</div>
+
+
+    </aside>
+</div>
+<div class="post-toc-mask" id="post-toc-mask"></div>
+<button class="floating-btn post-toc-toggle" id="post-toc-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+<button class="floating-btn back-to-top" id="back-to-top" type="button" aria-label="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+<div id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2022 - 2026 NaoJianghh
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;脑浆糊
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    <script src="/js/lib/post.js"></script>
+    
+    
+    
+<script
+    src="https://giscus.app/client.js"
+    data-repo="naojianghh/naojianghh.github.io"
+    data-repo-id="R_kgDON0mDmw"
+    data-category="Announcements"
+    data-category-id="DIC_kwDON0mDm84CoLx1"
+    data-mapping="url"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    crossorigin
+    async
+></script>
+
+
+
+
+
+    
+</body>
+<canvas
+    id="fireworks"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 32767"
+></canvas>
+<script src="https://s4.zstatic.net/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="/js/fireworks.min.js"></script>
+
+<canvas
+    id="background"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1"
+></canvas>
+<script src="/js/background.js?v=20261127c"></script>
+</html>
+
